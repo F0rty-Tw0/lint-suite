@@ -3,11 +3,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { ESLint } from 'eslint';
+import type { Linter } from 'eslint';
+import type { CompatibleConfigArray } from 'typescript-eslint';
 import { afterAll, describe, expect, it } from 'vitest';
 
+import { recommended } from '../eslint.ts';
 import { boundaries } from './boundaries.ts';
 
 const RULE_ID = 'modular-boundaries/modular-boundaries';
+const DEPENDENCY_CHECKS_ID = 'modular-boundaries/dependency-checks';
 
 const workspaceEntry = (dependency: string): [string, string] => {
   return [dependency, 'workspace:*'];
@@ -37,14 +41,30 @@ const files: Record<string, string> = {
   'packages/plain/package.json': manifest('@ws/plain', [], ['@ws/web'])
 };
 
-const workspace = mkdtempSync(join(tmpdir(), 'lint-suite-boundaries-'));
+const unusedDependencies = { 'left-pad': '^1.3.0' };
+const unusedManifest = { name: '@ws/web', dependencies: unusedDependencies };
 
-for (const [path, text] of Object.entries(files)) {
-  const file = join(workspace, path);
+const manifestFiles: Record<string, string> = {
+  'pnpm-workspace.yaml': "packages:\n  - 'packages/*'\n",
+  'packages/web/package.json': JSON.stringify(unusedManifest)
+};
 
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, text);
-}
+const writeWorkspace = (entries: Record<string, string>): string => {
+  const root = mkdtempSync(join(tmpdir(), 'lint-suite-boundaries-'));
+
+  for (const [path, text] of Object.entries(entries)) {
+    const file = join(root, path);
+
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
+
+  return root;
+};
+
+const workspace = writeWorkspace(files);
+const manifestWorkspace = writeWorkspace(manifestFiles);
+const manifestPath = join(manifestWorkspace, 'packages/web/package.json');
 
 const eslint = new ESLint({
   cwd: workspace,
@@ -64,8 +84,29 @@ const reportedIds = async (
   return ruleMessages.map((message) => message.messageId);
 };
 
+const manifestMessages = async (
+  overrideConfig: CompatibleConfigArray
+): Promise<Linter.LintMessage[]> => {
+  const linter = new ESLint({
+    cwd: manifestWorkspace,
+    overrideConfigFile: true,
+    overrideConfig
+  });
+  const [result] = await linter.lintFiles([manifestPath]);
+
+  return result?.messages ?? [];
+};
+
+const isPresetRule = (ruleId: string | null): boolean => {
+  const id = ruleId ?? '';
+  const isJsonRule = id.startsWith('json/');
+
+  return isJsonRule || id === DEPENDENCY_CHECKS_ID;
+};
+
 afterAll(() => {
   rmSync(workspace, { force: true, recursive: true });
+  rmSync(manifestWorkspace, { force: true, recursive: true });
 });
 
 describe('boundaries', () => {
@@ -86,5 +127,20 @@ describe('boundaries', () => {
     const ids = await reportedIds('plain', "import '@ws/web';");
 
     expect(ids).toEqual([]);
+  });
+  it('reports a package.json dependency no source imports', async () => {
+    const messages = await manifestMessages(boundaries);
+    const ids = messages.map((message) => message.ruleId);
+
+    expect(ids).toEqual([DEPENDENCY_CHECKS_ID]);
+  });
+  it('lints a package.json under the full preset without a fatal message', async () => {
+    const messages = await manifestMessages(recommended);
+    const ids = messages.map((message) => message.ruleId);
+    const fatal = messages.filter((message) => message.fatal === true);
+
+    expect(fatal).toEqual([]);
+    expect(ids.every(isPresetRule)).toBe(true);
+    expect(ids).toContain(DEPENDENCY_CHECKS_ID);
   });
 });

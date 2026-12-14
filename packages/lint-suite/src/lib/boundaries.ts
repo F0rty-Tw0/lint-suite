@@ -1,3 +1,4 @@
+import jsonPlugin from '@eslint/json';
 import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
@@ -121,6 +122,18 @@ export const boundaries = defineConfig([
           ]
         }
       ]
+    }
+  },
+  {
+    // Registers json itself: boundaries is exported and used without the json preset.
+    files: ['**/package.json'],
+    language: 'json/json',
+    plugins: {
+      json: jsonPlugin,
+      'modular-boundaries': modularBoundariesPlugin
+    },
+    rules: {
+      'modular-boundaries/dependency-checks': 'error'
     }
   },
   {
