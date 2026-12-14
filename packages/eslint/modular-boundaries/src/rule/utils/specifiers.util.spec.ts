@@ -64,6 +64,23 @@ test('extractResolvedSpecifiers ignores variable and substituted template argume
   assert.deepEqual(extractResolvedSpecifiers(text), []);
 });
 
+test('extractResolvedSpecifiers ignores resolve calls written inside strings and comments', (): void => {
+  const lines = [
+    `const code = "import.meta.resolve('a')";`,
+    "// require.resolve('b')",
+    "/* import.meta.resolve('c') */",
+    "const template = `require.resolve('d')`;"
+  ];
+
+  assert.deepEqual(extractResolvedSpecifiers(lines.join('\n')), []);
+});
+
+test('extractResolvedSpecifiers finds a call nested in another expression', (): void => {
+  const text = "const plugins = [load(import.meta.resolve('x'))];";
+
+  assert.deepEqual(extractResolvedSpecifiers(text), ['x']);
+});
+
 test('extractResolvedSpecifiers ignores other resolve calls and plain imports', (): void => {
   const text = "path.resolve('a'); import('b'); require('c');";
 

@@ -1,17 +1,60 @@
-import { preProcessFile } from 'typescript';
-import type { FileReference } from 'typescript';
-
-const RESOLVE_CALL =
-  /\b(?:import\.meta|require)\.resolve\s*\(\s*(?<quote>['"`])(?<specifier>[^'"`\\$\n]+)\k<quote>/gu;
+import {
+  ScriptTarget,
+  SyntaxKind,
+  createSourceFile,
+  forEachChild,
+  isCallExpression,
+  isIdentifier,
+  isMetaProperty,
+  isPropertyAccessExpression,
+  isStringLiteralLike,
+  preProcessFile
+} from 'typescript';
+import type {
+  CallExpression,
+  Expression,
+  FileReference,
+  Node
+} from 'typescript';
 
 const nameOf = (reference: FileReference): string => reference.fileName;
 
-const specifierOf = (match: RegExpExecArray): string[] => {
-  const specifier = match.groups?.['specifier'];
+const isResolveReceiver = (receiver: Expression): boolean => {
+  const isName = isIdentifier(receiver);
 
-  if (specifier === undefined) return [];
+  if (isName) return receiver.text === 'require';
 
-  return [specifier];
+  const isMeta = isMetaProperty(receiver);
+
+  if (!isMeta) return false;
+
+  const isImport = receiver.keywordToken === SyntaxKind.ImportKeyword;
+
+  return isImport && receiver.name.text === 'meta';
+};
+
+const isResolveCallee = (callee: Expression): boolean => {
+  const isAccess = isPropertyAccessExpression(callee);
+
+  if (!isAccess) return false;
+
+  if (callee.name.text !== 'resolve') return false;
+
+  return isResolveReceiver(callee.expression);
+};
+
+const addResolvedLiteral = (call: CallExpression, found: string[]): void => {
+  const isResolve = isResolveCallee(call.expression);
+
+  if (!isResolve) return;
+
+  const [first] = call.arguments;
+
+  if (first === undefined) return;
+
+  const isLiteral = isStringLiteralLike(first);
+
+  if (isLiteral) found.push(first.text);
 };
 
 /**
@@ -26,13 +69,30 @@ export const extractSpecifiers = (text: string): string[] => {
 
 /**
  * String-literal first arguments of `import.meta.resolve(...)` and
- * `require.resolve(...)`, which `extractSpecifiers` does not see. A plain text
- * scan: a call written inside a comment or a string also matches, which only
- * over-counts uses. Variable and substituted template arguments are skipped.
+ * `require.resolve(...)`, which `extractSpecifiers` does not see. Only real
+ * calls count: text inside strings and comments is not code. Variable and
+ * substituted template arguments are skipped. `path` picks the script kind.
  */
-export const extractResolvedSpecifiers = (text: string): string[] => {
-  const calls = text.matchAll(RESOLVE_CALL);
-  const matches = [...calls];
+export const extractResolvedSpecifiers = (
+  text: string,
+  path = 'source.ts'
+): string[] => {
+  const mentionsResolve = text.includes('.resolve');
 
-  return matches.flatMap(specifierOf);
+  if (!mentionsResolve) return [];
+
+  const sourceFile = createSourceFile(path, text, ScriptTarget.Latest, false);
+  const found: string[] = [];
+
+  const visit = (node: Node): void => {
+    const isCall = isCallExpression(node);
+
+    if (isCall) addResolvedLiteral(node, found);
+
+    forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+
+  return found;
 };
