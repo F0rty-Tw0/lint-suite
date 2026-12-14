@@ -1,0 +1,5 @@
+{
+  "compilerOptions": {
+    "paths": { "@alias/lib": ["packages/lib/src/index.ts"] }
+  }
+}
