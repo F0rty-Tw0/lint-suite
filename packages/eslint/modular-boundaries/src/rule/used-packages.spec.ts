@@ -144,6 +144,34 @@ describe('FEATURE: packages used by each project', (): void => {
     });
   });
 
+  describe('GIVEN a package used only through import.meta.resolve', (): void => {
+    const PLUGIN = 'packages/app/src/plugin.ts';
+    const resolving = {
+      [PLUGIN]: "export const plugin = import.meta.resolve('resolved-only');\n"
+    };
+
+    it('WHEN app is read THEN the package is used', (): void => {
+      const uses = appUses(setup(resolving));
+
+      assert.deepEqual(uses['resolved-only'], [PLUGIN]);
+    });
+
+    it('WHEN the call is dropped and the model revalidated THEN the package is no longer used', (): void => {
+      useFakeClock();
+
+      const fixture = setup(resolving);
+
+      appUses(fixture);
+      rewrite(fixture.workspace.file(PLUGIN), 'export const plugin = 1;\n');
+      vi.advanceTimersByTime(1);
+      validateModel(fixture.model);
+
+      const uses = appUses(fixture);
+
+      assert.equal(uses['resolved-only'], undefined);
+    });
+  });
+
   describe('GIVEN a source file deleted after the first read', (): void => {
     it('WHEN the model is revalidated THEN its imports are gone', (): void => {
       useFakeClock();

@@ -34,6 +34,7 @@ const WEB_USED = [
   'chalk',
   'dayjs',
   'esbuild',
+  'resolved-plugin',
   'rxjs',
   'sinon',
   'vite',
@@ -57,9 +58,11 @@ const appDependencies = (index: number | undefined): Entries => {
   return Object.fromEntries(entries);
 };
 
+/** Web `dependencies` plus every other web import as a peer dependency. */
 const webManifest = (dependencies: Entries): string => {
+  const isPeer = (name: string): boolean => !Object.hasOwn(dependencies, name);
   const toPeer = (name: string): [string, string] => [name, '*'];
-  const peers = WEB_USED.map(toPeer);
+  const peers = WEB_USED.filter(isPeer).map(toPeer);
   const peerDependencies = Object.fromEntries(peers);
 
   return manifest({ dependencies, peerDependencies });
@@ -138,6 +141,11 @@ const valid: RuleTester.ValidTestCase[] = [
     'GIVEN @types/babel__core while @babel/core is used THEN valid',
     WEB,
     webManifest({ '@types/babel__core': '^7.0.0' })
+  ),
+  packageCase(
+    'GIVEN a dependency used only through import.meta.resolve THEN valid',
+    WEB,
+    webManifest({ 'resolved-plugin': '^1.0.0' })
   )
 ];
 

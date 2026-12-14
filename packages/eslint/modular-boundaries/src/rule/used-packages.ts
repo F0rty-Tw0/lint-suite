@@ -9,52 +9,43 @@ import type {
   Validation,
   WorkspaceModel
 } from './common/modular-boundaries.type.ts';
-import { readSpecifiers } from './source-specifiers.ts';
+import { readResolvedSpecifiers, readSpecifiers } from './source-specifiers.ts';
 import { toPosixPath } from './utils/posix-path.util.ts';
-import { resolveTarget } from './utils/resolve-target.util.ts';
+import { usedPackageName } from './utils/used-package-name.util.ts';
 import { projectForFile } from './workspace-model.ts';
+
+/** Imported and resolved specifiers of a file, each `null` when unreadable. */
+type SpecifierLists = (string[] | null)[];
 
 type Entry = {
   readonly used: UsedPackages;
   readonly sourceFiles: string[];
-  readonly specifierRefs: Map<string, unknown>;
+  readonly specifierRefs: Map<string, SpecifierLists>;
   validation: Validation;
 };
 
 const entries = new WeakMap<WorkspaceModel, Map<string, Entry>>();
 
-const packageNameOf = (
-  specifier: string,
-  file: string,
-  model: WorkspaceModel,
-  owner: Project
-): string | undefined => {
-  const target = resolveTarget(specifier, file, model, undefined);
-
-  if (target.kind === 'npm') return target.name;
-
-  const isOtherPackage =
-    target.kind === 'project' &&
-    target.via === 'package' &&
-    target.project !== owner;
-
-  if (!isOtherPackage) return undefined;
-
-  return target.project.packageName;
+const readSpecifierLists = (file: string): SpecifierLists => {
+  return [readSpecifiers(file), readResolvedSpecifiers(file)];
 };
 
-/** Adds `file` under each package it imports; returns the specifiers read. */
+/**
+ * Adds `file` under each package it imports or resolves; returns the
+ * specifier lists read.
+ */
 const addFileUses = (
   model: WorkspaceModel,
   file: string,
   owner: Project,
   byName: Map<string, string[]>
-): string[] | null => {
-  const specifiers = readSpecifiers(file);
+): SpecifierLists => {
+  const lists = readSpecifierLists(file);
+  const specifiers = lists.flatMap((list) => list ?? []);
   const names = new Set<string>();
 
-  for (const specifier of specifiers ?? []) {
-    const name = packageNameOf(specifier, file, model, owner);
+  for (const specifier of specifiers) {
+    const name = usedPackageName(specifier, file, model, owner);
 
     if (name !== undefined) names.add(name);
   }
@@ -66,14 +57,14 @@ const addFileUses = (
     byName.set(name, files);
   }
 
-  return specifiers;
+  return lists;
 };
 
 const buildEntry = (model: WorkspaceModel, ignoredFiles: string[]): Entry => {
   const isIgnored = compileGlobs(ignoredFiles);
   const sourceFiles = model.listing.sourceFiles.toSorted();
   const used: UsedPackages = new Map();
-  const specifierRefs = new Map<string, unknown>();
+  const specifierRefs = new Map<string, SpecifierLists>();
 
   for (const project of model.projects) used.set(project, new Map());
 
@@ -86,10 +77,10 @@ const buildEntry = (model: WorkspaceModel, ignoredFiles: string[]): Entry => {
     if (isSkipped) continue;
 
     const byName = used.get(owner) ?? new Map<string, string[]>();
-    const specifiers = addFileUses(model, file, owner, byName);
+    const lists = addFileUses(model, file, owner, byName);
 
     used.set(owner, byName);
-    specifierRefs.set(file, specifiers);
+    specifierRefs.set(file, lists);
   }
 
   const { validation } = model;
@@ -102,8 +93,10 @@ const isEntryChanged = (entry: Entry, model: WorkspaceModel): boolean => {
   const sourceFiles = model.listing.sourceFiles.toSorted();
   const isSameList = isDeepStrictEqual(sourceFiles, entry.sourceFiles);
   const refs = [...entry.specifierRefs];
-  const isChangedRef = ([file, ref]: [string, unknown]): boolean => {
-    return readSpecifiers(file) !== ref;
+  const isChangedRef = ([file, read]: [string, SpecifierLists]): boolean => {
+    const lists = readSpecifierLists(file);
+
+    return lists.some((list, index) => list !== read[index]);
   };
 
   return !isSameList || refs.some(isChangedRef);
@@ -122,7 +115,8 @@ const rebuilt = (
 };
 
 /**
- * Packages each project imports (npm names; other projects by package name
+ * Packages each project imports or passes to `import.meta.resolve` /
+ * `require.resolve` as a literal (npm names; other projects by package name
  * only), skipping `ignoredFiles` globs. Cached per model and `ignoredFiles`;
  * after revalidation, rebuilt only when source files or specifiers changed.
  */

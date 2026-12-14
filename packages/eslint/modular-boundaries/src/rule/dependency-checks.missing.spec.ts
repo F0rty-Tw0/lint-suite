@@ -46,6 +46,7 @@ const WEB_USED = [
   'chalk',
   'dayjs',
   'esbuild',
+  'resolved-plugin',
   'rxjs',
   'sinon',
   'vite',
