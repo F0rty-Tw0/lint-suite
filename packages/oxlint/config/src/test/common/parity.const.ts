@@ -11,6 +11,7 @@ export const PARITY_SAMPLES: string[] = [
   '.storybook/main.ts',
   'src/a.html',
   'src/a.json',
+  'package.json',
   'src/a.action.ts',
   'src/a.state.ts',
   'src/a.stub.ts',
