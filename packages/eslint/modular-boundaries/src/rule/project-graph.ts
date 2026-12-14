@@ -1,15 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import {
-  createFileCache,
-  readCached
-} from '@lint-suite/rule-internals/file-cache.ts';
-
 import type {
   Project,
   RawGraph,
   WorkspaceModel
 } from './common/modular-boundaries.type.ts';
+import { readSpecifiers } from './source-specifiers.ts';
 import {
   breadthFirstParents,
   pathBetween,
@@ -17,7 +13,6 @@ import {
   reverseAdjacency
 } from './utils/project-adjacency.util.ts';
 import { resolveTarget } from './utils/resolve-target.util.ts';
-import { extractSpecifiers } from './utils/specifiers.util.ts';
 import { projectForFile } from './workspace-model.ts';
 
 type PrunedGraph = {
@@ -26,15 +21,8 @@ type PrunedGraph = {
   readonly reachersBySource: Map<Project, Set<Project>>;
 };
 
-const specifierCache = createFileCache<string[]>(
-  'modular-boundaries-specifiers'
-);
 const graphs = new WeakMap<WorkspaceModel, RawGraph>();
 const prunedGraphs = new WeakMap<RawGraph, Map<string, PrunedGraph>>();
-
-const readSpecifiers = (file: string): string[] | null => {
-  return readCached(specifierCache, file, (text) => extractSpecifiers(text));
-};
 
 const edgeTargets = (
   model: WorkspaceModel,
