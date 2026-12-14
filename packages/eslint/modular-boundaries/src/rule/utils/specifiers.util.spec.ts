@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import { extractSpecifiers } from './specifiers.util.ts';
+import {
+  extractResolvedSpecifiers,
+  extractSpecifiers
+} from './specifiers.util.ts';
 
 test('extractSpecifiers returns require and dynamic import specifiers', (): void => {
   const specifiers = extractSpecifiers("require('a'); import('b');");
@@ -24,4 +27,45 @@ test('extractSpecifiers returns static import, type import and re-export specifi
 
 test('extractSpecifiers returns nothing for a file without imports', (): void => {
   assert.deepEqual(extractSpecifiers('export const x = 1;'), []);
+});
+
+test('extractSpecifiers ignores import.meta.resolve and require.resolve', (): void => {
+  const text = "import.meta.resolve('a'); require.resolve('b');";
+
+  assert.deepEqual(extractSpecifiers(text), []);
+});
+
+test('extractResolvedSpecifiers returns import.meta.resolve literals in every quote style', (): void => {
+  const lines = [
+    "import.meta.resolve('a');",
+    'import.meta.resolve("b");',
+    'import.meta.resolve(`c`);'
+  ];
+  const specifiers = extractResolvedSpecifiers(lines.join('\n'));
+
+  assert.deepEqual(specifiers, ['a', 'b', 'c']);
+});
+
+test('extractResolvedSpecifiers returns require.resolve literals with whitespace around the parens', (): void => {
+  const text = 'require.resolve ( \'a\' ); require.resolve(\n  "b"\n);';
+
+  assert.deepEqual(extractResolvedSpecifiers(text), ['a', 'b']);
+});
+
+test('extractResolvedSpecifiers keeps a sub-path specifier whole', (): void => {
+  const text = "import.meta.resolve('@scope/pkg/sub');";
+
+  assert.deepEqual(extractResolvedSpecifiers(text), ['@scope/pkg/sub']);
+});
+
+test('extractResolvedSpecifiers ignores variable and substituted template arguments', (): void => {
+  const text = 'import.meta.resolve(name); require.resolve(`${name}/sub`);';
+
+  assert.deepEqual(extractResolvedSpecifiers(text), []);
+});
+
+test('extractResolvedSpecifiers ignores other resolve calls and plain imports', (): void => {
+  const text = "path.resolve('a'); import('b'); require('c');";
+
+  assert.deepEqual(extractResolvedSpecifiers(text), []);
 });
