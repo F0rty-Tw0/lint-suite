@@ -227,6 +227,9 @@ catalogs:
     '@types/node':
       specifier: ^26.6.5
       version: 26.6.5
+    '@types/semver':
+      specifier: 7.8.0
+      version: 7.8.0
     angular-eslint:
       specifier: ^22.5.0
       version: 22.5.0
@@ -300,6 +303,10 @@ catalogs:
     '@smarttools/eslint-plugin-rxjs':
       specifier: 1.0.22
       version: 1.0.22
+  semver:
+    semver:
+      specifier: 7.8.5
+      version: 7.8.5
   storybook:
     eslint-plugin-storybook:
       specifier: 10.6.1
@@ -551,6 +558,9 @@ importers:
       eslint:
         specifier: catalog:base
         version: 10.12.0(jiti@2.7.0)(supports-color@10.2.2)
+      semver:
+        specifier: catalog:semver
+        version: 7.8.5
       typescript:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
@@ -558,12 +568,18 @@ importers:
         specifier: catalog:yaml
         version: 2.9.1
     devDependencies:
+      '@eslint/json':
+        specifier: catalog:json
+        version: 2.1.1
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
       '@lint-suite/rule-test-support':
         specifier: workspace:*
         version: link:../../../shared/rule-test-support
+      '@types/semver':
+        specifier: catalog:dev
+        version: 7.8.0
       typescript-eslint:
         specifier: catalog:dev
         version: 8.71.1(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
@@ -2668,6 +2684,9 @@ packages:
 
   '@types/parse-json@4.0.2':
     resolution: {integrity: sha512-dISoDXWWQwUquiKsyZ4Ng+HX2KsPL7LyHKHQwgGFEA3IaKac4Obd+h2a/a6waisAoepJlBcx9paWqjA8/HVjCw==}
+
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
 
   '@typescript-eslint/eslint-plugin@8.71.1':
     resolution: {integrity: sha512-nNlBf6HuotqMgZvSkWD5hNdemiBIxQ2NmrlgfcUIeZRs+BbakjscCQRq/Hb74EFVnFiSWWdL12JruqwBy3ERDw==}
@@ -6205,6 +6224,8 @@ snapshots:
       undici-types: 8.9.0
 
   '@types/parse-json@4.0.2': {}
+
+  '@types/semver@7.8.0': {}
 
   '@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:

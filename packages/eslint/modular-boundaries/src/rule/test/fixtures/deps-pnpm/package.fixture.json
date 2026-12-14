@@ -1,0 +1,5 @@
+{
+  "name": "deps-pnpm",
+  "private": true,
+  "dependencies": { "left-pad": "catalog:" }
+}

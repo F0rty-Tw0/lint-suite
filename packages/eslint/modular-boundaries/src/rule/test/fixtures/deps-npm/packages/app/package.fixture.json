@@ -1,0 +1,4 @@
+{
+  "name": "@deps/app",
+  "dependencies": { "@deps/lib": "*", "left-pad": "^1.3.0" }
+}
