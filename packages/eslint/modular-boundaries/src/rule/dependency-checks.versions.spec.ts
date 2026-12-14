@@ -152,17 +152,27 @@ const valid: RuleTester.ValidTestCase[] = [
   }),
   libCase('GIVEN an ignored name THEN valid', devCode('catalog:nope'), {
     ignoredDependencies: ['is-*']
-  }),
-  packageCase(
-    'GIVEN no pnpm-workspace.yaml THEN catalog checks are silent',
-    npm.file(LIB_JSON),
-    devCode('catalog:dev')
-  )
+  })
 ];
 
 const mismatchCode = devCode('^1.0.0');
 const bothCode = devCode('^3.0.0', 'zod');
+const npmCatalogCode = manifest('dependencies', { 'is-odd': 'catalog:dev' });
+const unusedData = { name: 'is-odd', section: 'dependencies' };
+const unusedOnly: RuleTester.TestCaseError = {
+  messageId: 'unusedDependency',
+  data: unusedData
+};
 const invalid: RuleTester.InvalidTestCase[] = [
+  invalidCase(
+    packageCase(
+      'GIVEN no pnpm-workspace.yaml THEN only the unused entry is reported, no catalog check',
+      npm.file(LIB_JSON),
+      npmCatalogCode
+    ),
+    manifest('dependencies', {}),
+    [unusedOnly]
+  ),
   invalidCase(
     libCase(
       'GIVEN an installed version out of range THEN versionMismatch',
