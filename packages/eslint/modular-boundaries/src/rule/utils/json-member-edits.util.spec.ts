@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
-import { memberInsertion, memberRemoval } from './json-member-edits.util.ts';
+import {
+  memberInsertion,
+  memberRemoval,
+  valueReplacement
+} from './json-member-edits.util.ts';
 import type {
   ObjectRanges,
   TextEdit,
@@ -114,6 +118,18 @@ describe('FEATURE: JSON member edits', (): void => {
       const object = objectOf('{ "a": "1" }', ['"a": "1"']);
 
       assert.equal(memberRemoval(object, -1), undefined);
+    });
+  });
+
+  describe('GIVEN a member value', (): void => {
+    it('WHEN it is replaced THEN the new value is written as a JSON string', (): void => {
+      const text = '{ "a": "^1.0.0" }';
+      const start = { line: 1, column: 8, offset: 7 };
+      const end = { line: 1, column: 16, offset: 15 };
+      const loc = { start, end };
+      const edit = valueReplacement({ loc }, 'catalog:');
+
+      assert.equal(applied(text, edit), '{ "a": "catalog:" }');
     });
   });
 });

@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
-import { chooseCatalog } from './catalog-choice.util.ts';
+import {
+  chooseCatalog,
+  listingCatalogs,
+  referencedCatalog
+} from './catalog-choice.util.ts';
 import type { Catalogs } from '../common/dependency-checks.type.ts';
 
 const listing = (name: string): Map<string, string> => {
@@ -54,6 +58,51 @@ describe('FEATURE: catalog choice for a package', (): void => {
       const catalogs = catalogsOf(listing('y'), { dev: listing('z') });
 
       assert.equal(chooseCatalog(catalogs, 'x'), undefined);
+    });
+  });
+
+  describe('GIVEN the default, dev and build catalogs list it', (): void => {
+    it('WHEN listed THEN every reference is returned, default first', (): void => {
+      const named = { dev: listing('x'), build: listing('x') };
+      const catalogs = catalogsOf(listing('x'), named);
+      const expected = ['catalog:', 'catalog:dev', 'catalog:build'];
+
+      assert.deepEqual(listingCatalogs(catalogs, 'x'), expected);
+    });
+  });
+
+  describe('GIVEN a catalog reference', (): void => {
+    const defaultCatalog = listing('x');
+    const devCatalog = listing('y');
+    const catalogs = catalogsOf(defaultCatalog, { dev: devCatalog });
+
+    it('WHEN it is catalog: THEN the default catalog is named', (): void => {
+      const expected = ['default', defaultCatalog];
+
+      assert.deepEqual(referencedCatalog(catalogs, 'catalog:'), expected);
+    });
+
+    it('WHEN it is catalog:default THEN the default catalog is named', (): void => {
+      const expected = ['default', defaultCatalog];
+
+      assert.deepEqual(
+        referencedCatalog(catalogs, 'catalog:default'),
+        expected
+      );
+    });
+
+    it('WHEN it is catalog:dev THEN dev is named', (): void => {
+      assert.deepEqual(referencedCatalog(catalogs, 'catalog:dev'), [
+        'dev',
+        devCatalog
+      ]);
+    });
+
+    it('WHEN the catalog does not exist THEN it has no entries', (): void => {
+      assert.deepEqual(referencedCatalog(catalogs, 'catalog:nope'), [
+        'nope',
+        undefined
+      ]);
     });
   });
 });

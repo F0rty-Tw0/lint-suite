@@ -21,6 +21,7 @@ import type {
 } from './common/modular-boundaries.type.ts';
 import { reportMissing } from './dependency-checks-missing.ts';
 import { reportUnused } from './dependency-checks-unused.ts';
+import { reportVersions } from './dependency-checks-versions.ts';
 import { usedPackagesFor } from './used-packages.ts';
 import { ignoredDependencyMatcher } from './utils/dependency-filters.util.ts';
 import { workspaceModelFor } from './workspace-model.ts';
@@ -85,6 +86,8 @@ const checkDocument = (
   if (options.checkMissingDependencies !== false) reportMissing(check);
 
   if (options.checkObsoleteDependencies !== false) reportUnused(check);
+
+  reportVersions(check, options);
 };
 
 const docs: DependencyChecksMeta['docs'] = {

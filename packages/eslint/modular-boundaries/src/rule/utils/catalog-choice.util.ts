@@ -18,3 +18,28 @@ export const chooseCatalog = (
 
   return `catalog:${only[0]}`;
 };
+
+/** The references of every catalog that lists `name`, the default (`catalog:`) first. */
+export const listingCatalogs = (catalogs: Catalogs, name: string): string[] => {
+  const named = [...catalogs.named];
+  const listing = named.filter(([, entries]) => entries.has(name));
+  const specs = listing.map(([catalog]) => `catalog:${catalog}`);
+  const isInDefault = catalogs.default?.has(name) === true;
+
+  if (isInDefault) specs.unshift('catalog:');
+
+  return specs;
+};
+
+/** The catalog a `catalog:` spec names (`catalog:` and `catalog:default` are the default one), and its entries when it exists. */
+export const referencedCatalog = (
+  catalogs: Catalogs,
+  spec: string
+): [string, Map<string, string> | undefined] => {
+  const reference = spec.slice('catalog:'.length);
+  const name = reference === '' ? 'default' : reference;
+  const namedEntries = catalogs.named.get(name);
+  const entries = name === 'default' ? catalogs.default : namedEntries;
+
+  return [name, entries];
+};

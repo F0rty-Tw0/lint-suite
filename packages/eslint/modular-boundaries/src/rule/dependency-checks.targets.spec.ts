@@ -126,7 +126,8 @@ const arrayCase = packageCase(
 const unusedCase = packageCase(
   'GIVEN unused left-pad in a project package.json THEN it is reported',
   pnpm.file(libPath),
-  unusedLeftPad
+  unusedLeftPad,
+  { checkCatalogs: false }
 );
 const invalid: RuleTester.InvalidTestCase[] = [
   { ...arrayCase, output: null, errors: arrayErrors },

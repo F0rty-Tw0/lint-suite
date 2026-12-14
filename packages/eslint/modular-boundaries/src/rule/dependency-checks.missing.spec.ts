@@ -150,10 +150,11 @@ const appCheckOff = manifest(sectionsOf(leftPadOnly));
 const webIgnored = webManifest(sectionsOf(ZOD), 'chalk');
 const checkOff = { checkMissingDependencies: false };
 const ignoreChalk = { ignoredDependencies: ['ch*'] };
+const kindOptions = { checkCatalogs: false };
 const kindCase = (kind: string, spec: string): RuleTester.ValidTestCase => {
   const title = `GIVEN lodash declared as a ${kind} spec THEN valid`;
 
-  return packageCase(title, pnpm.file(APP), appWithLodash(spec));
+  return packageCase(title, pnpm.file(APP), appWithLodash(spec), kindOptions);
 };
 const valid: RuleTester.ValidTestCase[] = [
   kindCase('raw', '^4.17.21'),
@@ -233,7 +234,8 @@ const invalid: RuleTester.InvalidTestCase[] = [
   webCase(
     'GIVEN an unsorted section THEN dayjs goes before the first greater name',
     dayjs,
-    [sectionsOf(unsorted), sectionsOf(dayjsFixed)]
+    [sectionsOf(unsorted), sectionsOf(dayjsFixed)],
+    catalogsOff
   ),
   webCase(
     'GIVEN vitest used only in a spec THEN it goes to devDependencies',

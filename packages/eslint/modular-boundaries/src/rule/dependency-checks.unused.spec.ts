@@ -106,7 +106,9 @@ const libCase = (
   sections: Sections,
   options: DependencyChecksOptions = {}
 ): RuleTester.ValidTestCase => {
-  return packageCase(title, LIB, manifest(sections), options);
+  const withoutCatalogs = { checkCatalogs: false, ...options };
+
+  return packageCase(title, LIB, manifest(sections), withoutCatalogs);
 };
 
 const LEFT_PAD = { 'left-pad': '^1.3.0' };

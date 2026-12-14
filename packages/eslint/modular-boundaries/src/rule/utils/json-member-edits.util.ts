@@ -26,6 +26,14 @@ const insertionAt = (offset: number, text: string): TextEdit => {
   return insertion;
 };
 
+/** Replaces `node` with `value` as a JSON string. */
+export const valueReplacement = (node: Located, value: string): TextEdit => {
+  const text = JSON.stringify(value);
+  const replacement: TextEdit = { range: rangeOf(node), text };
+
+  return replacement;
+};
+
 /** The ranges of `object` and of its members, from the parser's offsets. */
 export const objectRanges = (object: ObjectNode): ObjectRanges => {
   const members = object.members.map(rangeOf);
