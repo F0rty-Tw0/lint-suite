@@ -196,7 +196,9 @@ export default [
 The `boundaries` config enables `modular-boundaries/modular-boundaries` from
 [`@lint-suite/eslint-modular-boundaries`](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/modular-boundaries#readme).
 It reads pnpm, npm, Nx, Turborepo and moon workspace files and checks imports
-between workspace projects. Outside a workspace it does nothing.
+between workspace projects. Outside a workspace it does nothing. It also turns
+on `modular-boundaries/dependency-checks` for every `package.json`: missing,
+unused and mismatched dependencies, and pnpm catalog drift.
 
 The preset's constraints make `type:app` projects leaves: a project tagged
 `type:lib` or `type:app` cannot import a project tagged `type:app`. Untagged
