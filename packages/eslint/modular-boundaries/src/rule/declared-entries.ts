@@ -28,14 +28,33 @@ const specOf = (member: MemberNode): string | undefined => {
   return value.value;
 };
 
+/** The root member keyed `section`, whatever its value. */
+export const sectionMember = (
+  root: ObjectNode,
+  section: DependencySection
+): MemberNode | undefined => {
+  return root.members.find((candidate) => keyOf(candidate) === section);
+};
+
+/** The object value of the root's `section`; `undefined` when absent or not an object. */
+export const sectionObject = (
+  root: ObjectNode,
+  section: DependencySection
+): ObjectNode | undefined => {
+  const value = sectionMember(root, section)?.value;
+
+  if (value?.type !== 'Object') return undefined;
+
+  return value;
+};
+
 const sectionEntries = (
   root: ObjectNode,
   section: DependencySection
 ): DeclaredEntry[] => {
-  const member = root.members.find((candidate) => keyOf(candidate) === section);
-  const value = member?.value;
+  const value = sectionObject(root, section);
 
-  if (value?.type !== 'Object') return [];
+  if (value === undefined) return [];
 
   const toEntry = (entry: MemberNode): DeclaredEntry => {
     const declared: DeclaredEntry = {
