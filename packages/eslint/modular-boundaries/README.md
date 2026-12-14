@@ -293,6 +293,7 @@ Unknown options are an ESLint configuration error.
 ### What counts
 
 - Used packages: imports resolved as `modular-boundaries` resolves them. An npm package counts by name; a workspace package counts when another project imports it by its package name. A workspace package reached only through a tsconfig path alias is not a use, so a `workspace:*` entry for it is reported unused.
+- `import.meta.resolve('x')` and `require.resolve('x')` with a string literal also count as uses of `x`, for this rule only. The calls are found by a text scan, so one inside a comment or a string counts too; a variable argument does not.
 - Catalogs: read from `pnpm-workspace.yaml` only. The default catalog is the top-level `catalog`, else `catalogs.default`; `catalog:` and `catalog:default` both refer to it. A named catalog `catalogs.<n>` is `catalog:<n>`.
 - Catalog choice: the default catalog when it lists the package, else the one named catalog that lists it, else none.
 - Installed version: from the nearest `node_modules/<name>/package.json`, searching from the project root up to the workspace root.
@@ -305,7 +306,7 @@ Every check skips `ignoredDependencies`, and each reports on its own, so a raw r
 | `messageId`           | Reports when                                                                                                   | Fix                                      |
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | `missingDependency`   | a used package is declared in none of the four dependency sections, nor is its `@types/` package               | autofix: inserts an entry (below)        |
-| `unusedDependency`    | a `dependencies` or `optionalDependencies` entry is never imported; `@types/x` counts as used when `x` is used | autofix: removes the entry               |
+| `unusedDependency`    | a `dependencies` or `optionalDependencies` entry is never imported; `@types/x` counts as used when `x` is used | suggestion: removes the entry            |
 | `versionMismatch`     | the installed version does not satisfy a raw range                                                             | suggestion: `"^<installed>"`             |
 | `missingCatalogEntry` | a catalog spec names a catalog that does not exist or does not list the package                                | none                                     |
 | `preferCatalog`       | a raw range is used for a package a catalog lists                                                              | autofix: the chosen catalog spec, if any |
@@ -318,6 +319,8 @@ Every check skips `ignoredDependencies`, and each reports on its own, so a raw r
 - is not offered when the target section is missing or empty, or no spec can be chosen.
 
 `@types/babel__core` counts as the `@types/` package of `@babel/core`.
+
+Removing an unused entry is a suggestion, never applied by `--fix`, because some uses cannot be seen: a plugin named in a settings object, a variable specifier, a private package bundled into the build. List those in `ignoredDependencies`.
 
 Which spec kinds and sections each check looks at:
 
