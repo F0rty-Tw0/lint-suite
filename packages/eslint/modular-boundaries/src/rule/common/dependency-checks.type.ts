@@ -1,8 +1,12 @@
-import type { JSONRuleVisitor } from '@eslint/json';
+import type { JSONRuleDefinition, JSONRuleVisitor } from '@eslint/json';
 
-import type { Project } from './modular-boundaries.type.ts';
+import type { Project, WorkspaceModel } from './modular-boundaries.type.ts';
 
 export type MemberNode = Parameters<NonNullable<JSONRuleVisitor['Member']>>[0];
+
+export type DocumentNode = Parameters<
+  NonNullable<JSONRuleVisitor['Document']>
+>[0];
 
 export type ObjectNode = Parameters<NonNullable<JSONRuleVisitor['Object']>>[0];
 
@@ -48,3 +52,42 @@ export type DependencyChecksMessageIds =
   | 'useInstalledVersion'
   | 'missingCatalogEntry'
   | 'preferCatalog';
+
+type DependencyChecksTypes = {
+  RuleOptions: [DependencyChecksOptions];
+  MessageIds: DependencyChecksMessageIds;
+};
+
+export type DependencyChecksDefinition =
+  JSONRuleDefinition<DependencyChecksTypes>;
+
+export type DependencyChecksContext = Parameters<
+  DependencyChecksDefinition['create']
+>[0];
+
+type DependencyChecksReport = Parameters<DependencyChecksContext['report']>[0];
+
+export type DependencyChecksFix = DependencyChecksReport['fix'];
+
+export type NameMatcher = (name: string) => boolean;
+
+/** What one check needs: the linted project, its root object and the packages it uses. */
+export type DependencyCheck = {
+  readonly context: DependencyChecksContext;
+  readonly model: WorkspaceModel;
+  readonly project: Project;
+  readonly root: ObjectNode;
+  readonly used: Map<string, string[]>;
+  readonly isIgnored: NameMatcher;
+};
+
+/** Start and end offsets in the source text. */
+export type TextRange = [number, number];
+
+/** An object's range and its members' ranges, in source order. */
+export type ObjectRanges = {
+  readonly range: TextRange;
+  readonly members: TextRange[];
+};
+
+export type TextEdit = { readonly range: TextRange; readonly text: string };
