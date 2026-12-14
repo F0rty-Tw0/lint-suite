@@ -114,9 +114,15 @@ const arrayMissing: [string, string][] = [
 ];
 const arrayErrors = arrayMissing.map(missingError);
 const unusedData = { name: 'left-pad', section: 'dependencies' };
+const removeSuggestion: RuleTester.SuggestionOutput = {
+  messageId: 'removeDependency',
+  data: unusedData,
+  output: '{ "dependencies": {} }'
+};
 const unusedError: RuleTester.TestCaseError = {
   messageId: 'unusedDependency',
-  data: unusedData
+  data: unusedData,
+  suggestions: [removeSuggestion]
 };
 const arrayCase = packageCase(
   'GIVEN a project with an array dependencies section THEN each missing name is reported without a fix',
@@ -131,7 +137,7 @@ const unusedCase = packageCase(
 );
 const invalid: RuleTester.InvalidTestCase[] = [
   { ...arrayCase, output: null, errors: arrayErrors },
-  { ...unusedCase, output: '{ "dependencies": {} }', errors: [unusedError] }
+  { ...unusedCase, output: null, errors: [unusedError] }
 ];
 const expectedDefaults = {
   checkMissingDependencies: true,

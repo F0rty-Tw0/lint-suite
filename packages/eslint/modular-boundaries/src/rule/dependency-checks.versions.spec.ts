@@ -159,9 +159,15 @@ const mismatchCode = devCode('^1.0.0');
 const bothCode = devCode('^3.0.0', 'zod');
 const npmCatalogCode = manifest('dependencies', { 'is-odd': 'catalog:dev' });
 const unusedData = { name: 'is-odd', section: 'dependencies' };
+const removeSuggestion: RuleTester.SuggestionOutput = {
+  messageId: 'removeDependency',
+  data: unusedData,
+  output: manifest('dependencies', {})
+};
 const unusedOnly: RuleTester.TestCaseError = {
   messageId: 'unusedDependency',
-  data: unusedData
+  data: unusedData,
+  suggestions: [removeSuggestion]
 };
 const invalid: RuleTester.InvalidTestCase[] = [
   invalidCase(
@@ -170,7 +176,7 @@ const invalid: RuleTester.InvalidTestCase[] = [
       npm.file(LIB_JSON),
       npmCatalogCode
     ),
-    manifest('dependencies', {}),
+    null,
     [unusedOnly]
   ),
   invalidCase(

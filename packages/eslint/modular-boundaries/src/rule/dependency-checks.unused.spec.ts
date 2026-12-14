@@ -68,30 +68,42 @@ const webManifest = (dependencies: Entries): string => {
   return manifest({ dependencies, peerDependencies });
 };
 
+/** An unused error whose only suggestion removes the entry, giving `output`. */
 const unusedError = (
   name: string,
+  output: string,
   section = 'dependencies'
 ): RuleTester.TestCaseError => {
   const data = { name, section };
+  const suggestion: RuleTester.SuggestionOutput = {
+    messageId: 'removeDependency',
+    data,
+    output
+  };
   const error: RuleTester.TestCaseError = {
     messageId: 'unusedDependency',
-    data
+    data,
+    suggestions: [suggestion]
   };
 
   return error;
 };
 
+/** An invalid case that `--fix` leaves unchanged. */
 const invalidCase = (
   valid: RuleTester.ValidTestCase,
-  output: string,
   errors: RuleTester.TestCaseError[]
 ): RuleTester.InvalidTestCase => {
-  const testCase: RuleTester.InvalidTestCase = { ...valid, output, errors };
+  const testCase: RuleTester.InvalidTestCase = {
+    ...valid,
+    output: null,
+    errors
+  };
 
   return testCase;
 };
 
-/** An app case with is-odd at `index` of dependencies, fixed by removing it. */
+/** An app case with is-odd at `index` of dependencies, removed by the suggestion. */
 const appCase = (
   title: string,
   index: number,
@@ -101,7 +113,7 @@ const appCase = (
   const output = manifest({ dependencies: appDependencies(undefined) }, eol);
   const valid = packageCase(title, APP, code);
 
-  return invalidCase(valid, output, [unusedError('is-odd')]);
+  return invalidCase(valid, [unusedError('is-odd', output)]);
 };
 
 const libCase = (
@@ -163,36 +175,40 @@ const everyKind = {
   '@deps/web': 'workspace:*',
   'is-number': 'npm:is-number@7'
 };
-const everyKindErrors = Object.keys(everyKind).map((name) => unusedError(name));
-const everyKindLeft = { 'is-even': 'catalog:', 'is-number': 'npm:is-number@7' };
-const everyKindOutput = manifest({ dependencies: everyKindLeft });
+/** The unused error for `name`, its suggestion removing only that entry. */
+const everyKindError = (name: string): RuleTester.TestCaseError => {
+  const entries = Object.entries(everyKind);
+  const left = entries.filter(([key]) => key !== name);
+  const dependencies = Object.fromEntries(left);
+  const output = manifest({ dependencies });
+
+  return unusedError(name, output);
+};
+const everyKindErrors = Object.keys(everyKind).map(everyKindError);
 const invalid: RuleTester.InvalidTestCase[] = [
   invalidCase(
     libCase(
-      'GIVEN unused left-pad as the only entry THEN the section is left empty',
+      'GIVEN unused left-pad as the only entry THEN the suggestion leaves the section empty',
       { dependencies: LEFT_PAD }
     ),
-    manifest({ dependencies: {} }),
-    [unusedError('left-pad')]
+    [unusedError('left-pad', manifest({ dependencies: {} }))]
   ),
-  appCase('GIVEN an unused first entry THEN it is removed', 0),
-  appCase('GIVEN an unused middle entry THEN it is removed', 2),
-  appCase('GIVEN an unused last entry THEN it is removed', 4),
-  appCase('GIVEN a CRLF file THEN the removal keeps CRLF', 2, '\r\n'),
+  appCase('GIVEN an unused first entry THEN the suggestion removes it', 0),
+  appCase('GIVEN an unused middle entry THEN the suggestion removes it', 2),
+  appCase('GIVEN an unused last entry THEN the suggestion removes it', 4),
+  appCase('GIVEN a CRLF file THEN the suggestion keeps CRLF', 2, '\r\n'),
   invalidCase(
     packageCase(
-      'GIVEN an unused optionalDependency THEN it is removed',
+      'GIVEN an unused optionalDependency THEN the suggestion removes it',
       APP,
       optionalCode
     ),
-    optionalOutput,
-    [unusedError('is-odd', 'optionalDependencies')]
+    [unusedError('is-odd', optionalOutput, 'optionalDependencies')]
   ),
   invalidCase(
     libCase('GIVEN every spec kind unused THEN each is reported', {
       dependencies: everyKind
     }),
-    everyKindOutput,
     everyKindErrors
   ),
   invalidCase(
@@ -201,8 +217,7 @@ const invalid: RuleTester.InvalidTestCase[] = [
       WEB,
       webManifest({ '@deps/lib': 'workspace:*' })
     ),
-    webManifest({}),
-    [unusedError('@deps/lib')]
+    [unusedError('@deps/lib', webManifest({}))]
   )
 ];
 

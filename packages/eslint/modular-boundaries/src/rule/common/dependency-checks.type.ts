@@ -48,6 +48,7 @@ export type DependencyChecksOptions = {
 export type DependencyChecksMessageIds =
   | 'missingDependency'
   | 'unusedDependency'
+  | 'removeDependency'
   | 'versionMismatch'
   | 'useInstalledVersion'
   | 'missingCatalogEntry'
@@ -68,6 +69,10 @@ export type DependencyChecksContext = Parameters<
 type DependencyChecksReport = Parameters<DependencyChecksContext['report']>[0];
 
 export type DependencyChecksFix = DependencyChecksReport['fix'];
+
+export type DependencyChecksSuggestion = NonNullable<
+  DependencyChecksReport['suggest']
+>[number];
 
 export type NameMatcher = (name: string) => boolean;
 

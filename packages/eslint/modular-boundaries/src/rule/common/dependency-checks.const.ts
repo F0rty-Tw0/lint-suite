@@ -28,6 +28,7 @@ export const DEPENDENCY_CHECKS_MESSAGES: Record<
     "'{{name}}' is imported in '{{file}}' but not declared in this package.json.",
   unusedDependency:
     "'{{name}}' is declared in {{section}} but never imported by this project.",
+  removeDependency: "Remove '{{name}}' from {{section}}.",
   versionMismatch:
     "'{{name}}' requires '{{spec}}' but '{{installed}}' is installed.",
   useInstalledVersion: "Change the range to '{{suggested}}'.",
