@@ -75,6 +75,24 @@ export const dogfoodConfig = defineConfig(
     rules: {
       '@typescript-eslint/unbound-method': 'error'
     }
+  },
+  {
+    // Each project lints from its own folder, so `files` cannot name one project's manifest.
+    name: 'dogfood/dependency-checks',
+    files: ['package.json'],
+    rules: {
+      'modular-boundaries/dependency-checks': [
+        'error',
+        {
+          ignoredDependencies: [
+            // oxlint-config: loaded by name from the `import/resolver` settings, never imported.
+            'eslint-import-resolver-typescript',
+            // Imported by the private @lint-suite/rule-internals, which the package bundle inlines.
+            'postcss-selector-parser'
+          ]
+        }
+      ]
+    }
   }
 );
 
