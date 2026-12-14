@@ -1,36 +1,41 @@
 import { basename, dirname } from 'node:path';
 
-import type { JSONRuleDefinition } from '@eslint/json';
 import type { Rule } from 'eslint';
 
 import {
+  DEFAULT_IGNORED_FILES,
   DEPENDENCY_CHECKS_DEFAULTS,
   DEPENDENCY_CHECKS_MESSAGES,
   DEPENDENCY_CHECKS_SCHEMA
 } from './common/dependency-checks.const.ts';
 import type {
-  DependencyChecksMessageIds,
-  DependencyChecksOptions
+  DependencyCheck,
+  DependencyChecksContext,
+  DependencyChecksDefinition,
+  DependencyChecksOptions,
+  DocumentNode
 } from './common/dependency-checks.type.ts';
-import type { Project } from './common/modular-boundaries.type.ts';
+import type {
+  Project,
+  WorkspaceModel
+} from './common/modular-boundaries.type.ts';
+import { reportMissing } from './dependency-checks-missing.ts';
+import { reportUnused } from './dependency-checks-unused.ts';
+import { usedPackagesFor } from './used-packages.ts';
+import { ignoredDependencyMatcher } from './utils/dependency-filters.util.ts';
 import { workspaceModelFor } from './workspace-model.ts';
-
-type DependencyChecksTypes = {
-  RuleOptions: [DependencyChecksOptions];
-  MessageIds: DependencyChecksMessageIds;
-};
-
-type DependencyChecksDefinition = JSONRuleDefinition<DependencyChecksTypes>;
 
 type DependencyChecksMeta = NonNullable<DependencyChecksDefinition['meta']>;
 
+type Target = { readonly model: WorkspaceModel; readonly project: Project };
+
 const PACKAGE_JSON = 'package.json';
 
-/** The workspace project whose own package.json is `filename`; the workspace root manifest is not one. */
-const targetProject = (
+/** The workspace project whose own package.json is `filename`, with its model; the workspace root manifest is not one. */
+const targetOf = (
   filename: string,
   workspaceRoot?: string
-): Project | undefined => {
+): Target | undefined => {
   const name = basename(filename);
 
   if (name !== PACKAGE_JSON) return undefined;
@@ -47,7 +52,39 @@ const targetProject = (
 
   if (project?.hasOwnPackageJson !== true) return undefined;
 
-  return project;
+  const target: Target = { model, project };
+
+  return target;
+};
+
+/** Runs the enabled checks on the linted package.json `document`. */
+const checkDocument = (
+  context: DependencyChecksContext,
+  document: DocumentNode
+): void => {
+  const [options] = context.options;
+  const target = targetOf(context.filename, options.workspaceRoot);
+  const root = document.body;
+
+  if (target === undefined || root.type !== 'Object') return;
+
+  const { model, project } = target;
+  const ignoredFiles = options.ignoredFiles ?? DEFAULT_IGNORED_FILES;
+  const usedByProject = usedPackagesFor(model, ignoredFiles);
+  const used = usedByProject.get(project) ?? new Map<string, string[]>();
+  const isIgnored = ignoredDependencyMatcher(options.ignoredDependencies ?? []);
+  const check: DependencyCheck = {
+    context,
+    model,
+    project,
+    root,
+    used,
+    isIgnored
+  };
+
+  if (options.checkMissingDependencies !== false) reportMissing(check);
+
+  if (options.checkObsoleteDependencies !== false) reportUnused(check);
 };
 
 const docs: DependencyChecksMeta['docs'] = {
@@ -71,12 +108,9 @@ const meta: DependencyChecksMeta = {
 const dependencyChecks: DependencyChecksDefinition = {
   meta,
   create(context) {
-    const [options] = context.options;
     const visitor = {
-      Document(): void {
-        const project = targetProject(context.filename, options.workspaceRoot);
-
-        if (project === undefined) return;
+      Document(document: DocumentNode): void {
+        checkDocument(context, document);
       }
     };
 

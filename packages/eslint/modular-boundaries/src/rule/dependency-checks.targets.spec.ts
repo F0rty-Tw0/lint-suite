@@ -31,9 +31,36 @@ afterAll((): void => {
 const unusedRootDependency =
   '{ "name": "root", "dependencies": { "unused-thing": "^1.0.0" } }';
 const arrayDependencies = '{ "name": "@deps/app", "dependencies": [] }';
-const numberSpec = '{ "name": "@deps/app", "dependencies": { "x": 1 } }';
+const pnpmNumberSpec =
+  '{ "dependencies": { "@deps/lib": "workspace:*", "left-pad": "catalog:", "@scope/pkg": "^1.0.0", "lodash": "^4.0.0" }, "devDependencies": { "x": 1 } }';
+const npmNumberSpec =
+  '{ "dependencies": { "@deps/lib": "*", "left-pad": "^1.3.0" }, "devDependencies": { "x": 1 } }';
+const unusedLeftPad = '{ "dependencies": { "left-pad": "^1.3.0" } }';
 const appPath = 'packages/app/package.json';
+const libPath = 'packages/lib/package.json';
+const elsewhere = { workspaceRoot: npm.directory };
 const valid: RuleTester.ValidTestCase[] = [
+  packageCase(
+    'GIVEN unused left-pad in the workspace root package.json THEN it is skipped',
+    pnpm.file('package.json'),
+    unusedLeftPad
+  ),
+  packageCase(
+    'GIVEN unused left-pad outside any workspace THEN it is skipped',
+    loose.file('tool/package.json'),
+    unusedLeftPad
+  ),
+  packageCase(
+    'GIVEN unused left-pad with workspaceRoot pointing elsewhere THEN it is skipped',
+    pnpm.file(libPath),
+    unusedLeftPad,
+    elsewhere
+  ),
+  packageCase(
+    'GIVEN unused left-pad in a project with only project.json THEN it is skipped',
+    pnpm.file('packages/tool/package.json'),
+    unusedLeftPad
+  ),
   packageCase(
     'GIVEN the pnpm workspace root package.json THEN it is skipped',
     pnpm.file('package.json'),
@@ -55,20 +82,55 @@ const valid: RuleTester.ValidTestCase[] = [
     unusedRootDependency
   ),
   packageCase(
-    'GIVEN a project with an array dependencies section THEN nothing crashes',
-    pnpm.file(appPath),
-    arrayDependencies
-  ),
-  packageCase(
     'GIVEN a pnpm project with a non-string spec THEN nothing crashes',
     pnpm.file(appPath),
-    numberSpec
+    pnpmNumberSpec
   ),
   packageCase(
     'GIVEN an npm project with a non-string spec THEN nothing crashes',
     npm.file(appPath),
-    numberSpec
+    npmNumberSpec
   )
+];
+const INDEX = 'packages/app/src/index.ts';
+const SUB = 'packages/app/src/sub.ts';
+const missingError = ([name, file]: [
+  string,
+  string
+]): RuleTester.TestCaseError => {
+  const data = { name, file };
+  const error: RuleTester.TestCaseError = {
+    messageId: 'missingDependency',
+    data
+  };
+
+  return error;
+};
+const arrayMissing: [string, string][] = [
+  ['@deps/lib', INDEX],
+  ['@scope/pkg', SUB],
+  ['left-pad', INDEX],
+  ['lodash', SUB]
+];
+const arrayErrors = arrayMissing.map(missingError);
+const unusedData = { name: 'left-pad', section: 'dependencies' };
+const unusedError: RuleTester.TestCaseError = {
+  messageId: 'unusedDependency',
+  data: unusedData
+};
+const arrayCase = packageCase(
+  'GIVEN a project with an array dependencies section THEN each missing name is reported without a fix',
+  pnpm.file(appPath),
+  arrayDependencies
+);
+const unusedCase = packageCase(
+  'GIVEN unused left-pad in a project package.json THEN it is reported',
+  pnpm.file(libPath),
+  unusedLeftPad
+);
+const invalid: RuleTester.InvalidTestCase[] = [
+  { ...arrayCase, output: null, errors: arrayErrors },
+  { ...unusedCase, output: '{ "dependencies": {} }', errors: [unusedError] }
 ];
 const expectedDefaults = {
   checkMissingDependencies: true,
@@ -94,8 +156,8 @@ describe('FEATURE: dependency-checks target selection', (): void => {
     });
   });
 
-  describe('GIVEN a package.json the rule must skip or survive', (): void => {
-    jsonRuleTester().run('dependency-checks', rule, { valid, invalid: [] });
+  describe('GIVEN a package.json the rule must skip, survive or report', (): void => {
+    jsonRuleTester().run('dependency-checks', rule, { valid, invalid });
   });
 
   describe('GIVEN a TypeScript source file', (): void => {
