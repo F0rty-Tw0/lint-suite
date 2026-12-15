@@ -9,6 +9,15 @@ const rules = {
   'modular-boundaries': modularBoundariesRule,
   'dependency-checks': dependencyChecksRule
 };
+
+/**
+ * ESLint plugin providing `modular-boundaries` and `dependency-checks`: reports imports that break tag-based dependency
+ * constraints between workspace projects, and `package.json` dependencies out of step with a project's imports.
+ *
+ * Rules:
+ * - `modular-boundaries`: enforce dependency constraints between workspace projects by tag, without Nx.
+ * - `dependency-checks`: keep a project's `package.json` dependencies in step with its imports, installs and catalogs.
+ */
 const plugin: ESLint.Plugin = { meta };
 
 Object.assign(plugin, { rules });
