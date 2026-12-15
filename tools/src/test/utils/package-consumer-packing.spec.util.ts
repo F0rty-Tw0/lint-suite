@@ -29,7 +29,8 @@ export const runPnpm = (cwd: string, pnpmArguments: string[]): string => {
   const commandArguments = pnpmArguments.map(
     (argument): string => `"${argument}"`
   );
-  const command = ['pnpm', ...commandArguments].join(' ');
+  const commandParts = ['pnpm', ...commandArguments];
+  const command = commandParts.join(' ');
   const windowsOptions = {
     ...options,
     windowsVerbatimArguments: true
@@ -95,15 +96,15 @@ export const packedPublicPackages = async (
     if (manifest.name !== sourceManifest.name) {
       throw new Error(`Packed package name differs from ${projectName}`);
     }
-    const before = new Set(await readdir(packs));
-    runPnpm(output, ['pack', '--pack-destination', packs]);
-    const packed = (await readdir(packs)).find(
-      (name): boolean => !before.has(name)
-    );
 
-    if (!packed) {
-      throw new Error(`Missing packed artifact for ${projectName}`);
-    }
+    const before = new Set(await readdir(packs));
+
+    runPnpm(output, ['pack', '--pack-destination', packs]);
+
+    const after = await readdir(packs);
+    const packed = after.find((name): boolean => !before.has(name));
+
+    if (!packed) throw new Error(`Missing packed artifact for ${projectName}`);
 
     packages[manifest.name] = {
       archive: `file:${join(packs, packed).replaceAll('\\', '/')}`,
