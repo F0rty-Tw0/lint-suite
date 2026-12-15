@@ -12,7 +12,7 @@ const rules = { 'no-call-in-condition': noCallInConditionRule };
  *
  * Rules:
  * - `no-call-in-condition`: disallow a function call inside an `if` condition, or inside a compound const that feeds
- *   one; `const ok = f()` is fine.
+ *   one; `const ok = f()` and `f() ?? x` are fine.
  */
 const plugin: ESLint.Plugin = { meta };
 
