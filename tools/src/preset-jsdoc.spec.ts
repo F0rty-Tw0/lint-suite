@@ -15,6 +15,9 @@ type NamedDeclaration = {
   readonly declaration: ts.Declaration;
 };
 
+type WrapperExpression =
+  ts.ParenthesizedExpression | ts.AsExpression | ts.SatisfiesExpression;
+
 const REPO_ROOT = join(import.meta.dirname, '../..');
 const ENTRIES = [
   'packages/lint-suite/src/eslint.ts',
@@ -140,12 +143,20 @@ const initializerOf = (
   return declaration.initializer;
 };
 
-// `{ ... } as const` and `{ ... } satisfies T` wrap the literal.
-const unwrapped = (expression: ts.Expression): ts.Expression => {
-  const isWrapped =
-    ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression);
+// `({ ... })`, `{ ... } as const` and `{ ... } satisfies T` wrap the literal.
+// Not followed: `cond ? A : B`, `Object.freeze({ ... })` and computed keys; no preset sets rules that way.
+const isWrapper = (
+  expression: ts.Expression
+): expression is WrapperExpression => {
+  return (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression)
+  );
+};
 
-  if (!isWrapped) return expression;
+const unwrapped = (expression: ts.Expression): ts.Expression => {
+  if (!isWrapper(expression)) return expression;
 
   return unwrapped(expression.expression);
 };
