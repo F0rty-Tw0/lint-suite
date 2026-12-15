@@ -104,12 +104,13 @@ const isEntryChanged = (entry: Entry, model: WorkspaceModel): boolean => {
 
 const rebuilt = (
   byKey: Map<string, Entry>,
+  key: string,
   model: WorkspaceModel,
   ignoredFiles: string[]
 ): UsedPackages => {
   const entry = buildEntry(model, ignoredFiles);
 
-  byKey.set(JSON.stringify(ignoredFiles), entry);
+  byKey.set(key, entry);
 
   return entry.used;
 };
@@ -130,13 +131,13 @@ export const usedPackagesFor = (
 
   entries.set(model, byKey);
 
-  if (cached === undefined) return rebuilt(byKey, model, ignoredFiles);
+  if (cached === undefined) return rebuilt(byKey, key, model, ignoredFiles);
 
   if (cached.validation.at >= model.validation.at) return cached.used;
 
   const isChanged = isEntryChanged(cached, model);
 
-  if (isChanged) return rebuilt(byKey, model, ignoredFiles);
+  if (isChanged) return rebuilt(byKey, key, model, ignoredFiles);
 
   cached.validation = model.validation;
 
