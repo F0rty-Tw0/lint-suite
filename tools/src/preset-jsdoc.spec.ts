@@ -140,21 +140,34 @@ const initializerOf = (
   return declaration.initializer;
 };
 
+// `{ ... } as const` and `{ ... } satisfies T` wrap the literal.
+const unwrapped = (expression: ts.Expression): ts.Expression => {
+  const isWrapped =
+    ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression);
+
+  if (!isWrapped) return expression;
+
+  return unwrapped(expression.expression);
+};
+
 const asObjectLiteral = (
   expression: ts.Expression | undefined
 ): ts.ObjectLiteralExpression | undefined => {
-  const isObject =
-    expression !== undefined && ts.isObjectLiteralExpression(expression);
+  if (expression === undefined) return undefined;
 
-  if (!isObject) return undefined;
+  const literal = unwrapped(expression);
 
-  return expression;
+  if (!ts.isObjectLiteralExpression(literal)) return undefined;
+
+  return literal;
 };
 
 const objectLiteralFrom = (
   expression: ts.Expression
 ): ts.ObjectLiteralExpression | undefined => {
-  if (ts.isObjectLiteralExpression(expression)) return expression;
+  const literal = asObjectLiteral(expression);
+
+  if (literal !== undefined) return literal;
 
   const symbol = checker.getSymbolAtLocation(expression);
   const initializer = initializerOf(symbol);
@@ -190,16 +203,26 @@ const ruleNamesOf = (
 ): string[] => {
   if (rulesObject === undefined) return [];
 
-  const assignments = rulesObject.properties.filter(ts.isPropertyAssignment);
+  return rulesObject.properties.flatMap((property) => {
+    if (ts.isPropertyAssignment(property)) return literalNameOf(property.name);
 
-  return assignments.flatMap((assignment) => literalNameOf(assignment.name));
+    if (!ts.isSpreadAssignment(property)) return [];
+
+    // An upstream config has no local object literal, so its rules stay out.
+    const spreadObject = objectLiteralFrom(property.expression);
+
+    return ruleNamesOf(spreadObject);
+  });
 };
 
 const propertyNamed = (
   objectLiteral: ts.ObjectLiteralExpression,
   name: string
-): ts.ObjectLiteralElementLike | undefined =>
-  objectLiteral.properties.find((property) => property.name?.getText() === name);
+): ts.ObjectLiteralElementLike | undefined => {
+  return objectLiteral.properties.find(
+    (property) => property.name?.getText() === name
+  );
+};
 
 const rulesSetBy = (objectLiteral: ts.ObjectLiteralExpression): string[] => {
   const rulesProperty = propertyNamed(objectLiteral, 'rules');
