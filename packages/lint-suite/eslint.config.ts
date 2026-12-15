@@ -1,24 +1,13 @@
 import { defineConfig } from 'eslint/config';
-import * as jsoncParser from 'jsonc-eslint-parser';
 
 import { dogfoodConfig } from '../../eslint.config.dogfood.ts';
 
-// String-located presets, fixture frameworks, test runners, and the public parser peer.
+// src/stylelint.ts resolves each preset through import.meta.resolve with a variable specifier.
 const ignoredDependencies = [
-  'vitest',
-  'typescript',
-  '@angular/common',
-  '@angular/core',
-  '@angular/forms',
-  'rxjs',
   'stylelint-config-recess-order',
   'stylelint-config-standard',
   'stylelint-config-standard-scss'
 ];
-const dependencyChecksOptions = {
-  ignoredFiles: ['{projectRoot}/eslint.config.ts'],
-  ignoredDependencies
-};
 
 const config = defineConfig(
   dogfoodConfig,
@@ -33,11 +22,10 @@ const config = defineConfig(
   },
   {
     name: 'lint-suite/dependency-checks',
-    files: ['**/*.json'],
+    files: ['package.json'],
     rules: {
-      '@nx/dependency-checks': ['error', dependencyChecksOptions]
-    },
-    languageOptions: { parser: jsoncParser }
+      'modular-boundaries/dependency-checks': ['error', { ignoredDependencies }]
+    }
   }
 );
 

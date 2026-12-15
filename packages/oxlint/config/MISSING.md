@@ -123,12 +123,13 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 
 Comes back with JSON linting in oxlint.
 
-| Rule                        | Tracker   |
-| --------------------------- | --------- |
-| `json/no-duplicate-keys`    | oxc#18656 |
-| `json/no-empty-keys`        | oxc#18656 |
-| `json/no-unnormalized-keys` | oxc#18656 |
-| `json/no-unsafe-values`     | oxc#18656 |
+| Rule                                   | Tracker   |
+| -------------------------------------- | --------- |
+| `json/no-duplicate-keys`               | oxc#18656 |
+| `json/no-empty-keys`                   | oxc#18656 |
+| `json/no-unnormalized-keys`            | oxc#18656 |
+| `json/no-unsafe-values`                | oxc#18656 |
+| `modular-boundaries/dependency-checks` | oxc#18656 |
 
 ## Not implemented in oxlint
 

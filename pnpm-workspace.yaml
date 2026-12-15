@@ -80,7 +80,6 @@ catalogs:
     esbuild: '^0.28.2'
     eslint: '^10.12.0'
     eslint-config-prettier: '10.1.8'
-    jsonc-eslint-parser: '^3.3.0'
     # Nx 23.2 expects npm view's pre-v12 JSON object shape for publish retries.
     npm: '11.13.0'
     nx: '23.3.0'

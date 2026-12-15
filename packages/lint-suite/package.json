@@ -102,7 +102,6 @@
     "access": "public"
   },
   "devDependencies": {
-    "jsonc-eslint-parser": "catalog:dev",
     "typescript": "catalog:typescript",
     "vitest": "catalog:dev"
   },
