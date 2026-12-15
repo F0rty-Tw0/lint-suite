@@ -47,10 +47,12 @@ const copyWorkspace = (root: string): void => {
   const linkType = process.platform === 'win32' ? 'junction' : 'dir';
   const copyProduction = (source: string): boolean => {
     const testFolder = join(repository, 'tools', 'src', 'test');
+    const toolsModules = join(repository, 'tools', 'node_modules');
     const isTestFolder = source.startsWith(testFolder);
+    const isToolsModules = source.startsWith(toolsModules);
     const isSpec = source.endsWith('.spec.ts');
 
-    return !isTestFolder && !isSpec;
+    return !isTestFolder && !isToolsModules && !isSpec;
   };
 
   cpSync(fixture, root, { recursive: true });
