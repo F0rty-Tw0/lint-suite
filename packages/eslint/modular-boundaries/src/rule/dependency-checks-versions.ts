@@ -33,6 +33,9 @@ const RANGE_SECTIONS: DependencySection[] = [
   'optionalDependencies'
 ];
 
+/** `*` and `>=2` accept `3.0.0-beta.1`: an installed prerelease is what the range resolved to. */
+const PRERELEASE_RANGES: semver.RangeOptions = { includePrerelease: true };
+
 /** Replaces the entry's value with `chosen`; no fix when no catalog is chosen. */
 const catalogFix = (
   entry: DeclaredEntry,
@@ -52,7 +55,7 @@ const reportMismatch = (check: DependencyCheck, entry: CheckedEntry): void => {
 
   if (installed === undefined) return;
 
-  const isSatisfied = semver.satisfies(installed, spec);
+  const isSatisfied = semver.satisfies(installed, spec, PRERELEASE_RANGES);
 
   if (isSatisfied) return;
 

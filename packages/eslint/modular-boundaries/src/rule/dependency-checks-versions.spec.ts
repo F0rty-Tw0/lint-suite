@@ -26,6 +26,7 @@ writeFileSync(nested.file('pnpm-workspace.yaml'), DEFAULT_UNDER_CATALOGS);
 writeInstalled(pnpm, 'is-odd', '2.1.0', LIB_DIR);
 writeInstalled(pnpm, 'is-even', '1.4.0', LIB_DIR);
 writeInstalled(pnpm, 'zod', '4.0.0', LIB_DIR);
+writeInstalled(pnpm, 'beta-pkg', '3.0.0-beta.1', LIB_DIR);
 
 afterAll((): void => {
   pnpm.dispose();
@@ -123,6 +124,14 @@ const valid: RuleTester.ValidTestCase[] = [
   libCase(
     'GIVEN an installed version in range THEN valid',
     devCode('^1.0.0', 'is-even')
+  ),
+  libCase(
+    'GIVEN * with a prerelease installed THEN valid',
+    devCode('*', 'beta-pkg')
+  ),
+  libCase(
+    'GIVEN a >= range a prerelease installed satisfies THEN valid',
+    devCode('>=2', 'beta-pkg')
   ),
   libCase(
     'GIVEN no installed version THEN valid',
