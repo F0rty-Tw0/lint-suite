@@ -36,7 +36,7 @@ import { TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/restrict-plus-operands`: no `+` on objects and other invalid operands; mixing strings, numbers,
  *   booleans and nullish values is allowed.
  * - `typescript/restrict-template-expressions`: no objects, arrays or `unknown` values in template literals; `null`,
- *   `undefined`, `any` and `RegExp` values are allowed.
+ *   `undefined`, `any`, `RegExp`, `Error`, `URL` and `URLSearchParams` values are allowed.
  * - `typescript/return-await`: `return await` inside `try` / `catch`, a plain `return` elsewhere.
  * - `typescript/switch-exhaustiveness-check`: a `switch` over a union must handle every member.
  */

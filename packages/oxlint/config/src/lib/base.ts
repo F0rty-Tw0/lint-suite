@@ -44,7 +44,7 @@ import { baseRecommended } from './base-recommended.ts';
  * - `eslint/no-object-constructor`: no `Object()` call without an argument; use `{}`.
  * - `eslint/no-param-reassign`: do not reassign function parameters.
  * - `eslint/no-underscore-dangle`: no leading or trailing `_` in identifiers, `this._x` and `obj._x` included; declaring
- *   a parameter, destructured name, class field or method with one is not reported.
+ *   a parameter, destructured name, object key, class, class member or type with one is not reported.
  * - `eslint/no-useless-assignment`: no assignments whose value is never read.
  * - `eslint/no-useless-concat`: no concatenation of two literals.
  * - `eslint/no-var`: use `let` or `const`, not `var`.
