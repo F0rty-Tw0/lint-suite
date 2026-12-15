@@ -17,6 +17,9 @@ import type {
   Node
 } from 'typescript';
 
+/** A `require.resolve(` or `import.meta.resolve(` call in the text, whitespace allowed around the dot. */
+const RESOLVE_CALL = /\b(?:require|import\.meta)\s*\.\s*resolve\s*\(/;
+
 const nameOf = (reference: FileReference): string => reference.fileName;
 
 const isResolveReceiver = (receiver: Expression): boolean => {
@@ -77,7 +80,7 @@ export const extractResolvedSpecifiers = (
   text: string,
   path = 'source.ts'
 ): string[] => {
-  const mentionsResolve = text.includes('.resolve');
+  const mentionsResolve = RESOLVE_CALL.test(text);
 
   if (!mentionsResolve) return [];
 

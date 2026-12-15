@@ -52,6 +52,18 @@ test('extractResolvedSpecifiers returns require.resolve literals with whitespace
   assert.deepEqual(extractResolvedSpecifiers(text), ['a', 'b']);
 });
 
+test('extractResolvedSpecifiers returns a require.resolve literal with spaces around the dot', (): void => {
+  const text = "require . resolve('a');";
+
+  assert.deepEqual(extractResolvedSpecifiers(text), ['a']);
+});
+
+test('extractResolvedSpecifiers returns an import.meta.resolve literal with the call on the next line', (): void => {
+  const text = "import.meta\n  .resolve('b');";
+
+  assert.deepEqual(extractResolvedSpecifiers(text), ['b']);
+});
+
 test('extractResolvedSpecifiers keeps a sub-path specifier whole', (): void => {
   const text = "import.meta.resolve('@scope/pkg/sub');";
 
