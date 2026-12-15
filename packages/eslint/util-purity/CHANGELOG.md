@@ -1,3 +1,7 @@
+## 1.0.4 (2026-12-15)
+
+This was a version bump only for eslint-util-purity to align it with other projects, there were no code changes.
+
 ## 1.0.3 (2026-12-15)
 
 This was a version bump only for eslint-util-purity to align it with other projects, there were no code changes.
