@@ -1,5 +1,6 @@
 import { defineConfig } from 'eslint/config';
 
+import { ACTION_FILES } from './action-files.const.ts';
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
 import {
   ENUM_RESTRICTION,
@@ -148,7 +149,7 @@ export const typescriptSafety = defineConfig([
     }
   },
   {
-    files: ['**/*.action.ts'],
+    files: ACTION_FILES,
     rules: {
       // Class actions carry their payload as constructor parameter properties.
       '@typescript-eslint/parameter-properties': 'off'

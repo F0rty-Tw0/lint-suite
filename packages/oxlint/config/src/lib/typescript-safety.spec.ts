@@ -12,6 +12,8 @@ const TYPED_RULES: string[] = [
   'local/no-unused-exports'
 ];
 
+const ACTION_SAMPLES: string[] = ['src/todo.action.ts', 'src/todo.actions.ts'];
+
 describe('FEATURE: typescriptSafety', () => {
   describe('GIVEN a TypeScript file', () => {
     it('WHEN local/one-line-guard is read THEN it carries the line length', () => {
@@ -39,12 +41,15 @@ describe('FEATURE: typescriptSafety', () => {
   });
 
   describe('GIVEN an NGXS action file', () => {
-    it('WHEN eslint-js/no-restricted-syntax is read THEN only enums are banned', () => {
-      const rule = 'eslint-js/no-restricted-syntax';
-      const entry = ruleAt(typescriptSafety, 'src/todo.action.ts', rule);
+    it.each(ACTION_SAMPLES)(
+      'WHEN eslint-js/no-restricted-syntax is read for %s THEN only enums are banned',
+      (file) => {
+        const rule = 'eslint-js/no-restricted-syntax';
+        const entry = ruleAt(typescriptSafety, file, rule);
 
-      expect(entry).toEqual(['error', ENUM_RESTRICTION]);
-    });
+        expect(entry).toEqual(['error', ENUM_RESTRICTION]);
+      }
+    );
   });
 
   describe('GIVEN a plain TypeScript file', () => {

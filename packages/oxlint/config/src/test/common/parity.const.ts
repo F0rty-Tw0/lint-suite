@@ -13,6 +13,7 @@ export const PARITY_SAMPLES: string[] = [
   'src/a.json',
   'package.json',
   'src/a.action.ts',
+  'src/a.actions.ts',
   'src/a.state.ts',
   'src/a.stub.ts',
   'src/a.util.ts'
