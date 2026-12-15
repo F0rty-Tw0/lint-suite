@@ -94,7 +94,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  *
  * Turned off (overrides):
  * - `eslint/no-empty-function` and `typescript/consistent-type-assertions` in spec, test and e2e files, `.ts` and `.js`.
- * - In `.action.ts` files, for NGXS action classes:
+ * - In `.action.ts` and `.actions.ts` files, for NGXS action classes:
  *   - `typescript/parameter-properties`: actions carry their payload as constructor parameter properties.
  *   - `typescript/no-namespace`, and the namespace ban in `eslint-js/no-restricted-syntax`: NGXS groups related actions
  *     in a namespace (`export namespace TodoActions`). Enums stay banned.

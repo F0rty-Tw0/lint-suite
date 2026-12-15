@@ -30,7 +30,7 @@ export const SPEC_FILES: string[] = [
   '**/*.e2e.js'
 ];
 
-export const ACTION_FILES: string[] = ['**/*.action.ts'];
+export const ACTION_FILES: string[] = ['**/*.action.ts', '**/*.actions.ts'];
 
 export const STATE_FILES: string[] = ['**/*.state.ts'];
 
