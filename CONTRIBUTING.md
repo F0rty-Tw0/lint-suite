@@ -203,9 +203,12 @@ Before publishing, a maintainer must:
   trusted publishing, configure each package's repository/workflow/environment
   mapping and retain any credentials required for registry lookups.
 - Configure `RELEASE_TOKEN` to push release commits and tags to `master`,
-  respecting branch protection.
-- Permit `GITHUB_TOKEN` to create GitHub releases and retain `id-token: write`
-  for npm provenance.
+  respecting branch protection, and to create GitHub releases. It needs the
+  `workflow` scope (classic token) or the **Workflows** write permission
+  (fine-grained token): GitHub otherwise rejects a release whose commit has
+  different workflow files than `master`, which happens when an interrupted
+  release is retried after a workflow change.
+- Retain `id-token: write` for npm provenance.
 
 Every public package declares public access in `publishConfig`.
 Local tests and dry runs cannot prove remote organization, token, or
