@@ -7,6 +7,42 @@ const inlineTemplates = processInlineTemplates && {
   processor: processInlineTemplates
 };
 
+/**
+ * Angular rules for components, directives and services in `.ts` files, inline templates included.
+ *
+ * Extends: angular-eslint `tsRecommended`
+ * ([docs](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/README.md)) (upstream rules not listed).
+ *
+ * Rules:
+ * - `lint-suite-angular/no-unused-angular-fields`: component and directive members that nothing reads (class, template or
+ *   host) are dead; checks the whole project.
+ * - `@angular-eslint/prefer-on-push-component-change-detection`: components must not opt out of OnPush, the default since
+ *   Angular v22.
+ * - `@angular-eslint/prefer-signals`: use readonly signal inputs and queries instead of `@Input()`, `@ViewChild()` and
+ *   other legacy decorators.
+ * - `@angular-eslint/use-injectable-provided-in`: `@Injectable()` must set `providedIn` so the service is tree-shakable.
+ * - `@angular-eslint/prefer-signal-model`: use `model()` instead of an input and output pair for two-way binding.
+ * - `@angular-eslint/no-uncalled-signals`: flags logic on a signal itself where its value (`signal()`) was meant.
+ * - `@angular-eslint/prefer-host-metadata-property`: use the `host` metadata property instead of `@HostBinding()` and
+ *   `@HostListener()`.
+ * - `@angular-eslint/no-implicit-take-until-destroyed`: `takeUntilDestroyed()` outside an injection context must get an
+ *   explicit `DestroyRef`.
+ * - `@angular-eslint/no-async-lifecycle-method`: lifecycle hooks must not be async; Angular does not await them.
+ * - `@angular-eslint/prefer-output-readonly` (warn): outputs must be `readonly` so they can't be reassigned.
+ * - `@angular-eslint/prefer-output-emitter-ref` (warn): use the `output()` function instead of `@Output()`.
+ * - `@angular-eslint/sort-lifecycle-methods` (warn): lifecycle hooks are declared in the order Angular calls them.
+ * - `@angular-eslint/computed-must-return`: a `computed()` must return a value.
+ * - `@angular-eslint/reactive-context-must-read-signal`: `computed()`, `linkedSignal()` and `effect()` must read at least
+ *   one signal, or they never re-run.
+ * - `@angular-eslint/no-duplicates-in-metadata-arrays`: no duplicate entries in metadata arrays such as `imports` and
+ *   `providers`.
+ * - `@angular-eslint/no-lifecycle-call`: no manual calls to lifecycle hooks such as `this.ngOnInit()`.
+ * - `@angular-eslint/require-lifecycle-on-prototype`: lifecycle hooks must be methods, not arrow-function fields.
+ * - `@angular-eslint/relative-url-prefix`: `templateUrl` and `styleUrl` paths must start with `./` or `../`.
+ * - `@angular-eslint/use-component-selector`: every component must declare a `selector`.
+ * - `@angular-eslint/no-developer-preview` (warn): flags APIs marked as developer preview (no breaking-change policy).
+ * - `@angular-eslint/no-experimental` (warn): flags APIs marked as experimental.
+ */
 export const angular = defineConfig([
   {
     files: ['**/*.ts'],

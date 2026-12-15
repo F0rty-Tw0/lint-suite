@@ -195,6 +195,13 @@ noUnusedClasses.ruleName = ruleName;
 noUnusedClasses.messages = messages;
 noUnusedClasses.meta = meta;
 
+/**
+ * Stylelint plugin providing `lint-suite/no-unused-classes`: reports class selectors in CSS and SCSS
+ * that no linked Angular or HTML template uses.
+ *
+ * Rules:
+ * - `lint-suite/no-unused-classes`: disallow class selectors that no template of this stylesheet uses.
+ */
 const plugin: Plugin = createPlugin(ruleName, noUnusedClasses);
 
 export default plugin;

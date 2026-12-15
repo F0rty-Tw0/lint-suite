@@ -84,6 +84,23 @@ const rules: DummyRuleMap = {
   ]
 };
 
+/**
+ * Import boundaries for `.js`, `.jsx`, `.ts`, `.tsx`, `.cts` and `.mts` files: `boundaries` checks imports between
+ * feature layers, `modular-boundaries` checks imports between workspace projects by tag.
+ *
+ * Categories: `correctness` off. Settings: the layer element types `feature`, `ui`, `domain-logic`, `data-access`,
+ * `utils` and `common` (matched by folder name) and the TypeScript import resolver.
+ *
+ * Rules:
+ * - `modular-boundaries/modular-boundaries`: workspace projects import each other only as their tags allow; `type:lib`
+ *   and `type:app` projects must not import a `type:app` project.
+ * - `boundaries/dependencies`: imports flow one way and anything not listed is disallowed. `feature` may import `ui` and
+ *   `domain-logic`; `domain-logic` may import `data-access`; every layer may import its own type and `common`; every
+ *   layer except `common` may import `utils`.
+ *
+ * Turned off:
+ * - `boundaries/dependencies` in `.stories.ts` files.
+ */
 export const boundaries: OxlintConfig = {
   categories: { correctness: 'off' },
   jsPlugins: [BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN],

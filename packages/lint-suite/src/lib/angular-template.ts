@@ -2,6 +2,52 @@ import lintSuiteAngularTemplatePlugin from '@lint-suite/eslint-no-unstyled-class
 import { configs } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 
+/**
+ * Angular template rules for `.html` files: correctness, accessibility and modern template syntax.
+ *
+ * Extends: angular-eslint `templateAccessibility` and `templateRecommended`
+ * ([docs](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/README.md))
+ * (upstream rules not listed).
+ *
+ * Rules:
+ * - `max-lines`: a template holds at most 150 lines, blank lines and comments not counted.
+ * - `lint-suite-angular-template/no-unstyled-classes`: a template class name that no stylesheet of the component selects.
+ * - `@angular-eslint/template/prefer-template-literal`: use template literals instead of string concatenation.
+ * - `@angular-eslint/template/no-any`: no `$any()`, which switches off template type checking.
+ * - `@angular-eslint/template/no-duplicate-attributes`: no duplicate input bindings or output listeners on one element.
+ * - `@angular-eslint/template/button-has-type`: every `<button>` declares a valid `type`.
+ * - `@angular-eslint/template/no-positive-tabindex`: `tabindex` must not be positive.
+ * - `@angular-eslint/template/valid-aria`: ARIA attributes and their values must be valid.
+ * - `@angular-eslint/template/alt-text`: images and similar elements need `alt`, `aria-label` or `aria-labelledby`.
+ * - `@angular-eslint/template/elements-content`: headings, anchors and buttons must have content.
+ * - `@angular-eslint/template/click-events-have-key-events`: a click handler needs a keyup, keydown or keypress handler too.
+ * - `@angular-eslint/template/mouse-events-have-key-events`: `mouseover` and `mouseout` need matching `focus` and `blur`.
+ * - `@angular-eslint/template/table-scope`: the `scope` attribute is allowed only on `<th>`.
+ * - `@angular-eslint/template/no-autofocus`: no `autofocus` attribute.
+ * - `@angular-eslint/template/no-distracting-elements`: no distracting elements such as `<marquee>` or `<blink>`.
+ * - `@angular-eslint/template/prefer-control-flow`: use built-in control flow (`@if`, `@for`) instead of `*ngIf` and `*ngFor`.
+ * - `@angular-eslint/template/prefer-self-closing-tags`: an element with no content uses a self-closing tag.
+ * - `@angular-eslint/template/prefer-ngsrc`: `<img>` uses `ngSrc` instead of `src`.
+ * - `@angular-eslint/template/prefer-built-in-pipes`: use built-in pipes such as `lowercase` instead of JS methods.
+ * - `@angular-eslint/template/no-interpolation-in-attributes`: use property binding instead of interpolation in attributes.
+ * - `@angular-eslint/template/no-nested-tags`: no `<p>` inside `<p>` and no `<a>` inside `<a>`.
+ * - `@angular-eslint/template/use-track-by-function`: `*ngFor` must set a `trackBy` function.
+ * - `@angular-eslint/template/label-has-associated-control`: every `<label>` is tied to a form control.
+ * - `@angular-eslint/template/prefer-at-else`: use `@else` instead of a second `@if` with the opposite condition.
+ * - `@angular-eslint/template/prefer-at-empty`: use `@empty` in `@for` instead of a separate `@if` for the empty case.
+ * - `@angular-eslint/template/prefer-contextual-for-variables`: use `$index`, `$first` and friends in `@for` instead of
+ *   aliasing them.
+ * - `@angular-eslint/template/no-empty-control-flow`: no empty control flow blocks, usually left from a refactor.
+ * - `@angular-eslint/template/prefer-class-binding`: use `[class]` bindings instead of `ngClass`.
+ * - `@angular-eslint/template/prefer-style-binding`: use `[style]` bindings instead of `ngStyle`.
+ * - `@angular-eslint/template/prefer-static-string-properties`: a static string is a plain attribute, not a property
+ *   binding, which saves change detection work.
+ * - `@angular-eslint/template/no-non-null-assertion`: no `!` non-null assertions in templates.
+ * - `@angular-eslint/template/no-inline-styles`: no inline `style="..."` attributes.
+ * - `@angular-eslint/template/conditional-complexity` (warn): a template condition stays at complexity 5 or less.
+ * - `@angular-eslint/template/attributes-order`: attributes sorted as structural directive, template reference, input,
+ *   two-way binding, plain attribute, output; alphabetical within each group.
+ */
 export const angularTemplate = defineConfig([
   {
     files: ['**/*.html'],

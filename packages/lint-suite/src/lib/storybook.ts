@@ -1,6 +1,19 @@
 import { defineConfig } from 'eslint/config';
 import storybookEslint from 'eslint-plugin-storybook';
 
+/**
+ * Storybook rules for story files (`*.stories.*`, `*.story.*`) and `.storybook/main.*`.
+ *
+ * Extends: [eslint-plugin-storybook `flat/recommended`](https://storybook.js.org/docs/configure/integration/eslint-plugin)
+ * (upstream rules not listed).
+ *
+ * Rules for story files:
+ * - `storybook/csf-component` (warn): the story file's default export sets the `component` property.
+ * - `storybook/no-stories-of`: no deprecated `storiesOf` API.
+ *
+ * Rules for `.storybook/main.*`:
+ * - `storybook/no-uninstalled-addons`: every listed addon must be installed and spelled correctly.
+ */
 export const storybook = defineConfig([
   storybookEslint.configs['flat/recommended'],
   {

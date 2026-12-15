@@ -37,6 +37,36 @@ const rules = {
   'type-placement': typePlacementRule,
   'util-purity': utilPurityRule
 };
+/**
+ * The `local` JS plugin: lint-suite's own code-shape rules bundled into one plugin for oxlint's `jsPlugins`. The
+ * `typescript` preset loads it and sets its rules as `local/<rule>`.
+ *
+ * Rules it provides:
+ * - `arrow-fits-line`: an expression-bodied arrow's body must fit on one line; otherwise use a block with `return`.
+ * - `chain-fits-line`: each call in a member-call chain stays on one line; keep the chain together or name a step.
+ * - `chain-receiver-name`: name an inline computed value before reading a property of it or chaining on it.
+ * - `explicit-accessibility`: class members state `public`, `private` or `protected`.
+ * - `max-condition-operands`: limits the logical operands in an `if` condition (default 3).
+ * - `no-call-in-condition`: name the result of a non-predicate call before using it in an `if` condition; needs type
+ *   information, so the `typescript` preset does not set it.
+ * - `no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
+ * - `no-inline-object-types`: object type literals only as the body of a named type alias.
+ * - `no-inline-return-object`: name an object literal before returning it.
+ * - `no-nested-object-value`: name nested objects, arrays of objects, ternaries and call chains before using them as
+ *   object property values.
+ * - `no-spread-expression`: spread only a name or a member access, not an inline expression.
+ * - `one-line-guard`: a braced `if` with one `return`, `throw`, `continue` or `break` becomes a one-line guard when it
+ *   fits.
+ * - `readonly-type-properties`: primitive-valued type and interface properties must be `readonly`; arrays are written
+ *   `T[]`, not `readonly T[]`.
+ * - `ternary-branch-shape`: each ternary branch is a name, literal or plain member access, not a computation.
+ * - `test-file-shape`: stubs, mocks, fixtures and test utilities live in fixed paths; stub exports are typed
+ *   `UPPER_SNAKE_CASE_STUB` constants and mock factories end in `Mock`.
+ * - `type-placement`: exported types live in `.type.ts` files under `common/`; `.type.ts` files export only types,
+ *   `.const.ts` files only `const` declarations; internal `import type` statements target type modules.
+ * - `util-purity`: `utils/` `.util.ts` files stay pure: no I/O, ambient state, nondeterminism, side effects or
+ *   module-level mutable state.
+ */
 const plugin: ESLint.Plugin = { meta };
 
 Object.assign(plugin, { rules });
