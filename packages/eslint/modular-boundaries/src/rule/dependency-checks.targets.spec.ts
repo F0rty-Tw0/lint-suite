@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
 
 import type { RuleTester } from 'eslint';
 import { afterAll, describe, it } from 'vitest';
@@ -18,13 +19,17 @@ import {
 
 const pnpm = copyFixtureWorkspace('deps-pnpm');
 const npm = copyFixtureWorkspace('deps-npm');
+const rootProject = copyFixtureWorkspace('deps-pnpm');
 const loose = writeTempWorkspace({
   'tool/package.json': '{ "dependencies": { "left-pad": "^1.3.0" } }'
 });
 
+writeFileSync(rootProject.file('project.json'), '{ "name": "root" }');
+
 afterAll((): void => {
   pnpm.dispose();
   npm.dispose();
+  rootProject.dispose();
   loose.dispose();
 });
 
@@ -69,6 +74,11 @@ const valid: RuleTester.ValidTestCase[] = [
   packageCase(
     'GIVEN the npm workspace root package.json THEN it is skipped',
     npm.file('package.json'),
+    unusedRootDependency
+  ),
+  packageCase(
+    'GIVEN a workspace root that is itself a project THEN its package.json is skipped',
+    rootProject.file('package.json'),
     unusedRootDependency
   ),
   packageCase(
