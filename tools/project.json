@@ -7,7 +7,13 @@
       "command": "tsc -p tools/tsconfig.lib.json --noEmit && tsc -p tools/tsconfig.spec.json --noEmit"
     },
     "lint": {
-      "command": "eslint tools --config tools/eslint.config.ts --max-warnings=0"
+      "command": "eslint . --max-warnings=0",
+      "options": {
+        "cwd": "tools",
+        "env": {
+          "NODE_OPTIONS": "--conditions=development"
+        }
+      }
     },
     "test": {
       "command": "vitest run --config tools/vitest.config.ts",

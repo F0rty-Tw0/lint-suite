@@ -1,16 +1,7 @@
 import { defineConfig } from 'eslint/config';
 
-import { typescriptConfig } from '../eslint.config.base.ts';
+import { dogfoodConfig } from '../eslint.config.dogfood.ts';
 
-const config = defineConfig(typescriptConfig, {
-  files: ['**/*.ts'],
-  languageOptions: {
-    parserOptions: {
-      project: './tsconfig.json',
-      projectService: false,
-      tsconfigRootDir: import.meta.dirname
-    }
-  }
-});
+const config = defineConfig(dogfoodConfig);
 
 export default config;
