@@ -18,7 +18,7 @@ import { baseRecommended } from './base-recommended.ts';
  * - `@stylistic/spaced-comment`: a space after `//` and `/*`; balanced block comments; `///` and `/*!` markers allowed.
  * - `import/export`: no invalid exports, such as exporting the same name twice.
  *
- * Recommended (JavaScript files only; TypeScript already checks these):
+ * Recommended (JavaScript files only):
  * - `import/default`: a default import needs a default export in the imported module.
  * - `import/named`: named imports must match a named export of the imported module.
  * - `import/namespace`: properties read from a namespace import must exist in the module.

@@ -23,7 +23,7 @@ import { TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/no-unsafe-call`: do not call an `any` value.
  * - `typescript/no-unsafe-member-access`: do not access members of an `any` value.
  * - `typescript/no-unsafe-return`: do not return an `any` value from a function.
- * - `typescript/only-throw-error`: throw only `Error` objects.
+ * - `typescript/only-throw-error`: throw only `Error` objects; `any` and `unknown` values pass.
  * - `typescript/prefer-find`: use `.find()` instead of `.filter()` followed by `[0]`.
  * - `typescript/prefer-includes`: use `.includes()` instead of comparing `.indexOf()` with `-1`.
  * - `typescript/prefer-nullish-coalescing`: use `??` instead of `||` for nullish defaults.
@@ -33,8 +33,10 @@ import { TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/prefer-string-starts-ends-with`: use `startsWith` and `endsWith` instead of index or regex checks.
  * - `typescript/promise-function-async`: functions that return a promise must be `async`.
  * - `typescript/require-await`: `async` functions must `await` something or return a promise.
- * - `typescript/restrict-plus-operands`: both `+` operands must be of the same type: `number`, `bigint` or `string`.
- * - `typescript/restrict-template-expressions`: template literal values must be strings, numbers or booleans.
+ * - `typescript/restrict-plus-operands`: no `+` on objects and other invalid operands; mixing strings, numbers,
+ *   booleans and nullish values is allowed.
+ * - `typescript/restrict-template-expressions`: no objects or arrays in template literals; `null`, `undefined`, `any`
+ *   and `RegExp` values are allowed.
  * - `typescript/return-await`: `return await` inside `try` / `catch`, a plain `return` elsewhere.
  * - `typescript/switch-exhaustiveness-check`: a `switch` over a union must handle every member.
  */

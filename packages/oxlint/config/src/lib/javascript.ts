@@ -63,7 +63,7 @@ const environmentGlobals = toOxlintGlobals(environment);
  * - `eslint/use-isnan`: check for `NaN` with `isNaN()` or `Number.isNaN()`, `switch` cases included.
  * - `eslint/valid-typeof`: `typeof` comparisons must use a valid type string.
  *
- * Recommended (JavaScript files only; TypeScript already checks these):
+ * Recommended (JavaScript files only; TypeScript already checks most of these):
  * - `eslint-js/no-dupe-args`: no duplicate parameter names.
  * - `eslint/constructor-super`: a derived class constructor must call `super()`; other constructors must not.
  * - `eslint/getter-return`: getters must return a value.

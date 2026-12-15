@@ -54,7 +54,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/test-file-shape`: stubs, mocks, fixtures and test utilities live in fixed paths; stub exports are typed
  *   `UPPER_SNAKE_CASE_STUB` constants and mock factories end in `Mock`.
  * - `local/type-placement`: exported types live in `.type.ts` files under `common/`; `.type.ts` files export only types,
- *   `.const.ts` files no functions; internal `import type` statements target type modules.
+ *   `.const.ts` files only `const` declarations; internal `import type` statements target type modules.
  * - `local/util-purity`: `utils/` `.util.ts` files stay pure: no I/O, ambient state, nondeterminism, side effects or
  *   module-level mutable state.
  * - `typescript/explicit-function-return-type`: functions and class methods declare their return type.
@@ -78,7 +78,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `typescript/unified-signatures`: no two overloads that a union or optional parameter could merge into one.
  *
  * Consistency:
- * - `typescript/consistent-type-assertions`: no type assertions at all, neither `as` nor angle brackets.
+ * - `typescript/consistent-type-assertions`: no `as` or angle-bracket type assertions, except `as const`.
  * - `typescript/consistent-type-definitions`: define object types with `type`, not `interface`.
  * - `typescript/consistent-type-imports`: type-only imports go in a separate `import type` statement.
  *

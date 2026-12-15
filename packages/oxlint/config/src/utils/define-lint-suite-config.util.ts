@@ -37,7 +37,8 @@ const nonEmpty = (record: Readonly<Record<string, unknown>>): boolean => {
 /**
  * Composes oxlint configs into one root config: extends them in order and hoists their `settings`, `globals`, `env` and
  * `ignorePatterns` to the root, because oxlint ignores those fields in an extended config. Later configs win, so put
- * your own config last.
+ * your own config last. A top-level rule does not beat a preset's file-scoped `overrides`: change those rules in an
+ * `overrides` entry of your own.
  *
  * @example
  * ```ts
