@@ -2,6 +2,10 @@ import { execFileSync } from 'node:child_process';
 
 import { ReleaseClient } from 'nx/release';
 
+import type {
+  ChangelogConfiguration,
+  ProjectChangelogConfiguration
+} from './common/release.type.ts';
 import { readReleaseProjects } from './release-projects.ts';
 
 type ChangelogVersion = {
@@ -40,12 +44,15 @@ export const publishReleaseNotes = async (
     from = roots.trim().split('\n')[0] ?? '';
   }
 
-  const client = new ReleaseClient({
-    changelog: {
-      workspaceChangelog: false,
-      projectChangelogs: { file: false, createRelease: 'github' }
-    }
-  });
+  const projectChangelogs: ProjectChangelogConfiguration = {
+    file: false,
+    createRelease: 'github'
+  };
+  const changelog: ChangelogConfiguration = {
+    workspaceChangelog: false,
+    projectChangelogs
+  };
+  const client = new ReleaseClient({ changelog });
 
   await client.releaseChangelog({
     projects,

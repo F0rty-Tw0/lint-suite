@@ -6,7 +6,6 @@ import { join } from 'node:path';
 
 import { stringify } from 'yaml';
 
-import type { PackageConsumer } from '../common/package-consumer.type.ts';
 import {
   allowedBuilds,
   copyConsumerFixtures
@@ -16,6 +15,9 @@ import {
   packedPublicPackages,
   runPnpm
 } from './package-consumer-packing.spec.util.ts';
+import type { PackageConsumer } from '../common/package-consumer.type.ts';
+
+const CACHE_ENV = 'LINT_SUITE_CACHE';
 
 type ConsumerManifest = {
   readonly dependencies: Record<string, string>;
@@ -50,12 +52,12 @@ export const createPackageConsumer = async (): Promise<PackageConsumer> => {
     type: 'module'
   };
   const packedEntries = Object.values(packages);
-  const overrides = Object.fromEntries(
-    packedEntries.map((packed): [string, string] => [
-      packed.name,
-      packed.archive
-    ])
-  );
+  const overrideEntries = packedEntries.map((packed): [string, string] => {
+    const entry: [string, string] = [packed.name, packed.archive];
+
+    return entry;
+  });
+  const overrides = Object.fromEntries(overrideEntries);
   const workspace: ConsumerWorkspace = {
     allowBuilds: await allowedBuilds(),
     overrides
@@ -83,10 +85,11 @@ export const createPackageConsumer = async (): Promise<PackageConsumer> => {
 };
 
 export const runPackageConsumerSmoke = (consumer: PackageConsumer): string => {
+  const environment = { ...process.env, [CACHE_ENV]: '0' };
   const options: ExecFileSyncOptionsWithStringEncoding = {
     cwd: consumer.directory,
     encoding: 'utf8',
-    env: { ...process.env, LINT_SUITE_CACHE: '0' },
+    env: environment,
     timeout: 120_000
   };
 

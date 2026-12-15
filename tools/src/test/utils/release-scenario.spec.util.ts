@@ -16,28 +16,43 @@ import type { ReleaseScenario } from '../common/release-scenario.type.ts';
 
 type Manifest = { readonly version: string };
 
-export const createReleaseScenario = (): ReleaseScenario => {
-  const repository = resolve(import.meta.dirname, '../../../..');
-  const fixture = resolve(import.meta.dirname, '../fixtures/release-workspace');
-  const root = mkdtempSync(join(tmpdir(), 'nx-release-scenario-'));
-  const nodeModules = join(repository, 'node_modules');
-  const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+type Git = (...args: string[]) => string;
+
+const DAEMON_ENV = 'NX_DAEMON';
+const ISOLATE_PLUGINS_ENV = 'NX_ISOLATE_PLUGINS';
+const TUI_ENV = 'NX_TUI';
+const SKIP_LOG_GROUPING_ENV = 'NX_SKIP_LOG_GROUPING';
+const GITHUB_OUTPUT_ENV = 'GITHUB_OUTPUT';
+
+const repository = resolve(import.meta.dirname, '../../../..');
+
+const scenarioEnvironment = (): NodeJS.ProcessEnv => {
   const environment = {
     ...process.env,
-    NX_DAEMON: 'false',
-    NX_ISOLATE_PLUGINS: 'false',
-    NX_TUI: 'false',
-    NX_SKIP_LOG_GROUPING: 'true',
+    [DAEMON_ENV]: 'false',
+    [ISOLATE_PLUGINS_ENV]: 'false',
+    [TUI_ENV]: 'false',
+    [SKIP_LOG_GROUPING_ENV]: 'true',
     CI: 'true',
-    GITHUB_OUTPUT: '',
+    [GITHUB_OUTPUT_ENV]: '',
     npm_config_frozen_lockfile: 'false'
   };
+
+  return environment;
+};
+
+const copyWorkspace = (root: string): void => {
+  const fixture = resolve(import.meta.dirname, '../fixtures/release-workspace');
+  const nodeModules = join(repository, 'node_modules');
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir';
   const copyProduction = (source: string): boolean => {
     const testFolder = join(repository, 'tools', 'src', 'test');
+    const toolsModules = join(repository, 'tools', 'node_modules');
     const isTestFolder = source.startsWith(testFolder);
+    const isToolsModules = source.startsWith(toolsModules);
     const isSpec = source.endsWith('.spec.ts');
 
-    return !isTestFolder && !isSpec;
+    return !isTestFolder && !isToolsModules && !isSpec;
   };
 
   cpSync(fixture, root, { recursive: true });
@@ -46,8 +61,36 @@ export const createReleaseScenario = (): ReleaseScenario => {
     filter: copyProduction
   });
   symlinkSync(nodeModules, join(root, 'node_modules'), linkType);
+};
 
-  const git = (...args: string[]): string => {
+const commitWorkspace = (git: Git): void => {
+  git('init', '--initial-branch=master');
+  git('config', 'core.autocrlf', 'false');
+  git('config', 'user.name', 'Release Scenario');
+  git('config', 'user.email', 'release-scenario@example.com');
+  git(
+    'add',
+    'package.json',
+    'nx.json',
+    'pnpm-workspace.yaml',
+    'pnpm-lock.yaml',
+    'tsconfig.base.json',
+    '.gitignore',
+    'packages/lint-suite'
+  );
+  git('commit', '-m', 'feat: existing umbrella');
+  git('tag', 'v2.1.0');
+  git('add', '.');
+  git('commit', '-m', 'feat: new rule packages');
+};
+
+export const createReleaseScenario = (): ReleaseScenario => {
+  const root = mkdtempSync(join(tmpdir(), 'nx-release-scenario-'));
+  const environment = scenarioEnvironment();
+
+  copyWorkspace(root);
+
+  const git: Git = (...args: string[]): string => {
     const output = execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 
     return output.trim();
@@ -88,24 +131,7 @@ export const createReleaseScenario = (): ReleaseScenario => {
     complete
   };
 
-  git('init', '--initial-branch=master');
-  git('config', 'core.autocrlf', 'false');
-  git('config', 'user.name', 'Release Scenario');
-  git('config', 'user.email', 'release-scenario@example.com');
-  git(
-    'add',
-    'package.json',
-    'nx.json',
-    'pnpm-workspace.yaml',
-    'pnpm-lock.yaml',
-    'tsconfig.base.json',
-    '.gitignore',
-    'packages/lint-suite'
-  );
-  git('commit', '-m', 'feat: existing umbrella');
-  git('tag', 'v2.1.0');
-  git('add', '.');
-  git('commit', '-m', 'feat: new rule packages');
+  commitWorkspace(git);
 
   return scenario;
 };

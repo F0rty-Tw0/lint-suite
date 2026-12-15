@@ -1247,7 +1247,29 @@ importers:
         specifier: catalog:dev
         version: 5.0.3(@types/node@26.6.5)(vite@8.2.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  tools: {}
+  tools:
+    devDependencies:
+      '@nx/devkit':
+        specifier: catalog:dev
+        version: 23.3.0(nx@23.3.0)
+      esbuild:
+        specifier: catalog:dev
+        version: 0.28.2
+      eslint:
+        specifier: catalog:dev
+        version: 10.12.0(jiti@2.7.0)(supports-color@10.2.2)
+      nx:
+        specifier: catalog:dev
+        version: 23.3.0
+      typescript:
+        specifier: catalog:dev
+        version: 6.0.3
+      vitest:
+        specifier: catalog:dev
+        version: 5.0.3(@types/node@26.6.5)(vite@8.2.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      yaml:
+        specifier: catalog:dev
+        version: 2.9.1
 
 packages:
 

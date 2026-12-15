@@ -109,6 +109,7 @@ export const writePublishedManifest = async (
   const error = workspace.errors[0];
 
   if (error) throw error;
+
   if (!isMap(workspace.contents))
     throw new Error('Expected workspace configuration.');
 

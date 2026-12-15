@@ -1,5 +1,14 @@
 {
   "name": "@lint-suite/tools",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@nx/devkit": "catalog:dev",
+    "esbuild": "catalog:dev",
+    "eslint": "catalog:dev",
+    "nx": "catalog:dev",
+    "typescript": "catalog:dev",
+    "vitest": "catalog:dev",
+    "yaml": "catalog:dev"
+  }
 }

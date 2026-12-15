@@ -56,7 +56,7 @@
     "lint": [
       {
         "filter": {
-          "projects": ["packages/**", "shared/**"]
+          "projects": ["packages/**", "shared/**", "tools"]
         },
         "executor": "nx:run-commands",
         "cache": true,
