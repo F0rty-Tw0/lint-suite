@@ -17,8 +17,12 @@ import type {
   Node
 } from 'typescript';
 
-/** A `require.resolve(` or `import.meta.resolve(` call in the text, whitespace allowed around the dot. */
-const RESOLVE_CALL = /\b(?:require|import\.meta)\s*\.\s*resolve\s*\(/;
+/**
+ * A `require.resolve` or `import.meta.resolve` mention in the text, whitespace
+ * and an optional-chaining `?.` allowed at each dot. Wider than the parser on
+ * purpose: a miss here hides a real call, a false hit only costs a parse.
+ */
+const RESOLVE_CALL = /\b(?:require|import\s*\.\s*meta)\s*\??\.\s*resolve\b/;
 
 const nameOf = (reference: FileReference): string => reference.fileName;
 
