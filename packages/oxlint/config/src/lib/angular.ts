@@ -10,6 +10,47 @@ import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
 
 const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
 
+/**
+ * Angular rules from `@angular-eslint/eslint-plugin` for every `.ts` file, with browser, ES2025 and Node globals.
+ * Rules that need type information are not included.
+ *
+ * Categories: `correctness` off.
+ *
+ * Rules (`.ts` files):
+ * - `@angular-eslint/contextual-lifecycle`: lifecycle methods only in a class type where Angular calls them.
+ * - `@angular-eslint/no-empty-lifecycle-method`: no empty lifecycle methods.
+ * - `@angular-eslint/no-input-rename`: input bindings must not be aliased.
+ * - `@angular-eslint/no-inputs-metadata-property`: no `inputs` metadata property.
+ * - `@angular-eslint/no-output-native`: outputs, aliases included, must not use standard DOM event names.
+ * - `@angular-eslint/no-output-on-prefix`: outputs, aliases included, must not be named `on` or start with it.
+ * - `@angular-eslint/no-output-rename`: output bindings must not be aliased.
+ * - `@angular-eslint/no-outputs-metadata-property`: no `outputs` metadata property.
+ * - `@angular-eslint/prefer-inject`: use `inject()` instead of constructor parameter injection.
+ * - `@angular-eslint/prefer-on-push-component-change-detection`: components must not opt out of `OnPush` change detection;
+ *   setting `OnPush` explicitly is allowed.
+ * - `@angular-eslint/prefer-standalone`: components, directives and pipes must not opt out of standalone.
+ * - `@angular-eslint/use-pipe-transform-interface`: pipes must implement `PipeTransform`.
+ * - `@angular-eslint/use-lifecycle-interface` (warn): a class with lifecycle methods must implement the matching interfaces.
+ * - `@angular-eslint/prefer-signals`: use readonly signals instead of `@Input()`, `@ViewChild()` and other legacy decorators;
+ *   signal properties must be `readonly`.
+ * - `@angular-eslint/use-injectable-provided-in`: injectables must set `providedIn` (not `null`), so they are tree-shakable.
+ * - `@angular-eslint/prefer-signal-model`: use `model()` instead of an `input` and `output` pair for two-way bindings.
+ * - `@angular-eslint/prefer-host-metadata-property`: use the `host` metadata property instead of `@HostBinding` and
+ *   `@HostListener`.
+ * - `@angular-eslint/no-implicit-take-until-destroyed`: `takeUntilDestroyed()` outside an injection context must get an
+ *   explicit `DestroyRef`.
+ * - `@angular-eslint/no-async-lifecycle-method`: lifecycle methods must not be `async`; Angular does not wait for them.
+ * - `@angular-eslint/prefer-output-readonly` (warn): `@Output`, `OutputEmitterRef` and `OutputRef` fields must be `readonly`.
+ * - `@angular-eslint/prefer-output-emitter-ref` (warn): use `output()` (`OutputEmitterRef`) instead of `@Output()`.
+ * - `@angular-eslint/sort-lifecycle-methods` (warn): declare lifecycle methods in the order Angular runs them.
+ * - `@angular-eslint/computed-must-return`: `computed()` callbacks must return a value.
+ * - `@angular-eslint/no-duplicates-in-metadata-arrays`: no duplicate entries in metadata arrays such as `imports`.
+ * - `@angular-eslint/no-lifecycle-call`: no explicit calls to lifecycle methods.
+ * - `@angular-eslint/require-lifecycle-on-prototype`: lifecycle methods must be defined on the prototype, not assigned on
+ *   the instance.
+ * - `@angular-eslint/relative-url-prefix`: relative URLs such as `templateUrl` must start with `./` or `../`.
+ * - `@angular-eslint/use-component-selector`: components must declare a `selector`.
+ */
 export const angular: OxlintConfig = {
   categories: { correctness: 'off' },
   jsPlugins: [ANGULAR_ESLINT_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN],

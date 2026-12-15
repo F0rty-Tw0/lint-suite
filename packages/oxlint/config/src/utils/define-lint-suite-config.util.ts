@@ -34,6 +34,18 @@ const nonEmpty = (record: Readonly<Record<string, unknown>>): boolean => {
   return Object.keys(record).length > 0;
 };
 
+/**
+ * Composes oxlint configs into one root config: extends them in order and hoists their `settings`, `globals`, `env` and
+ * `ignorePatterns` to the root, because oxlint ignores those fields in an extended config. Later configs win, so put
+ * your own config last.
+ *
+ * @example
+ * ```ts
+ * export default defineLintSuiteConfig(recommended, angular, vitest, {
+ *   rules: { 'eslint/no-console': 'warn' }
+ * });
+ * ```
+ */
 export const defineLintSuiteConfig = (
   ...configs: OxlintConfig[]
 ): OxlintConfig => {

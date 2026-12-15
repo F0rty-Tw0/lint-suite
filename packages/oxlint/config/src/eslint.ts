@@ -146,6 +146,22 @@ const toBlocks = (
   return groups.filter(hasNames).map(toBlock);
 };
 
+/**
+ * Returns ESLint flat-config blocks that turn off, in ESLint, every rule the given oxlint config enables, JS-plugin rules
+ * included, scoped to the files oxlint lints with that rule. Append it after your ESLint presets so no rule runs twice.
+ *
+ * Paths a later oxlint override turns a rule off for, root `ignorePatterns` and minified files stay linted by ESLint.
+ * Throws on `excludeFiles` and on rule keys without a plugin prefix.
+ *
+ * @example
+ * ```ts
+ * import { recommended } from 'lint-suite/eslint';
+ * import { oxlintOverlap } from '@lint-suite/oxlint-config/eslint';
+ * import oxlintConfig from './oxlint.config.ts';
+ *
+ * export default [...recommended, ...oxlintOverlap(oxlintConfig)];
+ * ```
+ */
 export const oxlintOverlap = (config: OxlintConfig): Linter.Config[] => {
   const overrides = orderedOverrides(config);
 
