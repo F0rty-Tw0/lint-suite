@@ -1,3 +1,28 @@
+## 1.0.4 (2026-12-15)
+
+### 🧱 Updated Dependencies
+
+- Updated eslint-arrow-fits-line to 1.0.3
+- Updated eslint-chain-fits-line to 1.0.3
+- Updated eslint-chain-receiver-name to 1.0.3
+- Updated eslint-explicit-accessibility to 1.0.3
+- Updated eslint-max-condition-operands to 1.0.3
+- Updated eslint-modular-boundaries to 1.0.3
+- Updated eslint-no-call-in-condition to 1.0.3
+- Updated eslint-no-grouped-condition to 1.0.3
+- Updated eslint-no-inline-object-types to 1.0.3
+- Updated eslint-no-inline-return-object to 1.0.3
+- Updated eslint-no-nested-object-value to 1.0.3
+- Updated eslint-no-spread-expression to 1.0.3
+- Updated eslint-one-line-guard to 1.0.3
+- Updated eslint-readonly-type-properties to 1.0.3
+- Updated eslint-ternary-branch-shape to 1.0.3
+- Updated eslint-test-file-shape to 1.0.3
+- Updated eslint-type-placement to 1.0.3
+- Updated eslint-util-purity to 1.0.3
+- Updated eslint-no-unused-angular-fields to 1.0.3
+- Updated lint-suite to 3.0.3
+
 ## 1.0.3 (2026-10-25)
 
 This was a version bump only for oxlint-config to align it with other projects, there were no code changes.

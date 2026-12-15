@@ -1,3 +1,7 @@
+## 2.0.3 (2026-12-15)
+
+This was a version bump only for stylelint-no-unused-classes to align it with other projects, there were no code changes.
+
 ## 2.0.2 (2026-10-25)
 
 This was a version bump only for stylelint-no-unused-classes to align it with other projects, there were no code changes.
