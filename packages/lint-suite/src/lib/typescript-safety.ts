@@ -1,6 +1,10 @@
 import { defineConfig } from 'eslint/config';
 
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
+import {
+  ENUM_RESTRICTION,
+  NAMESPACE_RESTRICTION
+} from './restricted-syntax.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
 export const typescriptSafety = defineConfig([
@@ -75,15 +79,8 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/parameter-properties': 'error',
       'no-restricted-syntax': [
         'error',
-        {
-          selector: 'TSEnumDeclaration[declare!=true]',
-          message:
-            'enum is not erasable syntax; use a union of literals or an as-const object.'
-        },
-        {
-          selector: 'TSModuleDeclaration[kind="namespace"][declare!=true]',
-          message: 'namespace is not erasable syntax; use a module.'
-        }
+        ENUM_RESTRICTION,
+        NAMESPACE_RESTRICTION
       ],
       '@typescript-eslint/no-empty-function': 'error',
       '@typescript-eslint/no-unused-vars': 'error',
