@@ -1,6 +1,7 @@
+import { resolve } from 'node:path';
+
 import { build } from 'esbuild';
 import type { BuildOptions, OnLoadResult, Plugin } from 'esbuild';
-import { resolve } from 'node:path';
 
 import type {
   BuildPackageContext,
@@ -8,6 +9,8 @@ import type {
 } from './common/build-package.type.ts';
 
 const privatePackageName = '@lint-suite/rule-internals';
+const PACKAGE_NAME_GLOBAL = 'LINT_SUITE_PACKAGE_NAME';
+const PACKAGE_VERSION_GLOBAL = 'LINT_SUITE_PACKAGE_VERSION';
 
 const owningPackageMetadataPlugin = (context: BuildPackageContext): Plugin => {
   const manifestPath = resolve(context.packageRoot, 'package.json');
@@ -35,9 +38,11 @@ const owningPackageMetadataPlugin = (context: BuildPackageContext): Plugin => {
 };
 
 const externalDependencies = (context: BuildPackageContext): string[] => {
+  const runtimeDependencies = context.manifest.dependencies ?? {};
+  const peerDependencies = context.manifest.peerDependencies ?? {};
   const dependencies: PackageDependencyMap = {
-    ...(context.manifest.dependencies ?? {}),
-    ...(context.manifest.peerDependencies ?? {})
+    ...runtimeDependencies,
+    ...peerDependencies
   };
   const packageNames = Object.keys(dependencies);
 
@@ -50,8 +55,8 @@ export const bundlePackage = async (
   const external = externalDependencies(context);
   const plugins = [owningPackageMetadataPlugin(context)];
   const define = {
-    LINT_SUITE_PACKAGE_NAME: JSON.stringify(context.manifest.name),
-    LINT_SUITE_PACKAGE_VERSION: JSON.stringify(context.manifest.version)
+    [PACKAGE_NAME_GLOBAL]: JSON.stringify(context.manifest.name),
+    [PACKAGE_VERSION_GLOBAL]: JSON.stringify(context.manifest.version)
   };
   const options: BuildOptions = {
     bundle: true,

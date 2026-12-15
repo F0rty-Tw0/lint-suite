@@ -2,13 +2,24 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { createProjectGraphAsync, readJsonFile } from '@nx/devkit';
-import type { NxJsonConfiguration } from '@nx/devkit';
+import type { NxJsonConfiguration, ProjectGraph } from '@nx/devkit';
 
 import type {
   BuildPackageContext,
   PackageManifest,
   PackageRootsByName
 } from './common/build-package.type.ts';
+
+type PublicPackage = {
+  readonly manifest: PackageManifest;
+  readonly root: string;
+};
+
+type RequestedPackage = {
+  readonly manifest: PackageManifest;
+  readonly publicPackageRoots: PackageRootsByName;
+  readonly root: string;
+};
 
 const releaseProjectNames = (configuration: NxJsonConfiguration): string[] => {
   const projects = configuration.release?.projects;
@@ -54,44 +65,68 @@ export const packageAssets = (packageRoot: string): string[] => {
   return assets;
 };
 
-export const buildPackageContext = async (
-  packageRoot: string
-): Promise<BuildPackageContext> => {
+const publicPackage = (
+  projectGraph: ProjectGraph,
+  projectName: string
+): PublicPackage => {
+  const project = projectGraph.nodes[projectName];
+
+  if (!project) {
+    throw new Error(
+      `Public release project is missing from Nx: ${projectName}`
+    );
+  }
+
+  const { root } = project.data;
+  const manifestPath = resolve(root, 'package.json');
+  const manifest = readJsonFile<PackageManifest>(manifestPath);
+
+  if (manifest.private) {
+    throw new Error(`Public release project is private: ${projectName}`);
+  }
+
+  const found: PublicPackage = { manifest, root };
+
+  return found;
+};
+
+const requestedPackage = async (
+  requestedPath: string
+): Promise<RequestedPackage> => {
   const configuration = readJsonFile<NxJsonConfiguration>('nx.json');
   const projectNames = releaseProjectNames(configuration);
   const projectGraph = await createProjectGraphAsync();
-  const requestedRoot = resolve(packageRoot);
+  const requestedRoot = resolve(requestedPath);
+  const publicPackages = projectNames.map(
+    (projectName): PublicPackage => publicPackage(projectGraph, projectName)
+  );
   const publicPackageRoots: PackageRootsByName = {};
-  let manifest: PackageManifest | undefined;
 
-  for (const projectName of projectNames) {
-    const project = projectGraph.nodes[projectName];
-
-    if (!project) {
-      throw new Error(
-        `Public release project is missing from Nx: ${projectName}`
-      );
-    }
-
-    const packageManifestPath = resolve(project.data.root, 'package.json');
-    const packageManifest = readJsonFile<PackageManifest>(packageManifestPath);
-
-    if (packageManifest.private) {
-      throw new Error(`Public release project is private: ${projectName}`);
-    }
-
-    publicPackageRoots[packageManifest.name] = project.data.root;
-
-    if (resolve(project.data.root) === requestedRoot) {
-      manifest = packageManifest;
-      packageRoot = project.data.root;
-    }
+  for (const { manifest, root } of publicPackages) {
+    publicPackageRoots[manifest.name] = root;
   }
 
-  if (!manifest) {
-    throw new Error(`Not a public package root: ${packageRoot}`);
+  const isRequested = ({ root }: PublicPackage): boolean => {
+    const absoluteRoot = resolve(root);
+
+    return absoluteRoot === requestedRoot;
+  };
+  const requested = publicPackages.find(isRequested);
+
+  if (!requested) {
+    throw new Error(`Not a public package root: ${requestedPath}`);
   }
 
+  const found: RequestedPackage = { ...requested, publicPackageRoots };
+
+  return found;
+};
+
+export const buildPackageContext = async (
+  requestedPath: string
+): Promise<BuildPackageContext> => {
+  const requested = await requestedPackage(requestedPath);
+  const { manifest, publicPackageRoots, root: packageRoot } = requested;
   const isUmbrella = manifest.name === 'lint-suite';
 
   if (!manifest.exports) {

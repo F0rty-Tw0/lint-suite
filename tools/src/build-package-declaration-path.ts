@@ -12,20 +12,26 @@ type DeclarationEdit = {
 
 const privateImportPrefix = '@lint-suite/rule-internals/';
 
+const staysInside = (relativePath: string): boolean => {
+  const leavesRoot = relativePath.startsWith('..');
+  const isOtherRoot = isAbsolute(relativePath);
+
+  return !leavesRoot && !isOtherRoot;
+};
+
 export const declarationPath = (
   context: BuildPackageContext,
   sourcePath: string
 ): string => {
   const ownPath = relative(context.sourceRoot, sourcePath);
-  const isOwnSource = !ownPath.startsWith('..') && !isAbsolute(ownPath);
+  const isOwnSource = staysInside(ownPath);
 
   if (isOwnSource) {
     return resolve(context.outputRoot, ownPath.replace(/\.ts$/, '.d.ts'));
   }
 
   const privatePath = relative(context.privateRoot, sourcePath);
-  const isPrivateSource =
-    !privatePath.startsWith('..') && !isAbsolute(privatePath);
+  const isPrivateSource = staysInside(privatePath);
 
   if (isPrivateSource) {
     return resolve(
@@ -48,16 +54,15 @@ const declarationImportSpecifier = (
     importPath.slice(privateImportPrefix.length)
   );
   const targetPath = declarationPath(context, sourcePath);
-  let specifier = relative(dirname(destination), targetPath)
-    .split(sep)
-    .join('/')
-    .replace(/\.d\.ts$/, '.js');
+  const relativePath = relative(dirname(destination), targetPath);
+  const segments = relativePath.split(sep);
+  const declarationSpecifier = segments.join('/');
+  const specifier = declarationSpecifier.replace(/\.d\.ts$/, '.js');
+  const isRelative = specifier.startsWith('.');
 
-  if (!specifier.startsWith('.')) {
-    specifier = `./${specifier}`;
-  }
+  if (isRelative) return specifier;
 
-  return specifier;
+  return `./${specifier}`;
 };
 
 export const rewrittenDeclaration = (
@@ -73,19 +78,27 @@ export const rewrittenDeclaration = (
     true
   );
   const edits: DeclarationEdit[] = [];
+  const recordPrivateImport = (literal: ts.StringLiteral): void => {
+    const isPrivateImport = literal.text.startsWith(privateImportPrefix);
+
+    if (!isPrivateImport) return;
+
+    const specifier = declarationImportSpecifier(
+      context,
+      destination,
+      literal.text
+    );
+    const edit: DeclarationEdit = {
+      end: literal.end,
+      replacement: JSON.stringify(specifier),
+      start: literal.getStart(declaration)
+    };
+
+    edits.push(edit);
+  };
   const visit = (node: ts.Node): void => {
-    if (ts.isStringLiteral(node) && node.text.startsWith(privateImportPrefix)) {
-      const specifier = declarationImportSpecifier(
-        context,
-        destination,
-        node.text
-      );
-      const edit: DeclarationEdit = {
-        end: node.end,
-        replacement: JSON.stringify(specifier),
-        start: node.getStart(declaration)
-      };
-      edits.push(edit);
+    if (ts.isStringLiteral(node)) {
+      recordPrivateImport(node);
     }
 
     ts.forEachChild(node, visit);
@@ -94,7 +107,7 @@ export const rewrittenDeclaration = (
   visit(declaration);
 
   let rewritten = text;
-  const reverseEdits = [...edits].reverse();
+  const reverseEdits = edits.toReversed();
 
   for (const edit of reverseEdits) {
     rewritten =

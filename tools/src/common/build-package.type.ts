@@ -1,14 +1,14 @@
 export type PackageDependencyMap = Record<string, string>;
 
-export type PackageExportConditions = {
+type PackageExportConditions = {
   readonly default?: string;
   readonly development?: string;
   readonly types?: string;
 };
 
-export type PackageExport = PackageExportConditions | string;
+type PackageExport = PackageExportConditions | string;
 
-export type PackageExportMap = Record<string, PackageExport>;
+type PackageExportMap = Record<string, PackageExport>;
 
 export type PackageManifest = {
   readonly dependencies?: PackageDependencyMap;

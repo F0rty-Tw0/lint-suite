@@ -27,9 +27,10 @@ const importedSources = (
       source.impliedNodeFormat
     );
     const resolvedFileName = resolution.resolvedModule?.resolvedFileName;
-    const target = resolvedFileName
-      ? program.getSourceFile(resolvedFileName)
-      : undefined;
+
+    if (!resolvedFileName) continue;
+
+    const target = program.getSourceFile(resolvedFileName);
 
     if (target) {
       imported.push(target);
