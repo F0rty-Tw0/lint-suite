@@ -23,8 +23,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/chain-receiver-name`: a member chain starts on a name, never on an inline expression.
  * - `local/explicit-accessibility`: every class member states `public`, `private` or `protected`. Fixes.
  * - `local/max-condition-operands`: an `if` condition holds at most 3 operands joined by `&&` or `||`.
- * - `local/no-call-in-condition`: no call inside an `if` condition; type predicates and `this.x()` reads are exempt.
- * - `local/no-grouped-condition`: no parenthesised group with a different operator inside an `if` condition.
+ * - `local/no-call-in-condition`: no call inside an `if` condition or a boolean `const` that feeds one; type predicates
+ *   and `this.x()` reads are exempt.
+ * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
  * - `local/no-inline-return-object`: never return an object literal inline; name it first.
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
@@ -72,12 +73,14 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/no-inferrable-types` (warn): no type annotation on a number, string or boolean that the
  *   initializer already gives.
  * - `@typescript-eslint/no-require-imports`: no `require()`.
- * - `@typescript-eslint/only-throw-error`: throw only `Error` values.
+ * - `@typescript-eslint/only-throw-error`: throw only `Error` values; `any` and `unknown` values pass.
  * - `@typescript-eslint/no-array-delete`: no `delete` on array elements.
  * - `@typescript-eslint/return-await`: `return await` inside `try`/`catch`, plain `return` elsewhere.
  * - `@typescript-eslint/require-await`: an `async` function must `await` something.
- * - `@typescript-eslint/restrict-template-expressions`: template literal expressions are strings, numbers or booleans.
- * - `@typescript-eslint/restrict-plus-operands`: both operands of `+` have the same type: `string`, `number` or `bigint`.
+ * - `@typescript-eslint/restrict-template-expressions`: no objects or arrays in template literals; `null`,
+ *   `undefined`, `any` and `RegExp` values are allowed.
+ * - `@typescript-eslint/restrict-plus-operands`: no `+` on objects and other invalid operands; mixing strings, numbers,
+ *   booleans and nullish values is allowed.
  * - `@typescript-eslint/prefer-as-const`: use `as const` instead of repeating a literal type.
  * - `@typescript-eslint/no-shadow`: no declaration that shadows a variable from an outer scope.
  * - `@typescript-eslint/switch-exhaustiveness-check`: a `switch` on a union handles every member.
@@ -101,11 +104,11 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/prefer-regexp-exec`: use `RegExp#exec` instead of `String#match` without the global flag.
  *
  * Consistency:
- * - `@typescript-eslint/consistent-type-assertions`: no `as` or `<T>` type assertions.
+ * - `@typescript-eslint/consistent-type-assertions`: no `as` or `<T>` type assertions, except `as const`.
  * - `@typescript-eslint/consistent-type-definitions`: object types use `type`, not `interface`.
  * - `@typescript-eslint/consistent-type-imports`: type-only imports use a separate `import type` statement.
  * - `@typescript-eslint/naming-convention`: camelCase by default; variables may be UPPER_CASE, types PascalCase;
- *   properties may be camelCase, PascalCase or snake_case; quoted keys are free.
+ *   properties may be camelCase, PascalCase or snake_case; keys that need quotes are free.
  *
  * Imports:
  * - `import-x/order`: imports grouped builtin (`@angular` and `@nestjs` first), external, internal, parent and sibling,
