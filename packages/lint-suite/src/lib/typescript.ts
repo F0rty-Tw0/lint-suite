@@ -6,6 +6,150 @@ import { typescriptOverrides } from './typescript-overrides.ts';
 import { typescriptRecommended } from './typescript-recommended.ts';
 import { typescriptSafety } from './typescript-safety.ts';
 
+/**
+ * Type-aware TypeScript rules for `.ts`, `.tsx`, `.cts` and `.mts` files: type safety, readable code shape, naming,
+ * type imports and import order. Turns on `projectService` for type information.
+ *
+ * Extends: [`@eslint/js` `recommended`](https://eslint.org/docs/latest/rules),
+ * [typescript-eslint `recommended`](https://typescript-eslint.io/users/configs#recommended) and
+ * [eslint-plugin-import-x `typescript`](https://github.com/un-ts/eslint-plugin-import-x#readme) (upstream rules not listed).
+ *
+ * Recommended:
+ * - `@typescript-eslint/adjacent-overload-signatures`: overload signatures of one function sit next to each other.
+ *
+ * Safety:
+ * - `local/arrow-fits-line`: an expression-bodied arrow whose body wraps gets a block body. Fixes.
+ * - `local/chain-fits-line`: two or more calls in one chain stay on one line.
+ * - `local/chain-receiver-name`: a member chain starts on a name, never on an inline expression.
+ * - `local/explicit-accessibility`: every class member states `public`, `private` or `protected`. Fixes.
+ * - `local/max-condition-operands`: an `if` condition holds at most 3 operands joined by `&&` or `||`.
+ * - `local/no-call-in-condition`: no call inside an `if` condition; type predicates and `this.x()` reads are exempt.
+ * - `local/no-grouped-condition`: no parenthesised group with a different operator inside an `if` condition.
+ * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
+ * - `local/no-inline-return-object`: never return an object literal inline; name it first.
+ * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
+ *   name first.
+ * - `local/no-spread-expression`: spread only a name or a member access.
+ * - `local/no-unused-exports`: an export no file in the program imports is dead; entry points exempt.
+ * - `local/one-line-guard`: a lone `return`/`throw`/`continue`/`break` guard drops its braces when it fits in 135 characters.
+ * - `local/readonly-type-properties`: primitive-typed type and interface properties are `readonly`; arrays stay `T[]`,
+ *   never `readonly T[]`. Suggestions only.
+ * - `local/ternary-branch-shape`: a ternary branch is a name, literal or plain member access.
+ * - `local/test-file-shape`: no spec-support, helpers or `__mocks__` files; stubs, mocks and spec utils live under
+ *   `test/`, and stubs are typed `UPPER_SNAKE_STUB: Type`.
+ * - `local/type-placement`: exported types live in `common/*.type.ts`, `*.const.ts` files export only consts, and
+ *   type-only imports come from `*.type.ts`, `*.schema.ts` or a common barrel.
+ * - `local/util-purity`: `utils/*.util.ts` files hold pure code: no fs, process, `Date.now()`, or module-level `let` or
+ *   `Map`.
+ * - `@typescript-eslint/explicit-function-return-type`: functions and class methods declare their return type.
+ * - `@typescript-eslint/parameter-properties`: no constructor parameter properties; declare class fields explicitly.
+ * - `no-restricted-syntax`: no `enum` or `namespace`, which are not erasable syntax; use literal unions, `as const`
+ *   objects and modules.
+ * - `@typescript-eslint/no-empty-function`: no empty functions.
+ * - `@typescript-eslint/no-unused-vars`: no unused variables.
+ * - `@typescript-eslint/no-use-before-define`: no use of a variable, function or class before its definition.
+ * - `@typescript-eslint/no-explicit-any`: no `any` type.
+ * - `@typescript-eslint/no-unsafe-assignment`: no assigning an `any` value to variables and properties.
+ * - `@typescript-eslint/no-unsafe-call`: no calling an `any` value.
+ * - `@typescript-eslint/no-unsafe-member-access`: no member access on an `any` value.
+ * - `@typescript-eslint/no-unsafe-return`: no returning an `any` value from a function.
+ * - `@typescript-eslint/no-unsafe-argument`: no passing an `any` value as an argument.
+ * - `@typescript-eslint/no-empty-object-type`: no accidental `{}` "empty object" type.
+ * - `@typescript-eslint/no-generated-empty-object-type`: no type operations that resolve to the `{}` type.
+ * - `@typescript-eslint/no-unsafe-enum-assignment`: no assigning a non-enum value where an enum is expected.
+ * - `@typescript-eslint/no-unsafe-function-type`: no built-in `Function` type.
+ * - `@typescript-eslint/no-wrapper-object-types`: no `String`, `Number`, `Boolean` and other wrapper object types.
+ * - `@typescript-eslint/explicit-module-boundary-types`: exported functions and public methods declare argument and
+ *   return types.
+ * - `@typescript-eslint/no-non-null-assertion`: no `!` non-null assertions.
+ * - `@typescript-eslint/prefer-nullish-coalescing`: use `??` instead of `||` for defaults.
+ * - `@typescript-eslint/prefer-optional-chain`: use `?.` instead of chained `&&` checks.
+ * - `@typescript-eslint/no-floating-promises`: every promise is awaited or handled; `void promise` marks one as ignored.
+ * - `@typescript-eslint/no-misused-promises` (warn): no promises where they are not handled, such as an `if` condition or
+ *   a void callback.
+ * - `@typescript-eslint/promise-function-async`: a function that returns a promise is marked `async`.
+ * - `@typescript-eslint/await-thenable`: no `await` on a value that is not a promise.
+ * - `@typescript-eslint/no-inferrable-types` (warn): no type annotation on a number, string or boolean that the
+ *   initializer already gives.
+ * - `@typescript-eslint/no-require-imports`: no `require()`.
+ * - `@typescript-eslint/only-throw-error`: throw only `Error` values.
+ * - `@typescript-eslint/no-array-delete`: no `delete` on array elements.
+ * - `@typescript-eslint/return-await`: `return await` inside `try`/`catch`, plain `return` elsewhere.
+ * - `@typescript-eslint/require-await`: an `async` function must `await` something.
+ * - `@typescript-eslint/restrict-template-expressions`: template literal expressions are strings, numbers or booleans.
+ * - `@typescript-eslint/restrict-plus-operands`: both operands of `+` have the same type: `string`, `number` or `bigint`.
+ * - `@typescript-eslint/prefer-as-const`: use `as const` instead of repeating a literal type.
+ * - `@typescript-eslint/no-shadow`: no declaration that shadows a variable from an outer scope.
+ * - `@typescript-eslint/switch-exhaustiveness-check`: a `switch` on a union handles every member.
+ * - `@typescript-eslint/no-unused-expressions`: no expression statements that have no effect; `a && b()` and ternaries
+ *   are allowed.
+ * - `@typescript-eslint/no-useless-constructor`: no constructor that does nothing.
+ * - `@typescript-eslint/dot-notation`: use `obj.key` instead of `obj['key']` where possible.
+ * - `@typescript-eslint/no-unnecessary-condition`: no condition whose type is always truthy or always falsy.
+ * - `@typescript-eslint/no-confusing-void-expression`: a `void`-typed expression appears only as a statement; arrow
+ *   shorthand bodies and `void`-prefixed expressions are allowed.
+ * - `@typescript-eslint/no-dynamic-delete`: no `delete` with a computed key.
+ * - `@typescript-eslint/no-extraneous-class`: no classes used as namespaces; decorated classes are allowed.
+ * - `@typescript-eslint/no-invalid-void-type`: `void` only as a return type or generic argument.
+ * - `@typescript-eslint/unified-signatures`: no two overloads that one signature with a union or optional parameter covers.
+ * - `@typescript-eslint/no-non-null-asserted-nullish-coalescing`: no `!` on the left of `??`.
+ * - `@typescript-eslint/prefer-find`: use `find()` instead of `filter()[0]`.
+ * - `@typescript-eslint/prefer-for-of`: use `for-of` instead of an index loop where the index is only used to read.
+ * - `@typescript-eslint/prefer-includes`: use `includes()` instead of `indexOf() !== -1`.
+ * - `@typescript-eslint/prefer-string-starts-ends-with`: use `startsWith()` and `endsWith()` instead of other substring
+ *   checks.
+ * - `@typescript-eslint/prefer-regexp-exec`: use `RegExp#exec` instead of `String#match` without the global flag.
+ *
+ * Consistency:
+ * - `@typescript-eslint/consistent-type-assertions`: no `as` or `<T>` type assertions.
+ * - `@typescript-eslint/consistent-type-definitions`: object types use `type`, not `interface`.
+ * - `@typescript-eslint/consistent-type-imports`: type-only imports use a separate `import type` statement.
+ * - `@typescript-eslint/naming-convention`: camelCase by default; variables may be UPPER_CASE, types PascalCase;
+ *   properties may be camelCase, PascalCase or snake_case; quoted keys are free.
+ *
+ * Imports:
+ * - `import-x/order`: imports grouped builtin (`@angular` and `@nestjs` first), external, internal, parent and sibling,
+ *   index; a blank line between groups; alphabetical inside each group.
+ * - `import-x/no-unresolved`: every import resolves to a file or package.
+ * - `import-x/no-duplicates`: no importing one module in several statements.
+ * - `import-x/no-useless-path-segments`: no unneeded path segments in imports.
+ * - `import-x/newline-after-import`: a blank line after the last import.
+ * - `import-x/first`: imports come before any other statement.
+ * - `import-x/no-mutable-exports`: no exported `let` or `var`.
+ * - `import-x/no-self-import`: a module never imports itself.
+ * - `import-x/no-cycle`: no import cycles, checked 2 modules deep; external packages ignored.
+ * - `import-x/consistent-type-specifier-style`: `import type { A }`, never `import { type A }`.
+ * - `import-x/no-anonymous-default-export`: default exports have a name.
+ *
+ * Overrides:
+ * - `@typescript-eslint/prefer-readonly`: private members never reassigned outside the constructor are `readonly`.
+ *
+ * Turned off:
+ * - `import-x/namespace`, `import-x/default`, `import-x/no-named-as-default`, `import-x/no-named-as-default-member`:
+ *   TypeScript already checks these; import-x would re-parse every import with a parser resolved by name, which fails
+ *   under pnpm.
+ * - `import-x/prefer-default-export`: named exports are preferred.
+ *
+ * Turned off in `*.action.ts`:
+ * - `@typescript-eslint/parameter-properties`: NGXS actions carry their payload as constructor parameter properties
+ *   (`constructor(public name: string) {}`).
+ * - `@typescript-eslint/no-namespace`, and the namespace ban in `no-restricted-syntax`: NGXS groups related actions in a
+ *   namespace (`export namespace TodoActions`). Enums stay banned.
+ * - `@typescript-eslint/no-extraneous-class`: an NGXS action without a payload is a class with only
+ *   `static readonly type`.
+ *
+ * Turned off in `*.stub.ts`:
+ * - `@typescript-eslint/no-inferrable-types`: `local/test-file-shape` requires `STUB: Type` annotations.
+ *
+ * Turned off in test files (`*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`, `*.e2e.ts`, `*.e2e.js`):
+ * - `no-empty-function`, `@typescript-eslint/no-empty-function`: stubs and mocks may be empty functions.
+ * - `@typescript-eslint/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
+ * - `@typescript-eslint/consistent-type-assertions`: tests may use `as`.
+ *
+ * Turned off in `*.stories.ts`:
+ * - `@typescript-eslint/consistent-type-assertions`: stories may use `as`.
+ * - `@typescript-eslint/naming-convention`: story exports are PascalCase, as in `export const Primary`.
+ */
 export const typescript = defineConfig([
   ...typescriptRecommended,
   ...typescriptSafety,

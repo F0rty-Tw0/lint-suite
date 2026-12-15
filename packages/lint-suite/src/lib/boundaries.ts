@@ -3,6 +3,30 @@ import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
 
+/**
+ * Import boundaries between workspace projects and between feature-module layers (folders `feature/`, `ui/`,
+ * `domain-logic/`, `data-access/`, `utils/`, `common/`) in JS and TS files; also checks each project's `package.json`.
+ *
+ * Extends: [eslint-plugin-boundaries `recommended`](https://github.com/javierbrea/eslint-plugin-boundaries#readme)
+ * (upstream rules not listed).
+ *
+ * Rules:
+ * - `modular-boundaries/modular-boundaries`: workspace projects tagged `type:app` are leaves: no lib or app imports them.
+ *   Untagged projects may import anything.
+ * - `boundaries/dependencies`: layer imports flow one way; anything not listed is disallowed:
+ *   - `feature` may import feature, ui, domain-logic, utils, common.
+ *   - `domain-logic` may import domain-logic, data-access, utils, common.
+ *   - `data-access` may import data-access, utils, common.
+ *   - `ui` may import ui, utils, common.
+ *   - `utils` may import utils, common; `common` may import only common.
+ *
+ * Rules for `package.json`:
+ * - `modular-boundaries/dependency-checks`: a project's `package.json` dependencies stay in step with its imports, the
+ *   installed packages and the pnpm catalogs.
+ *
+ * Turned off in `*.stories.ts`:
+ * - `boundaries/dependencies`: stories may import across layers.
+ */
 export const boundaries = defineConfig([
   {
     files: [

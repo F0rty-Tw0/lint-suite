@@ -8,6 +8,26 @@ const vitestPlugin = {
   local: localPlugin
 };
 
+/**
+ * Vitest rules for test files (`*.spec.ts`, `*.spec.js`, `*.test.ts`, `*.test.js`).
+ *
+ * Extends: [@vitest/eslint-plugin `recommended`](https://github.com/vitest-dev/eslint-plugin-vitest#readme)
+ * (upstream rules not listed).
+ *
+ * Rules:
+ * - `vitest/max-nested-describe`: at most 3 nested `describe` blocks.
+ * - `vitest/prefer-to-be`: use `toBe()` for primitive literals.
+ * - `vitest/prefer-to-contain`: use `toContain()` instead of asserting on `includes()`.
+ * - `vitest/prefer-to-have-length`: use `toHaveLength()` instead of asserting on `.length`.
+ * - `vitest/prefer-comparison-matcher`: use built-in comparison matchers such as `toBeGreaterThan()`.
+ * - `vitest/prefer-strict-equal` (warn): use `toStrictEqual()` instead of `toEqual()`.
+ * - `vitest/prefer-spy-on`: use `vi.spyOn()` instead of overwriting a method with `vi.fn()`.
+ * - `vitest/prefer-hooks-on-top`: hooks come before the test cases in a block.
+ * - `vitest/prefer-each` (warn): use `each` instead of looping over test cases by hand.
+ * - `vitest/no-test-return-statement`: tests must not return a value.
+ * - `vitest/prefer-mock-promise-shorthand`: use `mockResolvedValue()` and `mockRejectedValue()` instead of returning a
+ *   promise from a mock.
+ */
 export const vitest = defineConfig([
   {
     files: ['**/*.spec.ts', '**/*.spec.js', '**/*.test.ts', '**/*.test.js'],
