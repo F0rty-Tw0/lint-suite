@@ -133,7 +133,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  *   under pnpm.
  * - `import-x/prefer-default-export`: named exports are preferred.
  *
- * Turned off in `*.action.ts`:
+ * Turned off in `*.action.ts` and `*.actions.ts`:
  * - `@typescript-eslint/parameter-properties`: NGXS actions carry their payload as constructor parameter properties
  *   (`constructor(public name: string) {}`).
  * - `@typescript-eslint/no-namespace`, and the namespace ban in `no-restricted-syntax`: NGXS groups related actions in a

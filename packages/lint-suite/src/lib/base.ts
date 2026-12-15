@@ -59,7 +59,7 @@ import { baseRecommended } from './base-recommended.ts';
  * Turned off in test files:
  * - `max-lines-per-function`: `describe` blocks may be long.
  *
- * Turned off in `*.action.ts`:
+ * Turned off in `*.action.ts` and `*.actions.ts`:
  * - `max-classes-per-file`: NGXS actions are one class each, and related actions share one file.
  *
  * Turned off in `*.state.ts`:
