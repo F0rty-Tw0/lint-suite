@@ -17,6 +17,7 @@ const gitOutput = (args: string[]): string | undefined => {
   });
 
   if (result.error) throw result.error;
+
   if (result.status !== 0) return undefined;
 
   const output = result.stdout.trim();

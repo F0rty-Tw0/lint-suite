@@ -99,6 +99,7 @@ const affectedProjects = (base: string | undefined): string[] => {
 
 const readBump = (value: string | undefined): ReleaseBump => {
   if (value === undefined) return 'patch';
+
   if (value === 'patch' || value === 'minor' || value === 'major') return value;
 
   throw new Error('Expected patch, minor, or major.');
@@ -120,10 +121,11 @@ const runPreparation = async (
 
   const projects = affectedProjects(successful);
 
-  console.log(
-    `Baseline: ${successful ?? 'first release (all public packages)'}`
-  );
-  console.log(`Affected: ${projects.join(', ') || 'none'}`);
+  const baseline = successful ?? 'first release (all public packages)';
+  const affected = projects.join(', ') || 'none';
+
+  process.stdout.write(`Baseline: ${baseline}\n`);
+  process.stdout.write(`Affected: ${affected}\n`);
 
   if (command === 'prepare') {
     const changes = git('status', '--porcelain');
