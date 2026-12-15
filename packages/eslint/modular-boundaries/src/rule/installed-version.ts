@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import semver from 'semver';
+
 import type { WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { isRecord } from './utils/guards.util.ts';
 
@@ -19,6 +21,10 @@ const versionIn = (manifestPath: string): string | undefined => {
 
     if (typeof version !== 'string') return undefined;
 
+    const valid = semver.valid(version);
+
+    if (valid === null) return undefined;
+
     return version;
   } catch {
     return undefined;
@@ -35,7 +41,6 @@ const nearestVersion = (
 
   for (;;) {
     const manifestPath = join(directory, 'node_modules', name, 'package.json');
-
     const isInstalled = existsSync(manifestPath);
 
     if (isInstalled) return versionIn(manifestPath);
@@ -65,7 +70,8 @@ const cacheFor = (model: WorkspaceModel): VersionCache => {
 /**
  * The installed `version` of `name` as resolved from `projectRoot`: the
  * nearest install up to the workspace root wins; `undefined` when none is
- * found or it is unreadable. Cached per model until it is revalidated.
+ * found, it is unreadable or its version is not semver. Cached per model
+ * until it is revalidated.
  */
 export const installedVersion = (
   model: WorkspaceModel,
@@ -74,7 +80,6 @@ export const installedVersion = (
 ): string | undefined => {
   const { versions } = cacheFor(model);
   const key = `${projectRoot}\0${name}`;
-
   const isCached = versions.has(key);
 
   if (isCached) return versions.get(key);

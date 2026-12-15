@@ -29,6 +29,7 @@ writeInstalled(pnpm, 'vite', '6.0.0');
 writeInstalled(pnpm, 'chai', '5.1.2');
 writeInstalled(pnpm, 'sinon', '19.0.2');
 writeInstalled(pnpm, 'rxjs', '7.8.1');
+writeInstalled(pnpm, 'resolved-plugin', 'garbage');
 
 afterAll((): void => {
   pnpm.dispose();
@@ -281,6 +282,11 @@ const invalid: RuleTester.InvalidTestCase[] = [
   webCase(
     'GIVEN chalk neither installed nor catalogued THEN no fix',
     { name: 'chalk', file: MAIN },
+    [BASE, null]
+  ),
+  webCase(
+    'GIVEN resolved-plugin installed with a non-semver version THEN no fix',
+    { name: 'resolved-plugin', file: 'packages/web/src/plugins.ts' },
     [BASE, null]
   ),
   webCase(

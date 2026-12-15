@@ -80,6 +80,16 @@ describe('FEATURE: installed version of a package', (): void => {
     });
   });
 
+  describe('GIVEN an install whose version is not semver', (): void => {
+    it('WHEN looked up THEN the version is unknown', (): void => {
+      const { workspace, model, appRoot } = setup();
+
+      writeInstalled(workspace, 'odd', 'garbage');
+
+      assert.equal(installedVersion(model, appRoot, 'odd'), undefined);
+    });
+  });
+
   describe('GIVEN a package installed after the first lookup', (): void => {
     it('WHEN the model is not revalidated THEN the cached miss is kept', (): void => {
       const { workspace, model, appRoot } = setup();
