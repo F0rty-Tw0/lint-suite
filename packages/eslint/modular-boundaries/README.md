@@ -293,7 +293,7 @@ Unknown options are an ESLint configuration error.
 ### What counts
 
 - Used packages: imports resolved as `modular-boundaries` resolves them. An npm package counts by name; a workspace package counts when another project imports it by its package name. A workspace package reached only through a tsconfig path alias is not a use, so a `workspace:*` entry for it is reported unused.
-- `import.meta.resolve('x')` and `require.resolve('x')` with a string literal also count as uses of `x`, for this rule only. The calls are found by a text scan, so one inside a comment or a string counts too; a variable argument does not.
+- `import.meta.resolve('x')` and `require.resolve('x')` with a string literal also count as uses of `x`, for this rule only. The calls are found by parsing the file, so text in a comment or a string does not count, and neither does a variable or substituted template argument.
 - Catalogs: read from `pnpm-workspace.yaml` only. The default catalog is the top-level `catalog`, else `catalogs.default`; `catalog:` and `catalog:default` both refer to it. A named catalog `catalogs.<n>` is `catalog:<n>`.
 - Catalog choice: the default catalog when it lists the package, else the one named catalog that lists it, else none.
 - Installed version: from the nearest `node_modules/<name>/package.json`, searching from the project root up to the workspace root.
