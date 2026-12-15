@@ -38,8 +38,8 @@ import { baseRecommended } from './base-recommended.ts';
  * - `no-lonely-if`: no `if` as the only statement in an `else` block; use `else if`.
  * - `grouped-accessor-pairs`: a getter and its setter sit together, getter first.
  * - `class-methods-use-this`: a class method that never uses `this` should not be a method.
- * - `no-underscore-dangle`: no leading or trailing underscores in identifiers; parameters, destructuring, class fields and
- *   method names are not checked.
+ * - `no-underscore-dangle`: no leading or trailing underscores in identifiers, `this._x` and `obj._x` included; declaring a
+ *   parameter, destructured name, class field or method with one is not reported.
  * - `max-len`: lines hold at most 135 characters; comments exempt.
  * - `spaced-comment`: a space after `//` and `/*`.
  * - `@stylistic/padding-line-between-statements`: a blank line after a block of variable declarations, after an export

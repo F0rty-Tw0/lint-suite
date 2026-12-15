@@ -23,8 +23,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/chain-receiver-name`: a member chain starts on a name, never on an inline expression.
  * - `local/explicit-accessibility`: every class member states `public`, `private` or `protected`. Fixes.
  * - `local/max-condition-operands`: an `if` condition holds at most 3 operands joined by `&&` or `||`.
- * - `local/no-call-in-condition`: no call inside an `if` condition or a boolean `const` that feeds one; type predicates
- *   and `this.x()` reads are exempt.
+ * - `local/no-call-in-condition`: no call inside an `if` condition, or inside a compound `const` (`a && f()`, `!f()`)
+ *   that feeds one; `const ok = f()` is fine. Type predicates and `this.x()` reads are exempt.
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
  * - `local/no-inline-return-object`: never return an object literal inline; name it first.
@@ -77,8 +77,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/no-array-delete`: no `delete` on array elements.
  * - `@typescript-eslint/return-await`: `return await` inside `try`/`catch`, plain `return` elsewhere.
  * - `@typescript-eslint/require-await`: an `async` function must `await` something.
- * - `@typescript-eslint/restrict-template-expressions`: no objects or arrays in template literals; `null`,
- *   `undefined`, `any` and `RegExp` values are allowed.
+ * - `@typescript-eslint/restrict-template-expressions`: no objects, arrays or `unknown` values in template literals;
+ *   `null`, `undefined`, `any` and `RegExp` values are allowed.
  * - `@typescript-eslint/restrict-plus-operands`: no `+` on objects and other invalid operands; mixing strings, numbers,
  *   booleans and nullish values is allowed.
  * - `@typescript-eslint/prefer-as-const`: use `as const` instead of repeating a literal type.
