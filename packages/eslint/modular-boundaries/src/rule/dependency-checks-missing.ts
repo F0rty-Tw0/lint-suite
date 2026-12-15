@@ -7,11 +7,7 @@ import type {
   DependencyChecksFix,
   DependencySection
 } from './common/dependency-checks.type.ts';
-import {
-  declaredEntries,
-  sectionMember,
-  sectionObject
-} from './declared-entries.ts';
+import { sectionMember, sectionObject } from './declared-entries.ts';
 import { installedVersion } from './installed-version.ts';
 import { catalogsFor } from './pnpm-catalogs.ts';
 import { chooseCatalog } from './utils/catalog-choice.util.ts';
@@ -85,7 +81,7 @@ const missingFix = (
     return entry.section === section;
   };
   const isGreater = (entry: DeclaredEntry): boolean => entry.name > name;
-  const entries = declaredEntries(check.root).filter(isInSection);
+  const entries = check.entries.filter(isInSection);
   const greater = entries.findIndex(isGreater);
   const index = greater === -1 ? entries.length : greater;
   const member = `${JSON.stringify(name)}: ${JSON.stringify(spec)}`;
@@ -102,8 +98,7 @@ const missingFix = (
  * importer; the fix inserts it into the section its importers call for.
  */
 export const reportMissing = (check: DependencyCheck): void => {
-  const { context, model, root, used } = check;
-  const entries = declaredEntries(root);
+  const { context, entries, model, root, used } = check;
   const declared = new Set(entries.map((entry) => entry.name));
   const node = sectionMember(root, 'dependencies')?.name ?? root;
   const usedKeys = used.keys();

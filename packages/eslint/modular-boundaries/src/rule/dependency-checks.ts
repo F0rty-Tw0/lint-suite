@@ -13,12 +13,15 @@ import type {
   DependencyChecksContext,
   DependencyChecksDefinition,
   DependencyChecksOptions,
-  DocumentNode
+  DependencyChecksVisitor,
+  DocumentNode,
+  VersionToggles
 } from './common/dependency-checks.type.ts';
 import type {
   Project,
   WorkspaceModel
 } from './common/modular-boundaries.type.ts';
+import { declaredEntries } from './declared-entries.ts';
 import { reportMissing } from './dependency-checks-missing.ts';
 import { reportUnused } from './dependency-checks-unused.ts';
 import { reportVersions } from './dependency-checks-versions.ts';
@@ -74,20 +77,26 @@ const checkDocument = (
   const usedByProject = usedPackagesFor(model, ignoredFiles);
   const used = usedByProject.get(project) ?? new Map<string, string[]>();
   const isIgnored = ignoredDependencyMatcher(options.ignoredDependencies ?? []);
+  const entries = declaredEntries(root);
   const check: DependencyCheck = {
     context,
     model,
     project,
     root,
+    entries,
     used,
     isIgnored
+  };
+  const toggles: VersionToggles = {
+    isMismatchOn: options.checkVersionMismatches !== false,
+    isCatalogOn: options.checkCatalogs !== false
   };
 
   if (options.checkMissingDependencies !== false) reportMissing(check);
 
   if (options.checkObsoleteDependencies !== false) reportUnused(check);
 
-  reportVersions(check, options);
+  reportVersions(check, toggles);
 };
 
 const docs: DependencyChecksMeta['docs'] = {
@@ -110,8 +119,8 @@ const meta: DependencyChecksMeta = {
 
 const dependencyChecks: DependencyChecksDefinition = {
   meta,
-  create(context) {
-    const visitor = {
+  create(context): DependencyChecksVisitor {
+    const visitor: DependencyChecksVisitor = {
       Document(document: DocumentNode): void {
         checkDocument(context, document);
       }

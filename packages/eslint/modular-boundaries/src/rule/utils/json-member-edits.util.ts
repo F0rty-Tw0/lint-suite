@@ -1,5 +1,6 @@
 import type {
   DependencyChecksFix,
+  DependencyChecksFixer,
   ObjectNode,
   ObjectRanges,
   TextEdit,
@@ -95,9 +96,18 @@ export const memberRemoval = (
   return removalOf(range[0] + 1, range[1] - 1);
 };
 
+/** A fixer applying `edit`. */
+export const editFixer = (edit: TextEdit): DependencyChecksFixer => {
+  const apply: DependencyChecksFixer = (fixer) => {
+    return fixer.replaceTextRange(edit.range, edit.text);
+  };
+
+  return apply;
+};
+
 /** A fix applying `edit`; none without an edit. */
 export const editFix = (edit: TextEdit | undefined): DependencyChecksFix => {
   if (edit === undefined) return null;
 
-  return (fixer) => fixer.replaceTextRange(edit.range, edit.text);
+  return editFixer(edit);
 };

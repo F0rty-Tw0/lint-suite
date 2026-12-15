@@ -74,16 +74,31 @@ export type DependencyChecksSuggestion = NonNullable<
   DependencyChecksReport['suggest']
 >[number];
 
+export type DependencyChecksFixer = NonNullable<
+  DependencyChecksSuggestion['fix']
+>;
+
+export type DependencyChecksVisitor = ReturnType<
+  DependencyChecksDefinition['create']
+>;
+
 export type NameMatcher = (name: string) => boolean;
 
-/** What one check needs: the linted project, its root object and the packages it uses. */
+/** What one check needs: the linted project, its root object, its declared entries and the packages it uses. */
 export type DependencyCheck = {
   readonly context: DependencyChecksContext;
   readonly model: WorkspaceModel;
   readonly project: Project;
   readonly root: ObjectNode;
+  readonly entries: DeclaredEntry[];
   readonly used: Map<string, string[]>;
   readonly isIgnored: NameMatcher;
+};
+
+/** Which version checks run. */
+export type VersionToggles = {
+  readonly isMismatchOn: boolean;
+  readonly isCatalogOn: boolean;
 };
 
 /** Start and end offsets in the source text. */

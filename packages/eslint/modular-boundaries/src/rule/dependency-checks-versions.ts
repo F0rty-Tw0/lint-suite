@@ -5,10 +5,10 @@ import type {
   DeclaredEntry,
   DependencyCheck,
   DependencyChecksFix,
-  DependencyChecksOptions,
-  DependencySection
+  DependencyChecksSuggestion,
+  DependencySection,
+  VersionToggles
 } from './common/dependency-checks.type.ts';
-import { declaredEntries } from './declared-entries.ts';
 import { installedVersion } from './installed-version.ts';
 import { catalogsFor } from './pnpm-catalogs.ts';
 import {
@@ -16,16 +16,16 @@ import {
   listingCatalogs,
   referencedCatalog
 } from './utils/catalog-choice.util.ts';
-import { editFix, valueReplacement } from './utils/json-member-edits.util.ts';
+import {
+  editFix,
+  editFixer,
+  valueReplacement
+} from './utils/json-member-edits.util.ts';
 import { specKindOf } from './utils/spec-kind.util.ts';
 
 type SpecPart = { readonly spec: string };
 
 type CheckedEntry = DeclaredEntry & SpecPart;
-
-type Report = Parameters<DependencyCheck['context']['report']>[0];
-
-type Suggestion = NonNullable<Report['suggest']>[number];
 
 const RANGE_SECTIONS: DependencySection[] = [
   'dependencies',
@@ -60,12 +60,12 @@ const reportMismatch = (check: DependencyCheck, entry: CheckedEntry): void => {
   if (isSatisfied) return;
 
   const suggested = `^${installed}`;
-  const { range, text } = valueReplacement(member.value, suggested);
+  const edit = valueReplacement(member.value, suggested);
   const suggestionData = { suggested };
-  const suggestion: Suggestion = {
+  const suggestion: DependencyChecksSuggestion = {
     messageId: 'useInstalledVersion',
     data: suggestionData,
-    fix: (fixer) => fixer.replaceTextRange(range, text)
+    fix: editFixer(edit)
   };
   const data = { name, spec, installed };
   const node = member.value;
@@ -109,7 +109,9 @@ const reportMissingEntry = (
   const { name, spec, member } = entry;
   const [catalog, entries] = referencedCatalog(catalogs, spec);
 
-  if (entries?.has(name) === true) return;
+  const isListed = entries?.has(name) === true;
+
+  if (isListed) return;
 
   const data = { name, spec, catalog };
   const node = member.value;
@@ -124,16 +126,15 @@ const reportMissingEntry = (
  */
 export const reportVersions = (
   check: DependencyCheck,
-  options: DependencyChecksOptions
+  toggles: VersionToggles
 ): void => {
-  const isMismatchOn = options.checkVersionMismatches !== false;
-  const isCatalogOn = options.checkCatalogs !== false;
+  const { isMismatchOn, isCatalogOn } = toggles;
   const catalogs = catalogsFor(check.model);
   const workspaceCatalogs = isCatalogOn ? catalogs : undefined;
   const isChecked = (entry: DeclaredEntry): entry is CheckedEntry => {
     return entry.spec !== undefined && !check.isIgnored(entry.name);
   };
-  const entries = declaredEntries(check.root).filter(isChecked);
+  const entries = check.entries.filter(isChecked);
 
   for (const entry of entries) {
     const kind = specKindOf(entry.spec);

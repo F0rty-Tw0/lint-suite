@@ -4,9 +4,13 @@ import type {
   DependencyChecksSuggestion,
   DependencySection
 } from './common/dependency-checks.type.ts';
-import { declaredEntries, sectionObject } from './declared-entries.ts';
+import { sectionObject } from './declared-entries.ts';
 import { typesPackageName } from './utils/external-imports.util.ts';
-import { memberRemoval, objectRanges } from './utils/json-member-edits.util.ts';
+import {
+  editFixer,
+  memberRemoval,
+  objectRanges
+} from './utils/json-member-edits.util.ts';
 
 const CHECKED_SECTIONS: DependencySection[] = [
   'dependencies',
@@ -36,7 +40,7 @@ const removalSuggestions = (
   const suggestion: DependencyChecksSuggestion = {
     messageId: 'removeDependency',
     data,
-    fix: (fixer) => fixer.replaceTextRange(edit.range, edit.text)
+    fix: editFixer(edit)
   };
 
   return [suggestion];
@@ -50,7 +54,7 @@ const removalSuggestions = (
  * invisible to the scan.
  */
 export const reportUnused = (check: DependencyCheck): void => {
-  const { context, root, used } = check;
+  const { context, entries, used } = check;
   const usedKeys = used.keys();
   const usedNames = [...usedKeys];
   const usedTypes = new Set(usedNames.map(typesPackageName));
@@ -60,7 +64,7 @@ export const reportUnused = (check: DependencyCheck): void => {
 
     return isChecked && !isUsed && !check.isIgnored(entry.name);
   };
-  const unused = declaredEntries(root).filter(isUnused);
+  const unused = entries.filter(isUnused);
 
   for (const entry of unused) {
     const { name, section, member } = entry;
