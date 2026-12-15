@@ -1,0 +1,5 @@
+{
+  "name": "@deps/app",
+  "dependencies": { "@deps/lib": "workspace:*", "left-pad": "catalog:" },
+  "devDependencies": { "vitest": "catalog:dev" }
+}

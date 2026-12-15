@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@typescript-eslint/utils": "catalog:typescript",
+    "semver": "catalog:semver",
     "yaml": "catalog:yaml"
   },
   "peerDependencies": {
@@ -39,6 +40,8 @@
   "devDependencies": {
     "vitest": "catalog:dev",
     "typescript-eslint": "catalog:dev",
+    "@types/semver": "catalog:dev",
+    "@eslint/json": "catalog:json",
     "@lint-suite/rule-internals": "workspace:*",
     "@lint-suite/rule-test-support": "workspace:*"
   },

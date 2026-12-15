@@ -1,6 +1,6 @@
 # @lint-suite/eslint-modular-boundaries
 
-`@lint-suite/eslint-modular-boundaries` is an ESLint rule that enforces dependency constraints between workspace projects by tag, without depending on Nx. It reads pnpm, npm, Turborepo, Nx and moon workspace files, and follows the semantics of Nx's `enforce-module-boundaries` rule except where [Differences from Nx](#differences-from-nx) says otherwise.
+`@lint-suite/eslint-modular-boundaries` is an ESLint rule that enforces dependency constraints between workspace projects by tag, without depending on Nx. It reads pnpm, npm, Turborepo, Nx and moon workspace files, and follows the semantics of Nx's `enforce-module-boundaries` rule except where [Differences from Nx](#differences-from-nx) says otherwise. A second rule, [`dependency-checks`](#dependency-checks), keeps each project's `package.json` dependencies in step with its imports, installed versions and pnpm catalogs.
 
 ## Install
 
@@ -228,7 +228,7 @@ External patterns match the full specifier, so `@nestjs/*` matches `@nestjs/comm
 ## Differences from Nx
 
 - `notDependOnLibsWithTags` is checked on direct imports only. Nx also checks transitive dependencies. The same holds for Turborepo `boundaries`, which Turborepo also applies to dependencies of dependencies.
-- `undeclaredDependency` does not exist in this Nx rule (Nx has it in the separate `@nx/dependency-checks` rule). Turn it off with `checkUndeclaredDependencies: false` for strict parity.
+- `undeclaredDependency` does not exist in this Nx rule (Nx has it in the separate `@nx/dependency-checks` rule). Turn it off with `checkUndeclaredDependencies: false` for strict parity. This package's counterpart to `@nx/dependency-checks` is the [`dependency-checks`](#dependency-checks) rule.
 - The project graph has import edges only. Nx also adds edges from `package.json` workspace dependencies and `implicitDependencies`. The graph also over-approximates imports: it reads specifiers with the TypeScript scanner, so it also sees the static prefix of `import('./x' + y)`, the argument of `foo.require('./x')`, and `declare module 'x'` names.
 - `ignoredCircularDependencies` removes the matching edges before the reachability check. Nx ignores a cycle when any consecutive pair on the shortest path matches.
 - Nx-only options (`enforceBuildableLibDependency`, `buildTargets`, `checkNestedExternalImports`, `checkDynamicDependenciesExceptions`, `banTransitiveDependencies`, `allowCircularSelfDependency`) are rejected, not ignored.
@@ -244,3 +244,94 @@ External patterns match the full specifier, so `@nestjs/*` matches `@nestjs/comm
 Not supported: folder-level tags (use `eslint-plugin-boundaries`), moon `enforceLayerRelationships`, and Turborepo `// @boundaries-ignore` comments (use `eslint-disable` comments).
 
 The named `modularBoundariesRule` export is for composed plugin registries.
+
+## dependency-checks
+
+`modular-boundaries/dependency-checks` lints a workspace project's own `package.json` against the project's imports, the installed packages and the pnpm catalogs. It needs `@eslint/json` to parse the file:
+
+```sh
+pnpm add -D @eslint/json
+```
+
+```js
+// eslint.config.js
+import json from '@eslint/json';
+import modularBoundaries from '@lint-suite/eslint-modular-boundaries';
+
+export default [
+  {
+    files: ['**/package.json'],
+    language: 'json/json',
+    plugins: { json, 'modular-boundaries': modularBoundaries },
+    rules: { 'modular-boundaries/dependency-checks': 'error' }
+  }
+];
+```
+
+The rule checks a `package.json` only when its directory is the root of a workspace project with its own `package.json`. The workspace root `package.json`, files outside a workspace and files with any other name are skipped. Workspaces and projects are found as in [Workspaces and projects](#workspaces-and-projects).
+
+The named `dependencyChecksRule` export is for composed plugin registries.
+
+### Options
+
+| Option                      | Type       | Default                                                  | Effect                                                    |
+| --------------------------- | ---------- | -------------------------------------------------------- | --------------------------------------------------------- |
+| `checkMissingDependencies`  | `boolean`  | `true`                                                   | turns `missingDependency` on or off                       |
+| `checkObsoleteDependencies` | `boolean`  | `true`                                                   | turns `unusedDependency` on or off                        |
+| `checkVersionMismatches`    | `boolean`  | `true`                                                   | turns `versionMismatch` on or off                         |
+| `checkCatalogs`             | `boolean`  | `true`                                                   | turns `missingCatalogEntry` and `preferCatalog` on or off |
+| `ignoredDependencies`       | `string[]` | `[]`                                                     | package names no check reports                            |
+| `ignoredFiles`              | `string[]` | `['**/fixtures/**', '**/__fixtures__/**', '**/dist/**']` | source files whose imports do not count as uses           |
+| `workspaceRoot`             | `string`   | found by search                                          | as in [`modular-boundaries`](#options)                    |
+
+Unknown options are an ESLint configuration error.
+
+- `ignoredDependencies`: `*` matches any run of characters, `/` included, so `@types/*` matches `@types/node`. Other patterns are exact.
+- `ignoredFiles`: globs matched against the file path relative to the workspace root, `/`-separated. A given array replaces the default; repeat the default entries to extend it.
+- `checkCatalogs: false` does not stop the `missingDependency` fix from writing `catalog:` references.
+
+### What counts
+
+- Used packages: imports resolved as `modular-boundaries` resolves them. An npm package counts by name; a workspace package counts when another project imports it by its package name. A workspace package reached only through a tsconfig path alias is not a use, so a `workspace:*` entry for it is reported unused.
+- `import.meta.resolve('x')` and `require.resolve('x')` with a string literal also count as uses of `x`, for this rule only. The calls are found by parsing the file, so text in a comment or a string does not count, and neither does a variable or substituted template argument.
+- Catalogs: read from `pnpm-workspace.yaml` only. The default catalog is the top-level `catalog`, else `catalogs.default`; `catalog:` and `catalog:default` both refer to it. A named catalog `catalogs.<n>` is `catalog:<n>`.
+- Catalog choice: the default catalog when it lists the package, else the one named catalog that lists it, else none.
+- Installed version: from the nearest `node_modules/<name>/package.json`, searching from the project root up to the workspace root.
+- Spec kinds: `catalog:...` is a catalog spec; `workspace:...` is a workspace spec; `npm:`, `file:`, `link:`, `portal:`, `patch:`, `git+`, `git:`, `github:`, `http://`, `https://`, `<user>/<repo>` and strings that are not a semver range (`latest`, dist-tags) are other protocols; a valid semver range is a raw range.
+
+### Checks
+
+Every check skips `ignoredDependencies`, and each reports on its own, so a raw range can get both `versionMismatch` and `preferCatalog`.
+
+| `messageId`           | Reports when                                                                                                   | Fix                                      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `missingDependency`   | a used package is declared in none of the four dependency sections, nor is its `@types/` package               | autofix: inserts an entry (below)        |
+| `unusedDependency`    | a `dependencies` or `optionalDependencies` entry is never imported; `@types/x` counts as used when `x` is used | suggestion: removes the entry            |
+| `versionMismatch`     | the installed version does not satisfy a raw range                                                             | suggestion: `"^<installed>"`             |
+| `missingCatalogEntry` | a catalog spec names a catalog that does not exist or does not list the package                                | none                                     |
+| `preferCatalog`       | a raw range is used for a package a catalog lists                                                              | autofix: the chosen catalog spec, if any |
+
+`missingDependency` is reported once per package on the `dependencies` key (else the root object) and names the first importing file. Its fix:
+
+- goes to `devDependencies` when every importer is a test or config file (a `*.spec.*`, `*.test.*` or `*.config.*` name, or a `test` or `__tests__` directory under the project root), else to `dependencies`;
+- writes `workspace:*` for a workspace package in a pnpm workspace (in other workspaces there is no fix), else the chosen catalog spec, else `^<installed version>`;
+- inserts the entry before the first entry with a greater name (code-unit order), else after the last one, copying the indentation;
+- is not offered when the target section is missing or empty, or no spec can be chosen.
+
+`@types/babel__core` counts as the `@types/` package of `@babel/core`.
+
+Removing an unused entry is a suggestion, never applied by `--fix`, because some uses cannot be seen: a plugin named in a settings object, a variable specifier, a private package bundled into the build. List those in `ignoredDependencies`.
+
+Which spec kinds and sections each check looks at:
+
+| Check                 | Sections                                                  | raw range                          | catalog | workspace | other protocol |
+| --------------------- | --------------------------------------------------------- | ---------------------------------- | ------- | --------- | -------------- |
+| `missingDependency`   | all four count as declared                                | yes                                | yes     | yes       | yes            |
+| `unusedDependency`    | `dependencies`, `optionalDependencies`                    | yes                                | yes     | yes       | yes            |
+| `versionMismatch`     | `dependencies`, `devDependencies`, `optionalDependencies` | yes, when the version is installed | no      | no        | no             |
+| `missingCatalogEntry` | all four                                                  | no                                 | yes     | no        | no             |
+| `preferCatalog`       | `dependencies`, `devDependencies`, `optionalDependencies` | yes                                | no      | no        | no             |
+
+The four sections are `dependencies`, `devDependencies`, `peerDependencies` and `optionalDependencies`. Catalog checks run only with a `pnpm-workspace.yaml`.
+
+`modular-boundaries`'s own `undeclaredDependency` also reports undeclared packages. The overlap is on purpose: `undeclaredDependency` reports at the import, `missingDependency` reports in `package.json` and can fix it.

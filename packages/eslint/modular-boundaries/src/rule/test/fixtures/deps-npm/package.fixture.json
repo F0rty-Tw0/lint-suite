@@ -1,0 +1,6 @@
+{
+  "name": "deps-npm",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "dependencies": { "left-pad": "^1.3.0" }
+}

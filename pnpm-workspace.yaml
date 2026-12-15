@@ -58,6 +58,8 @@ catalogs:
     typescript: '>=6.0.3'
   vitest:
     '@vitest/eslint-plugin': '1.6.27'
+  semver:
+    semver: '7.8.5'
   yaml:
     yaml: '2.9.1'
   dev:
@@ -73,6 +75,7 @@ catalogs:
     '@nx/js': '23.3.0'
     '@nx/vitest': '23.3.0'
     '@types/node': '^26.6.5'
+    '@types/semver': '7.8.0'
     angular-eslint: '^22.5.0'
     esbuild: '^0.28.2'
     eslint: '^10.12.0'
