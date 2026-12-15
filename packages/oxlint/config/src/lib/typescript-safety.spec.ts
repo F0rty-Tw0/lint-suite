@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { typescriptSafety } from './typescript-safety.ts';
+import {
+  ENUM_RESTRICTION,
+  NAMESPACE_RESTRICTION
+} from '../common/restricted-syntax.const.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
 
 const TYPED_RULES: string[] = [
@@ -32,6 +36,24 @@ describe('FEATURE: typescriptSafety', () => {
         expect(entry).toBeUndefined();
       }
     );
+  });
+
+  describe('GIVEN an NGXS action file', () => {
+    it('WHEN eslint-js/no-restricted-syntax is read THEN only enums are banned', () => {
+      const rule = 'eslint-js/no-restricted-syntax';
+      const entry = ruleAt(typescriptSafety, 'src/todo.action.ts', rule);
+
+      expect(entry).toEqual(['error', ENUM_RESTRICTION]);
+    });
+  });
+
+  describe('GIVEN a plain TypeScript file', () => {
+    it('WHEN eslint-js/no-restricted-syntax is read THEN enums and namespaces are banned', () => {
+      const rule = 'eslint-js/no-restricted-syntax';
+      const entry = ruleAt(typescriptSafety, 'src/a.ts', rule);
+
+      expect(entry).toEqual(['error', ENUM_RESTRICTION, NAMESPACE_RESTRICTION]);
+    });
   });
 
   describe('GIVEN a JavaScript file', () => {

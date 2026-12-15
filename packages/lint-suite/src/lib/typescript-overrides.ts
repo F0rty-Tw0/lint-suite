@@ -1,5 +1,7 @@
 import { defineConfig } from 'eslint/config';
 
+import { ENUM_RESTRICTION } from './restricted-syntax.const.ts';
+
 export const typescriptOverrides = defineConfig([
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
@@ -15,6 +17,8 @@ export const typescriptOverrides = defineConfig([
   {
     files: ['**/*.action.ts'],
     rules: {
+      // NGXS groups related actions in a namespace; enums stay banned.
+      'no-restricted-syntax': ['error', ENUM_RESTRICTION],
       '@typescript-eslint/no-namespace': 'off',
       '@typescript-eslint/no-extraneous-class': 'off'
     }

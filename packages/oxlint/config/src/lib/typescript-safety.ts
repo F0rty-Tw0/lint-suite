@@ -1,7 +1,11 @@
 import type { OxlintConfig } from 'oxlint';
 
-import { TS_FILES } from '../common/file-globs.const.ts';
+import { ACTION_FILES, TS_FILES } from '../common/file-globs.const.ts';
 import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
+import {
+  ENUM_RESTRICTION,
+  NAMESPACE_RESTRICTION
+} from '../common/restricted-syntax.const.ts';
 
 export const typescriptSafety: OxlintConfig = {
   jsPlugins: [ESLINT_JS_PLUGIN, LOCAL_PLUGIN],
@@ -11,15 +15,8 @@ export const typescriptSafety: OxlintConfig = {
       rules: {
         'eslint-js/no-restricted-syntax': [
           'error',
-          {
-            selector: 'TSEnumDeclaration[declare!=true]',
-            message:
-              'enum is not erasable syntax; use a union of literals or an as-const object.'
-          },
-          {
-            selector: 'TSModuleDeclaration[kind="namespace"][declare!=true]',
-            message: 'namespace is not erasable syntax; use a module.'
-          }
+          ENUM_RESTRICTION,
+          NAMESPACE_RESTRICTION
         ],
         'eslint/no-shadow': 'error',
         'eslint/no-unused-expressions': [
@@ -70,6 +67,11 @@ export const typescriptSafety: OxlintConfig = {
         'typescript/prefer-for-of': 'error',
         'typescript/unified-signatures': 'error'
       }
+    },
+    {
+      // NGXS groups related actions in a namespace; enums stay banned.
+      files: ACTION_FILES,
+      rules: { 'eslint-js/no-restricted-syntax': ['error', ENUM_RESTRICTION] }
     }
   ]
 };
