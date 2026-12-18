@@ -1,8 +1,6 @@
 import type {
   PropertyRead,
   SelectorMatcher,
-  TmplAstComponent,
-  TmplAstDirective,
   TmplAstElement,
   TmplAstTemplate
 } from '@angular/compiler';
@@ -95,8 +93,7 @@ export type DirectiveIndex = {
   readonly componentMatcher: SelectorMatcher<ClassLikeDeclaration[]>;
 };
 
-export type ReferenceOwner =
-  TmplAstComponent | TmplAstDirective | TmplAstElement | TmplAstTemplate;
+export type ReferenceOwner = TmplAstElement | TmplAstTemplate;
 
 export type ReadSegment = {
   readonly called: boolean;
