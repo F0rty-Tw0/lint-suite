@@ -2,13 +2,13 @@ import { dirname, resolve } from 'node:path';
 
 import { TSESTree } from '@typescript-eslint/utils';
 
+import type { MetadataReadsOptions } from '../common/no-unused-angular-fields.type.ts';
 import { key, metadataValue, text } from './angular-metadata-literals.ts';
 import {
   expressionReads,
   externalTemplateReads,
   templateReads
 } from './angular-template-parsing.ts';
-import type { MetadataReadsOptions } from '../common/no-unused-angular-fields.type.ts';
 
 const addReads = (target: Set<string>, source: Set<string> | null): boolean => {
   if (!source) return false;
@@ -21,7 +21,7 @@ const addReads = (target: Set<string>, source: Set<string> | null): boolean => {
 };
 
 const hostPropertyReads = (
-  property: TSESTree.Property,
+  property: TSESTree.ObjectExpressionProperty,
   reads: Set<string>,
   filename: string
 ): boolean => {
