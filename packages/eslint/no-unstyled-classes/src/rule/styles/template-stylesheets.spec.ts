@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import { templateStylesheets } from './template-stylesheets.ts';
 import {
   fixtureCase,
   fixtureDirectory,
   fixtureFile
 } from '../test/utils/fixture-template.spec.util.ts';
+import { templateStylesheets } from './template-stylesheets.ts';
 
 const globalDirectory = fixtureDirectory('global');
 const appTemplate = fixtureFile('global', 'app.component.html');

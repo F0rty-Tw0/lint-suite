@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { playwright } from './playwright.ts';
-import { recommended } from './recommended.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
 import { defineLintSuiteConfig } from '../utils/define-lint-suite-config.util.ts';
 import { resolveOxlintConfig } from '../utils/resolve-oxlint-config.util.ts';
+import { playwright } from './playwright.ts';
+import { recommended } from './recommended.ts';
 
 const composed = defineLintSuiteConfig(recommended, playwright);
 

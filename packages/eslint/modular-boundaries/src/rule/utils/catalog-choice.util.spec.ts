@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
+import type { Catalogs } from '../common/dependency-checks.type.ts';
 import {
   chooseCatalog,
   listingCatalogs,
   referencedCatalog
 } from './catalog-choice.util.ts';
-import type { Catalogs } from '../common/dependency-checks.type.ts';
 
 const listing = (name: string): Map<string, string> => {
   return new Map([[name, '^1.0.0']]);

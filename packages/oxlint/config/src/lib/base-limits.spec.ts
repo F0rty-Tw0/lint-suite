@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { baseLimits } from './base-limits.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
+import { baseLimits } from './base-limits.ts';
 
 const SOURCE_CAP = [
   'error',

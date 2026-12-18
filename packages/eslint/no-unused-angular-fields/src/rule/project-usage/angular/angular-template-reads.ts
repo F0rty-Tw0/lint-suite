@@ -4,7 +4,6 @@ import { dirname, normalize } from 'node:path';
 import { isIdentifier, isStringLiteralLike } from 'typescript';
 import type { ClassElement, ClassLikeDeclaration } from 'typescript';
 
-import { addTemplateReads } from './angular-template-read-resolution.ts';
 import type {
   TemplateFileVersion,
   TemplateReads
@@ -15,6 +14,7 @@ import type {
   CollectTemplateReadsOptions,
   ReadSink
 } from '../common/project-usage.type.ts';
+import { addTemplateReads } from './angular-template-read-resolution.ts';
 
 type TemplateSource = {
   readonly fileName: string;

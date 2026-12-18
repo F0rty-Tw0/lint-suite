@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseRunOutput } from './oxlint-run.spec.util.ts';
 import type { OxlintRun } from '../common/smoke.type.ts';
+import { parseRunOutput } from './oxlint-run.spec.util.ts';
 
 const failedRun: OxlintRun = {
   status: 1,

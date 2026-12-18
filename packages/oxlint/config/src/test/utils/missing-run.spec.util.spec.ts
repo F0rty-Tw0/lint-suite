@@ -1,17 +1,17 @@
 import type { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
+import type { OxlintDiagnostic } from '../common/smoke.type.ts';
+import {
+  LINT_MESSAGE_STUB,
+  LINT_RESULT_STUB
+} from '../stubs/missing-run.stub.ts';
 import {
   eslintRun,
   oxlintRows,
   rowsInBoth,
   rowsUncovered
 } from './missing-run.spec.util.ts';
-import type { OxlintDiagnostic } from '../common/smoke.type.ts';
-import {
-  LINT_MESSAGE_STUB,
-  LINT_RESULT_STUB
-} from '../stubs/missing-run.stub.ts';
 
 const diagnostic: OxlintDiagnostic = {
   code: 'local(one-line-guard)',

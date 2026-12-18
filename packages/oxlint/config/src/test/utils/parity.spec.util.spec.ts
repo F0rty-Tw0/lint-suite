@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { parityDiff } from './parity.spec.util.ts';
 import type { ResolvedOxlintConfig } from '../../common/oxlint-config.type.ts';
 import type { MissingTable } from '../common/missing.type.ts';
 import { TYPE_AWARE_ONLY_CAUSE } from '../common/parity.const.ts';
@@ -11,6 +10,7 @@ import {
   ESLINT_SAMPLE_CONFIG_STUB,
   PARITY_INPUT_STUB
 } from '../stubs/parity.stub.ts';
+import { parityDiff } from './parity.spec.util.ts';
 
 const NEEDS_TYPE_INFO_CAUSE = 'Needs type info, no oxlint path';
 

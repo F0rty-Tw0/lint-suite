@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { resolveOxlintConfig } from '../utils/resolve-oxlint-config.util.ts';
 import { javascriptRecommended } from './javascript-recommended.ts';
 import { javascript } from './javascript.ts';
-import { resolveOxlintConfig } from '../utils/resolve-oxlint-config.util.ts';
 
 describe('FEATURE: javascript', () => {
   describe('GIVEN the config', () => {

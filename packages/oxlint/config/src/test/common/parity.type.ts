@@ -1,8 +1,8 @@
 import type { OxlintConfig } from 'oxlint';
 import type { CompatibleConfigArray } from 'typescript-eslint';
 
-import type { MissingTable } from './missing.type.ts';
 import type { ResolvedOxlintConfig } from '../../common/oxlint-config.type.ts';
+import type { MissingTable } from './missing.type.ts';
 
 export type EslintSampleConfig = {
   readonly rules: Readonly<Record<string, unknown>>;

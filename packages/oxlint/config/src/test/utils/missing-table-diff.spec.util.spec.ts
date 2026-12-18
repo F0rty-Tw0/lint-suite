@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import type { MissingTable } from '../common/missing.type.ts';
+import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
 import {
   deviationCauseDiff,
   duplicateCauseDiff,
   staleRowDiff
 } from './missing-table-diff.spec.util.ts';
-import type { MissingTable } from '../common/missing.type.ts';
-import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
 
 const duplicated: MissingTable = {
   ...MISSING_TABLE_STUB,

@@ -1,12 +1,12 @@
 import { join, relative } from 'node:path';
 
-import { toPosixPath } from './posix-path.util.ts';
 import { MANIFEST_NAMES } from '../common/modular-boundaries.const.ts';
 import type {
   CheckedProjects,
   ConfigError,
   Project
 } from '../common/modular-boundaries.type.ts';
+import { toPosixPath } from './posix-path.util.ts';
 
 type Collision = {
   readonly first: Project;

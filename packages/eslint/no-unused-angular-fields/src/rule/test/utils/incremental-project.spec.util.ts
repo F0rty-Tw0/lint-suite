@@ -10,6 +10,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { Linter } from 'eslint';
 
+import type { IncrementalProject } from '../common/incremental-project.type.ts';
 import { copyFixtureProject } from './fixture-project.spec.util.ts';
 import {
   broken,
@@ -25,7 +26,6 @@ import {
 } from './incremental-source.spec.util.ts';
 import { reportedMembers } from './lint-messages.spec.util.ts';
 import { lintConfig } from './rule-under-test.spec.util.ts';
-import type { IncrementalProject } from '../common/incremental-project.type.ts';
 
 const angularCore = join(
   import.meta.dirname,

@@ -5,8 +5,6 @@ import { TSESTree } from '@typescript-eslint/utils';
 import type { RuleTester } from 'eslint';
 import { test } from 'vitest';
 
-import { reportUnusedMembers } from './angular-class-fields.ts';
-import { addAngularImport } from './angular-imports.ts';
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
 import { component } from '../../test/utils/component-source.spec.util.ts';
 import {
@@ -16,6 +14,8 @@ import {
 } from '../../test/utils/rule-under-test.spec.util.ts';
 import { unusedFieldError } from '../../test/utils/unused-member-error.spec.util.ts';
 import type { ReportUnusedMembersOptions } from '../common/no-unused-angular-fields.type.ts';
+import { reportUnusedMembers } from './angular-class-fields.ts';
+import { addAngularImport } from './angular-imports.ts';
 
 const isImportDeclaration = (
   node: TSESTree.ProgramStatement

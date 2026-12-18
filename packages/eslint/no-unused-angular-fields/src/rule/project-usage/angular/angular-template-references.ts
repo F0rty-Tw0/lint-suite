@@ -3,7 +3,6 @@ import type { TmplAstReference } from '@angular/compiler';
 
 import type { ClassLikeDeclaration } from 'typescript';
 
-import { addResolvedPath } from './angular-resolved-path.ts';
 import type {
   DirectiveIndex,
   ReadSegment,
@@ -12,6 +11,7 @@ import type {
   TemplateReadContext
 } from '../common/project-usage.type.ts';
 import { chainText } from '../utils/read-chain-text.util.ts';
+import { addResolvedPath } from './angular-resolved-path.ts';
 
 const referenceTargets = (
   reference: TmplAstReference,

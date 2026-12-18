@@ -1,5 +1,12 @@
 import { join, resolve } from 'node:path';
 
+import type {
+  ConfigError,
+  DiscoveredRoot,
+  DiscoveredRoots,
+  ReadSet,
+  WorkspaceListing
+} from '../common/modular-boundaries.type.ts';
 import { isRecord, isStringArray } from './guards.util.ts';
 import { readTrackedRecord } from './tracked-read.util.ts';
 import {
@@ -8,13 +15,6 @@ import {
   normalizeEntry,
   toRoot
 } from './workspace-globs.util.ts';
-import type {
-  ConfigError,
-  DiscoveredRoot,
-  DiscoveredRoots,
-  ReadSet,
-  WorkspaceListing
-} from '../common/modular-boundaries.type.ts';
 
 type WorkspaceGlobs = {
   pnpmGlobs: string[];

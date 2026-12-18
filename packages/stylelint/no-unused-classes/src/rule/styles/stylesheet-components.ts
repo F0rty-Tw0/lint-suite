@@ -4,8 +4,8 @@ import { dirname, join, resolve } from 'node:path';
 import type { ComponentDescriptor } from '@lint-suite/rule-internals/common/class-usage.type.ts';
 import { componentMetadata } from '@lint-suite/rule-internals/component-metadata.ts';
 
-import { linkedTemplates } from './linked-templates.ts';
 import type { TemplateSource } from '../common/no-unused-classes.type.ts';
+import { linkedTemplates } from './linked-templates.ts';
 
 const MODULE_EXTENSION = /\.ts$/iu;
 const STYLE_EXTENSION = /\.(?:scss|sass|css)$/iu;

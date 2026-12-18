@@ -1,8 +1,6 @@
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
-import { isExemptCall } from './call-exemptions.util.ts';
-import { calleeName } from './condition-calls.util.ts';
 import { HOISTABLE_PARENTS } from '../common/no-call-in-condition.const.ts';
 import type {
   CallReporter,
@@ -10,6 +8,8 @@ import type {
   MessageIds,
   RuleContext
 } from '../common/no-call-in-condition.type.ts';
+import { isExemptCall } from './call-exemptions.util.ts';
+import { calleeName } from './condition-calls.util.ts';
 
 type Suggestions = TSESLint.SuggestionReportDescriptor<MessageIds>[];
 

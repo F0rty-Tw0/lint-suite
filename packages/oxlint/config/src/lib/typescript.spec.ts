@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { typescriptConsistency } from './typescript-consistency.ts';
 import { typescriptImports } from './typescript-imports.ts';
 import { typescriptOverrides } from './typescript-overrides.ts';
 import { typescriptRecommended } from './typescript-recommended.ts';
 import { typescriptSafety } from './typescript-safety.ts';
 import { typescript } from './typescript.ts';
-import { ruleAt } from '../test/utils/preset.spec.util.ts';
 
 describe('FEATURE: typescript', () => {
   describe('GIVEN the config', () => {

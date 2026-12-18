@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import { templateUsage } from './template-usage.ts';
 import type { TemplateSource } from '../common/no-unused-classes.type.ts';
 import { fixtureFile } from '../test/utils/fixture-stylesheet.spec.util.ts';
+import { templateUsage } from './template-usage.ts';
 
 const fileSource = (name: string, file: string): TemplateSource => {
   const source: TemplateSource = {

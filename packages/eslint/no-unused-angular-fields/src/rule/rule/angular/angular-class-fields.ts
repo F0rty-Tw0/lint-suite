@@ -1,13 +1,5 @@
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { angularClassMetadata } from './angular-imports.ts';
-import {
-  declaresNgOnChanges,
-  fieldCandidate,
-  implementedFormsMethods,
-  methodCandidate
-} from './angular-member-candidates.ts';
-import { metadataReads } from './angular-metadata-reads.ts';
 import type {
   AngularClassMetadata,
   AngularClassNode,
@@ -19,6 +11,14 @@ import type {
   ReportContext,
   ReportUnusedMembersOptions
 } from '../common/no-unused-angular-fields.type.ts';
+import { angularClassMetadata } from './angular-imports.ts';
+import {
+  declaresNgOnChanges,
+  fieldCandidate,
+  implementedFormsMethods,
+  methodCandidate
+} from './angular-member-candidates.ts';
+import { metadataReads } from './angular-metadata-reads.ts';
 
 type ClassReportOptions = {
   readonly localTemplates: boolean;

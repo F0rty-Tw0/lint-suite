@@ -1,12 +1,5 @@
 import { basename, join, relative } from 'node:path';
 
-import {
-  recordField,
-  stringArrayField,
-  stringField
-} from './manifest-fields.util.ts';
-import { toPosixPath } from './posix-path.util.ts';
-import { readTrackedRecord } from './tracked-read.util.ts';
 import type {
   ConfigError,
   DiscoveredRoot,
@@ -15,6 +8,13 @@ import type {
   ProjectRead,
   ReadSet
 } from '../common/modular-boundaries.type.ts';
+import {
+  recordField,
+  stringArrayField,
+  stringField
+} from './manifest-fields.util.ts';
+import { toPosixPath } from './posix-path.util.ts';
+import { readTrackedRecord } from './tracked-read.util.ts';
 
 type Manifests = {
   readonly projectJson: JsonObject;

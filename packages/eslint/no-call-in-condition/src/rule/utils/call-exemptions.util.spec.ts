@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import type { TSESLint } from '@typescript-eslint/utils';
 import { test } from 'vitest';
 
-import { isExemptCall } from './call-exemptions.util.ts';
-import { conditionParts } from './condition-calls.util.ts';
 import type { CallExemptions } from '../common/no-call-in-condition.type.ts';
 import { parseCondition } from '../test/utils/parsed-condition.spec.util.ts';
+import { isExemptCall } from './call-exemptions.util.ts';
+import { conditionParts } from './condition-calls.util.ts';
 
 const isExempt = (code: string, allowed: RegExp[] = []): boolean => {
   const { condition, scope } = parseCondition(code);

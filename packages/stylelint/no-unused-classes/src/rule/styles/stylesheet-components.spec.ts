@@ -3,11 +3,11 @@ import { join } from 'node:path';
 
 import { test } from 'vitest';
 
-import { stylesheetTemplates } from './stylesheet-components.ts';
 import {
   fixtureFile,
   useFixtureWorkingDirectory
 } from '../test/utils/fixture-stylesheet.spec.util.ts';
+import { stylesheetTemplates } from './stylesheet-components.ts';
 
 useFixtureWorkingDirectory();
 

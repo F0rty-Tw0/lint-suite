@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { basePractices } from './base-practices.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
+import { basePractices } from './base-practices.ts';
 
 const COMMENT_BLOCK = { exceptions: ['*'], balanced: false };
 

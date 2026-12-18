@@ -1,6 +1,6 @@
+import type { EslintSampleConfig, ParityInput } from '../common/parity.type.ts';
 import { MISSING_TABLE_STUB } from './missing.stub.ts';
 import { RESOLVED_OXLINT_CONFIG_STUB } from './oxlint-config.stub.ts';
-import type { EslintSampleConfig, ParityInput } from '../common/parity.type.ts';
 
 export const ESLINT_SAMPLE_CONFIG_STUB: EslintSampleConfig = {
   rules: {},

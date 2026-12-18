@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { baseLimits } from './base-limits.ts';
 import { basePractices } from './base-practices.ts';
 import { baseRecommended } from './base-recommended.ts';
 import { base } from './base.ts';
-import { ruleAt } from '../test/utils/preset.spec.util.ts';
 
 describe('FEATURE: base', () => {
   describe('GIVEN the config', () => {

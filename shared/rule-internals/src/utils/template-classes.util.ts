@@ -4,11 +4,11 @@ import type {
   TmplAstTextAttribute
 } from '@angular/compiler';
 
-import { classExpressionLiterals } from './class-expression-literals.util.ts';
 import type {
   ClassAttributeHost,
   TemplateClass
 } from '../common/class-usage.type.ts';
+import { classExpressionLiterals } from './class-expression-literals.util.ts';
 
 const CLASS_ATTRIBUTES = [
   'class',

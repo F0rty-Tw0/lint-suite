@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import { templateClasses } from './template-classes.util.ts';
 import type { TemplateClass } from '../common/class-usage.type.ts';
+import { templateClasses } from './template-classes.util.ts';
 
 const elementOf = (template: string): TmplAstElement => {
   const parsed = parseTemplate(template, 'template-classes.html');

@@ -1,6 +1,3 @@
-import { dropDuplicateProjects } from './duplicate-projects.util.ts';
-import { discoverProjectRoots } from './project-roots.util.ts';
-import { readProject } from './read-project.util.ts';
 import type {
   ConfigError,
   DiscoveredRoot,
@@ -9,6 +6,9 @@ import type {
   ReadSet,
   WorkspaceListing
 } from '../common/modular-boundaries.type.ts';
+import { dropDuplicateProjects } from './duplicate-projects.util.ts';
+import { discoverProjectRoots } from './project-roots.util.ts';
+import { readProject } from './read-project.util.ts';
 
 /**
  * Discovers and reads every project, then drops duplicate ids and package names.

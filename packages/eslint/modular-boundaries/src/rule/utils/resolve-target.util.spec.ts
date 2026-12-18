@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
+import type {
+  Project,
+  Target,
+  WorkspaceModel
+} from '../common/modular-boundaries.type.ts';
+import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
 import {
   copyFixtureWorkspace,
   writeTempWorkspace
@@ -9,12 +15,6 @@ import {
 import { buildWorkspaceModel } from '../workspace-model.ts';
 import { resolveTarget } from './resolve-target.util.ts';
 import { importMatcher } from './tag-patterns.util.ts';
-import type {
-  Project,
-  Target,
-  WorkspaceModel
-} from '../common/modular-boundaries.type.ts';
-import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
 
 type ModelCase = {
   readonly workspace: FixtureWorkspace;

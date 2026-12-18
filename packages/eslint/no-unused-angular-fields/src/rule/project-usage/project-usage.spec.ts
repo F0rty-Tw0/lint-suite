@@ -5,8 +5,8 @@ import { createProgram } from 'typescript';
 import type { Program } from 'typescript';
 import { test } from 'vitest';
 
-import { projectUsage, projectUsageIsCurrent } from './project-usage.ts';
 import { fixtureDirectory } from '../test/utils/fixture-project.spec.util.ts';
+import { projectUsage, projectUsageIsCurrent } from './project-usage.ts';
 
 const CONFIG_FILE_PATH = 'project-usage.spec.tsconfig.json';
 

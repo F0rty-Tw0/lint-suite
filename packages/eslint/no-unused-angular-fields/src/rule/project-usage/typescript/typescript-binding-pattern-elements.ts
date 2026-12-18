@@ -12,11 +12,11 @@ import type {
   TypeChecker
 } from 'typescript';
 
-import { propertyName } from './typescript-symbol-reads.ts';
 import type {
   DestructuringPattern,
   PatternElementRead
 } from '../common/project-usage.type.ts';
+import { propertyName } from './typescript-symbol-reads.ts';
 
 export const isBindingPattern = (node: Node): node is BindingPattern => {
   const isArrayPattern = isArrayBindingPattern(node);

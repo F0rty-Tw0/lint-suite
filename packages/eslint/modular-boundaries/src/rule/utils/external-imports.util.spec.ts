@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import {
+  constraintStub,
+  projectStub
+} from '../test/utils/check-edge.spec.util.ts';
+import {
   bannedExternalReport,
   typesPackageName,
   undeclaredDependencyReport
 } from './external-imports.util.ts';
 import { compiledPatterns } from './tag-patterns.util.ts';
-import {
-  constraintStub,
-  projectStub
-} from '../test/utils/check-edge.spec.util.ts';
 
 const app = projectStub('app');
 

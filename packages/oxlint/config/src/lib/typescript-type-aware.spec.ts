@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { typescriptTypeAware } from './typescript-type-aware.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
+import { typescriptTypeAware } from './typescript-type-aware.ts';
 
 describe('FEATURE: typescriptTypeAware', () => {
   describe('GIVEN the config', () => {

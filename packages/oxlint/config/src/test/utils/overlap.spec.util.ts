@@ -2,12 +2,12 @@ import type { Linter } from 'eslint';
 import type { OxlintConfig } from 'oxlint';
 import type { CompatibleConfigArray } from 'typescript-eslint';
 
-import { eslintConfigFor } from './eslint-sample-config.spec.util.ts';
 import { oxlintOverlap } from '../../eslint.ts';
 import { enabledEslintNames } from '../../utils/enabled-eslint-names.util.ts';
 import { resolveOxlintConfig } from '../../utils/resolve-oxlint-config.util.ts';
 import { normalizeSeverity } from '../../utils/rule-name.util.ts';
 import { CONSOLE_ON } from '../common/overlap.const.ts';
+import { eslintConfigFor } from './eslint-sample-config.spec.util.ts';
 
 const isOff = (entry: unknown): boolean => {
   return entry === 'off';

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import type { OxlintDiagnostic, SmokeTrigger } from '../common/smoke.type.ts';
 import {
   isReported,
   parseDiagnostics,
   toDiagnosticCode
 } from './oxlint-report.spec.util.ts';
-import type { OxlintDiagnostic, SmokeTrigger } from '../common/smoke.type.ts';
 
 const diagnostic: OxlintDiagnostic = {
   code: 'local(one-line-guard)',

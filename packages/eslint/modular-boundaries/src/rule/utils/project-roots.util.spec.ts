@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
-import { discoverProjectRoots } from './project-roots.util.ts';
 import type {
   ConfigError,
   DiscoveredRoot
@@ -13,6 +12,7 @@ import {
   writeTempWorkspace
 } from '../test/utils/fixture-workspace.spec.util.ts';
 import { listWorkspaceFiles } from '../workspace-listing.ts';
+import { discoverProjectRoots } from './project-roots.util.ts';
 
 type DiscoveredWorkspace = {
   readonly file: (path: string) => string;

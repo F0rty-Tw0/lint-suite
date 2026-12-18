@@ -8,6 +8,12 @@ import {
 } from 'typescript';
 import type { Node, Type, TypeChecker } from 'typescript';
 
+import type {
+  CandidateNames,
+  DestructuringPattern,
+  PatternElementRead,
+  ReadSink
+} from '../common/project-usage.type.ts';
 import { assignmentPatternElements } from './typescript-assignment-pattern-elements.ts';
 import {
   bindingPatternElements,
@@ -18,12 +24,6 @@ import {
   addSymbolDeclarations,
   allPropertySymbols
 } from './typescript-symbol-reads.ts';
-import type {
-  CandidateNames,
-  DestructuringPattern,
-  PatternElementRead,
-  ReadSink
-} from '../common/project-usage.type.ts';
 
 type LazyType = () => Type;
 

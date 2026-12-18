@@ -3,14 +3,14 @@ import {
   readCached
 } from '@lint-suite/rule-internals/file-cache.ts';
 
-import { isRecord } from './guards.util.ts';
-import { parserFor } from './parse-config.util.ts';
 import type {
   ConfigError,
   JsonObject,
   ParseResult,
   ReadSet
 } from '../common/modular-boundaries.type.ts';
+import { isRecord } from './guards.util.ts';
+import { parserFor } from './parse-config.util.ts';
 
 const configCache = createFileCache<ParseResult<unknown>>(
   'modular-boundaries-config'

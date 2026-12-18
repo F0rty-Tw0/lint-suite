@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { typescriptConsistency } from './typescript-consistency.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
+import { typescriptConsistency } from './typescript-consistency.ts';
 
 const IMPORT_STYLE = [
   'error',

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import { findConstraintViolation } from './edge-constraints.util.ts';
 import type {
   Constraint,
   ConstraintSet,
@@ -15,6 +14,7 @@ import {
   projectStub,
   sourceConstraintSetStub
 } from '../test/utils/check-edge.spec.util.ts';
+import { findConstraintViolation } from './edge-constraints.util.ts';
 
 const app = projectStub('app', { tags: ['type:app'] });
 const lib = projectStub('lib', { tags: ['type:ui'] });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { globalsDiff } from './environment-diff.spec.util.ts';
 import type { ResolvedOxlintConfig } from '../../common/oxlint-config.type.ts';
 import type { EslintSampleConfig, ParityInput } from '../common/parity.type.ts';
 import { RESOLVED_OXLINT_CONFIG_STUB } from '../stubs/oxlint-config.stub.ts';
@@ -8,6 +7,7 @@ import {
   ESLINT_SAMPLE_CONFIG_STUB,
   PARITY_INPUT_STUB
 } from '../stubs/parity.stub.ts';
+import { globalsDiff } from './environment-diff.spec.util.ts';
 
 const inputWith = (
   eslintGlobals: Readonly<Record<string, unknown>>,

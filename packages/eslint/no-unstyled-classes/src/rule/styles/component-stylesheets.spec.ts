@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import {
-  componentStylesheets,
-  stylesheetFiles
-} from './component-stylesheets.ts';
-import {
   fixtureDirectory,
   fixtureFile
 } from '../test/utils/fixture-template.spec.util.ts';
+import {
+  componentStylesheets,
+  stylesheetFiles
+} from './component-stylesheets.ts';
 
 test('reads styleUrls declared by the component metadata', () => {
   const sources = componentStylesheets(

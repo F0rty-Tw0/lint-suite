@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
-import { readProject } from './read-project.util.ts';
 import type {
   DiscoveredRoot,
   Project,
@@ -13,6 +12,7 @@ import {
   copyFixtureWorkspace,
   writeTempWorkspace
 } from '../test/utils/fixture-workspace.spec.util.ts';
+import { readProject } from './read-project.util.ts';
 
 const fixture = (name: string): FixtureWorkspace => {
   const workspace = copyFixtureWorkspace(name);

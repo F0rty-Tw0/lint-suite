@@ -1,4 +1,3 @@
-import { isRecord, isStringArray } from './guards.util.ts';
 import type {
   ConfigError,
   Constraint,
@@ -6,6 +5,7 @@ import type {
   JsonObject,
   ShapeReader
 } from '../common/modular-boundaries.type.ts';
+import { isRecord, isStringArray } from './guards.util.ts';
 
 const reportShape = (
   reader: ShapeReader,

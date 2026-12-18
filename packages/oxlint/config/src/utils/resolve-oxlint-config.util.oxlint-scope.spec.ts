@@ -1,11 +1,11 @@
 import type { DummyRuleMap, OxlintConfig, OxlintOverride } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
+import type { ResolvedOxlintConfig } from '../common/oxlint-config.type.ts';
 import {
   lintsFile,
   resolveOxlintConfig
 } from './resolve-oxlint-config.util.ts';
-import type { ResolvedOxlintConfig } from '../common/oxlint-config.type.ts';
 
 const EMPTY_RESOLVED: ResolvedOxlintConfig = {
   rules: {},

@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { ESLint } from 'eslint';
 import type { CompatibleConfigArray } from 'typescript-eslint';
 
+import type { EslintSampleConfig, ParityPass } from '../common/parity.type.ts';
 import { enabledRules } from './parity-message.spec.util.ts';
 import { isRecord } from './record.spec.util.ts';
-import type { EslintSampleConfig, ParityPass } from '../common/parity.type.ts';
 
 const EMPTY_RECORD: Readonly<Record<string, unknown>> = {};
 

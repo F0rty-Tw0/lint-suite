@@ -1,4 +1,3 @@
-import { markUsage, reExportIndex } from './export-usage.util.ts';
 import { STAR_NAME } from '../common/no-unused-exports.const.ts';
 import type {
   Aggregate,
@@ -9,6 +8,7 @@ import type {
   UsageContext,
   UsageKey
 } from '../common/no-unused-exports.type.ts';
+import { markUsage, reExportIndex } from './export-usage.util.ts';
 
 const countDelta = (
   counts: Map<string, number>,

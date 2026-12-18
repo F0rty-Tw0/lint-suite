@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { rxjs } from './rxjs.ts';
 import { fileUrlFlags } from '../test/utils/preset.spec.util.ts';
 import { resolveOxlintConfig } from '../utils/resolve-oxlint-config.util.ts';
+import { rxjs } from './rxjs.ts';
 
 describe('FEATURE: rxjs', () => {
   describe('GIVEN the config', () => {
