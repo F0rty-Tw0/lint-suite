@@ -19,6 +19,7 @@ import { STORYBOOK_PLUGIN } from '../common/js-plugin.const.ts';
  * - `storybook/no-redundant-story-name` (warn): no `name` that only repeats the story's export name.
  * - `storybook/no-renderer-packages`: do not import renderer packages directly in stories.
  * - `storybook/prefer-pascal-case` (warn): story exports use PascalCase.
+ * - `storybook/static-csf-properties`: values Storybook reads without running the file, such as `title`, must be static.
  * - `storybook/story-exports`: a story file must export at least one story.
  * - `storybook/use-storybook-expect`: use `expect` from `storybook/test`, `@storybook/test` or `@storybook/jest`.
  * - `storybook/use-storybook-testing-library`: do not import testing-library directly in stories.
@@ -47,6 +48,7 @@ export const storybook: OxlintConfig = {
         'storybook/no-redundant-story-name': 'warn',
         'storybook/no-renderer-packages': 'error',
         'storybook/prefer-pascal-case': 'warn',
+        'storybook/static-csf-properties': 'error',
         'storybook/story-exports': 'error',
         'storybook/use-storybook-expect': 'error',
         'storybook/use-storybook-testing-library': 'error',

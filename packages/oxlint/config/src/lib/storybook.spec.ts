@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { recommended } from './recommended.ts';
-import { storybook } from './storybook.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
 import { defineLintSuiteConfig } from '../utils/define-lint-suite-config.util.ts';
+import { recommended } from './recommended.ts';
+import { storybook } from './storybook.ts';
 
 const composed = defineLintSuiteConfig(recommended, storybook);
 const ANONYMOUS_EXPORT = 'import/no-anonymous-default-export';
@@ -32,6 +32,13 @@ describe('FEATURE: storybook', () => {
   describe('GIVEN a story file', () => {
     it('WHEN no-stories-of is read THEN it is an error', () => {
       const rule = 'storybook/no-stories-of';
+      const entry = ruleAt(storybook, 'src/a.stories.ts', rule);
+
+      expect(entry).toBe('error');
+    });
+
+    it('WHEN static-csf-properties is read THEN it is an error', () => {
+      const rule = 'storybook/static-csf-properties';
       const entry = ruleAt(storybook, 'src/a.stories.ts', rule);
 
       expect(entry).toBe('error');
