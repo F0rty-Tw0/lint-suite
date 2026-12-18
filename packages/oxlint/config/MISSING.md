@@ -152,11 +152,12 @@ Loaded as a JS plugin rule but failed under oxlint. Comes back with a fix in the
 
 Rules that are ported with options different from ESLint's. A rule here is ported, so it is in no cause table.
 
-| Rule                           | ESLint options                                          | oxlint options                     | Reason                                                                                           |
-| ------------------------------ | ------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `preserve-caught-error`        | `{ requireCatchParameter: false, errorClassNames: [] }` | `{ requireCatchParameter: false }` | oxlint rejects `errorClassNames` when it loads the config; the empty list is the ESLint default. |
-| `vitest/no-conditional-expect` | `{ expectAssertions: false }`                           | none                               | oxlint rejects any option for this rule when it loads the config; `false` is the ESLint default. |
-| `vitest/no-focused-tests`      | `{ fixable: true }`                                     | none                               | oxlint rejects any option for this rule when it loads the config; `true` is the ESLint default.  |
+| Rule                           | ESLint options                                          | oxlint options                     | Reason                                                                                             |
+| ------------------------------ | ------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `preserve-caught-error`        | `{ requireCatchParameter: false, errorClassNames: [] }` | `{ requireCatchParameter: false }` | oxlint rejects `errorClassNames` when it loads the config; the empty list is the ESLint default.   |
+| `import-x/no-cycle`            | `{ includeTypes: false }`                               | none                               | oxlint names the opposite option `ignoreTypes`; its default, `true`, also skips type-only imports. |
+| `vitest/no-conditional-expect` | `{ expectAssertions: false }`                           | none                               | oxlint rejects any option for this rule when it loads the config; `false` is the ESLint default.   |
+| `vitest/no-focused-tests`      | `{ fixable: true }`                                     | none                               | oxlint rejects any option for this rule when it loads the config; `true` is the ESLint default.    |
 
 ## Behaviour gaps
 
