@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { baseRecommended } from './base-recommended.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
+import { baseRecommended } from './base-recommended.ts';
 
 describe('FEATURE: baseRecommended', () => {
   describe('GIVEN a TypeScript file', () => {
@@ -23,6 +23,13 @@ describe('FEATURE: baseRecommended', () => {
       const entry = ruleAt(baseRecommended, 'src/a.js', 'import/named');
 
       expect(entry).toBe('error');
+    });
+
+    it('WHEN import/no-self-import is read THEN it is a warning', () => {
+      const rule = 'import/no-self-import';
+      const entry = ruleAt(baseRecommended, 'src/a.js', rule);
+
+      expect(entry).toBe('warn');
     });
   });
 
