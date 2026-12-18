@@ -1,5 +1,4 @@
 import { ESLint } from 'eslint';
-import type { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { javascript } from './javascript.ts';
@@ -25,7 +24,7 @@ describe('typescriptOverrides', () => {
   it('allows empty functions in JS test files', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.spec.js'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(ruleSeverity(config, 'no-empty-function')).toBe(0);
   });
@@ -33,7 +32,7 @@ describe('typescriptOverrides', () => {
   it('allows NGXS action namespaces but still bans enums in action files', async () => {
     const config = (await typescriptEslint.calculateConfigForFile(
       'todo.action.ts'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(config.rules?.['no-restricted-syntax']).toEqual([
       2,
@@ -44,7 +43,7 @@ describe('typescriptOverrides', () => {
   it('bans enums and namespaces in other TypeScript files', async () => {
     const config = (await typescriptEslint.calculateConfigForFile(
       'todo.ts'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(config.rules?.['no-restricted-syntax']).toEqual([
       2,

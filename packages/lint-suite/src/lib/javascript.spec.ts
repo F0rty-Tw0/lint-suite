@@ -14,8 +14,8 @@ const eslint = new ESLint({
   overrideConfig: [...javascript, tsAnchor]
 });
 
-const globalNames = (config: Linter.Config): string[] => {
-  const globals = config.languageOptions?.['globals'] ?? {};
+const globalNames = (config: ESLint.CalculatedConfig): string[] => {
+  const globals = config.languageOptions['globals'] ?? {};
 
   return Object.keys(globals);
 };
@@ -24,7 +24,7 @@ describe('javascript', () => {
   it('reports core bug rules on JS files', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.js'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(ruleSeverity(config, 'no-undef')).toBe(2);
     expect(ruleSeverity(config, 'no-dupe-keys')).toBe(2);
@@ -41,22 +41,22 @@ describe('javascript', () => {
   ])('errors on %s in JS files', async (ruleId) => {
     const config = (await eslint.calculateConfigForFile(
       'x.js'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(ruleSeverity(config, ruleId)).toBe(2);
   });
   it('parses JS files with an ecmaVersion newer than 2020', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.js'
-    )) as Linter.Config;
-    const ecmaVersion = config.languageOptions?.['ecmaVersion'];
+    )) as ESLint.CalculatedConfig;
+    const ecmaVersion = config.languageOptions['ecmaVersion'];
 
     expect(ecmaVersion).toBeGreaterThan(2020);
   });
   it('configures no typescript-eslint rules on JS files', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.js'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
     const ruleIds = Object.keys(config.rules ?? {});
 
     expect(
@@ -66,7 +66,7 @@ describe('javascript', () => {
   it('knows browser and node globals on JS files', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.js'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(globalNames(config)).toEqual(
       expect.arrayContaining(['window', 'process'])
@@ -75,7 +75,7 @@ describe('javascript', () => {
   it('parses .cjs files as CommonJS', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.cjs'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(config.languageOptions).toMatchObject({ sourceType: 'commonjs' });
   });
@@ -115,14 +115,14 @@ describe('javascript', () => {
   it('keeps JS language options off TS files', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.ts'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(globalNames(config)).not.toContain('window');
   });
   it('keeps every rule off TS files', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.ts'
-    )) as Linter.Config;
+    )) as ESLint.CalculatedConfig;
 
     expect(config.rules ?? {}).toEqual({});
   });
