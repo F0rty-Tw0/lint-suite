@@ -1,7 +1,7 @@
 import { defineConfig } from 'eslint/config';
 
-import { dogfoodConfig } from '../eslint.config.dogfood.ts';
+import { baseConfig } from '../eslint.config.base.ts';
 
-const config = defineConfig(dogfoodConfig);
+const config = defineConfig(baseConfig);
 
 export default config;

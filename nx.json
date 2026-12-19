@@ -10,7 +10,6 @@
     ],
     "lintConfig": [
       "{workspaceRoot}/eslint.config.base.ts",
-      "{workspaceRoot}/eslint.config.dogfood.ts",
       "{workspaceRoot}/packages/lint-suite/src/**/*.ts",
       "{workspaceRoot}/packages/eslint/*/src/**/*.ts",
       "{workspaceRoot}/shared/rule-internals/src/**/*.ts",
