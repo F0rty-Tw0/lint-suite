@@ -145,6 +145,13 @@ has an example for each rule. To turn one off, add this after the preset:
 }
 ```
 
+### Dependencies of bundled private packages
+
+`modular-boundaries/dependency-checks` no longer reports a dependency as unused
+when a published package needs it only through a private workspace package
+(`"private": true`) that it imports by name. If you listed such a package in
+`ignoredDependencies`, you can remove it.
+
 ### Type of `recommended`
 
 `recommended` now has the type `Config[]` from `eslint/config`, like the presets

@@ -69,7 +69,10 @@ export type DependencyChecksVisitor = ReturnType<DependencyChecksDefinition['cre
 
 export type NameMatcher = (name: string) => boolean;
 
-/** What one check needs: the linted project, its root object, its declared entries and the packages it uses. */
+/**
+ * What one check needs: the linted project, its root object, its declared entries, the packages it uses, and the ones
+ * it uses only through bundled private packages.
+ */
 export type DependencyCheck = {
   readonly context: DependencyChecksContext;
   readonly model: WorkspaceModel;
@@ -77,6 +80,7 @@ export type DependencyCheck = {
   readonly root: ObjectNode;
   readonly entries: DeclaredEntry[];
   readonly used: Map<string, string[]>;
+  readonly bundled: Set<string>;
   readonly isIgnored: NameMatcher;
 };
 

@@ -23,6 +23,7 @@ import { reportMissing } from './dependency-checks-missing.ts';
 import { reportUnused } from './dependency-checks-unused.ts';
 import { reportVersions } from './dependency-checks-versions.ts';
 import { usedPackagesFor } from './used-packages.ts';
+import { bundledPackages } from './utils/bundled-packages.util.ts';
 import { ignoredDependencyMatcher } from './utils/dependency-filters.util.ts';
 import { workspaceModelFor } from './workspace-model.ts';
 
@@ -67,6 +68,7 @@ const checkDocument = (context: DependencyChecksContext, document: DocumentNode)
   const ignoredFiles = options.ignoredFiles ?? DEFAULT_IGNORED_FILES;
   const usedByProject = usedPackagesFor(model, ignoredFiles);
   const used = usedByProject.get(project) ?? new Map<string, string[]>();
+  const bundled = bundledPackages(model, project, usedByProject);
   const isIgnored = ignoredDependencyMatcher(options.ignoredDependencies ?? []);
   const entries = declaredEntries(root);
   const check: DependencyCheck = {
@@ -76,6 +78,7 @@ const checkDocument = (context: DependencyChecksContext, document: DocumentNode)
     root,
     entries,
     used,
+    bundled,
     isIgnored
   };
   const toggles: VersionToggles = {

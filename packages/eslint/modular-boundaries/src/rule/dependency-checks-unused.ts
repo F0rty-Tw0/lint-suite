@@ -37,19 +37,20 @@ const removalSuggestions = (check: DependencyCheck, entry: DeclaredEntry, data: 
 
 /**
  * Reports each `dependencies` or `optionalDependencies` entry the project
- * never imports, an `@types/` entry counting as used when a used package maps
- * to it. Removal is only a suggestion, never an autofix: some uses (plugin
- * names in settings, variable specifiers, bundled private packages) are
- * invisible to the scan.
+ * never imports, neither itself nor through a bundled private package, an
+ * `@types/` entry counting as used when a used package maps to it. Removal is
+ * only a suggestion, never an autofix: some uses (plugin names in settings,
+ * variable specifiers) are invisible to the scan.
  */
 export const reportUnused = (check: DependencyCheck): void => {
-  const { context, entries, used } = check;
+  const { context, entries, used, bundled } = check;
   const usedKeys = used.keys();
-  const usedNames = [...usedKeys];
-  const usedTypes = new Set(usedNames.map(typesPackageName));
+  const names = [...usedKeys, ...bundled];
+  const usedNames = new Set(names);
+  const usedTypes = new Set(names.map(typesPackageName));
   const isUnused = (entry: DeclaredEntry): boolean => {
     const isChecked = CHECKED_SECTIONS.includes(entry.section);
-    const isUsed = used.has(entry.name) || usedTypes.has(entry.name);
+    const isUsed = usedNames.has(entry.name) || usedTypes.has(entry.name);
 
     return isChecked && !isUsed && !check.isIgnored(entry.name);
   };
