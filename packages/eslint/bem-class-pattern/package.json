@@ -1,0 +1,54 @@
+{
+  "name": "@lint-suite/eslint-bem-class-pattern",
+  "version": "1.0.0",
+  "description": "Enforce the BEM pattern block__element--modifier for class names in Angular templates",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/F0rty-Tw0/lint-suite.git",
+    "directory": "packages/eslint/bem-class-pattern"
+  },
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "rule/**/*.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@angular/compiler": "catalog:angular",
+    "@typescript-eslint/utils": "catalog:typescript",
+    "postcss-selector-parser": "catalog:styles"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:base",
+    "typescript": "catalog:typescript-compatibility"
+  },
+  "devDependencies": {
+    "vitest": "catalog:dev",
+    "@lint-suite/rule-internals": "workspace:*",
+    "angular-eslint": "catalog:dev",
+    "typescript-eslint": "catalog:dev"
+  },
+  "nx": {
+    "name": "eslint-bem-class-pattern",
+    "sourceRoot": "packages/eslint/bem-class-pattern/src",
+    "projectType": "library",
+    "targets": {
+      "typecheck": {}
+    }
+  }
+}
