@@ -1,6 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 
-import { SPEC_FILES, TEST_DOUBLE_FILES, TS_FILES } from '../common/file-globs.const.ts';
+import { SPEC_FILES, STATE_FILES, TS_FILES } from '../common/file-globs.const.ts';
 
 /**
  * Type-aware `typescript/*` rules for `.ts`, `.tsx`, `.cts` and `.mts` files. Turns on oxlint's `typeAware` option,
@@ -32,7 +32,6 @@ import { SPEC_FILES, TEST_DOUBLE_FILES, TS_FILES } from '../common/file-globs.co
  * - `typescript/no-unsafe-argument`: do not pass an `any` value as an argument.
  * - `typescript/no-unsafe-assignment`: do not assign an `any` value to variables or properties.
  * - `typescript/no-unsafe-call`: do not call an `any` value.
- * - `typescript/no-unsafe-class-instance-assignment`: no plain object where an instance of a class is expected.
  * - `typescript/no-unsafe-enum-comparison`: do not compare an enum value with a number or text.
  * - `typescript/no-unsafe-member-access`: do not access members of an `any` value.
  * - `typescript/no-unsafe-return`: do not return an `any` value from a function.
@@ -61,11 +60,11 @@ import { SPEC_FILES, TEST_DOUBLE_FILES, TS_FILES } from '../common/file-globs.co
  * - `typescript/use-unknown-in-catch-callback-variable`: the error in a promise `.catch()` has the type `unknown`.
  *
  * Turned off in test files (`.spec`, `.test` and `.e2e`):
- * - `typescript/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  * - `typescript/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
  *
- * Turned off in `.stub.ts`, `.mock.ts` and `.spec.util.ts` files:
- * - `typescript/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
+ * Turned off in `.state.ts` files:
+ * - `typescript/unbound-method`: NGXS handlers destructure the methods of their context, as in
+ *   `add({ patchState }: StateContext<Todos>)`.
  */
 export const typescriptTypeAware: OxlintConfig = {
   categories: { correctness: 'off' },
@@ -102,7 +101,6 @@ export const typescriptTypeAware: OxlintConfig = {
         'typescript/no-unsafe-argument': 'error',
         'typescript/no-unsafe-assignment': 'error',
         'typescript/no-unsafe-call': 'error',
-        'typescript/no-unsafe-class-instance-assignment': 'error',
         'typescript/no-unsafe-enum-comparison': 'error',
         'typescript/no-unsafe-member-access': 'error',
         'typescript/no-unsafe-return': 'error',
@@ -132,14 +130,13 @@ export const typescriptTypeAware: OxlintConfig = {
       // Here and not in `recommended`: this preset comes later, so its `error` would win.
       files: SPEC_FILES,
       rules: {
-        'typescript/no-unsafe-class-instance-assignment': 'off',
         'typescript/unbound-method': 'off'
       }
     },
     {
-      files: TEST_DOUBLE_FILES,
+      files: STATE_FILES,
       rules: {
-        'typescript/no-unsafe-class-instance-assignment': 'off'
+        'typescript/unbound-method': 'off'
       }
     }
   ]
