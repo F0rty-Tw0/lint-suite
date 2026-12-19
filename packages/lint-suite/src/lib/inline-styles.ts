@@ -54,7 +54,7 @@ const blank = (text: string): string => ' '.repeat(text.length);
 const parseLiteral = (
   text: string,
   literal: StyleLiteral,
-  options: ProcessOptions | undefined
+  options: ProcessOptions
 ): Root => {
   const padding = text.slice(0, literal.start).replace(LINE_TEXT, blank);
   const styles = text.slice(literal.start, literal.end);
@@ -68,9 +68,11 @@ const parseLiteral = (
 
 const parse: Parser<Document> = (css, options) => {
   const source = css.toString();
-  const input = new Input(source, options);
+  // PostCSS would decode a source map comment anywhere in the file, and throw when it is broken.
+  const inputOptions: ProcessOptions = { ...options, map: false };
+  const input = new Input(source, inputOptions);
   const text = input.css;
-  const path = options?.from ?? '';
+  const path = inputOptions.from ?? '';
   const literals = componentStyleLiterals(text, path);
   const roots: Root[] = [];
   let cursor = 0;
@@ -80,7 +82,7 @@ const parse: Parser<Document> = (css, options) => {
 
     if (!isChecked) continue;
 
-    const root = parseLiteral(text, literal, options);
+    const root = parseLiteral(text, literal, inputOptions);
 
     root.raws.codeBefore = text.slice(cursor, literal.start);
     roots.push(root);

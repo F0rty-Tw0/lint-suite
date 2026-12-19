@@ -14,6 +14,8 @@ import {
 
 const FIXTURES = join(import.meta.dirname, 'test/fixtures/inline-styles');
 const BYTE_ORDER_MARK = '\uFEFF';
+const BROKEN_SOURCE_MAP =
+  '/*# sourceMappingURL=data:application/json;base64,eA== */';
 const HEX_LENGTH = { 'color-hex-length': 'short' };
 const HEX_ON_LINE = "styles: '.a { color: #ffffff; }' })";
 const HEX_LENGTH_AND_SOURCE = { ...HEX_LENGTH, 'no-empty-source': true };
@@ -149,6 +151,27 @@ describe('FEATURE: inline styles syntax', () => {
       const positions = await positionsOf(code, HEX_LENGTH_AND_SOURCE);
 
       expect(positions).toEqual([]);
+    });
+  });
+
+  describe('GIVEN a source map comment that cannot be decoded', () => {
+    it('WHEN it is in other code of the file THEN the styles are still checked', async () => {
+      const component = componentSource("'.a { color: #ffffff; }'");
+      const code = `const map = '${BROKEN_SOURCE_MAP}';\n${component}`;
+
+      const positions = await positionsOf(code, HEX_LENGTH);
+
+      expect(positions).toEqual(['color-hex-length 4:24']);
+    });
+
+    it('WHEN it is in the styles THEN they are still checked', async () => {
+      const code = componentSource(
+        `'.a { color: #ffffff; } ${BROKEN_SOURCE_MAP}'`
+      );
+
+      const positions = await positionsOf(code, HEX_LENGTH);
+
+      expect(positions).toEqual(['color-hex-length 3:24']);
     });
   });
 
