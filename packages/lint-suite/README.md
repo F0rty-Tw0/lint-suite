@@ -833,6 +833,9 @@ that inserts the same quote, for example from `function-url-quotes`, breaks the
 string. `--fix` leaves such a string unchanged. A template literal avoids the
 problem.
 
+A `/* stylelint-disable */` comment without a matching `stylelint-enable` also
+covers the later components in the same file.
+
 ## Available Rules (you can add more as you prefer)
 
 ### @vitest/eslint-plugin
