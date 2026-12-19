@@ -129,7 +129,7 @@ get new errors. With them, the preset enables every rule of typescript-eslint's
   value that is not an `Error`.
 - `@typescript-eslint/unbound-method`: an instance method passed without its
   object. Static methods, such as `Validators.required` in Angular, are allowed,
-  and the rule is off in test files.
+  and the rule is off in `.spec.ts`, `.test.ts` and `.e2e.ts` files.
 
 Migration: run `eslint --fix`, which fixes `no-duplicate-type-constituents` and
 `no-unnecessary-type-assertion`, and change the other places by hand. The
@@ -138,7 +138,7 @@ has an example for each rule. To turn one off, add this after the preset:
 
 ```ts
 {
-  files: ['**/*.ts'],
+  files: ['**/*.{ts,tsx,cts,mts}'],
   rules: {
     '@typescript-eslint/no-base-to-string': 'off'
   }
@@ -156,7 +156,8 @@ update both packages together. Other changes in this package:
 - `import/no-self-import` now warns in JavaScript files, and
   `storybook/static-csf-properties` is enabled at `error`.
 - `typescriptTypeAware` enables the same ten
-  [type-checked rules](#type-checked-rules) as the ESLint preset (breaking).
+  [type-checked rules](#type-checked-rules) as the ESLint preset (breaking). Its
+  rule names start with `typescript/`, such as `typescript/no-base-to-string`.
 
 ### Dependency updates
 

@@ -805,7 +805,7 @@ const cart = new Cart();
   cart.add(price);
 });
 `,
-    note: 'Static methods, such as `Validators.required` in Angular, are allowed. Test files may pass any method.'
+    note: 'Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method.'
   },
   {
     rule: '@typescript-eslint/consistent-type-assertions',

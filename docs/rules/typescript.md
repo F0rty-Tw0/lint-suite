@@ -2213,7 +2213,7 @@ const cart = new Cart();
 });
 ```
 
-Static methods, such as `Validators.required` in Angular, are allowed. Test files may pass any method.
+Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method.
 
 [Rule documentation](https://typescript-eslint.io/rules/unbound-method/)
 
