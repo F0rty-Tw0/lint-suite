@@ -11,7 +11,9 @@ const inlineTemplates = processInlineTemplates && {
  * Angular rules for components, directives and services in `.ts` files, inline templates included.
  *
  * Extends: angular-eslint `tsRecommended`
- * ([docs](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/README.md)) (upstream rules not listed).
+ * ([docs](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/README.md)).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md).
  *
  * Rules:
  * - `lint-suite-angular/no-unused-angular-fields`: component and directive members that nothing reads (class, template or

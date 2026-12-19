@@ -12,6 +12,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *
  * Categories: `correctness` off. Enables oxlint's native `import` plugin.
  *
+ * Examples: [rules of the `typescript` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md).
+ *
  * Recommended:
  * - `typescript/adjacent-overload-signatures`: a function's overload signatures must be consecutive.
  * - `typescript/ban-ts-comment`: no `@ts-ignore` or `@ts-nocheck`; `@ts-expect-error` needs a description.

@@ -16,6 +16,8 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *
  * Categories: `correctness` off.
  *
+ * Examples: [rules of the `angular` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md).
+ *
  * Rules (`.ts` files):
  * - `@angular-eslint/contextual-lifecycle`: lifecycle methods only in a class type where Angular calls them.
  * - `@angular-eslint/no-empty-lifecycle-method`: no empty lifecycle methods.

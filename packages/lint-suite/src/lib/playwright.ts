@@ -4,8 +4,9 @@ import playwrightEslint from 'eslint-plugin-playwright';
 /**
  * Playwright rules for end-to-end test files (`*.e2e.ts`, `*.e2e.js`).
  *
- * Extends: [eslint-plugin-playwright `flat/recommended`](https://github.com/mskelton/eslint-plugin-playwright#readme)
- * (upstream rules not listed).
+ * Extends: [eslint-plugin-playwright `flat/recommended`](https://github.com/mskelton/eslint-plugin-playwright#readme).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md).
  *
  * Rules:
  * - `playwright/prefer-locator`: use locators instead of page methods such as `page.click()`.

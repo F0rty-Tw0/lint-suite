@@ -9,7 +9,9 @@ import { baseRecommended } from './base-recommended.ts';
  * `.tsx`, `.cts`, `.mts`).
  *
  * Extends: [eslint-plugin-import-x `recommended`](https://github.com/un-ts/eslint-plugin-import-x#readme) and
- * [@stylistic/eslint-plugin `recommended`](https://eslint.style/guide/config-presets) (upstream rules not listed).
+ * [@stylistic/eslint-plugin `recommended`](https://eslint.style/guide/config-presets).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/base.md).
  *
  * Practices:
  * - `no-param-reassign`: no reassigning function parameters.

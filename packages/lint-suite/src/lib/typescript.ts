@@ -12,7 +12,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  *
  * Extends: [`@eslint/js` `recommended`](https://eslint.org/docs/latest/rules),
  * [typescript-eslint `recommended`](https://typescript-eslint.io/users/configs#recommended) and
- * [eslint-plugin-import-x `typescript`](https://github.com/un-ts/eslint-plugin-import-x#readme) (upstream rules not listed).
+ * [eslint-plugin-import-x `typescript`](https://github.com/un-ts/eslint-plugin-import-x#readme).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md).
  *
  * Recommended:
  * - `@typescript-eslint/adjacent-overload-signatures`: overload signatures of one function sit next to each other.

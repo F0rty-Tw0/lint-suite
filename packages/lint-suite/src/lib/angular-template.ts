@@ -26,8 +26,9 @@ const lintSuiteAngularTemplatePlugin: ESLint.Plugin = { meta, rules };
  * Angular template rules for `.html` files: correctness, accessibility and modern template syntax.
  *
  * Extends: angular-eslint `templateAccessibility` and `templateRecommended`
- * ([docs](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/README.md))
- * (upstream rules not listed).
+ * ([docs](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/README.md)).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular-template.md).
  *
  * Rules:
  * - `max-lines`: a template holds at most 150 lines, blank lines and comments not counted.

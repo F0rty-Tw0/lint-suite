@@ -1,6 +1,6 @@
 # @lint-suite/oxlint-config
 
-Oxlint configuration presets mirroring the `lint-suite` ESLint presets. Rules oxlint can't run are listed in [MISSING.md](./MISSING.md).
+Oxlint configuration presets mirroring the `lint-suite` ESLint presets. Rules oxlint can't run are listed in [MISSING.md](./MISSING.md). The [rule pages](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md) show examples for the rules of each ESLint preset.
 
 ## Install
 

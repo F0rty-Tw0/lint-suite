@@ -39,7 +39,9 @@ const stylesheetRules: Config = {
  *
  * Extends: [stylelint-config-standard](https://github.com/stylelint/stylelint-config-standard),
  * [stylelint-config-standard-scss](https://github.com/stylelint-scss/stylelint-config-standard-scss) and
- * [stylelint-config-recess-order](https://github.com/stormwarning/stylelint-config-recess-order) (upstream rules not listed).
+ * [stylelint-config-recess-order](https://github.com/stormwarning/stylelint-config-recess-order).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/stylelint.md).
  *
  * Rules:
  * - `selector-class-pattern`: class names are hyphen-separated words in BEM shape (`block__element--modifier`), with an

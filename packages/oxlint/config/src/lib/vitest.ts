@@ -7,6 +7,8 @@ import { VITEST_FILES } from '../common/file-globs.const.ts';
  *
  * Categories: `correctness` off. Enables oxlint's native `vitest` plugin.
  *
+ * Examples: [rules of the `vitest` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md).
+ *
  * Rules (spec and test files):
  * - `vitest/expect-expect`: every test calls `expect` or `assert`.
  * - `vitest/no-commented-out-tests`: no commented-out tests.

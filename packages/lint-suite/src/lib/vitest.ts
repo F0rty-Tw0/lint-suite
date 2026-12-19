@@ -11,8 +11,9 @@ const vitestPlugin = {
 /**
  * Vitest rules for test files (`*.spec.ts`, `*.spec.js`, `*.test.ts`, `*.test.js`).
  *
- * Extends: [@vitest/eslint-plugin `recommended`](https://github.com/vitest-dev/eslint-plugin-vitest#readme)
- * (upstream rules not listed).
+ * Extends: [@vitest/eslint-plugin `recommended`](https://github.com/vitest-dev/eslint-plugin-vitest#readme).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md).
  *
  * Rules:
  * - `vitest/max-nested-describe`: at most 3 nested `describe` blocks.

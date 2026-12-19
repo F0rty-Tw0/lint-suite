@@ -11,6 +11,8 @@ import { STORYBOOK_PLUGIN } from '../common/js-plugin.const.ts';
  *
  * Categories: `correctness` off. Enables oxlint's native `import` plugin.
  *
+ * Examples: [rules of the `storybook` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md).
+ *
  * Rules (`.stories` and `.story` files, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` and `.cjs`):
  * - `storybook/await-interactions`: interactions in a `play` function must be awaited.
  * - `storybook/context-in-play-function`: pass the context when calling another story's `play` function.
