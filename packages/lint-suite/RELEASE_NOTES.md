@@ -176,6 +176,14 @@ preset, and so `recommended`, no longer uses them. Breaking changes:
 
 Migration: rename both rules in your overrides and `eslint-disable` comments.
 
+### Use of deprecated APIs
+
+The `typescript` preset, and so `recommended`, now enables
+`@typescript-eslint/no-deprecated` as a warning. It reports the use of anything
+marked `@deprecated`. The Oxlint `typescriptTypeAware` preset runs the same rule
+as `typescript/no-deprecated`. A run with `--max-warnings=0` fails on it until
+you replace the old API or turn the rule off.
+
 ### Type of `recommended`
 
 `recommended` now has the type `Config[]` from `eslint/config`, like the presets

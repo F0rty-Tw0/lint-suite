@@ -278,6 +278,19 @@ for (const id of [1, 2]) {
     note: 'A promise in an `if` without `await` is always true, also when it resolves to `false`.'
   },
   {
+    rule: '@typescript-eslint/no-deprecated',
+    summary: 'Do not use anything marked `@deprecated`. The message repeats the reason its author gave.',
+    wrong: `/** @deprecated Use \`priceOf\` instead. */
+const getPrice = (net: number): number => net * 1.2;
+
+export const total = getPrice(100);
+`,
+    right: `const priceOf = (net: number): number => net * 1.2;
+
+export const total = priceOf(100);
+`
+  },
+  {
     rule: '@typescript-eslint/promise-function-async',
     summary:
       'Add `async` to every function that returns a promise. Every error then arrives as a rejected promise, never as a direct throw.',

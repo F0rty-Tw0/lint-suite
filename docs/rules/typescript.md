@@ -959,6 +959,31 @@ A short arrow function such as `() => console.warn(email)` is allowed.
 
 [Rule documentation](https://typescript-eslint.io/rules/no-confusing-void-expression/)
 
+### `@typescript-eslint/no-deprecated`
+
+Do not use anything marked `@deprecated`. The message repeats the reason its author gave.
+
+**Warning**
+
+**Wrong**
+
+```ts
+/** @deprecated Use `priceOf` instead. */
+const getPrice = (net: number): number => net * 1.2;
+
+export const total = getPrice(100);
+```
+
+**Right**
+
+```ts
+const priceOf = (net: number): number => net * 1.2;
+
+export const total = priceOf(100);
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-deprecated/)
+
 ### `@typescript-eslint/no-duplicate-type-constituents`
 
 List each type in a union or intersection once. A repeated type has no effect, and often another type was meant.

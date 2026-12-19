@@ -96,6 +96,7 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/prefer-optional-chain': 'error',
       '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: true }],
       '@typescript-eslint/no-misused-promises': 'warn',
+      '@typescript-eslint/no-deprecated': 'warn',
       '@typescript-eslint/promise-function-async': 'error',
       '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/no-inferrable-types': 'warn',

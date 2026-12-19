@@ -71,6 +71,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/no-floating-promises`: every promise is awaited or handled; `void promise` marks one as ignored.
  * - `@typescript-eslint/no-misused-promises` (warn): no promises where they are not handled, such as an `if` condition or
  *   a void callback.
+ * - `@typescript-eslint/no-deprecated` (warn): no use of anything marked `@deprecated`.
  * - `@typescript-eslint/promise-function-async`: a function that returns a promise is marked `async`.
  * - `@typescript-eslint/await-thenable`: no `await` on a value that is not a promise.
  * - `@typescript-eslint/no-inferrable-types` (warn): no type annotation on a number, string or boolean that the
