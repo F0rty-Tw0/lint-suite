@@ -2,6 +2,70 @@
 
 ## Unreleased
 
+### Stricter checks for disable comments, promises and tests
+
+These rules are new or stricter. All are at `error`, so existing code may get
+new errors. This is breaking.
+
+In `base`, and so in `recommended`:
+
+- `@eslint-community/eslint-comments/no-unlimited-disable`: an `eslint-disable`
+  comment without rule names.
+- `@eslint-community/eslint-comments/require-description`: an `eslint-disable`
+  comment without a reason, or one that sets a rule, such as
+  `/* eslint no-console: off */`. Migration: write the reason after `--`, as in
+  `// eslint-disable-next-line no-console -- the CLI prints its result`.
+
+`base` now registers the plugin `@eslint-community/eslint-comments`. If your
+config registers it too, remove yours, or ESLint stops with
+`Cannot redefine plugin`.
+
+In `typescript`, and in `typescriptTypeAware` of `@lint-suite/oxlint-config`:
+
+- `@typescript-eslint/no-misused-promises` was a warning and is now an error.
+- `@typescript-eslint/no-deprecated` is new, see
+  [Use of deprecated APIs](#use-of-deprecated-apis).
+
+In `vitest`:
+
+- `vitest/no-conditional-in-test`: an `if` in a test. Migration: replace
+  `if (!x) return;` or `if (!x) throw …` with `assert(x, 'reason')` from
+  `vitest`, which also narrows the type. Without the second argument, the error
+  is empty. `assert(x)` also fails on `0` and `''`, so turn
+  `if (x === undefined)` into `assert(x !== undefined, 'reason')`. A test that
+  returned early can fail now, because it never checked anything before.
+  To skip a test on purpose, such as when a program is not installed, use
+  `it.skipIf(condition)`. Vitest reads the condition when the file loads, so a
+  variable that `beforeAll` sets is still empty then. Use `ctx.skip(condition)`
+  inside the test for those.
+- `vitest/no-duplicate-hooks`: the same hook twice in one `describe` block.
+- `vitest/require-to-throw-message`: `toThrow()` without the expected error.
+- `vitest/prefer-vi-mocked`: `fn as Mock` instead of `vi.mocked(fn)`.
+  `eslint --fix` changes it.
+
+Oxlint does not run the two comment rules, `vitest/no-conditional-in-test` and
+`vitest/prefer-vi-mocked`.
+
+### Optional chains in `expect()`
+
+The `vitest` preset now enables `local/no-weak-optional-expect` from
+`@lint-suite/eslint-no-weak-optional-expect`. It reports an `expect()` that also
+passes when the value is missing, such as
+`expect(result?.error).toBeUndefined()`. This is breaking. Migration: add
+`assert(result, 'reason')` and drop the `?.`. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-weak-optional-expect/README.md)
+lists the matchers.
+
+### Less work by hand
+
+- `eslint --fix` now fixes `local/no-inline-return-object` when the function
+  declares its return type. It adds `const status: Status = { … };`, named after
+  the type, and returns it.
+  For an `if` without braces, it adds the braces.
+- `@typescript-eslint/naming-convention` now allows `UPPER_CASE` names and names
+  with a double leading underscore, such as `__typename`, for properties in types
+  and object literals. You can remove disable comments for those.
+
 ### BEM selector rule
 
 The `stylelint` preset now checks BEM selectors with its own rule,
@@ -234,10 +298,10 @@ Migration: rename both rules in your overrides and `eslint-disable` comments.
 ### Use of deprecated APIs
 
 The `typescript` preset, and so `recommended`, now enables
-`@typescript-eslint/no-deprecated` as a warning. It reports the use of anything
+`@typescript-eslint/no-deprecated` at `error`. It reports the use of anything
 marked `@deprecated`. The Oxlint `typescriptTypeAware` preset runs the same rule
-as `typescript/no-deprecated`. A run with `--max-warnings=0` fails on it until
-you replace the old API or turn the rule off.
+as `typescript/no-deprecated`. This is breaking. Migration: replace the old API,
+or turn the rule off.
 
 ### Default options of the rules
 

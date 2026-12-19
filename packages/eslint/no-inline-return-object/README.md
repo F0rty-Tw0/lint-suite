@@ -36,7 +36,39 @@ This rule has no options.
 
 ## Scope and exemptions
 
-The rule reports only an `ObjectExpression` returned directly by a `return` statement or by an expression-bodied arrow function. It does not report named results, primitive values, array expressions, object literals that are merely assigned, or object literals nested inside another returned expression. Every report includes a suggestion that introduces a `const result`.
+The rule reports only an `ObjectExpression` returned directly by a `return` statement or by an expression-bodied arrow function. It does not report named results, primitive values, array expressions, object literals that are merely assigned, or object literals nested inside another returned expression.
+
+## Fixes
+
+`eslint --fix` introduces a constant with the declared return type of the function. Its name is the name of the type, starting with a lowercase letter:
+
+```ts
+type Status = { ok: boolean };
+
+const create = (): Status => ({ ok: true });
+
+// becomes
+const create = (): Status => {
+  const status: Status = { ok: true };
+
+  return status;
+};
+```
+
+The constant is called `result` when the name of the type is already in use or is a reserved word, or when the file neither declares nor imports the type, such as `Partial<Status>` or `{ ok: boolean }`.
+
+When the `return` has no block of its own, as in `if (ok) return { ok };` or a `switch` case, the fix adds the braces.
+
+For an `async` function that returns `Promise<T>`, the constant gets the type `T`.
+
+The fix does not indent the lines of a multi-line object again, and it can put an opening brace on its own line. Run your formatter, such as Prettier, after it.
+
+Other cases are not fixed automatically:
+
+- You get an editor suggestion instead when the function declares no return type, is a generator, or declares a type that contains `typeof` or means something else inside the function. The suggested constant then has no type.
+- You also get a suggestion when other statements follow the `return` in its block.
+- You also get a suggestion when a comment such as `// @ts-expect-error` or `// eslint-disable-line` applies to the return type or to the first or last line of the returned object, because the fix would separate them.
+- There is only a report when the name of the type and `result` are both already in use, or when a comment next to the object would be lost.
 
 ## Examples
 

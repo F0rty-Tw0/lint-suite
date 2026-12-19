@@ -29,6 +29,11 @@ const vitestPlugin = {
  * - `vitest/prefer-mock-promise-shorthand`: use `mockResolvedValue()` and `mockRejectedValue()` instead of returning a
  *   promise from a mock.
  * - `vitest/require-awaited-expect-poll`: `expect.poll()` and `expect.element()` are awaited.
+ * - `vitest/no-conditional-in-test`: no `if` in a test; replace a guard such as `if (!x) return;` with `assert(x, 'reason')`.
+ * - `vitest/no-duplicate-hooks`: at most one hook of each kind in a `describe` block.
+ * - `vitest/require-to-throw-message`: `toThrow()` states which error it expects.
+ * - `vitest/prefer-vi-mocked`: use `vi.mocked(fn)` instead of `fn as Mock`. Fixes.
+ * - `local/no-weak-optional-expect`: no `expect(a?.b)` with a matcher that also passes when `a` is missing.
  */
 export const vitest = defineConfig([
   {
@@ -49,7 +54,13 @@ export const vitest = defineConfig([
       'vitest/prefer-each': 'warn',
       'vitest/no-test-return-statement': 'error',
       'vitest/prefer-mock-promise-shorthand': 'error',
-      'vitest/require-awaited-expect-poll': 'error'
+      'vitest/require-awaited-expect-poll': 'error',
+      'vitest/no-conditional-in-test': 'error',
+      'vitest/no-duplicate-hooks': 'error',
+      'vitest/require-to-throw-message': 'error',
+      'vitest/prefer-vi-mocked': 'error',
+      // Bad: expect(a?.b).toBeUndefined()   Good: assert(a, 'reason'); expect(a.b).toBeUndefined()
+      'local/no-weak-optional-expect': 'error'
     }
   }
 ]);

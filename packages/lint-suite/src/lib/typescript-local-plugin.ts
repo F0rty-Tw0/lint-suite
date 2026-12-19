@@ -10,6 +10,7 @@ import { noInlineReturnObjectRule } from '@lint-suite/eslint-no-inline-return-ob
 import { noNestedObjectValueRule } from '@lint-suite/eslint-no-nested-object-value';
 import { noSpreadExpressionRule } from '@lint-suite/eslint-no-spread-expression';
 import { noUnusedExportsRule } from '@lint-suite/eslint-no-unused-exports';
+import { noWeakOptionalExpectRule } from '@lint-suite/eslint-no-weak-optional-expect';
 import { oneLineGuardRule } from '@lint-suite/eslint-one-line-guard';
 import { readonlyTypePropertiesRule } from '@lint-suite/eslint-readonly-type-properties';
 import { ternaryBranchShapeRule } from '@lint-suite/eslint-ternary-branch-shape';
@@ -32,6 +33,7 @@ const rules = {
   'no-nested-object-value': noNestedObjectValueRule,
   'no-spread-expression': noSpreadExpressionRule,
   'no-unused-exports': noUnusedExportsRule,
+  'no-weak-optional-expect': noWeakOptionalExpectRule,
   'one-line-guard': oneLineGuardRule,
   'readonly-type-properties': readonlyTypePropertiesRule,
   'ternary-branch-shape': ternaryBranchShapeRule,

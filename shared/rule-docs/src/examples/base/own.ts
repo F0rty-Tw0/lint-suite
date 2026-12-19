@@ -29,6 +29,28 @@ const LONG_CONDITION = LONG_CONDITION_PARTS.join(' ');
 
 export const BASE_OWN_EXAMPLES: RuleExample[] = [
   {
+    rule: '@eslint-community/eslint-comments/no-unlimited-disable',
+    summary: 'Name the rules that an `eslint-disable` comment turns off. Without names, it hides every problem, also new ones.',
+    wrong: `// eslint-disable-next-line
+console.log('Server started');
+`,
+    right: `// eslint-disable-next-line no-console -- the command line tool prints its result
+console.log('Server started');
+`
+  },
+  {
+    rule: '@eslint-community/eslint-comments/require-description',
+    summary:
+      'Write the reason for an `eslint-disable` comment after `--`. A comment such as `/* eslint no-console: off */` needs one too.',
+    wrong: `// eslint-disable-next-line no-console
+console.log('Server started');
+`,
+    right: `// eslint-disable-next-line no-console -- the command line tool prints its result
+console.log('Server started');
+`,
+    note: 'The comments `eslint-enable`, `global`, `globals` and `exported` need no reason.'
+  },
+  {
     rule: 'no-param-reassign',
     summary: 'Do not assign a new value to a parameter. Put the new value in a constant with its own name.',
     wrong: `export const greet = (name: string): string => {

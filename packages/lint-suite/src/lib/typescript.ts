@@ -29,7 +29,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *   that feeds one; `const ok = f()` and `f() ?? x` are fine. Type predicates and `this.x()` reads are exempt.
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
- * - `local/no-inline-return-object`: never return an object literal inline; name it first.
+ * - `local/no-inline-return-object`: never return an object literal inline; name it first. Fixes when the function declares
+ *   its return type.
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
  *   name first.
  * - `local/no-spread-expression`: spread only a name or a member access.
@@ -70,9 +71,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/prefer-nullish-coalescing`: use `??` instead of `||` for defaults.
  * - `@typescript-eslint/prefer-optional-chain`: use `?.` instead of chained `&&` checks.
  * - `@typescript-eslint/no-floating-promises`: every promise is awaited or handled; `void promise` marks one as ignored.
- * - `@typescript-eslint/no-misused-promises` (warn): no promises where they are not handled, such as an `if` condition or
+ * - `@typescript-eslint/no-misused-promises`: no promises where they are not handled, such as an `if` condition or
  *   a void callback.
- * - `@typescript-eslint/no-deprecated` (warn): no use of anything marked `@deprecated`.
+ * - `@typescript-eslint/no-deprecated`: no use of anything marked `@deprecated`.
  * - `@typescript-eslint/promise-function-async`: a function that returns a promise is marked `async`.
  * - `@typescript-eslint/await-thenable`: no `await` on a value that is not a promise.
  * - `@typescript-eslint/no-inferrable-types` (warn): no type annotation on a number, string or boolean that the
@@ -129,7 +130,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/consistent-type-definitions`: object types use `type`, not `interface`.
  * - `@typescript-eslint/consistent-type-imports`: type-only imports use a separate `import type` statement.
  * - `@typescript-eslint/naming-convention`: camelCase by default; variables may be UPPER_CASE, types PascalCase;
- *   properties may be camelCase, PascalCase or snake_case; keys that need quotes are free.
+ *   properties may be camelCase, PascalCase or snake_case, and in types and object literals also UPPER_CASE or with a
+ *   double leading underscore (`__typename`); keys that need quotes are free.
  *
  * Imports:
  * - `import-x/order`: imports grouped builtin (`@angular` and `@nestjs` first), external, internal, parent and sibling,

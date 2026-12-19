@@ -3,8 +3,21 @@ import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
+import { declaredResultType } from './utils/declared-result-type.util.ts';
+import { hasLineDirective } from './utils/line-directive.util.ts';
+import { resultName } from './utils/result-name.util.ts';
+
 type Options = [];
 type MessageIds = 'inlineReturnObject';
+type TextRange = Readonly<[number, number]>;
+
+/** A `return` statement or an expression-bodied arrow function that returns an object literal. */
+type InlineReturn = {
+  readonly node: TSESTree.ArrowFunctionExpression | TSESTree.ReturnStatement;
+  readonly objectExpression: TSESTree.ObjectExpression;
+  readonly range: TextRange;
+  readonly needsBlock: boolean;
+};
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description: 'Require an inline returned object literal to be named as a constant first'
@@ -17,6 +30,7 @@ const messages: Record<MessageIds, string> = {
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
+  fixable: 'code',
   hasSuggestions: true,
   schema: [],
   messages
@@ -26,57 +40,101 @@ const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme'
 );
 
-const wrappingRange = (objectExpression: TSESTree.ObjectExpression, sourceCode: TSESLint.SourceCode): Readonly<[number, number]> => {
-  const before = sourceCode.getTokenBefore(objectExpression);
-  const after = sourceCode.getTokenAfter(objectExpression);
-  const isWrapped = before?.value === '(' && after?.value === ')';
+/** The range of the object with every pair of parentheses around it. */
+const wrappingRange = (objectExpression: TSESTree.ObjectExpression, sourceCode: TSESLint.SourceCode): TextRange => {
+  let before = sourceCode.getTokenBefore(objectExpression);
+  let after = sourceCode.getTokenAfter(objectExpression);
+  let range: TextRange = objectExpression.range;
 
-  if (!isWrapped) return objectExpression.range;
+  while (before?.value === '(' && after?.value === ')') {
+    range = [before.range[0], after.range[1]];
+    before = sourceCode.getTokenBefore(before);
+    after = sourceCode.getTokenAfter(after);
+  }
 
-  return [before.range[0], after.range[1]];
+  return range;
 };
 
-const returnSuggestion = (
-  node: TSESTree.ReturnStatement,
-  objectExpression: TSESTree.ObjectExpression,
-  sourceCode: TSESLint.SourceCode
-): TSESLint.SuggestionReportDescriptor<MessageIds> => {
-  const indent = indentOf(node, sourceCode);
-  const objectText = sourceCode.getText(objectExpression);
-  const lineBreak = lineBreakOf(sourceCode.text);
-  const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const declaration = fixer.insertTextBefore(node, `const result = ${objectText};${lineBreak}${lineBreak}${indent}`);
-    const replaced = fixer.replaceText(objectExpression, 'result');
-    const fixes = [declaration, replaced];
+const isWithin = (inner: TextRange, outer: TextRange): boolean => inner[0] >= outer[0] && inner[1] <= outer[1];
 
-    return fixes;
-  };
-  const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-    messageId: 'inlineReturnObject',
-    fix
-  };
+/** Whether the replaced text holds a comment outside the object, which the new text would drop. */
+const losesComment = ({ objectExpression, range }: InlineReturn, sourceCode: TSESLint.SourceCode): boolean => {
+  const comments = sourceCode.getAllComments();
 
-  return suggestion;
+  return comments.some((comment) => isWithin(comment.range, range) && !isWithin(comment.range, objectExpression.range));
 };
 
-const arrowSuggestion = (
-  node: TSESTree.ArrowFunctionExpression,
-  objectExpression: TSESTree.ObjectExpression,
+const namedReturn = (
+  inlineReturn: InlineReturn,
+  name: string,
+  type: TSESTree.TypeNode | null,
   sourceCode: TSESLint.SourceCode
-): TSESLint.SuggestionReportDescriptor<MessageIds> => {
-  const indent = indentOf(node, sourceCode);
-  const bodyIndent = `${indent}  `;
-  const objectText = sourceCode.getText(objectExpression);
+): string => {
+  const { node, objectExpression, needsBlock } = inlineReturn;
+  const outerIndent = indentOf(node, sourceCode);
+  const indent = needsBlock ? `${outerIndent}  ` : outerIndent;
   const lineBreak = lineBreakOf(sourceCode.text);
-  const replacement = `{${lineBreak}${bodyIndent}const result = ${objectText};${lineBreak}${lineBreak}${bodyIndent}return result;${lineBreak}${indent}}`;
-  const range = wrappingRange(objectExpression, sourceCode);
+  const objectText = sourceCode.getText(objectExpression);
+  const annotation = type === null ? '' : `: ${sourceCode.getText(type)}`;
+  const statements = `const ${name}${annotation} = ${objectText};${lineBreak}${lineBreak}${indent}return ${name};`;
+
+  if (!needsBlock) return statements;
+
+  return `{${lineBreak}${indent}${statements}${lineBreak}${outerIndent}}`;
+};
+
+const isLastInBlock = (node: InlineReturn['node']): boolean => {
+  if (node.parent.type !== TSESTree.AST_NODE_TYPES.BlockStatement) return false;
+
+  const last = node.parent.body.at(-1);
+
+  return last === node;
+};
+
+/**
+ * Whether `--fix` can apply the new text. A `return` must be the last statement of its block: a second `return` or a
+ * function after it can get a constant with the same name in the same run. The fix also moves code to other lines and repeats the
+ * type, so a comment such as `// @ts-expect-error` must not apply to either.
+ */
+const isSafeToFix = (inlineReturn: InlineReturn, type: TSESTree.TypeNode | null, sourceCode: TSESLint.SourceCode): boolean => {
+  const { node, objectExpression, needsBlock } = inlineReturn;
+
+  if (type === null) return false;
+
+  const isLast = isLastInBlock(node);
+
+  // The braces that the fix adds hold nothing else.
+  if (!needsBlock && !isLast) return false;
+
+  return !hasLineDirective([node, objectExpression, type], sourceCode);
+};
+
+const descriptorOf = (inlineReturn: InlineReturn, sourceCode: TSESLint.SourceCode): TSESLint.ReportDescriptor<MessageIds> => {
+  const { node, objectExpression, range, needsBlock } = inlineReturn;
+  const block = needsBlock ? objectExpression : node.parent;
+  const report: TSESLint.ReportDescriptor<MessageIds> = { node, messageId: 'inlineReturnObject' };
+  const scope = sourceCode.getScope(node);
+  const type = declaredResultType(node, sourceCode);
+  const name = resultName(type, { scope, block, objectExpression, sourceCode });
+  const dropsComment = losesComment(inlineReturn, sourceCode);
+
+  if (name === null || dropsComment) return report;
+
+  const replacement = namedReturn(inlineReturn, name, type, sourceCode);
   const fix: TSESLint.ReportFixFunction = (fixer) => fixer.replaceTextRange(range, replacement);
-  const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-    messageId: 'inlineReturnObject',
-    fix
-  };
+  const isSafe = isSafeToFix(inlineReturn, type, sourceCode);
 
-  return suggestion;
+  if (isSafe) {
+    const fixed: TSESLint.ReportDescriptor<MessageIds> = { ...report, fix };
+
+    return fixed;
+  }
+
+  const suggest: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [{ messageId: 'inlineReturnObject', fix }];
+
+  const suggested: TSESLint.ReportDescriptor<MessageIds> = { ...report, suggest };
+
+  return suggested;
 };
 
 export default createRule<Options, MessageIds>({
@@ -89,28 +147,19 @@ export default createRule<Options, MessageIds>({
       ReturnStatement(node): void {
         if (node.argument?.type !== TSESTree.AST_NODE_TYPES.ObjectExpression) return;
 
-        const objectExpression = node.argument;
-        const suggest = [returnSuggestion(node, objectExpression, sourceCode)];
-        const report: TSESLint.ReportDescriptor<MessageIds> = {
-          node,
-          messageId: 'inlineReturnObject',
-          suggest
-        };
+        const needsBlock = node.parent.type !== TSESTree.AST_NODE_TYPES.BlockStatement;
+        const inlineReturn: InlineReturn = { node, objectExpression: node.argument, range: node.range, needsBlock };
+        const report = descriptorOf(inlineReturn, sourceCode);
 
         context.report(report);
       },
       ArrowFunctionExpression(node): void {
-        if (!node.expression) return;
-
         if (node.body.type !== TSESTree.AST_NODE_TYPES.ObjectExpression) return;
 
         const objectExpression = node.body;
-        const suggest = [arrowSuggestion(node, objectExpression, sourceCode)];
-        const report: TSESLint.ReportDescriptor<MessageIds> = {
-          node,
-          messageId: 'inlineReturnObject',
-          suggest
-        };
+        const range = wrappingRange(objectExpression, sourceCode);
+        const inlineReturn: InlineReturn = { node, objectExpression, range, needsBlock: true };
+        const report = descriptorOf(inlineReturn, sourceCode);
 
         context.report(report);
       }

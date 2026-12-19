@@ -1,3 +1,4 @@
+import comments from '@eslint-community/eslint-plugin-eslint-comments';
 import { defineConfig } from 'eslint/config';
 
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
@@ -5,7 +6,14 @@ import { MAX_LINE_LENGTH } from './line-length.const.ts';
 export const basePractices = defineConfig([
   {
     files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    plugins: { '@eslint-community/eslint-comments': comments },
     rules: {
+      // Bad: eslint-disable   Good: eslint-disable no-console -- the CLI prints its result
+      '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+      '@eslint-community/eslint-comments/require-description': [
+        'error',
+        { ignore: ['eslint-enable', 'exported', 'global', 'globals'] }
+      ],
       'no-param-reassign': 'error',
       'no-alert': 'error',
       'no-console': ['warn', { allow: ['warn', 'error'] }],

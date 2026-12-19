@@ -133,6 +133,7 @@
       "eslint-no-nested-object-value",
       "eslint-no-spread-expression",
       "eslint-no-unused-exports",
+      "eslint-no-weak-optional-expect",
       "eslint-one-line-guard",
       "eslint-readonly-type-properties",
       "eslint-ternary-branch-shape",

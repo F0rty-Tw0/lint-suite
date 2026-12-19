@@ -9,6 +9,38 @@ This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.te
 
 ## Rules added by lint-suite
 
+### `local/no-weak-optional-expect`
+
+Do not use `?.` in `expect()` when the check also passes on a missing value. Check the value with `assert()` first.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('saves without an error', () => {
+  const result = saveOrder(1);
+
+  expect(result?.error).toBeUndefined();
+});
+```
+
+**Right**
+
+```ts
+it('saves without an error', () => {
+  const result = saveOrder(1);
+
+  assert(result, 'saveOrder() returned nothing');
+
+  expect(result.error).toBeUndefined();
+});
+```
+
+`expect(result?.error).toBe('timeout')` is fine, because it fails when `result` is missing.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-weak-optional-expect#readme)
+
 ### `vitest/max-nested-describe`
 
 Nest `describe` blocks at most 3 deep. Join two levels into one, or move a group into its own file.
@@ -56,6 +88,76 @@ describe('Cart', () => {
 ```
 
 [Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/max-nested-describe.md)
+
+### `vitest/no-conditional-in-test`
+
+Do not use `if` in a test. Check that a value exists with `assert()` from `vitest`, which also narrows its type.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('reads the first order', () => {
+  const order = findOrder(1);
+
+  if (!order) return;
+
+  expect(order.total).toBe(42);
+});
+```
+
+**Right**
+
+```ts
+it('reads the first order', () => {
+  const order = findOrder(1);
+
+  assert(order, 'order 1 is missing');
+
+  expect(order.total).toBe(42);
+});
+```
+
+In Wrong, the test passes when the order is missing. `0` and an empty string fail `assert(value)` too; for those, write `assert(value !== undefined, 'reason')`. To skip a test on purpose, use `it.skipIf()` with a condition that is known when the file loads, not one set in `beforeAll`.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-conditional-in-test.md)
+
+### `vitest/no-duplicate-hooks`
+
+Use each hook, such as `beforeEach`, only once in a `describe` block. Put both steps into one hook.
+
+**Error**
+
+**Wrong**
+
+```ts
+describe('Cart', () => {
+  beforeEach(() => clearCart());
+  beforeEach(() => addItem('book'));
+
+  it('holds the book', () => {
+    expect(itemsInCart()).toContain('book');
+  });
+});
+```
+
+**Right**
+
+```ts
+describe('Cart', () => {
+  beforeEach(() => {
+    clearCart();
+    addItem('book');
+  });
+
+  it('holds the book', () => {
+    expect(itemsInCart()).toContain('book');
+  });
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-duplicate-hooks.md)
 
 ### `vitest/no-test-return-statement`
 
@@ -317,6 +419,30 @@ it('finds both orders', () => {
 
 [Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-to-have-length.md)
 
+### `vitest/prefer-vi-mocked`
+
+Use `vi.mocked()` to get the mock type of a function instead of `as Mock`. It keeps the types of the function.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('loads the user', () => {
+  (loadUser as Mock).mockResolvedValue('Ada');
+});
+```
+
+**Right**
+
+```ts
+it('loads the user', () => {
+  vi.mocked(loadUser).mockResolvedValue('Ada');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-vi-mocked.md)
+
 ### `vitest/require-awaited-expect-poll`
 
 Put `await` in front of `expect.poll()`. Without it, the test can end before the check has run.
@@ -342,6 +468,30 @@ it('counts the orders', async () => {
 `expect.element()` needs `await` too. A check inside `await Promise.all([...])` is still reported, so await each one.
 
 [Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/require-awaited-expect-poll.md)
+
+### `vitest/require-to-throw-message`
+
+Tell `toThrow()` which error you expect: a message, a pattern or an error class. Without it, any error passes.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('rejects an empty cart', () => {
+  expect(() => checkout([])).toThrow();
+});
+```
+
+**Right**
+
+```ts
+it('rejects an empty cart', () => {
+  expect(() => checkout([])).toThrow('The cart is empty');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/require-to-throw-message.md)
 
 ## From @vitest/eslint-plugin `recommended`
 

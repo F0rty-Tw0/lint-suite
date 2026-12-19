@@ -292,6 +292,8 @@ const doubled = (size: Size): Size => {
 };
 ```
 
+`eslint --fix` does this when the function declares its return type. It names the constant after the type, or `result` when that name is in use.
+
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme)
 
 ### `local/no-nested-object-value`
@@ -832,7 +834,7 @@ export const priceLabel = (price: number): string => `${price} EUR`;
 
 ### `@typescript-eslint/naming-convention`
 
-Write variables, functions and parameters in `camelCase` and types in `PascalCase`. Constants may also be in `UPPER_CASE`, and properties in `PascalCase` or `snake_case`.
+Write variables, functions and parameters in `camelCase` and types in `PascalCase`. Constants may also be in `UPPER_CASE`, and properties in `PascalCase` or `snake_case`. In types and object literals, properties may also be in `UPPER_CASE` or start with two underscores, such as `__typename`.
 
 **Error**
 
@@ -963,7 +965,7 @@ A short arrow function such as `() => console.warn(email)` is allowed.
 
 Do not use anything marked `@deprecated`. The message repeats the reason its author gave.
 
-**Warning**
+**Error**
 
 **Wrong**
 
@@ -1273,7 +1275,7 @@ export type SearchState = {
 
 Do not pass an `async` function where nobody waits for its promise, such as `forEach`, and do not use a promise as a condition.
 
-**Warning**
+**Error**
 
 **Wrong**
 

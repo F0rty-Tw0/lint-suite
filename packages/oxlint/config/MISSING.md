@@ -154,21 +154,25 @@ Comes back with JSON linting in oxlint.
 
 ## Not implemented in oxlint
 
-No native oxlint rule and no plugin from the closed JS plugin list. Comes back with a native implementation in oxlint.
+No native oxlint rule and no plugin from the closed JS plugin list. Comes back with a native implementation in oxlint. The table also lists rules whose native version reports different code.
 
-| Rule                                | Tracker                              |
-| ----------------------------------- | ------------------------------------ |
-| `import-x/no-self-package-import`   | none, oxlint 1.98 has no native rule |
-| `import-x/no-unresolved`            | none, oxlint 1.88 has no native rule |
-| `import-x/no-useless-path-segments` | none, oxlint 1.88 has no native rule |
-| `import-x/order`                    | none, oxlint 1.88 has no native rule |
+| Rule                                | Tracker                                                              |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `import-x/no-self-package-import`   | none, oxlint 1.98 has no native rule                                 |
+| `import-x/no-unresolved`            | none, oxlint 1.88 has no native rule                                 |
+| `import-x/no-useless-path-segments` | none, oxlint 1.88 has no native rule                                 |
+| `import-x/order`                    | none, oxlint 1.88 has no native rule                                 |
+| `vitest/no-conditional-in-test`     | none, the native rule of oxlint 1.98 also reports ternaries and `??` |
+| `vitest/prefer-vi-mocked`           | none, oxlint 1.98 has no native rule                                 |
 
 ## Failed the smoke test
 
 Loaded as a JS plugin rule but failed under oxlint. Comes back with a fix in the plugin or in oxlint.
 
-| Rule | Tracker | Error |
-| ---- | ------- | ----- |
+| Rule                                                     | Tracker | Error                                                                                                                            |
+| -------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `@eslint-community/eslint-comments/no-unlimited-disable` | none    | `Error running JS plugin … RangeError` on a disable comment in line 1; a blanket `/* eslint-disable */` below it is not reported |
+| `@eslint-community/eslint-comments/require-description`  | none    | same as `no-unlimited-disable`                                                                                                   |
 
 ## Option deviations
 

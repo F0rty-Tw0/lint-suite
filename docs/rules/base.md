@@ -10,6 +10,67 @@ This preset checks JavaScript and TypeScript files: `.js`, `.jsx`, `.cjs`, `.mjs
 
 ## Rules added by lint-suite
 
+### `@eslint-community/eslint-comments/no-unlimited-disable`
+
+Name the rules that an `eslint-disable` comment turns off. Without names, it hides every problem, also new ones.
+
+**Error**
+
+**Wrong**
+
+```ts
+// eslint-disable-next-line
+console.log('Server started');
+```
+
+**Right**
+
+```ts
+// eslint-disable-next-line no-console -- the command line tool prints its result
+console.log('Server started');
+```
+
+[Rule documentation](https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/no-unlimited-disable.html)
+
+### `@eslint-community/eslint-comments/require-description`
+
+Write the reason for an `eslint-disable` comment after `--`. A comment such as `/* eslint no-console: off */` needs one too.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "ignore": [
+      "eslint-enable",
+      "exported",
+      "global",
+      "globals"
+    ]
+  }
+]
+```
+
+**Wrong**
+
+```ts
+// eslint-disable-next-line no-console
+console.log('Server started');
+```
+
+**Right**
+
+```ts
+// eslint-disable-next-line no-console -- the command line tool prints its result
+console.log('Server started');
+```
+
+The comments `eslint-enable`, `global`, `globals` and `exported` need no reason.
+
+[Rule documentation](https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/require-description.html)
+
 ### `@stylistic/max-len`
 
 Keep a line at 135 characters or fewer. Split a longer one over several lines.
