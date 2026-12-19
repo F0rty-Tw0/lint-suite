@@ -51,6 +51,13 @@ passes when the value is missing, such as
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-weak-optional-expect/README.md)
 lists the matchers.
 
+### Less work by hand
+
+- `eslint --fix` now fixes `local/no-inline-return-object` when the function
+  declares its return type. It adds `const status: Status = { … };`, named after
+  the type, and returns it.
+  For an `if` without braces, it adds the braces.
+
 ### BEM selector rule
 
 The `stylelint` preset now checks BEM selectors with its own rule,

@@ -29,7 +29,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *   that feeds one; `const ok = f()` and `f() ?? x` are fine. Type predicates and `this.x()` reads are exempt.
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
- * - `local/no-inline-return-object`: never return an object literal inline; name it first.
+ * - `local/no-inline-return-object`: never return an object literal inline; name it first. Fixes when the function declares
+ *   its return type.
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
  *   name first.
  * - `local/no-spread-expression`: spread only a name or a member access.

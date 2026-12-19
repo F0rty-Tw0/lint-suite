@@ -292,6 +292,8 @@ const doubled = (size: Size): Size => {
 };
 ```
 
+`eslint --fix` does this when the function declares its return type. It names the constant after the type, or `result` when that name is in use.
+
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme)
 
 ### `local/no-nested-object-value`
