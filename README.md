@@ -86,6 +86,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-no-unused-angular-fields](packages/eslint/no-unused-angular-fields/README.md) | `no-unused-angular-fields`     |
 | [@lint-suite/eslint-no-unstyled-classes](packages/eslint/no-unstyled-classes/README.md)           | `no-unstyled-classes`          |
 | [@lint-suite/eslint-no-modifier-without-base](packages/eslint/no-modifier-without-base/README.md) | `no-modifier-without-base`     |
+| [@lint-suite/eslint-bem-class-pattern](packages/eslint/bem-class-pattern/README.md)               | `bem-class-pattern`            |
 | [@lint-suite/stylelint-bem-pattern](packages/stylelint/bem-pattern/README.md)                     | `lint-suite/bem-pattern`       |
 | [@lint-suite/stylelint-no-unused-classes](packages/stylelint/no-unused-classes/README.md)         | `lint-suite/no-unused-classes` |
 

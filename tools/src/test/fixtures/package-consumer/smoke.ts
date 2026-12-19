@@ -104,22 +104,33 @@ console.log(
 );
 
 const template = join(process.cwd(), 'row.component.html');
-writeFileSync(template, '<p class="row--active">x</p>\n');
+writeFileSync(
+  template,
+  '<p class="row--active">x</p>\n<p class="row__cell__text">x</p>\n'
+);
 const templateEslint = new ESLint({
   overrideConfigFile: true,
   overrideConfig: lintSuiteEslint.angularTemplate
 });
 const templateResults = await templateEslint.lintFiles([template]);
-const modifierReports = templateResults
-  .flatMap((result) => result.messages)
-  .filter(
-    (message) =>
-      message.ruleId === 'lint-suite-angular-template/no-modifier-without-base'
-  );
+const templateMessages = templateResults.flatMap((result) => result.messages);
+const modifierReports = templateMessages.filter(
+  (message) =>
+    message.ruleId === 'lint-suite-angular-template/no-modifier-without-base'
+);
 assert.equal(modifierReports.length, 1);
 assert.match(modifierReports[0]?.message ?? '', /'row' is missing/);
 console.log(
   'PASS: packed Angular template preset reports a modifier without its base class'
+);
+const bemClassReports = templateMessages.filter(
+  (message) =>
+    message.ruleId === 'lint-suite-angular-template/bem-class-pattern'
+);
+assert.equal(bemClassReports.length, 1);
+assert.match(bemClassReports[0]?.message ?? '', /'row__cell__text'/);
+console.log(
+  'PASS: packed Angular template preset reports a class name with two BEM elements'
 );
 
 const workspace = join(process.cwd(), 'mb');

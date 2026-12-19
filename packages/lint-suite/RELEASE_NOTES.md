@@ -45,9 +45,20 @@ class to the element. If a directive adds it, list the modifier in the rule's
 [`ignoreClassPatterns`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-modifier-without-base/README.md#options).
 
 If your config registers a plugin under the name `lint-suite-angular-template`
-itself, remove that entry. The preset now registers one plugin with both
-template rules there, and ESLint stops with
+itself, remove that entry. The preset now registers one plugin with all
+three template rules there, and ESLint stops with
 `Cannot redefine plugin "lint-suite-angular-template"` when the two differ.
+
+### BEM class names in templates
+
+The `angularTemplate` preset now enables
+`lint-suite-angular-template/bem-class-pattern` from
+`@lint-suite/eslint-bem-class-pattern`. It reports a class name that looks like
+BEM but does not match `block__element--modifier`, such as `table__row__cell`,
+`table--big--wide` or `table_active`, so existing templates may get new errors.
+Migration: rename the class in the template and its stylesheet, for example to
+`table__cell`. If the class comes from another library, list it in the rule's
+[`ignoreClassPatterns`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/bem-class-pattern/README.md#options).
 
 ### Inline component styles
 

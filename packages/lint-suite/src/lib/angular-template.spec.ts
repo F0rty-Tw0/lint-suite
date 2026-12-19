@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 
+import bemClassPlugin from '@lint-suite/eslint-bem-class-pattern';
 import modifierPlugin from '@lint-suite/eslint-no-modifier-without-base';
 import unstyledPlugin from '@lint-suite/eslint-no-unstyled-classes';
 import { ESLint } from 'eslint';
@@ -8,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { angularTemplate } from './angular-template.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 
+const BEM_CLASS_RULE = 'lint-suite-angular-template/bem-class-pattern';
 const MODIFIER_RULE = 'lint-suite-angular-template/no-modifier-without-base';
 
 const eslint = new ESLint({
@@ -40,13 +42,27 @@ describe('angularTemplate', () => {
     expect(ruleIds).not.toContain(MODIFIER_RULE);
   });
 
-  it('carries the version of both rule packages, so the ESLint cache sees an upgrade', async () => {
+  it('reports a class with two BEM elements', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = '<p class="table__row__cell">x</p>';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toContain(BEM_CLASS_RULE);
+  });
+
+  it('accepts a class with one BEM element', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = '<p class="table__row">x</p>';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).not.toContain(BEM_CLASS_RULE);
+  });
+
+  it('carries the version of all three rule packages, so the ESLint cache sees an upgrade', async () => {
     const filePath = join(import.meta.dirname, 'x.component.html');
     const config: unknown = await eslint.calculateConfigForFile(filePath);
-    const versions = [
-      modifierPlugin.meta?.version,
-      unstyledPlugin.meta?.version
-    ];
+    const plugins = [bemClassPlugin, modifierPlugin, unstyledPlugin];
+    const versions = plugins.map((plugin) => plugin.meta?.version);
     const version = versions.join('+');
 
     expect(config).toHaveProperty(

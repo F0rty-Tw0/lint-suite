@@ -99,6 +99,10 @@ const valid: RuleTester.ValidTestCase[] = [
   {
     name: 'counts a partly interpolated ngClass word that can produce the base',
     code: '<div class="t__row--on" ngClass="{{ a }}__row"></div>'
+  },
+  {
+    name: 'counts a partly interpolated routerLinkActive word that can produce the base',
+    code: '<a class="t__row--on" routerLinkActive="{{ a }}__row"></a>'
   }
 ];
 

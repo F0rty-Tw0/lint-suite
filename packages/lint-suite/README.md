@@ -35,7 +35,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 24 custom rules also have independently versioned scoped packages.
+All 25 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -130,21 +130,21 @@ export default [
 
 ## Available Configurations
 
-| Configuration     | Description                                                                                                            |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `base`            | Core JavaScript rules, formatting, and complexity limits                                                               |
-| `javascript`      | JavaScript-specific rules (`@eslint/js` recommended)                                                                   |
-| `typescript`      | TypeScript strict typing, imports, and naming conventions                                                              |
-| `angular`         | Angular component best practices with Signal support                                                                   |
-| `angularTemplate` | HTML template rules with accessibility and performance, plus `no-unstyled-classes` and `no-modifier-without-base`      |
-| `rxjs`            | Observable patterns, operator safety, and subscriptions                                                                |
-| `vitest`          | Vitest testing rules and matcher improvements                                                                          |
-| `playwright`      | Playwright e2e locator and matcher best practices                                                                      |
-| `json`            | JSON linting with comment support for tsconfig/vscode                                                                  |
-| `storybook`       | Storybook CSF enforcement                                                                                              |
-| `boundaries`      | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)          |
-| `prettier`        | Disables rules that conflict with Prettier (use last)                                                                  |
-| **`recommended`** | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top** |
+| Configuration     | Description                                                                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `base`            | Core JavaScript rules, formatting, and complexity limits                                                                               |
+| `javascript`      | JavaScript-specific rules (`@eslint/js` recommended)                                                                                   |
+| `typescript`      | TypeScript strict typing, imports, and naming conventions                                                                              |
+| `angular`         | Angular component best practices with Signal support                                                                                   |
+| `angularTemplate` | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base` and `bem-class-pattern` |
+| `rxjs`            | Observable patterns, operator safety, and subscriptions                                                                                |
+| `vitest`          | Vitest testing rules and matcher improvements                                                                                          |
+| `playwright`      | Playwright e2e locator and matcher best practices                                                                                      |
+| `json`            | JSON linting with comment support for tsconfig/vscode                                                                                  |
+| `storybook`       | Storybook CSF enforcement                                                                                                              |
+| `boundaries`      | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                          |
+| `prettier`        | Disables rules that conflict with Prettier (use last)                                                                                  |
+| **`recommended`** | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                 |
 
 **Angular project analysis:** The `angular` preset enables `projectService:
 true` and project analysis for `lint-suite-angular/no-unused-angular-fields`.
@@ -420,6 +420,42 @@ those modifiers in `ignoreClassPatterns`:
 
 A configured list replaces the default `['^(js|qa|mat|cdk|mdc)-']`. The
 [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-modifier-without-base/README.md)
+lists every class source the rule reads.
+
+### BEM class pattern
+
+The `angularTemplate` config enables
+`lint-suite-angular-template/bem-class-pattern`, which reports a class name that
+looks like BEM but does not match `block__element--modifier`:
+
+```html
+<!-- Reported: two elements, a single underscore -->
+<td class="table__row__cell table_active"></td>
+
+<!-- Passes -->
+<td class="table__cell table__cell--active"></td>
+```
+
+Any block name is fine. Names without `_` and `--`, such as `mb-sm`, and names
+with other characters, such as `md:flex`, are not checked.
+
+Classes of other libraries that use underscores, such as `swiper_button`, are
+reported. List them in `ignoreClassPatterns`:
+
+```js
+{
+  files: ['**/*.html'],
+  rules: {
+    'lint-suite-angular-template/bem-class-pattern': [
+      'error',
+      { ignoreClassPatterns: ['^(js|qa|mat|cdk|mdc)-', '^swiper_'] }
+    ]
+  }
+}
+```
+
+A configured list replaces the default `['^(js|qa|mat|cdk|mdc)-']`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/bem-class-pattern/README.md)
 lists every class source the rule reads.
 
 ### BEM pattern
