@@ -5,9 +5,9 @@
 ## Requirements
 
 - Node.js 24
-- ESLint `^10.9.1`
-- TypeScript 6.0.3 or newer
-- Angular compiler 22.1.5, installed with this plugin
+- ESLint `^10.17.0`
+- TypeScript `>=6.0.3 <6.1.0`
+- Angular compiler 22.3.4, installed with this plugin
 - `typescript-eslint` parser services for the default project analysis
 
 ## Install

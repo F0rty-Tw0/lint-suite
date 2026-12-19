@@ -4,9 +4,9 @@
 
 ## Requirements
 
-- Stylelint 17.14.1
-- TypeScript 6.0.3 or newer
-- Angular compiler 22.1.5, installed with this plugin
+- Stylelint 18.2.0
+- TypeScript `>=6.0.3 <6.1.0`
+- Angular compiler 22.3.4, installed with this plugin
 - Node.js 24
 
 The package is ESM-only. It is a Stylelint plugin and does not require ESLint.

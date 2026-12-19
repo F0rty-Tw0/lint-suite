@@ -4,10 +4,10 @@
 
 ## Install
 
-Requires Node.js 24+, ESLint ^10.9.1, and TypeScript 6.0.3+.
+Requires Node.js 24+, ESLint ^10.17.0, and TypeScript `>=6.0.3 <6.1.0`.
 
 ```sh
-pnpm add -D @lint-suite/eslint-no-unused-exports eslint@^10.9.1 typescript@">=6.0.3" typescript-eslint
+pnpm add -D @lint-suite/eslint-no-unused-exports eslint@^10.17.0 typescript@">=6.0.3 <6.1.0" typescript-eslint
 ```
 
 This rule needs type-aware `typescript-eslint` parsing and a real `tsconfig.json`. Installing the plugin does not configure a parser or TypeScript project.
