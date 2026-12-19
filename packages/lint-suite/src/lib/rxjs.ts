@@ -23,7 +23,8 @@ import { defineConfig } from 'eslint/config';
  * - `@smarttools/rxjs/no-subscribe-handlers` (warn): no handlers passed to `subscribe`; put side effects in operators.
  *
  * Turned off:
- * - `@smarttools/rxjs/no-async-subscribe`: async functions passed to `subscribe` are allowed.
+ * - `@smarttools/rxjs/no-async-subscribe`: in TypeScript files, `@typescript-eslint/no-misused-promises` from the
+ *   `typescript` config already warns about async functions passed to `subscribe`.
  *
  * Turned off in `*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`:
  * - `@smarttools/rxjs/no-ignored-subscription`: tests may subscribe without keeping the subscription.

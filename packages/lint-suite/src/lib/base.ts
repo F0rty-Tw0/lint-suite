@@ -61,9 +61,6 @@ import { baseRecommended } from './base-recommended.ts';
  * Turned off in test files:
  * - `max-lines-per-function`: `describe` blocks may be long.
  *
- * Turned off in `*.action.ts` and `*.actions.ts`:
- * - `max-classes-per-file`: NGXS actions are one class each, and related actions share one file.
- *
  * Turned off in `*.state.ts`:
  * - `class-methods-use-this`: NGXS `@Action` handlers are class methods that work through `ctx: StateContext` and the
  *   action argument, so most never use `this`.

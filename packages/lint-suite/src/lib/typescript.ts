@@ -142,11 +142,10 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/prefer-readonly`: private members never reassigned outside the constructor are `readonly`.
  *
  * Turned off:
- * - `import-x/namespace`, `import-x/default`, `import-x/no-named-as-default`, `import-x/no-named-as-default-member`:
- *   TypeScript already checks these; import-x would re-parse every import with a parser resolved by name, which fails
- *   under pnpm.
+ * - `import-x/namespace`, `import-x/default`: TypeScript already reports a missing export.
+ * - `import-x/no-named-as-default`: a default import may share its name with a named export of the same module.
+ * - `import-x/no-named-as-default-member`: it reports normal uses of a default import, such as `tseslint.parser`.
  * - `import-x/no-unresolved`: TypeScript already reports an import it cannot find.
- * - `import-x/prefer-default-export`: named exports are preferred.
  *
  * Turned off in `*.action.ts` and `*.actions.ts`:
  * - `@typescript-eslint/parameter-properties`: NGXS actions carry their payload as constructor parameter properties

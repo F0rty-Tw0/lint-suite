@@ -283,6 +283,32 @@ a Right example. If several presets turn on the same rule, one page has the
 examples and the others link to it. `recommended` only combines other presets,
 and `prettier` only turns rules off.
 
+## v3.0.1
+
+### RxJS rule names
+
+The `rxjs` preset now sets its rules only as `@smarttools/rxjs/<rule>`. Before,
+it registered the same plugin a second time under the name `rxjs`. Breaking
+changes:
+
+- `rxjs/<rule>` is now `@smarttools/rxjs/<rule>`. Migration: rename the rules in
+  your overrides and `eslint-disable` comments.
+- `@smarttools/rxjs/no-async-subscribe` is now off. The preset always meant to
+  turn it off, but did so only under the old name, so async functions passed to
+  `subscribe` were reported as errors. In TypeScript files,
+  `@typescript-eslint/no-misused-promises` from the `typescript` preset still
+  warns about them. JavaScript files have no such check. To get the error back,
+  add this after the preset:
+
+```ts
+{
+  files: ['**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
+  rules: {
+    '@smarttools/rxjs/no-async-subscribe': 'error'
+  }
+}
+```
+
 ## v2.3.0
 
 ### Workspace project boundaries

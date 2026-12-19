@@ -1,7 +1,5 @@
 import { defineConfig } from 'eslint/config';
 
-import { ACTION_FILES } from './action-files.const.ts';
-
 export const baseLimits = defineConfig([
   {
     files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
@@ -29,12 +27,6 @@ export const baseLimits = defineConfig([
           skipComments: true
         }
       ]
-    }
-  },
-  {
-    files: ACTION_FILES,
-    rules: {
-      'max-classes-per-file': 'off'
     }
   },
   {
