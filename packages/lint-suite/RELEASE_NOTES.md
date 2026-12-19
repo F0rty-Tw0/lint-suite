@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+### BEM selector rule
+
+The `stylelint` preset now checks BEM selectors with its own rule,
+`lint-suite/bem-pattern` from `@lint-suite/stylelint-bem-pattern`, instead of
+`stylelint-selector-bem-pattern`. Breaking changes:
+
+- `plugin/selector-bem-pattern` is now `lint-suite/bem-pattern`. Migration:
+  rename the rule in your overrides and `stylelint-disable` comments, and replace
+  its options with the
+  [new ones](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/bem-pattern/README.md#options).
+  `@define` and `postcss-bem-linter: ignore` comments no longer have an effect.
+- A stylesheet with a `.ts` or `.html` file of the same name beside it is now
+  checked, even if it is not named `*.component.scss` or `*.component.css`.
+  Files named exactly `main` or `index` are not. Use the `exclude` option to
+  skip a file.
+- Classes and element names after `:host` or another pseudo-class are now
+  checked, so `:host .card`, `:host tr` and `.table:hover .card` are reported in
+  `table.component.scss`.
+- A component stylesheet whose name is not made of hyphen-separated words, such
+  as `foo_bar.component.scss`, gets one file name problem and no other BEM
+  checks.
+
+These no longer cause a report:
+
+- Modifier and state classes on the same element: `.table.table--big`,
+  `.table.is-open`.
+- Prefixed blocks such as `.sng-table` and `--sng-table-gap`, once you set
+  `prefixes: ['sng']`.
+- Names with interpolation, such as `.table__row-#{$i}`, which are skipped.
+
 ### Workspace project boundaries
 
 The `boundaries` config, and so `recommended`, now enables

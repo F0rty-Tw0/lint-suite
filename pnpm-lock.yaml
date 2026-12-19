@@ -324,9 +324,6 @@ catalogs:
     stylelint-scss:
       specifier: 7.5.0
       version: 7.5.0
-    stylelint-selector-bem-pattern:
-      specifier: 5.0.0
-      version: 5.0.0
   styles:
     postcss:
       specifier: 8.5.35
@@ -988,6 +985,9 @@ importers:
       '@lint-suite/eslint-util-purity':
         specifier: workspace:*
         version: link:../eslint/util-purity
+      '@lint-suite/stylelint-bem-pattern':
+        specifier: workspace:*
+        version: link:../stylelint/bem-pattern
       '@lint-suite/stylelint-no-unused-classes':
         specifier: workspace:*
         version: link:../stylelint/no-unused-classes
@@ -1045,9 +1045,6 @@ importers:
       stylelint-scss:
         specifier: catalog:stylelint
         version: 7.5.0(stylelint@18.2.0)
-      stylelint-selector-bem-pattern:
-        specifier: catalog:stylelint
-        version: 5.0.0(stylelint@18.2.0)
       typescript-eslint:
         specifier: catalog:typescript
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
@@ -1164,6 +1161,31 @@ importers:
       typescript-eslint:
         specifier: catalog:dev
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/stylelint/bem-pattern:
+    dependencies:
+      postcss:
+        specifier: catalog:styles
+        version: 8.5.35
+      postcss-selector-parser:
+        specifier: catalog:styles
+        version: 7.2.1
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      eslint:
+        specifier: catalog:dev
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      postcss-scss:
+        specifier: catalog:styles
+        version: 4.0.9(postcss@8.5.35)
+      stylelint:
+        specifier: catalog:stylelint
+        version: 18.2.0
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -3067,9 +3089,6 @@ packages:
       '@babel/traverse':
         optional: true
 
-  balanced-match@1.0.2:
-    resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
-
   balanced-match@4.0.3:
     resolution: {integrity: sha512-1pHv8LX9CpKut1Zp4EXey7Z8OfH11ONNH6Dhi2WDUt31VVZFXZzKwXcysBgqSumFCmR+0dqjMK5v5JiFHzi0+g==}
     engines: {node: 20 || >=22}
@@ -3088,9 +3107,6 @@ packages:
 
   bl@4.1.0:
     resolution: {integrity: sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w==}
-
-  brace-expansion@1.1.22:
-    resolution: {integrity: sha512-CKLDTuSsN0+r1ThM0WkzzBI7dnPI6xEGfa/JnVYIK9JNBA1N1NyPwXVHor//NKD/y3sDxp764sZdLhFK7pH8XQ==}
 
   brace-expansion@5.0.12:
     resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
@@ -3177,9 +3193,6 @@ packages:
   comment-parser@1.4.11:
     resolution: {integrity: sha512-bZMt5Mw4GgsMmnOZ5mHsHzyexC5JgzDbyMk5P0/RMqVPbK9sL+qOQyTGO95xCWQ8VhUzCbTdKkgcgGuofaVjuw==}
     engines: {node: '>= 12.0.0'}
-
-  concat-map@0.0.1:
-    resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
 
   confusing-browser-globals@1.0.11:
     resolution: {integrity: sha512-JsPKdmh8ZkmnHxDk55FZ1TqVLvEQTvoByJZRN9jzI0UjxK/QgAmsphz7PGtqgPieQZ/CQcHWXCR7ATDNhGe+YA==}
@@ -3800,9 +3813,6 @@ packages:
     resolution: {integrity: sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig==}
     engines: {node: 20 || >=22}
 
-  minimatch@3.1.5:
-    resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
-
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
@@ -3939,11 +3949,6 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
-
-  postcss-bem-linter@4.0.1:
-    resolution: {integrity: sha512-jTG3uMo6n2YyxLBPLsRN+5R9djNJZ3mirAugvnYbZaZOwPmLb/MaQ2uql0fSdVYegjZBmX8tW5B0mfZigiXZ9Q==}
-    peerDependencies:
-      postcss: ^8.4.21
 
   postcss-media-query-parser@0.2.3:
     resolution: {integrity: sha512-3sOlxmbKcSHMjlUXQZKQ06jOswE7oVkXPxmZdoB1r5l0q6gTFTQSHxNxOrCccElbW7dxNytifNEo8qidX2Vsig==}
@@ -4194,12 +4199,6 @@ packages:
     engines: {node: '>=20.19.0'}
     peerDependencies:
       stylelint: ^16.8.2 || ^17.0.0 || ^18.0.0
-
-  stylelint-selector-bem-pattern@5.0.0:
-    resolution: {integrity: sha512-nXcfLw2mZkNCyTLYPESavGLfWhY1RrjzsjVufbpKsMTH65WeOYGwouB3yqyV8l4WtKMVniz29LlELJcJ0d660A==}
-    engines: {node: '>=24.13.0'}
-    peerDependencies:
-      stylelint: ^17.0.0
 
   stylelint@18.2.0:
     resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
@@ -6309,8 +6308,6 @@ snapshots:
     optionalDependencies:
       '@babel/traverse': 7.29.20(supports-color@7.2.0)
 
-  balanced-match@1.0.2: {}
-
   balanced-match@4.0.3: {}
 
   balanced-match@4.0.4: {}
@@ -6324,11 +6321,6 @@ snapshots:
       buffer: 5.7.1
       inherits: 2.0.4
       readable-stream: 3.6.2
-
-  brace-expansion@1.1.22:
-    dependencies:
-      balanced-match: 1.0.2
-      concat-map: 0.0.1
 
   brace-expansion@5.0.12:
     dependencies:
@@ -6410,8 +6402,6 @@ snapshots:
       wcwidth: 1.0.1
 
   comment-parser@1.4.11: {}
-
-  concat-map@0.0.1: {}
 
   confusing-browser-globals@1.0.11: {}
 
@@ -6994,10 +6984,6 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.7
       brace-expansion: 5.1.6
 
-  minimatch@3.1.5:
-    dependencies:
-      brace-expansion: 1.1.22
-
   minimist@1.2.8: {}
 
   ms@2.1.3: {}
@@ -7234,12 +7220,6 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  postcss-bem-linter@4.0.1(postcss@8.5.35):
-    dependencies:
-      minimatch: 3.1.5
-      postcss: 8.5.35
-      postcss-resolve-nested-selector: 0.1.7
-
   postcss-media-query-parser@0.2.3: {}
 
   postcss-resolve-nested-selector@0.1.7: {}
@@ -7472,12 +7452,6 @@ snapshots:
       postcss-resolve-nested-selector: 0.1.7
       postcss-selector-parser: 7.2.1
       postcss-value-parser: 4.2.0
-      stylelint: 18.2.0
-
-  stylelint-selector-bem-pattern@5.0.0(stylelint@18.2.0):
-    dependencies:
-      postcss: 8.5.35
-      postcss-bem-linter: 4.0.1(postcss@8.5.35)
       stylelint: 18.2.0
 
   stylelint@18.2.0:

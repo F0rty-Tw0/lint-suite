@@ -46,6 +46,7 @@
     "@lint-suite/eslint-util-purity": "workspace:*",
     "@lint-suite/eslint-no-unused-angular-fields": "workspace:*",
     "@lint-suite/eslint-no-unstyled-classes": "workspace:*",
+    "@lint-suite/stylelint-bem-pattern": "workspace:*",
     "@lint-suite/stylelint-no-unused-classes": "workspace:*",
     "@eslint/js": "catalog:javascript",
     "@eslint/json": "catalog:json",
@@ -66,7 +67,6 @@
     "stylelint-config-standard": "catalog:stylelint",
     "stylelint-config-standard-scss": "catalog:stylelint",
     "stylelint-scss": "catalog:stylelint",
-    "stylelint-selector-bem-pattern": "catalog:stylelint",
     "typescript-eslint": "catalog:typescript"
   },
   "peerDependencies": {

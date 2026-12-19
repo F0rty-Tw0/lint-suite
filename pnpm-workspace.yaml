@@ -48,7 +48,8 @@ catalogs:
     stylelint-config-standard: '41.1.0'
     stylelint-config-standard-scss: '18.0.0'
     stylelint-scss: '7.5.0'
-    stylelint-selector-bem-pattern: '5.0.0'
+  stylelint-compatibility:
+    stylelint: '^18.0.0'
   typescript:
     '@typescript-eslint/utils': '8.76.0'
     eslint-import-resolver-typescript: '4.4.6'
