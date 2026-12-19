@@ -8,7 +8,8 @@ const inlineTemplates = processInlineTemplates && {
 };
 
 /**
- * Angular rules for components, directives and services in `.ts` files, inline templates included.
+ * Angular rules for components, directives and services in `.ts` files. Also makes inline templates
+ * available to the `angularTemplate` preset.
  *
  * Extends: angular-eslint `tsRecommended`
  * ([docs](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/README.md)).

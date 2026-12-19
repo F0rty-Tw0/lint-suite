@@ -88,7 +88,7 @@ checks.
 Custom rules live in separate packages, not in the umbrella's source tree:
 
 - ESLint: `packages/eslint/<rule-name>`, named
-  `@lint-suite/eslint-plugin-<rule-name>`.
+  `@lint-suite/eslint-<rule-name>`.
 - Stylelint: `packages/stylelint/<rule-name>`, named
   `@lint-suite/stylelint-<rule-name>`.
 - Shared production helpers: `shared/rule-internals`.

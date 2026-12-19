@@ -476,7 +476,7 @@ export const online$ = new Observable<boolean>((subscriber) => {
 
 ### `@smarttools/rxjs/no-ignored-notifier`
 
-In `retryWhen` and `repeatWhen`, build the stream you return from the parameter of your function. Another stream knows nothing about later errors: with `timer(1000)`, there is one new try, and the result ends as soon as that try starts, often without a value or an error.
+In `retryWhen` and `repeatWhen`, build the stream you return from the parameter of your function. Another stream knows nothing about later errors or completions. In `retryWhen` with `timer(1000)`, there is one new try, and the result ends as soon as that try starts, often without a value or an error.
 
 **Error**
 
