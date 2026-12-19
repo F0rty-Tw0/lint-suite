@@ -209,9 +209,6 @@ catalogs:
     '@nx/devkit':
       specifier: 24.1.1
       version: 24.1.1
-    '@nx/esbuild':
-      specifier: 24.1.1
-      version: 24.1.1
     '@nx/eslint':
       specifier: 24.1.1
       version: 24.1.1
@@ -376,9 +373,6 @@ importers:
       '@nx/devkit':
         specifier: catalog:dev
         version: 24.1.1(nx@24.1.1(typescript@6.0.3))
-      '@nx/esbuild':
-        specifier: catalog:dev
-        version: 24.1.1(@babel/traverse@7.29.20(supports-color@7.2.0))(esbuild@0.28.2)(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)
       '@nx/eslint':
         specifier: catalog:dev
         version: 24.1.1(@babel/traverse@7.29.20(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)
@@ -2410,14 +2404,6 @@ packages:
     resolution: {integrity: sha512-tjCi/nz6ehYAq826lzwUYCLwJh7pCJXWtUr/RpVMsnmtauqDLoO7tTyXA13UXnyjwA4I6B8TjGs0g4hhAGHHhQ==}
     peerDependencies:
       nx: '>= 23 <= 25 || ^24.0.0-0'
-
-  '@nx/esbuild@24.1.1':
-    resolution: {integrity: sha512-OoNjj9lfZU/DALC1UhvD20ME39IOpHtMqg4IUowlgklE4KTD9bzKXQTDfn56rbJTFv4/bKe9Hq8hXNdeGCgH2A==}
-    peerDependencies:
-      esbuild: '>=0.19.2 <1.0.0'
-    peerDependenciesMeta:
-      esbuild:
-        optional: true
 
   '@nx/eslint@24.1.1':
     resolution: {integrity: sha512-QKaW8XsV/2B8eezj0OfAYNV2fUOlyvxaMVJ44SG+tYZMWm5OEF6lMZCHudl1vt6fWNlFsbLhhH9Z+C05Mcr/bw==}
@@ -5632,26 +5618,6 @@ snapshots:
       semver: 7.8.6
       tslib: 2.9.1
       yargs-parser: 21.1.1
-
-  '@nx/esbuild@24.1.1(@babel/traverse@7.29.20(supports-color@7.2.0))(esbuild@0.28.2)(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)':
-    dependencies:
-      '@nx/devkit': 24.1.1(nx@24.1.1(typescript@6.0.3))
-      '@nx/js': 24.1.1(@babel/traverse@7.29.20(supports-color@7.2.0))(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)
-      picocolors: 1.1.1
-      tinyglobby: 0.2.17
-      tsconfig-paths: 4.2.0
-      tslib: 2.9.1
-    optionalDependencies:
-      esbuild: 0.28.2
-    transitivePeerDependencies:
-      - '@babel/traverse'
-      - '@swc-node/register'
-      - '@swc/cli'
-      - '@swc/core'
-      - nx
-      - supports-color
-      - typescript
-      - verdaccio
 
   '@nx/eslint@24.1.1(@babel/traverse@7.29.20(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)':
     dependencies:

@@ -14,7 +14,6 @@
     "@angular/forms": "catalog:dev",
     "@angular/platform-browser": "catalog:dev",
     "@nx/devkit": "catalog:dev",
-    "@nx/esbuild": "catalog:dev",
     "@nx/eslint": "catalog:dev",
     "@nx/js": "catalog:dev",
     "@nx/vitest": "catalog:dev",

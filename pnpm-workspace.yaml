@@ -70,7 +70,6 @@ catalogs:
     '@angular/platform-browser': '22.3.4'
     '@eslint/js': '^10.0.1'
     '@nx/devkit': '24.1.1'
-    '@nx/esbuild': '24.1.1'
     '@nx/eslint': '24.1.1'
     '@nx/js': '24.1.1'
     '@nx/vitest': '24.1.1'
