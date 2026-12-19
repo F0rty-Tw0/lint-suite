@@ -47,7 +47,9 @@ const componentArgument = (
   return argument;
 };
 
-const decoratedMetadata = (node: Node): ObjectLiteralExpression | null => {
+export const decoratedMetadata = (
+  node: Node
+): ObjectLiteralExpression | null => {
   if (!canHaveDecorators(node)) return null;
 
   const decorators = getDecorators(node) ?? [];
@@ -85,7 +87,7 @@ const literalTexts = (node: Expression): string[] => {
   return texts;
 };
 
-const metadataValue = (
+export const metadataValue = (
   metadata: ObjectLiteralExpression,
   name: string
 ): Expression | null => {
