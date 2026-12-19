@@ -46,6 +46,7 @@ const prefixedErrors = [
   unstyledClassError('cdk-overlay'),
   unstyledClassError('mdc-button')
 ];
+const operatorsErrors = [unstyledClassError('ghost')];
 const missingClassErrors = [unstyledClassError('nope')];
 const partialsErrors = [
   unstyledClassError('nope'),
@@ -73,6 +74,7 @@ const expressionsWidgetCase = fixtureCase(
   'expressions',
   'widget.component.html'
 );
+const operatorsChipCase = fixtureCase('operators', 'chip.component.html');
 const customElementPageCase = fixtureCase(
   'custom-element',
   'page.component.html'
@@ -145,6 +147,11 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'reads literal class names out of class binding expressions',
     ...expressionsWidgetCase,
     errors: expressionErrors
+  },
+  {
+    name: 'reads class names behind a logical operator',
+    ...operatorsChipCase,
+    errors: operatorsErrors
   },
   {
     name: 'ignores framework prefixes by default',

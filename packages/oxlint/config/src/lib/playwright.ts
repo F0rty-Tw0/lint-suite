@@ -13,6 +13,8 @@ const environment = globals['shared-node-browser'];
  *
  * Categories: `correctness` off.
  *
+ * Examples: [rules of the `playwright` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md).
+ *
  * Rules (e2e files):
  * - `playwright/consistent-spacing-between-blocks` (warn): a blank line between test blocks such as `test`, `test.step`
  *   and hooks.

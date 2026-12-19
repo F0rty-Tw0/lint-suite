@@ -4,9 +4,9 @@
 
 ## Requirements
 
-- Stylelint 17.14.1
-- TypeScript 6.0.3 or newer
-- Angular compiler 22.1.5, installed with this plugin
+- Stylelint 18.2.0
+- TypeScript `>=6.0.3 <6.1.0`
+- Angular compiler 22.3.4, installed with this plugin
 - Node.js 24
 
 The package is ESM-only. It is a Stylelint plugin and does not require ESLint.
@@ -39,6 +39,8 @@ The default export is the single existing `createPlugin('lint-suite/no-unused-cl
 For a component stylesheet, the rule reads every adjacent component whose `styleUrl` or `styleUrls` resolves to that file and merges its `templateUrl` or inline `template`. If no component declares the stylesheet, it falls back to the sibling HTML file and HTML files that link the stylesheet with `<link rel="stylesheet">`. Linked paths are resolved relative to consumer files. Templates elsewhere below the Stylelint working directory are also considered; `node_modules`, `dist`, `coverage`, and dot-directories are skipped.
 
 The rule resolves SCSS nesting and selector lists. It ignores selectors beyond `::ng-deep`, `/deep/`, or `>>>`, host pseudo arguments, interpolated class names, and classes reached through `@extend`. If a linked template contains a class source that cannot be determined statically, the stylesheet is not reported rather than guessed at.
+
+`[class]` and `[ngClass]` are read through `? :`, `&&`, `||`, `??` and parentheses. A string built with `+`, a call or a pipe is not read.
 
 ## Options
 

@@ -137,3 +137,25 @@ test('treats a whole interpolated token as dynamic', () => {
   assert.deepEqual(usage.patterns, []);
   assert.equal(usage.isDynamic, true);
 });
+
+test.each([
+  ["active && 'a'", ['a'], false],
+  ["x || 'a'", ['a'], true],
+  ["x ?? 'a'", ['a'], true],
+  ["'a' || 'b'", ['a', 'b'], false],
+  ["'a' ?? 'b'", ['a', 'b'], false],
+  ["('a')", ['a'], false],
+  ["(c ? 'a' : 'b')", ['a', 'b'], false],
+  ['(classes())', [], true],
+  ['active && classes()', [], true],
+  ["kind === 'big' && 'a'", ['a'], false],
+  ["c ? (x && 'a') : 'b'", ['a', 'b'], false],
+  ["'a-' + kind", [], true],
+  ["a && b && 'x'", ['x'], false],
+  ["(a || 'x') && 'y'", ['y'], false]
+])('reads %s', (source, names, isDynamic) => {
+  const usage = classExpressionUsage(source);
+
+  assert.deepEqual(usage.names, names);
+  assert.equal(usage.isDynamic, isDynamic);
+});

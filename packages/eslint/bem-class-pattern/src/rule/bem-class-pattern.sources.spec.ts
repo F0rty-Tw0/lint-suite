@@ -95,6 +95,11 @@ const invalid: RuleTester.InvalidTestCase[] = [
     errors: [nestedError]
   },
   {
+    name: 'reads a name behind a logical operator',
+    code: `<div [class]="active && 'a__b__c'"></div>`,
+    errors: [nestedError]
+  },
+  {
     name: 'reads a whole word outside an interpolation',
     code: '<div class="a__b__c btn-{{ n }}"></div>',
     errors: [nestedError]

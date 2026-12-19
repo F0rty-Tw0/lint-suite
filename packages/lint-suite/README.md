@@ -130,21 +130,21 @@ export default [
 
 ## Available Configurations
 
-| Configuration     | Description                                                                                                                            |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `base`            | Core JavaScript rules, formatting, and complexity limits                                                                               |
-| `javascript`      | JavaScript-specific rules (`@eslint/js` recommended)                                                                                   |
-| `typescript`      | TypeScript strict typing, imports, and naming conventions                                                                              |
-| `angular`         | Angular component best practices with Signal support                                                                                   |
-| `angularTemplate` | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base` and `bem-class-pattern` |
-| `rxjs`            | Observable patterns, operator safety, and subscriptions                                                                                |
-| `vitest`          | Vitest testing rules and matcher improvements                                                                                          |
-| `playwright`      | Playwright e2e locator and matcher best practices                                                                                      |
-| `json`            | JSON linting with comment support for tsconfig/vscode                                                                                  |
-| `storybook`       | Storybook CSF enforcement                                                                                                              |
-| `boundaries`      | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                          |
-| `prettier`        | Disables rules that conflict with Prettier (use last)                                                                                  |
-| **`recommended`** | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                 |
+| Configuration                                                                                           | Description                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [`base`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                                               |
+| [`javascript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                                   |
+| [`typescript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                                              |
+| [`angular`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                                   |
+| [`angularTemplate`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular-template.md) | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base` and `bem-class-pattern` |
+| [`rxjs`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                                |
+| [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                          |
+| [`playwright`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                      |
+| [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                  |
+| [`storybook`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                              |
+| [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                          |
+| `prettier`                                                                                              | Disables rules that conflict with Prettier (use last)                                                                                  |
+| **`recommended`**                                                                                       | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                 |
 
 **Angular project analysis:** The `angular` preset enables `projectService:
 true` and project analysis for `lint-suite-angular/no-unused-angular-fields`.
@@ -910,62 +910,6 @@ problem.
 A `/* stylelint-disable */` comment without a matching `stylelint-enable` also
 covers the later components in the same file.
 
-## Available Rules (you can add more as you prefer)
-
-### @vitest/eslint-plugin
-
-- `vitest/max-nested-describe`: Limits describe nesting depth
-- `vitest/prefer-to-be`: Enforces `toBe` matcher usage
-- `vitest/no-conditional-in-test`: Disallows conditionals in tests
-- ...
-
-### eslint-plugin-playwright
-
-- `playwright/prefer-locator`: Enforces modern locator API
-- `playwright/prefer-native-locators`: Prefers native locator methods
-- `playwright/prefer-to-be`: Enforces `toBe` matcher usage
-- ...
-
-### eslint-plugin-json
-
-- `json/json`: Validates JSON syntax
-- `json/sort-package-json`: Enforces consistent ordering in package.json
-- ...
-
-### @smarttools/eslint-plugin-rxjs
-
-- `@smarttools/rxjs/finnish`: Enforces Finnish notation for observables
-- `@smarttools/rxjs/no-exposed-subjects`: Enforces subject encapsulation
-- `@smarttools/rxjs/no-cyclic-action`: Prevents infinite loops in NgRx effects
-- `@smarttools/rxjs/no-unsafe-takeuntil`: Ensures proper usage of takeUntil operator
-- ...
-
-### eslint-plugin-storybook
-
-- `storybook/csf-component`: Enforces component property in stories
-- `storybook/no-stories-of`: Prevents deprecated `storiesOf` API
-- ...
-
-### eslint-plugin-import-x
-
-- `import-x/no-cycle`: Detects circular dependencies
-- `import-x/no-self-import`: Prevents modules importing themselves
-- `import-x/order`: Enforces a consistent order of import statements
-- `import-x/consistent-type-specifier-style`: Consistent type import style
-- ...
-
-### @stylistic/eslint-plugin
-
-- `@stylistic/max-len`: Enforces maximum line length
-- `@stylistic/indent`: Enforces consistent indentation
-- `@stylistic/quotes`: Enforces consistent quote style
-- ...
-
-### eslint-config-prettier
-
-- Automatically disables all ESLint rules that conflict with Prettier
-- Must be the last configuration in the array
-
 ### stylelint
 
 - Scoped to `**/*.scss` and `**/*.css` via an `overrides` entry (SCSS is a CSS superset; SCSS-only rules simply don't fire on `.css`)
@@ -982,6 +926,14 @@ covers the later components in the same file.
 - `singleQuote: true`, `semi: true`, `tabWidth: 2`, `printWidth: 135`
 - `trailingComma: 'none'`, `bracketSpacing: true`, `bracketSameLine: true`, `arrowParens: 'always'`, `endOfLine: 'lf'`
 - Overrides: `*.html` → `html` parser, `*.component.html` → `angular` parser
+
+## Rules
+
+Each page lists the rules that one preset turns on, with wrong and right examples. If several presets turn on the same rule, one page has the examples and the others link to it.
+
+- [All rule pages](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md)
+- [Stylelint rules](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/stylelint.md)
+- [Custom rule packages](#standalone-custom-rules)
 
 ## Contributing
 

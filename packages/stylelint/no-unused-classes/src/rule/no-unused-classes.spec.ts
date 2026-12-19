@@ -125,6 +125,15 @@ test('reports nothing when a template class source is dynamic', async () => {
   assert.deepEqual(textsOf(warnings), []);
 });
 
+test('reads class names behind a logical operator', async () => {
+  const warnings = await warningsOf({
+    name: 'operators',
+    file: 'chip.component.scss'
+  });
+
+  assert.deepEqual(textsOf(warnings), [messages.rejected('ghost')]);
+});
+
 test('treats an interpolated class token as a pattern', async () => {
   const warnings = await warningsOf({
     name: 'interpolation',

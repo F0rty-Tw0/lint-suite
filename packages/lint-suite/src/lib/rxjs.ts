@@ -4,8 +4,9 @@ import { defineConfig } from 'eslint/config';
 /**
  * RxJS rules for JS and TS files (`.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`, `.mts`); needs type information.
  *
- * Extends: [@smarttools/eslint-plugin-rxjs `recommended`](https://github.com/DaveMBush/eslint-plugin-rxjs#readme)
- * (upstream rules not listed).
+ * Extends: [@smarttools/eslint-plugin-rxjs `recommended`](https://github.com/DaveMBush/eslint-plugin-rxjs#readme).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md).
  *
  * Rules:
  * - `@smarttools/rxjs/prefer-observer`: pass one observer object to `subscribe` and `tap`, not separate callbacks.

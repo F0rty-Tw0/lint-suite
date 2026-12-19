@@ -65,6 +65,8 @@ The base must be on the same element as the modifier.
 
 Both branches of a ternary count, so `[class]="big ? 'table--big' : 'table'"` passes.
 
+`[class]` is read through `? :`, `&&`, `||`, `??` and parentheses. A string built with `+`, a call or a pipe is not read.
+
 A static class is reported at its own position, a binding at the binding. There is no autofix.
 
 ## Which elements are skipped

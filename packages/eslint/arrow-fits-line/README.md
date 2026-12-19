@@ -4,7 +4,7 @@ This ESLint plugin keeps TypeScript and JavaScript expression-bodied arrow funct
 
 ## Install
 
-Requires Node.js 24, ESLint `^10.9.1`, and TypeScript `>=6.0.3` (required by typescript-eslint's runtime utilities).
+Requires Node.js 24, ESLint `^10.17.0`, and TypeScript `>=6.0.3 <6.1.0` (required by typescript-eslint's runtime utilities).
 
 ```sh
 pnpm add -D @lint-suite/eslint-arrow-fits-line eslint typescript

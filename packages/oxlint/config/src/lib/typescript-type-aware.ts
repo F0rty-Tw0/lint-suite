@@ -8,6 +8,8 @@ import { TS_FILES } from '../common/file-globs.const.ts';
  *
  * Categories: `correctness` off.
  *
+ * Examples: [rules of the `typescript` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md).
+ *
  * Rules (TypeScript files):
  * - `typescript/await-thenable`: only `await` values that are thenables.
  * - `typescript/dot-notation`: use `object.key` instead of `object['key']` where possible, index signatures included.

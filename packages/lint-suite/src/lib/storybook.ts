@@ -4,8 +4,9 @@ import storybookEslint from 'eslint-plugin-storybook';
 /**
  * Storybook rules for story files (`*.stories.*`, `*.story.*`) and `.storybook/main.*`.
  *
- * Extends: [eslint-plugin-storybook `flat/recommended`](https://storybook.js.org/docs/configure/integration/eslint-plugin)
- * (upstream rules not listed).
+ * Extends: [eslint-plugin-storybook `flat/recommended`](https://storybook.js.org/docs/configure/integration/eslint-plugin).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md).
  *
  * Rules for story files:
  * - `storybook/csf-component` (warn): the story file's default export sets the `component` property.

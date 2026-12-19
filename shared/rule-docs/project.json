@@ -1,0 +1,19 @@
+{
+  "name": "rule-docs",
+  "sourceRoot": "shared/rule-docs/src",
+  "projectType": "library",
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p shared/rule-docs/tsconfig.json --noEmit"
+    },
+    "test": {
+      "command": "vitest run --config shared/rule-docs/vitest.config.ts",
+      "options": {
+        "cwd": "."
+      }
+    },
+    "generate": {
+      "command": "node --conditions=development shared/rule-docs/src/build-rule-docs.ts"
+    }
+  }
+}

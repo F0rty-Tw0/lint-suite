@@ -45,6 +45,10 @@ const valid: RuleTester.ValidTestCase[] = [
     code: `<div [class]="big ? 'table--big' : 'table'"></div>`
   },
   {
+    name: 'counts a name behind a logical operator as the base',
+    code: `<div class="table--big" [class]="on && 'table'"></div>`
+  },
+  {
     name: 'counts a routerLinkActive class as the base',
     code: '<a class="table--big" routerLinkActive="table"></a>'
   },
@@ -121,6 +125,11 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'reports a literal of a class expression at the binding',
     code: `<div [class]="'table--big'"></div>`,
     errors: [expressionError]
+  },
+  {
+    name: 'reports a modifier next to a name behind a logical operator',
+    code: `<div class="table--big" [class]="on && 'wide'"></div>`,
+    errors: [tableError]
   },
   {
     name: 'reports a whole word of an interpolated class attribute',

@@ -7,8 +7,9 @@ import boundariesPlugin from 'eslint-plugin-boundaries';
  * Import boundaries between workspace projects and between feature-module layers (folders `feature/`, `ui/`,
  * `domain-logic/`, `data-access/`, `utils/`, `common/`) in JS and TS files; also checks each project's `package.json`.
  *
- * Extends: [eslint-plugin-boundaries `recommended`](https://github.com/javierbrea/eslint-plugin-boundaries#readme)
- * (upstream rules not listed).
+ * Extends: [eslint-plugin-boundaries `recommended`](https://github.com/javierbrea/eslint-plugin-boundaries#readme).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md).
  *
  * Rules:
  * - `modular-boundaries/modular-boundaries`: workspace projects tagged `type:app` are leaves: no lib or app imports them.

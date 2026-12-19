@@ -4,12 +4,12 @@ This ESLint plugin makes TypeScript and JavaScript member access easier to read 
 
 ## Compatibility
 
-Requires ESLint `^10.9.1` and TypeScript `>=6.0.3`. The package is built and tested with Node.js 24.
+Requires ESLint `^10.17.0` and TypeScript `>=6.0.3 <6.1.0`. The package is built and tested with Node.js 24.
 
 ## Installation
 
 ```sh
-pnpm add -D @lint-suite/eslint-chain-receiver-name eslint@^10.9.1 typescript@^6.0.3 typescript-eslint@^8.69.0
+pnpm add -D @lint-suite/eslint-chain-receiver-name eslint@^10.17.0 typescript@~6.0.3 typescript-eslint@^8.69.0
 ```
 
 ## Configuration

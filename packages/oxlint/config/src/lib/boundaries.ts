@@ -91,6 +91,8 @@ const rules: DummyRuleMap = {
  * Categories: `correctness` off. Settings: the layer element types `feature`, `ui`, `domain-logic`, `data-access`,
  * `utils` and `common` (matched by folder name) and the TypeScript import resolver.
  *
+ * Examples: [rules of the `boundaries` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md).
+ *
  * Rules:
  * - `modular-boundaries/modular-boundaries`: workspace projects import each other only as their tags allow; `type:lib`
  *   and `type:app` projects must not import a `type:app` project.

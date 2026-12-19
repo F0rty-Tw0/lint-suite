@@ -7,6 +7,8 @@ import { RXJS_PLUGIN } from '../common/js-plugin.const.ts';
  *
  * Categories: `correctness` off.
  *
+ * Examples: [rules of the `rxjs` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md).
+ *
  * Rules:
  * - `@smarttools/rxjs/no-ignored-replay-buffer`: `ReplaySubject`, `publishReplay` and `shareReplay` need a buffer size.
  * - `@smarttools/rxjs/no-ignored-takewhile-value`: the `takeWhile` predicate must use its value.

@@ -9,6 +9,8 @@ import { baseRecommended } from './base-recommended.ts';
  *
  * Categories: `correctness` off. Enables oxlint's native `import` plugin.
  *
+ * Examples: [rules of the `base` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/base.md).
+ *
  * Recommended (all files):
  * - `@stylistic/jsx-curly-brace-presence`: no needless braces around JSX string props and children; JSX elements passed
  *   as prop values must be wrapped in braces.

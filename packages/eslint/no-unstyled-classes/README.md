@@ -4,9 +4,9 @@
 
 ## Requirements
 
-- ESLint `^10.9.1`
-- TypeScript 6.0.3 or newer
-- Angular compiler 22.1.5, installed with this plugin
+- ESLint `^10.17.0`
+- TypeScript `>=6.0.3 <6.1.0`
+- Angular compiler 22.3.4, installed with this plugin
 - `@angular-eslint/template-parser` 22 for parsing Angular templates
 - Node.js 24
 
@@ -42,6 +42,8 @@ The plugin contains only the `no-unstyled-classes` rule. The plugin namespace in
 ## Rule behavior
 
 The rule reads static `class` tokens, `[class.name]` bindings, and literal class names from `[class]`, interpolated class attributes, `routerLinkActive`, `animate.enter`, and `animate.leave`. It deliberately does not analyze `[ngClass]`.
+
+`[class]` is read through `? :`, `&&`, `||`, `??` and parentheses. A string built with `+`, a call or a pipe is not read.
 
 For an Angular component template, styles come from `styleUrl`, `styleUrls`, and inline `styles` in the adjacent component metadata. If metadata declares none, a sibling `.scss` or `.css` file is used. Plain HTML files may link relative stylesheets with `<link rel="stylesheet">`. Linked paths are resolved relative to the consumer file, not relative to this installed package.
 

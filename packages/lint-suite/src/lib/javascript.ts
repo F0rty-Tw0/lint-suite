@@ -7,7 +7,9 @@ import tseslint from 'typescript-eslint';
  * JavaScript rules for `.js`, `.jsx`, `.cjs` and `.mjs` files, with browser and Node globals; `.cjs` allows a top-level
  * `return`.
  *
- * Extends: [`@eslint/js` `recommended`](https://eslint.org/docs/latest/rules) (upstream rules not listed).
+ * Extends: [`@eslint/js` `recommended`](https://eslint.org/docs/latest/rules).
+ *
+ * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/javascript.md).
  *
  * Rules:
  * - `no-unused-expressions`: no expression statements that have no effect.

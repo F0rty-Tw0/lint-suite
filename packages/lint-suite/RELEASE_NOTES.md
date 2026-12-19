@@ -60,6 +60,36 @@ Migration: rename the class in the template and its stylesheet, for example to
 `table__cell`. If the class comes from another library, list it in the rule's
 [`ignoreClassPatterns`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/bem-class-pattern/README.md#options).
 
+### Class names behind operators in `[class]`
+
+Two existing rules now read the class names behind `&&`, `||`, `??` and
+parentheses in `[class]`, such as `big` in `[class]="active && 'big'"`. Before,
+they did not. This is breaking, because both can report more:
+
+- `lint-suite-angular-template/no-unstyled-classes` reports such a name when no
+  stylesheet of the component selects it. Migration: add the style, remove the
+  class, or use the rule's
+  [`globalStyles` or `ignoreClassPatterns`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-unstyled-classes/README.md#options).
+- `lint-suite/no-unused-classes`, a Stylelint rule, skips a stylesheet when its
+  template has a class value that it cannot read. `active && 'big'` can be read
+  now, so unused classes in that stylesheet are reported. The same holds for
+  `[ngClass]`. Migration: delete the unused class, or list it in the rule's
+  [`ignoreClassPatterns`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/no-unused-classes/README.md#options).
+
+The two new template rules above, `no-modifier-without-base` and
+`bem-class-pattern`, read these names in the same way.
+
+Which names are read:
+
+- `active && 'big'`: only the right side, `big`.
+- `size || 'big'` and `size ?? 'big'`: both sides. `big` is read, but `size` is
+  unknown, so `no-unused-classes` still skips the stylesheet.
+- `(big ? 'big' : 'small')`: the names inside the parentheses.
+- Strings built with `+`, calls and pipes are still not read.
+
+Bound `routerLinkActive`, `animate.enter` and `animate.leave` are read in the
+same way.
+
 ### Inline component styles
 
 The `stylelint` preset now checks the inline `styles` of Angular components in
@@ -73,11 +103,96 @@ lists the values that are skipped.
 If you override a preset rule for `**/*.scss` and start linting `.ts` files, add
 `**/*.ts` to that override.
 
+### Oxlint config
+
+`@lint-suite/oxlint-config` now accepts `lint-suite` 3 and 4
+(`^3.0.0 || ^4.0.0`). Version 1.0.5 and older accept only `lint-suite` 3, so
+update both packages together. Other changes in this package:
+
+- It needs `oxlint` 1.98.0 or newer (was 1.88.0). If you use the optional
+  `oxlint-tsgolint`, it needs 7.1.2000 or newer (was 7.0.2004).
+- `import/no-self-import` now warns in JavaScript files, and
+  `storybook/static-csf-properties` is enabled at `error`.
+
+### Dependency updates
+
+- `stylelint` is now 18.2.0 (was 17.16.0). Breaking: it needs Node.js
+  `^22.22.2 || ^24.15.0 || >=26.0.0`. Migration: update Node.js, and if your
+  project installs `stylelint` itself, update it to 18 too. See the
+  [Stylelint 18 migration guide](https://stylelint.io/migration-guide/to-18/).
+- Peer ranges changed (breaking):
+  - `typescript` is now `>=6.0.3 <6.1.0` (was `>=6.0.3`). Migration: stay on
+    TypeScript 6.0.
+  - `prettier` is now `^3.10.3` (was `^3.9.6`).
+  - `eslint` is now `^10.17.0` (was `^10.9.1`) for the standalone ESLint rule
+    packages. `lint-suite` depends on the same range.
+  - `stylelint` is now 18.2.0 (was 17.16.0) for the standalone
+    `@lint-suite/stylelint-no-unused-classes`.
+- `angular-eslint` 22.8.0, `typescript-eslint` 8.76.0, `globals` 17.15.0,
+  `@eslint/json` 2.1.2, `@stylistic/eslint-plugin` 6.1.0,
+  `@vitest/eslint-plugin` 1.6.28, `eslint-config-prettier` 10.2.0,
+  `eslint-import-resolver-typescript` 4.4.6, `eslint-plugin-boundaries` 7.4.5,
+  `eslint-plugin-import-x` 4.20.3, `eslint-plugin-playwright` 2.12.3,
+  `eslint-plugin-storybook` 11.0.7, `stylelint-config-recess-order` 7.10.2,
+  `stylelint-config-standard` 41.1.0, `stylelint-config-standard-scss` 18.0.0
+  and `stylelint-scss` 7.5.0.
+- New upstream checks (breaking: new findings):
+  - `stylelint`: `selector-no-deprecated` at `error`, for selectors such as
+    `::shadow` and `:focus-ring`. `--fix` replaces some of them.
+  - `stylelint`: `order/properties-order` now also sorts newer properties, such
+    as `text-box`, `field-sizing` and `animation-range`. Migration: run
+    `stylelint --fix`.
+  - `storybook`: `storybook/static-csf-properties` at `error`. Values that
+    Storybook reads without running the file, such as `title`, must be static.
+  - `storybook`: `storybook/await-interactions` now also checks functions
+    imported from `storybook/test`, such as `userEvent` and `expect`. Migration:
+    add `await`.
+  - `base`, and so `recommended`: `import-x/no-self-import` now warns in
+    JavaScript files too; `--max-warnings=0` gates fail. In TypeScript files it
+    stays an error.
+  - `typescript`, and so `recommended`: `import-x/order` now wants `../` imports
+    before `./` imports. Before, it wanted the reverse. Migration: run
+    `eslint --fix`.
+  - `typescript`, and so `recommended`: `local/no-unused-exports` now reports on
+    line 1 of the file. Before, it reported on the first statement, so an
+    `eslint-disable-next-line` comment above that statement no longer works.
+    Migration: put `/* eslint-disable local/no-unused-exports */` at the top of
+    the file.
+  - `base` without `prettier`: `@stylistic/list-style` replaces
+    `@stylistic/array-bracket-spacing` and `@stylistic/object-curly-spacing`,
+    and also checks line breaks in lists. `recommended` is unaffected.
+    Migration: run `eslint --fix`, and if you turned one of the two old rules
+    off, turn `@stylistic/list-style` off instead.
+  - `base` without `prettier`: `@stylistic/type-generic-spacing` now also
+    reports spaces around type arguments, such as `Map < string >`. Migration:
+    run `eslint --fix`.
+- Rules removed upstream. A config that still turns one on fails, so remove or
+  rename the entry:
+  - `@stylistic/exp-list-style` is now `@stylistic/list-style`.
+  - `@stylistic/jsx-indent`, `@stylistic/jsx-props-no-multi-spaces` and
+    `@stylistic/jsx-sort-props` are gone.
+  - `storybook/meta-inline-properties` is gone. Use
+    `storybook/static-csf-properties`.
+  - Stylelint's `declaration-block-single-line-max-declarations` is gone, so the
+    `stylelint` preset no longer reports several declarations on one line.
+
+### Rule pages
+
+Every preset except `recommended` and `prettier` now has a
+[page](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md)
+that lists its active rules, each with its severity, its options and a Wrong and
+a Right example. If several presets turn on the same rule, one page has the
+examples and the others link to it. `recommended` only combines other presets,
+and `prettier` only turns rules off.
+
+## v2.3.0
+
 ### Workspace project boundaries
 
 The `boundaries` config, and so `recommended`, now enables
 `modular-boundaries/modular-boundaries` from
-`@lint-suite/eslint-plugin-modular-boundaries`. It reads pnpm, npm, Nx,
+`@lint-suite/eslint-plugin-modular-boundaries` (named
+`@lint-suite/eslint-modular-boundaries` since 3.0.0). It reads pnpm, npm, Nx,
 Turborepo and moon workspace files and checks imports between workspace
 projects. Outside a workspace it does nothing. Breaking changes:
 
@@ -123,7 +238,7 @@ export default [
 ];
 ```
 
-Do not register `@lint-suite/eslint-plugin-modular-boundaries` under the
+Do not register `@lint-suite/eslint-modular-boundaries` under the
 `modular-boundaries` key yourself alongside the umbrella; reconfigure the
 umbrella's rule as above.
 

@@ -11,6 +11,8 @@ import { typescript } from './typescript.ts';
  *
  * Categories: `correctness` off.
  *
+ * Examples: [all rule pages](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md).
+ *
  * Includes, in order:
  * - {@link base}: shared practices, size limits and stylistic rules.
  * - {@link javascript}: ESLint's recommended core rules.

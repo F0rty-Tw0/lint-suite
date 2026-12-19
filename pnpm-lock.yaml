@@ -251,6 +251,9 @@ catalogs:
     prettier:
       specifier: ^3.10.3
       version: 3.10.3
+    rxjs:
+      specifier: 7.8.2
+      version: 7.8.2
     tslib:
       specifier: ^2.9.1
       version: 2.9.1
@@ -1294,6 +1297,69 @@ importers:
       postcss-scss:
         specifier: catalog:styles
         version: 4.0.9(postcss@8.5.35)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  shared/rule-docs:
+    devDependencies:
+      '@angular/core':
+        specifier: catalog:dev
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@eslint/js':
+        specifier: catalog:dev
+        version: 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
+      '@eslint/json':
+        specifier: catalog:json
+        version: 2.1.2
+      '@smarttools/eslint-plugin-rxjs':
+        specifier: catalog:rxjs
+        version: 1.0.22(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@stylistic/eslint-plugin':
+        specifier: catalog:base
+        version: 6.1.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))
+      '@vitest/eslint-plugin':
+        specifier: catalog:vitest
+        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
+      angular-eslint:
+        specifier: catalog:dev
+        version: 22.8.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
+      eslint:
+        specifier: catalog:dev
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      eslint-plugin-boundaries:
+        specifier: catalog:boundaries
+        version: 7.4.5(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-import-resolver-typescript@4.4.6(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-plugin-import-x@4.20.3(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.9(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
+      eslint-plugin-import-x:
+        specifier: catalog:base
+        version: 4.20.3(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.9(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
+      eslint-plugin-playwright:
+        specifier: catalog:playwright
+        version: 2.12.3(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
+      eslint-plugin-storybook:
+        specifier: catalog:storybook
+        version: 11.0.7(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      lint-suite:
+        specifier: workspace:*
+        version: link:../../packages/lint-suite
+      rxjs:
+        specifier: catalog:dev
+        version: 7.8.2
+      stylelint:
+        specifier: catalog:stylelint
+        version: 18.2.0
+      stylelint-config-recess-order:
+        specifier: catalog:stylelint
+        version: 7.10.2(stylelint-order@9.0.0(stylelint@18.2.0))(stylelint@18.2.0)
+      stylelint-config-standard:
+        specifier: catalog:stylelint
+        version: 41.1.0(stylelint@18.2.0)
+      stylelint-config-standard-scss:
+        specifier: catalog:stylelint
+        version: 18.0.0(postcss@8.5.35)(stylelint@18.2.0)
+      typescript-eslint:
+        specifier: catalog:dev
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))

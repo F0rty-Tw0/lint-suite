@@ -1,0 +1,823 @@
+# Vitest
+
+<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
+
+This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.test.js`.
+
+- [Rules added by lint-suite](#rules-added-by-lint-suite)
+- [From @vitest/eslint-plugin `recommended`](#from-vitesteslint-plugin-recommended)
+
+## Rules added by lint-suite
+
+### `vitest/max-nested-describe`
+
+Nest `describe` blocks at most 3 deep. Join two levels into one, or move a group into its own file.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "max": 3
+  }
+]
+```
+
+**Wrong**
+
+```ts
+describe('Cart', () => {
+  describe('checkout', () => {
+    describe('with a coupon', () => {
+      describe('that has expired', () => {
+        it('charges the full price', () => {
+          expect(checkout(expiredCoupon)).toBe(100);
+        });
+      });
+    });
+  });
+});
+```
+
+**Right**
+
+```ts
+describe('Cart', () => {
+  describe('checkout', () => {
+    describe('with an expired coupon', () => {
+      it('charges the full price', () => {
+        expect(checkout(expiredCoupon)).toBe(100);
+      });
+    });
+  });
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/max-nested-describe.md)
+
+### `vitest/no-test-return-statement`
+
+Do not return a value from a test. Make the test `async` and `await` the promise.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('loads the user', () => {
+  return expect(loadUserName(1)).resolves.toBe('Ada');
+});
+```
+
+**Right**
+
+```ts
+it('loads the user', async () => {
+  await expect(loadUserName(1)).resolves.toBe('Ada');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-test-return-statement.md)
+
+### `vitest/prefer-comparison-matcher`
+
+Compare numbers with a matcher such as `toBeGreaterThan()` or `toBeLessThanOrEqual()`. A failed test then shows both numbers, not only `false`.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('charges for shipping', () => {
+  expect(shippingCost('abroad') > 10).toBe(true);
+});
+```
+
+**Right**
+
+```ts
+it('charges for shipping', () => {
+  expect(shippingCost('abroad')).toBeGreaterThan(10);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-comparison-matcher.md)
+
+### `vitest/prefer-each`
+
+Create similar tests with `it.each` instead of a loop.
+
+**Warning**
+
+**Wrong**
+
+```ts
+for (const email of ['ada', 'ada@', '@shop.com']) {
+  it(`rejects ${email}`, () => {
+    expect(isEmail(email)).toBe(false);
+  });
+}
+```
+
+**Right**
+
+```ts
+it.each(['ada', 'ada@', '@shop.com'])('rejects %s', (email) => {
+  expect(isEmail(email)).toBe(false);
+});
+```
+
+A loop inside one test is not reported. For a loop around a `describe` block, use `describe.each`.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-each.md)
+
+### `vitest/prefer-hooks-on-top`
+
+Put hooks such as `beforeEach` above the tests of their block. They run for every test in the block, also for tests written above them.
+
+**Error**
+
+**Wrong**
+
+```ts
+describe('Cart', () => {
+  it('starts empty', () => {
+    expect(cart.items).toHaveLength(0);
+  });
+
+  beforeEach(() => {
+    cart.clear();
+  });
+});
+```
+
+**Right**
+
+```ts
+describe('Cart', () => {
+  beforeEach(() => {
+    cart.clear();
+  });
+
+  it('starts empty', () => {
+    expect(cart.items).toHaveLength(0);
+  });
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-hooks-on-top.md)
+
+### `vitest/prefer-mock-promise-shorthand`
+
+Let a mock return a promise with `mockResolvedValue()` or `mockRejectedValue()`.
+
+**Error**
+
+**Wrong**
+
+```ts
+const loadUser = vi.fn().mockImplementation(() => Promise.resolve('Ada'));
+const saveUser = vi.fn().mockReturnValue(Promise.reject(new Error('Offline')));
+```
+
+**Right**
+
+```ts
+const loadUser = vi.fn().mockResolvedValue('Ada');
+const saveUser = vi.fn().mockRejectedValue(new Error('Offline'));
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-mock-promise-shorthand.md)
+
+### `vitest/prefer-spy-on`
+
+Replace a method with `vi.spyOn()` instead of assigning `vi.fn()` to it. Vitest can then put the original back with `vi.restoreAllMocks()`.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('stamps the order', () => {
+  Date.now = vi.fn(() => 1000);
+
+  expect(createOrder().createdAt).toBe(1000);
+});
+```
+
+**Right**
+
+```ts
+it('stamps the order', () => {
+  vi.spyOn(Date, 'now').mockImplementation(() => 1000);
+
+  expect(createOrder().createdAt).toBe(1000);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-spy-on.md)
+
+### `vitest/prefer-strict-equal`
+
+Compare objects and arrays with `toStrictEqual()`. `toEqual()` ignores keys that are `undefined` and does not compare classes.
+
+**Warning**
+
+**Wrong**
+
+```ts
+it('reads the user', () => {
+  expect(parseUser('Ada')).toEqual({ name: 'Ada' });
+});
+```
+
+**Right**
+
+```ts
+it('reads the user', () => {
+  expect(parseUser('Ada')).toStrictEqual({ name: 'Ada' });
+});
+```
+
+If `parseUser` returns `{ name: 'Ada', email: undefined }`, Wrong passes and Right fails.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-strict-equal.md)
+
+### `vitest/prefer-to-be`
+
+Compare numbers, strings and booleans with `toBe()`. Use `toBeNull()`, `toBeUndefined()` and `toBeNaN()` for those values.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('adds up the prices', () => {
+  expect(totalOf([10, 32])).toEqual(42);
+});
+```
+
+**Right**
+
+```ts
+it('adds up the prices', () => {
+  expect(totalOf([10, 32])).toBe(42);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-to-be.md)
+
+### `vitest/prefer-to-contain`
+
+Check for an item with `toContain()` instead of `includes()`. A failed test then shows the list, not only `false`.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('gives editors write access', () => {
+  expect(rightsOf('editor').includes('write')).toBe(true);
+});
+```
+
+**Right**
+
+```ts
+it('gives editors write access', () => {
+  expect(rightsOf('editor')).toContain('write');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-to-contain.md)
+
+### `vitest/prefer-to-have-length`
+
+Check a length with `toHaveLength()`. A failed test then shows the list, not only two numbers.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('finds both orders', () => {
+  expect(findOrders('Ada').length).toBe(2);
+});
+```
+
+**Right**
+
+```ts
+it('finds both orders', () => {
+  expect(findOrders('Ada')).toHaveLength(2);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-to-have-length.md)
+
+## From @vitest/eslint-plugin `recommended`
+
+### `vitest/expect-expect`
+
+Check a result with `expect` or `assert` in every test. A test without a check passes as long as nothing throws.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('adds an item', () => {
+  cart.add('apple');
+});
+```
+
+**Right**
+
+```ts
+it('adds an item', () => {
+  cart.add('apple');
+
+  expect(cart.items).toContain('apple');
+});
+```
+
+Only calls to `expect` and `assert` in the test itself count, not those inside a helper such as `checkCart()`.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/expect-expect.md)
+
+### `vitest/no-commented-out-tests`
+
+Do not leave tests in comments, where nobody notices that they no longer run. Turn the test on again or delete it.
+
+**Error**
+
+**Wrong**
+
+```ts
+// it('removes an item', () => {
+//   cart.remove('apple');
+//
+//   expect(cart.items).toHaveLength(0);
+// });
+```
+
+**Right**
+
+```ts
+it('removes an item', () => {
+  cart.remove('apple');
+
+  expect(cart.items).toHaveLength(0);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-commented-out-tests.md)
+
+### `vitest/no-conditional-expect`
+
+Do not call `expect` inside `if`, `catch` or another condition. If the condition is not met, the check never runs and the test still passes.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('rejects a negative amount', () => {
+  try {
+    pay(-1);
+  } catch (error) {
+    expect(error).toBeInstanceOf(RangeError);
+  }
+});
+```
+
+**Right**
+
+```ts
+it('rejects a negative amount', () => {
+  expect(() => pay(-1)).toThrow(RangeError);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-conditional-expect.md)
+
+### `vitest/no-disabled-tests`
+
+Do not skip tests. Fix the test and remove `skip`, or delete the test.
+
+**Warning**
+
+**Wrong**
+
+```ts
+it.skip('applies the coupon', () => {
+  expect(priceWith('SAVE10')).toBe(90);
+});
+```
+
+**Right**
+
+```ts
+it('applies the coupon', () => {
+  expect(priceWith('SAVE10')).toBe(90);
+});
+```
+
+To plan a test that you have not written yet, use `it.todo('applies the coupon')`.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-disabled-tests.md)
+
+### `vitest/no-focused-tests`
+
+Remove `only` before you commit. It switches off all other tests in the file.
+
+**Error**
+
+**Wrong**
+
+```ts
+it.only('applies the coupon', () => {
+  expect(priceWith('SAVE10')).toBe(90);
+});
+```
+
+**Right**
+
+```ts
+it('applies the coupon', () => {
+  expect(priceWith('SAVE10')).toBe(90);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-focused-tests.md)
+
+### `vitest/no-identical-title`
+
+Give each test in a block its own title, so that a failure tells you which test it was.
+
+**Error**
+
+**Wrong**
+
+```ts
+describe('isEmail', () => {
+  it('rejects a bad address', () => {
+    expect(isEmail('ada')).toBe(false);
+  });
+
+  it('rejects a bad address', () => {
+    expect(isEmail('@shop.com')).toBe(false);
+  });
+});
+```
+
+**Right**
+
+```ts
+describe('isEmail', () => {
+  it('rejects an address without a domain', () => {
+    expect(isEmail('ada')).toBe(false);
+  });
+
+  it('rejects an address without a name', () => {
+    expect(isEmail('@shop.com')).toBe(false);
+  });
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-identical-title.md)
+
+### `vitest/no-import-node-test`
+
+Import `it`, `describe` and the hooks from `vitest`. Vitest does not run tests made with `node:test`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { it } from 'node:test';
+import { expect } from 'vitest';
+
+it('adds up the prices', () => {
+  expect(totalOf([10, 32])).toBe(42);
+});
+```
+
+**Right**
+
+```ts
+import { expect, it } from 'vitest';
+
+it('adds up the prices', () => {
+  expect(totalOf([10, 32])).toBe(42);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-import-node-test.md)
+
+### `vitest/no-interpolation-in-snapshots`
+
+Write the full text in an inline snapshot, without `${}`. Vitest replaces the snapshot with plain text when it updates it, and the variable is lost.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('greets the user', () => {
+  const name = 'Ada';
+
+  expect(greet(name)).toMatchInlineSnapshot(`"Hello ${name}"`);
+});
+```
+
+**Right**
+
+```ts
+it('greets the user', () => {
+  const name = 'Ada';
+
+  expect(greet(name)).toMatchInlineSnapshot(`"Hello Ada"`);
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-interpolation-in-snapshots.md)
+
+### `vitest/no-mocks-import`
+
+Do not import from a `__mocks__` folder. Call `vi.mock()` and import the original file; Vitest then uses the mock from `__mocks__`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { loadUser } from './__mocks__/users';
+
+it('loads the user', async () => {
+  await expect(loadUser(1)).resolves.toBe('Ada');
+});
+```
+
+**Right**
+
+```ts
+import { loadUser } from './users';
+
+vi.mock('./users');
+
+it('loads the user', async () => {
+  await expect(loadUser(1)).resolves.toBe('Ada');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-mocks-import.md)
+
+### `vitest/no-standalone-expect`
+
+Call `expect` inside `it` or `test`. Elsewhere in a `describe` block it runs while Vitest collects the tests, and belongs to none of them.
+
+**Error**
+
+**Wrong**
+
+```ts
+describe('Cart', () => {
+  const cart = createCart();
+
+  expect(cart.items).toHaveLength(0);
+});
+```
+
+**Right**
+
+```ts
+describe('Cart', () => {
+  const cart = createCart();
+
+  it('starts empty', () => {
+    expect(cart.items).toHaveLength(0);
+  });
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-standalone-expect.md)
+
+### `vitest/no-unneeded-async-expect-function`
+
+Pass the promise to `expect` directly, without an `async` function around it.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('rejects an unknown user', async () => {
+  await expect(async () => {
+    await loadUser(0);
+  }).rejects.toThrow('Not found');
+});
+```
+
+**Right**
+
+```ts
+it('rejects an unknown user', async () => {
+  await expect(loadUser(0)).rejects.toThrow('Not found');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/no-unneeded-async-expect-function.md)
+
+### `vitest/prefer-called-exactly-once-with`
+
+Use `toHaveBeenCalledExactlyOnceWith()` instead of `toHaveBeenCalledOnce()` together with `toHaveBeenCalledWith()`.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('sends one email', () => {
+  placeOrder('ada@shop.com');
+
+  expect(sendEmail).toHaveBeenCalledOnce();
+  expect(sendEmail).toHaveBeenCalledWith('ada@shop.com');
+});
+```
+
+**Right**
+
+```ts
+it('sends one email', () => {
+  placeOrder('ada@shop.com');
+
+  expect(sendEmail).toHaveBeenCalledExactlyOnceWith('ada@shop.com');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-called-exactly-once-with.md)
+
+### `vitest/require-local-test-context-for-concurrent-snapshots`
+
+Take `expect` from the parameter of a concurrent test when it checks a snapshot. With the shared `expect`, Vitest cannot tell which test the snapshot belongs to.
+
+**Error**
+
+**Wrong**
+
+```ts
+it.concurrent('renders the invoice', async () => {
+  expect(await renderInvoice(1)).toMatchSnapshot();
+});
+
+it.concurrent('renders the receipt', async () => {
+  expect(await renderReceipt(1)).toMatchSnapshot();
+});
+```
+
+**Right**
+
+```ts
+it.concurrent('renders the invoice', async ({ expect }) => {
+  expect(await renderInvoice(1)).toMatchSnapshot();
+});
+
+it.concurrent('renders the receipt', async ({ expect }) => {
+  expect(await renderReceipt(1)).toMatchSnapshot();
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/require-local-test-context-for-concurrent-snapshots.md)
+
+### `vitest/valid-describe-callback`
+
+Give `describe` a name and a function that takes no parameters and returns nothing.
+
+**Error**
+
+**Wrong**
+
+```ts
+describe('Cart', () =>
+  it('starts empty', () => {
+    expect(createCart().items).toHaveLength(0);
+  }));
+```
+
+**Right**
+
+```ts
+describe('Cart', () => {
+  it('starts empty', () => {
+    expect(createCart().items).toHaveLength(0);
+  });
+});
+```
+
+Without braces, the arrow function in Wrong returns the result of `it()`. Parameters are allowed in `describe.each` and `describe.for`.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/valid-describe-callback.md)
+
+### `vitest/valid-expect`
+
+Give `expect` one value, call a matcher on it, and `await` it when you use `resolves` or `rejects`. Otherwise the test passes without a check.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('opens the shop', () => {
+  expect(isOpen('Monday'));
+});
+
+it('rejects an unknown user', () => {
+  expect(loadUser(0)).rejects.toThrow('Not found');
+});
+```
+
+**Right**
+
+```ts
+it('opens the shop', () => {
+  expect(isOpen('Monday')).toBe(true);
+});
+
+it('rejects an unknown user', async () => {
+  await expect(loadUser(0)).rejects.toThrow('Not found');
+});
+```
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/valid-expect.md)
+
+### `vitest/valid-expect-in-promise`
+
+Use `await` on a promise that has an `expect` in its `then` or `catch`. Otherwise the test ends before the check runs.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('loads the user', () => {
+  loadUser(1).then((user) => {
+    expect(user.name).toBe('Ada');
+  });
+});
+```
+
+**Right**
+
+```ts
+it('loads the user', async () => {
+  await loadUser(1).then((user) => {
+    expect(user.name).toBe('Ada');
+  });
+});
+```
+
+Shorter: `const user = await loadUser(1);`, then `expect` on the next line.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/valid-expect-in-promise.md)
+
+### `vitest/valid-title`
+
+Write the title as text that is not empty, has no spaces at the start or end, and does not repeat the function name, such as `it`.
+
+**Error**
+
+**Wrong**
+
+```ts
+describe('', () => {
+  it('it adds up the prices', () => {
+    expect(totalOf([10, 32])).toBe(42);
+  });
+
+  it('returns 0 for an empty cart ', () => {
+    expect(totalOf([])).toBe(0);
+  });
+});
+```
+
+**Right**
+
+```ts
+describe('totalOf', () => {
+  it('adds up the prices', () => {
+    expect(totalOf([10, 32])).toBe(42);
+  });
+
+  it('returns 0 for an empty cart', () => {
+    expect(totalOf([])).toBe(0);
+  });
+});
+```
+
+The last title in Wrong ends with a space.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/valid-title.md)

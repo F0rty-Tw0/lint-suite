@@ -88,11 +88,12 @@ checks.
 Custom rules live in separate packages, not in the umbrella's source tree:
 
 - ESLint: `packages/eslint/<rule-name>`, named
-  `@lint-suite/eslint-plugin-<rule-name>`.
+  `@lint-suite/eslint-<rule-name>`.
 - Stylelint: `packages/stylelint/<rule-name>`, named
   `@lint-suite/stylelint-<rule-name>`.
 - Shared production helpers: `shared/rule-internals`.
 - Shared test helpers: `shared/rule-test-support`.
+- Rule examples and the generator of the pages in `docs/rules`: `shared/rule-docs`.
 
 1. Follow the nearest existing single-rule package's manifest, `src/index.ts`,
    project targets, and compiler/test configuration. Export one default plugin
@@ -113,7 +114,11 @@ Custom rules live in separate packages, not in the umbrella's source tree:
 5. Add README installation/configuration, compatibility, options, and real
    valid/invalid examples; point rule metadata at that README. Include
    `LICENSE` and initialize `CHANGELOG.md`.
-6. Build the package and pack its distributable directory, not its source
+6. If a preset turns the rule on, add a wrong and a right example to the
+   preset's folder in `shared/rule-docs/src/examples`. Then run
+   `pnpm exec nx run rule-docs:generate` and commit the changed pages in
+   `docs/rules`. Do not edit the pages by hand.
+7. Build the package and pack its distributable directory, not its source
    directory. Install the tarball outside this repository with only its
    required hosts, lint real fixtures, and compile a consumer of its public
    declarations. Check the tarball for source, fixture, private-package, or
@@ -126,7 +131,7 @@ pnpm --dir dist/packages/eslint/arrow-fits-line pack --pack-destination <tempora
 ```
 
 Workspace build/typecheck/lint/test discovery covers all public packages and
-both private helper projects. Shared implementation changes affect their
+all private projects. Shared implementation changes affect their
 consumers; root build/compiler/catalog/lockfile inputs intentionally affect
 all public packages.
 

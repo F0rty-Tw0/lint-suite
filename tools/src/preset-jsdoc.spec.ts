@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import ts from 'typescript';
@@ -24,6 +25,18 @@ const ENTRIES = [
   'packages/lint-suite/src/stylelint.ts',
   'packages/oxlint/config/src/index.ts'
 ];
+const BLOB_URL = 'https://github.com/F0rty-Tw0/lint-suite/blob/master';
+// A new preset needs a page in docs/rules or an entry here.
+const EXPORTS_WITHOUT_PAGE = [
+  'packages/lint-suite/src/eslint.ts#prettier',
+  'packages/lint-suite/src/eslint.ts#recommended',
+  'packages/oxlint/config/src/index.ts#defineLintSuiteConfig'
+];
+// Every other page has the name of its export in kebab-case.
+const PAGE_NAMES = new Map([
+  ['packages/oxlint/config/src/index.ts#recommended', 'README'],
+  ['packages/oxlint/config/src/index.ts#typescriptTypeAware', 'typescript']
+]);
 const COMPILER_OPTIONS: ts.CompilerOptions = {
   allowImportingTsExtensions: true,
   module: ts.ModuleKind.NodeNext,
@@ -323,12 +336,30 @@ const documentedExportsOf = (entry: string): DocumentedExport[] => {
   return declared.map((named) => documentedExportOf(entry, named, presetFiles));
 };
 
+const kebabCase = (name: string): string => {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+};
+
+const keyOf = ({ entry, name }: DocumentedExport): string => `${entry}#${name}`;
+
+const pageOf = (documented: DocumentedExport): string => {
+  const key = keyOf(documented);
+  const pageName = PAGE_NAMES.get(key) ?? kebabCase(documented.name);
+
+  return `docs/rules/${pageName}.md`;
+};
+
 const DOCUMENTED_EXPORTS = ENTRIES.flatMap((entry) =>
   documentedExportsOf(entry)
 );
 const PRESETS_WITH_RULES = DOCUMENTED_EXPORTS.filter(
   ({ rules }) => rules.length > 0
 );
+const EXPORTS_WITH_PAGE = DOCUMENTED_EXPORTS.filter((documented) => {
+  const key = keyOf(documented);
+
+  return !EXPORTS_WITHOUT_PAGE.includes(key);
+});
 
 describe('FEATURE: JSDoc of the exported lint presets', (): void => {
   describe('GIVEN every named export of a preset entry file', (): void => {
@@ -349,6 +380,19 @@ describe('FEATURE: JSDoc of the exported lint presets', (): void => {
         const missing = rules.filter((rule) => !doc.includes(`\`${rule}\``));
 
         expect(missing, 'rules missing from the JSDoc').toEqual([]);
+      }
+    );
+  });
+
+  describe('GIVEN a preset that has a rule page', (): void => {
+    it.each(EXPORTS_WITH_PAGE)(
+      'WHEN $name from $entry is read THEN its JSDoc links to its rule page',
+      (documented): void => {
+        const page = pageOf(documented);
+        const pagePath = join(REPO_ROOT, page);
+
+        expect(existsSync(pagePath), `${page} does not exist`).toBe(true);
+        expect(documented.doc, 'missing link').toContain(`${BLOB_URL}/${page}`);
       }
     );
   });

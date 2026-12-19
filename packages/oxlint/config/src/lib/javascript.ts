@@ -14,6 +14,8 @@ const environmentGlobals = toOxlintGlobals(environment);
  *
  * Categories: `correctness` off.
  *
+ * Examples: [rules of the `javascript` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/javascript.md).
+ *
  * Recommended (all files):
  * - `eslint-js/no-octal`: no legacy octal literals such as `071`.
  * - `eslint/for-direction`: a `for` loop's update must move the counter toward its end condition.

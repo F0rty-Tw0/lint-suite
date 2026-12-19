@@ -77,7 +77,7 @@
     "oxlint-tsgolint": "catalog:oxlint-compatibility",
     "typescript": "catalog:typescript-compatibility",
     "eslint": "catalog:base",
-    "lint-suite": "^3.0.0"
+    "lint-suite": "^3.0.0 || ^4.0.0"
   },
   "peerDependenciesMeta": {
     "lint-suite": {

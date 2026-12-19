@@ -1,6 +1,6 @@
 # @lint-suite/oxlint-config
 
-Oxlint configuration presets mirroring the `lint-suite` ESLint presets. Rules oxlint can't run are listed in [MISSING.md](./MISSING.md).
+Oxlint configuration presets mirroring the `lint-suite` ESLint presets. Rules oxlint can't run are listed in [MISSING.md](./MISSING.md). The [rule pages](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md) show examples for the rules of each ESLint preset.
 
 ## Install
 
@@ -8,7 +8,7 @@ Oxlint configuration presets mirroring the `lint-suite` ESLint presets. Rules ox
 pnpm add -D @lint-suite/oxlint-config oxlint
 ```
 
-Peers: `oxlint >=1.88.0`, `typescript`, and `eslint`. `eslint` is required even if you only run oxlint: the JS plugins load `@typescript-eslint/utils`, which imports it at runtime. `oxlint-tsgolint` is optional (see below).
+Peers: `oxlint >=1.98.0`, `typescript`, and `eslint`. `eslint` is required even if you only run oxlint: the JS plugins load `@typescript-eslint/utils`, which imports it at runtime. `oxlint-tsgolint` is optional (see below).
 
 ## Use `defineLintSuiteConfig`
 
@@ -85,7 +85,7 @@ import {
 export default defineLintSuiteConfig(recommended, angular);
 ```
 
-It needs `lint-suite` installed (optional peer `^3.0.0`).
+It needs `lint-suite` installed (optional peer `^3.0.0 || ^4.0.0`).
 
 Exports:
 
