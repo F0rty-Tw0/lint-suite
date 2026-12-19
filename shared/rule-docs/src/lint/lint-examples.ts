@@ -49,6 +49,20 @@ const reportOf = (
   return report;
 };
 
+const reportsOf = (
+  files: LintedFile[],
+  page: RulePage,
+  rule: string
+): ExampleReport[] => {
+  return SIDES.map((side) => {
+    const sideFolder = `${sideFolderOf(page, rule, side)}${sep}`;
+    const own = files.filter(({ path }) => path.startsWith(sideFolder));
+    const messages = own.flatMap((file) => file.messages);
+
+    return reportOf(rule, side, messages);
+  });
+};
+
 /** Lints both sides of each example with the preset of the page; a side has one report over all its files. */
 export const lintExamples = async (
   page: RulePage,
@@ -59,16 +73,6 @@ export const lintExamples = async (
   return inExampleFolder(page, examples, async (folder) => {
     const files = await lintPage(folder, page);
 
-    const reportSide = (rule: string, side: ExampleSide): ExampleReport => {
-      const sideFolder = `${sideFolderOf(page, rule, side)}${sep}`;
-      const own = files.filter(({ path }) => path.startsWith(sideFolder));
-      const messages = own.flatMap((file) => file.messages);
-
-      return reportOf(rule, side, messages);
-    };
-
-    return examples.flatMap(({ rule }) => {
-      return SIDES.map((side) => reportSide(rule, side));
-    });
+    return examples.flatMap(({ rule }) => reportsOf(files, page, rule));
   });
 };

@@ -6,6 +6,7 @@ import type {
   RuleExample,
   RulePage
 } from '../common/rule-docs.type.ts';
+import { firstSampleOf } from '../pages/first-sample.ts';
 import { renderSetting } from './options.ts';
 
 const MAX_CODE_LINES = 40;
@@ -71,9 +72,7 @@ const renderFiles = (
     return Object.entries(files).flatMap(renderNamedFile);
   }
 
-  const [sample] = page.samples;
-
-  if (!sample) throw new Error(`${page.id} has no sample file`);
+  const sample = firstSampleOf(page);
 
   return renderCode(sample.name, files);
 };

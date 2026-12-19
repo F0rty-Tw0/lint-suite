@@ -3,19 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type {
   ActiveRule,
   PageId,
-  RulePage,
   SampleSetting
 } from '../common/rule-docs.type.ts';
 import { PAGES } from '../pages/pages.const.ts';
+import { pageOf } from '../test/utils/page-of.spec.util.ts';
 import { activeRulesOf, uncoveredRulesOf } from './active-rules.ts';
-
-const pageOf = (id: PageId): RulePage => {
-  const page = PAGES.find((candidate) => candidate.id === id);
-
-  if (!page) throw new Error(`No page ${id}`);
-
-  return page;
-};
 
 const activeRuleOf = async (id: PageId, rule: string): Promise<ActiveRule> => {
   const page = pageOf(id);

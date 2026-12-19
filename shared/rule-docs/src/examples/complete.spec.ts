@@ -3,18 +3,19 @@ import { describe, expect, it } from 'vitest';
 import type {
   ActiveRule,
   PageRules,
-  RuleExample
+  RuleExample,
+  RuleExamples
 } from '../common/rule-docs.type.ts';
 import { PAGES } from '../pages/pages.const.ts';
 import { readPageRules } from '../rules/page-rules.ts';
 import { ownedRulesOf } from '../test/utils/owned-rules.spec.util.ts';
 import { RULE_EXAMPLES } from './index.ts';
 
-type Linter = keyof typeof RULE_EXAMPLES;
+type LinterName = keyof RuleExamples;
 
-const LINTERS: Linter[] = ['eslint', 'stylelint'];
+const LINTERS: LinterName[] = ['eslint', 'stylelint'];
 
-const namedByLinter = (rulesOf: (linter: Linter) => string[]): string[] => {
+const namedByLinter = (rulesOf: (linter: LinterName) => string[]): string[] => {
   return LINTERS.flatMap((linter) =>
     rulesOf(linter).map((rule) => `${linter} ${rule}`)
   );
@@ -39,7 +40,7 @@ const missingOf = (active: ActiveRule, examples: RuleExample[]): string[] => {
   return [];
 };
 
-const activeNames = (pages: PageRules[], linter: Linter): Set<string> => {
+const activeNames = (pages: PageRules[], linter: LinterName): Set<string> => {
   const own = pages.filter(({ page }) => page.preset.linter === linter);
   const rules = own.flatMap((pageRules) => pageRules.rules);
 

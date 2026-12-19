@@ -16,6 +16,7 @@ import type {
   RuleExample,
   RulePage
 } from '../common/rule-docs.type.ts';
+import { firstSampleOf } from '../pages/first-sample.ts';
 
 type ExampleLinting = (folder: string) => Promise<ExampleReport[]>;
 
@@ -59,10 +60,7 @@ const filesOf = (
 ): ExampleFiles => {
   if (typeof content !== 'string') return content;
 
-  const [sample] = page.samples;
-
-  if (!sample) throw new Error(`The page ${page.id} has no sample file`);
-
+  const sample = firstSampleOf(page);
   const files: ExampleFiles = { [sample.name]: content };
 
   return files;

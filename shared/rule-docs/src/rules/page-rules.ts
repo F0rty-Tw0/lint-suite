@@ -37,20 +37,25 @@ const ownersOf = (readings: PageReading[]): ReadonlyMap<string, RulePage> => {
   return new Map(owners.toReversed());
 };
 
+const pageRulesOf = (
+  { page, activeRules, extendedTitles }: PageReading,
+  owners: ReadonlyMap<string, RulePage>
+): PageRules => {
+  const rules = activeRules.map((active): OwnedRule => {
+    const owner = owners.get(ruleKeyOf(page, active.rule)) ?? page;
+    const owned: OwnedRule = { active, owner };
+
+    return owned;
+  });
+  const pageRules: PageRules = { page, rules, extendedTitles };
+
+  return pageRules;
+};
+
 /** The rules of every page in page order, each with the page that has its full entry. */
 export const readPageRules = async (): Promise<PageRules[]> => {
   const readings = await Promise.all(PAGES.map(readPage));
   const owners = ownersOf(readings);
 
-  return readings.map(({ page, activeRules, extendedTitles }) => {
-    const rules = activeRules.map((active): OwnedRule => {
-      const owner = owners.get(ruleKeyOf(page, active.rule)) ?? page;
-      const owned: OwnedRule = { active, owner };
-
-      return owned;
-    });
-    const pageRules: PageRules = { page, rules, extendedTitles };
-
-    return pageRules;
-  });
+  return readings.map((reading) => pageRulesOf(reading, owners));
 };

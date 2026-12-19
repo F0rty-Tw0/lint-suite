@@ -13,8 +13,8 @@ import type {
   RuleExample,
   RulePage
 } from '../common/rule-docs.type.ts';
-import { PAGES } from '../pages/pages.const.ts';
 import { RULE_EXAMPLE_STUB } from '../test/stubs/rule-docs.stub.ts';
+import { pageOf } from '../test/utils/page-of.spec.util.ts';
 import { lintExamples } from './lint-examples.ts';
 
 type Reported = {
@@ -22,14 +22,6 @@ type Reported = {
 };
 
 type SideOutcome = Omit<ExampleReport, 'ownReports' | 'messages'> & Reported;
-
-const pageOf = (id: PageId): RulePage => {
-  const page = PAGES.find((candidate) => candidate.id === id);
-
-  if (!page) throw new Error(`No page ${id}`);
-
-  return page;
-};
 
 const pageWith = (id: PageId, preset: PagePreset): RulePage => {
   const page = pageOf(id);
