@@ -26,7 +26,6 @@ const createRule = ESLintUtils.RuleCreator(
 export default createRule<Options, MessageIds>({
   name: 'no-inline-object-types',
   meta,
-  defaultOptions: [],
   create(context) {
     const listeners: TSESLint.RuleListener = {
       TSTypeLiteral(node): void {

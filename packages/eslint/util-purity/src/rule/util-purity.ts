@@ -10,7 +10,6 @@ import {
   MODULE_STATE_SELECTOR,
   NEW_DATE_SELECTOR,
   NONDETERMINISTIC_SELECTOR,
-  defaultOptions,
   meta
 } from './common/util-purity.const.ts';
 import type { MessageIds, ModuleSourceNode, Options } from './common/util-purity.type.ts';
@@ -113,7 +112,6 @@ const reportAliases = (context: Readonly<RuleContext>, program: TSESTree.Program
 export default createRule<Options, MessageIds>({
   name: 'util-purity',
   meta,
-  defaultOptions,
   create(context, [{ bannedModules }]) {
     const isUtil = isProductionUtilFile(context.filename);
 

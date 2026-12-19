@@ -23,8 +23,6 @@ export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options>
   messages
 };
 
-export const defaultOptions: Options = [];
-
 export const FORBIDDEN_SHAPES: ForbiddenShape[] = [
   { pattern: /\.spec-support\.ts$/, shape: '.spec-support.ts' },
   { pattern: /\.spec-helper\.ts$/, shape: '.spec-helper.ts' },

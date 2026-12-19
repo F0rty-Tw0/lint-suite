@@ -58,6 +58,27 @@ const consoleNeedsTypeInfo: MissingTable = {
   causes: new Map([['no-console', NEEDS_TYPE_INFO_CAUSE]])
 };
 
+const OPERANDS_RULE = 'local/max-condition-operands';
+
+const OXLINT_OPERANDS_RULES = { [OPERANDS_RULE]: 'error' };
+
+const oxlintOperands: ResolvedOxlintConfig = {
+  ...RESOLVED_OXLINT_CONFIG_STUB,
+  jsPlugins: ['local'],
+  rules: OXLINT_OPERANDS_RULES
+};
+
+const eslintOperands = (max: number): EslintSampleConfig => {
+  const entry = ['error', { max }];
+  const rules = { [OPERANDS_RULE]: entry };
+  const sampleConfig: EslintSampleConfig = {
+    ...ESLINT_SAMPLE_CONFIG_STUB,
+    rules
+  };
+
+  return sampleConfig;
+};
+
 describe('FEATURE: parityDiff', () => {
   describe('GIVEN a rule ESLint enables and oxlint does not', () => {
     it('WHEN the configs are compared THEN the rule is reported missing', () => {
@@ -110,6 +131,32 @@ describe('FEATURE: parityDiff', () => {
       const diffs = parityDiff(input);
 
       expect(diffs).toStrictEqual([]);
+    });
+  });
+
+  describe('GIVEN a local rule oxlint enables without options', () => {
+    it('WHEN ESLint runs it with its default options THEN nothing is reported', () => {
+      const input: ParityInput = {
+        ...PARITY_INPUT_STUB,
+        eslint: eslintOperands(3),
+        oxlint: oxlintOperands
+      };
+
+      const diffs = parityDiff(input);
+
+      expect(diffs).toStrictEqual([]);
+    });
+
+    it('WHEN ESLint runs it with other options THEN the options are reported', () => {
+      const input: ParityInput = {
+        ...PARITY_INPUT_STUB,
+        eslint: eslintOperands(5),
+        oxlint: oxlintOperands
+      };
+
+      const diffs = parityDiff(input);
+
+      expect(diffs).toStrictEqual([`[pass] src/a.ts ${OPERANDS_RULE}: options (eslint [{"max":5}], oxlint [{"max":3}])`]);
     });
   });
 

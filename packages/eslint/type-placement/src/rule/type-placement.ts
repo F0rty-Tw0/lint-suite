@@ -2,7 +2,7 @@ import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { defaultOptions, meta } from './common/type-placement.const.ts';
+import { meta } from './common/type-placement.const.ts';
 import type { MessageIds, Options } from './common/type-placement.type.ts';
 
 type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
@@ -139,7 +139,6 @@ const handleTypeImport = (context: Readonly<RuleContext>, node: TSESTree.ImportD
 export default createRule<Options, MessageIds>({
   name: 'type-placement',
   meta,
-  defaultOptions,
   create(context, [{ internalPatterns }]) {
     const filename = context.filename.replaceAll('\\', '/');
     const isExempt = isExemptFile(filename);

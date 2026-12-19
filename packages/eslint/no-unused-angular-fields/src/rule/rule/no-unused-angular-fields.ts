@@ -59,13 +59,6 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
-const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
-  type: 'problem',
-  docs,
-  schema,
-  messages
-};
-
 const ruleDefaults: RuleOptions = {
   allowEffectFields: false,
   allowRxjsInteropFields: false,
@@ -73,6 +66,14 @@ const ruleDefaults: RuleOptions = {
 };
 
 const defaultOptions: Options = [ruleDefaults];
+
+const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
+  type: 'problem',
+  docs,
+  schema,
+  defaultOptions,
+  messages
+};
 
 const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unused-angular-fields#readme'
@@ -110,7 +111,6 @@ const projectMemberUsedFor = (
 export default createRule<Options, MessageIds>({
   name: 'no-unused-angular-fields',
   meta,
-  defaultOptions,
   create(context, [options]): TSESLint.RuleListener {
     const analysis = options.analysis ?? 'project';
     const isSpec = isSpecFile(context.filename);

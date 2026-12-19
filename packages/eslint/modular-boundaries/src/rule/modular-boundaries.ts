@@ -4,7 +4,7 @@ import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import { checkEdge } from './check-edge.ts';
-import { defaultOptions, meta } from './common/modular-boundaries.const.ts';
+import { meta } from './common/modular-boundaries.const.ts';
 import type {
   ConfigError,
   EdgeVisitor,
@@ -74,7 +74,6 @@ const cycleCheckFor = (model: WorkspaceModel, options: RuleOptions, source: Proj
 export default createRule<Options, MessageIds>({
   name: 'modular-boundaries',
   meta,
-  defaultOptions,
   create(context, [options]): TSESLint.RuleListener {
     const noListeners: TSESLint.RuleListener = {};
     const { filename } = context;

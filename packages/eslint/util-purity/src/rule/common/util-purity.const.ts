@@ -56,14 +56,15 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
+const defaultOptions: Options = [{ bannedModules: DEFAULT_BANNED_MODULES }];
+
 export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'problem',
   docs,
   schema,
+  defaultOptions,
   messages
 };
-
-export const defaultOptions: Options = [{ bannedModules: DEFAULT_BANNED_MODULES }];
 
 export const MODULE_SOURCE_SELECTOR =
   'ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, TSImportEqualsDeclaration';

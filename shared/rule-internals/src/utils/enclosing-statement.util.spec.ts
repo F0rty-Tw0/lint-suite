@@ -34,7 +34,6 @@ const capture = (code: string): Captured => {
   };
   const rule: TSESLint.RuleModule<'captured'> = {
     meta,
-    defaultOptions: [],
     create: (): TSESLint.RuleListener => listeners
   };
   const rules = { capture: rule };

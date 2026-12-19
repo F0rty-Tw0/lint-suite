@@ -82,7 +82,6 @@ const arrowSuggestion = (
 export default createRule<Options, MessageIds>({
   name: 'no-inline-return-object',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 

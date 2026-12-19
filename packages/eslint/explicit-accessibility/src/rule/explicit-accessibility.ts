@@ -1,7 +1,7 @@
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { accessibilities, defaultOptions, meta } from './common/explicit-accessibility.const.ts';
+import { accessibilities, meta } from './common/explicit-accessibility.const.ts';
 import type {
   Accessibility,
   AutoFix,
@@ -112,7 +112,6 @@ const suggestionsOf = (
 export default createRule<Options, MessageIds>({
   name: 'explicit-accessibility',
   meta,
-  defaultOptions,
   create(context, [{ defaultAccessibility = 'public' }]) {
     const { sourceCode } = context;
 

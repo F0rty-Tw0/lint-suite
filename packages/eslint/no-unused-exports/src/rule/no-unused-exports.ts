@@ -3,7 +3,7 @@ import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { ParserServicesWithTypeInformation, TSESLint } from '@typescript-eslint/utils';
 
-import { defaultOptions, meta } from './common/no-unused-exports.const.ts';
+import { meta } from './common/no-unused-exports.const.ts';
 import type { MessageIds, Options, RuleContext } from './common/no-unused-exports.type.ts';
 import { isPackageEntryPoint } from './package-entry-points.ts';
 import { reportUnusedExports } from './report-unused-exports.ts';
@@ -42,7 +42,6 @@ const entryPointMatcher = (entryPoints: string[]): GlobMatcher => {
 export default createRule<Options, MessageIds>({
   name: 'no-unused-exports',
   meta,
-  defaultOptions,
   create(context, [{ entryPoints }]): TSESLint.RuleListener {
     const noListeners: TSESLint.RuleListener = {};
     const isEntry = entryPointMatcher(entryPoints);

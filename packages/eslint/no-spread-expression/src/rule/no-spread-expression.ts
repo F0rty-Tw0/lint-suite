@@ -32,7 +32,6 @@ const ALLOWED_ARGUMENT_TYPES = new Set([TSESTree.AST_NODE_TYPES.Identifier, TSES
 export default createRule<Options, MessageIds>({
   name: 'no-spread-expression',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 

@@ -27,10 +27,13 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
+const defaultOptions: Options = [{ max: 3 }];
+
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
   schema,
+  defaultOptions,
   messages
 };
 
@@ -44,12 +47,9 @@ const countOperands = (node: TSESTree.Expression): number => {
   return countOperands(node.left) + countOperands(node.right);
 };
 
-const defaultOptions: Options = [{ max: 3 }];
-
 export default createRule<Options, MessageIds>({
   name: 'max-condition-operands',
   meta,
-  defaultOptions,
   create(context, [{ max }]) {
     const listeners: TSESLint.RuleListener = {
       IfStatement(node): void {

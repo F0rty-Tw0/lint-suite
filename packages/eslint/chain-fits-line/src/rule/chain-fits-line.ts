@@ -57,7 +57,6 @@ const spinePropertyLines = (node: MemberCall): number[] => {
 export default createRule<Options, MessageIds>({
   name: 'chain-fits-line',
   meta,
-  defaultOptions: [],
   create(context) {
     const listeners: TSESLint.RuleListener = {
       CallExpression(node): void {

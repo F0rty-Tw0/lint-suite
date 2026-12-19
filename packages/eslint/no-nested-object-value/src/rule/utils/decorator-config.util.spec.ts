@@ -34,7 +34,6 @@ const createRule = ESLintUtils.RuleCreator(() => 'https://github.com/F0rty-Tw0/l
 const probeRule = createRule<Options, MessageIds>({
   name: 'decorator-config-probe',
   meta,
-  defaultOptions: [],
   create(context) {
     const listeners: TSESLint.RuleListener = {
       ObjectExpression(node): void {

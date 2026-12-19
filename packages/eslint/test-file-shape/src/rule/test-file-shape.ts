@@ -9,7 +9,6 @@ import {
   STUB_FILE_PATTERN,
   TESTING_LIB_SEGMENT,
   TEST_FIXTURES_SEGMENT,
-  defaultOptions,
   meta
 } from './common/test-file-shape.const.ts';
 import type { MessageIds, Options } from './common/test-file-shape.type.ts';
@@ -88,7 +87,6 @@ const forbiddenTestFileListeners = (
 export default createRule<Options, MessageIds>({
   name: 'test-file-shape',
   meta,
-  defaultOptions,
   create(context) {
     const filename = context.filename.replaceAll('\\', '/');
     const shape = forbiddenShape(filename);

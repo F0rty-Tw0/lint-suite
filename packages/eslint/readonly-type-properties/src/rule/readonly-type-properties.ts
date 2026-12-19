@@ -71,7 +71,6 @@ const readonlyFix = (node: TSESTree.TSPropertySignature, sourceCode: TSESLint.So
 export default createRule<Options, MessageIds>({
   name: 'readonly-type-properties',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
     const arrayListeners = readonlyArrayListeners(context);

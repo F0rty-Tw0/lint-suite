@@ -61,7 +61,6 @@ const replacementRange = (
 export default createRule<Options, MessageIds>({
   name: 'arrow-fits-line',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 

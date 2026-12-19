@@ -47,19 +47,20 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
-const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
-  type: 'problem',
-  docs,
-  schema,
-  messages
-};
-
 const ruleDefaults: RuleOptions = {
   ignoreClassPatterns: ['^(js|qa|mat|cdk|mdc)-'],
   globalStyles: []
 };
 
 const defaultOptions: Options = [ruleDefaults];
+
+const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
+  type: 'problem',
+  docs,
+  schema,
+  defaultOptions,
+  messages
+};
 
 const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unstyled-classes#readme'
@@ -74,7 +75,6 @@ const isTemplateServices = (services: object): services is TemplateParserService
 export default createRule<Options, MessageIds>({
   name: 'no-unstyled-classes',
   meta,
-  defaultOptions,
   create(context, [options]): TSESLint.RuleListener {
     const { parserServices } = context.sourceCode;
 

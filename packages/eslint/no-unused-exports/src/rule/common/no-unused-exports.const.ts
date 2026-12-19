@@ -50,13 +50,14 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
+const ruleDefaults: RuleOptions = { entryPoints: [...entryPointDefaults] };
+
+const defaultOptions: Options = [ruleDefaults];
+
 export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'problem',
   docs,
   schema,
+  defaultOptions,
   messages
 };
-
-const ruleDefaults: RuleOptions = { entryPoints: [...entryPointDefaults] };
-
-export const defaultOptions: Options = [ruleDefaults];

@@ -32,13 +32,14 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
+const defaultOptions: Options = [{ defaultAccessibility: 'public' }];
+
 export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
   fixable: 'code',
   hasSuggestions: true,
   schema,
+  defaultOptions,
   messages
 };
-
-export const defaultOptions: Options = [{ defaultAccessibility: 'public' }];

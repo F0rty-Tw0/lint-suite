@@ -27,7 +27,6 @@ export const inspectGlobalScope = <T>(code: string, inspect: ScopeInspector<T>):
   const results: T[] = [];
   const probeRule = createProbe({
     meta: probeMeta,
-    defaultOptions: [],
     create(context) {
       const listeners: TSESLint.RuleListener = {
         Program(node): void {

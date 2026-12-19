@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
+import localPlugin from '../../local-plugin.ts';
 import { lintsFile } from '../../utils/resolve-oxlint-config.util.ts';
 import { isEnabled, normalizeSeverity, toEslintRuleNames, toOxlintRuleName } from '../../utils/rule-name.util.ts';
 import { TYPE_AWARE_ONLY_CAUSE } from '../common/parity.const.ts';
@@ -12,6 +13,21 @@ const optionsOf = (entry: unknown): unknown[] => {
   if (!Array.isArray(entry)) return [];
 
   return entry.slice(1);
+};
+
+const LOCAL_PREFIX = 'local/';
+
+/** ESLint fills in a rule's `meta.defaultOptions`; an Oxlint config leaves them out, and the rule applies them itself. */
+const oxlintOptionsOf = (rule: string, entry: unknown): unknown[] => {
+  const options = optionsOf(entry);
+  const isLocal = rule.startsWith(LOCAL_PREFIX);
+
+  if (!isLocal || options.length > 0) return options;
+
+  const name = rule.slice(LOCAL_PREFIX.length);
+  const localRule = localPlugin.rules?.[name];
+
+  return localRule?.meta?.defaultOptions ?? [];
 };
 
 const isExpectedMissing = (input: ParityInput, rule: string): boolean => {
@@ -34,7 +50,7 @@ const compareRule = (input: ParityInput, rule: string, eslintEntry: unknown): st
   const eslintSeverity = normalizeSeverity(eslintEntry);
   const oxlintSeverity = normalizeSeverity(oxlintEntry);
   const eslintOptions = optionsOf(eslintEntry);
-  const oxlintOptions = optionsOf(oxlintEntry);
+  const oxlintOptions = oxlintOptionsOf(rule, oxlintEntry);
   const sameOptions = isDeepStrictEqual(eslintOptions, oxlintOptions);
   const isDeviation = input.missing.deviations.has(rule);
   const missingReason = `missing (expected ${oxlintName})`;

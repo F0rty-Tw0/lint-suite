@@ -76,7 +76,6 @@ const suggestionOf = (
 export default createRule<Options, MessageIds>({
   name: 'chain-receiver-name',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 

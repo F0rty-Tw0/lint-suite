@@ -42,16 +42,17 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
+const ruleDefaults: RuleOptions = {
+  allowPredicates: PREDICATE_PATTERNS
+};
+
+const defaultOptions: Options = [ruleDefaults];
+
 export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
   hasSuggestions: true,
   schema,
+  defaultOptions,
   messages
 };
-
-const ruleDefaults: RuleOptions = {
-  allowPredicates: PREDICATE_PATTERNS
-};
-
-export const defaultOptions: Options = [ruleDefaults];

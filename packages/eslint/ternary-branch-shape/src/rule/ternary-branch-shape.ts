@@ -51,7 +51,6 @@ const isAllowedBranch = (node: TSESTree.Expression): boolean => {
 export default createRule<Options, MessageIds>({
   name: 'ternary-branch-shape',
   meta,
-  defaultOptions: [],
   create(context) {
     const check = (node: TSESTree.Expression, branch: Branch): void => {
       const isAllowed = isAllowedBranch(node);

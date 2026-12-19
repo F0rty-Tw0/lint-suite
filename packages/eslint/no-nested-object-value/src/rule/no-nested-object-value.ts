@@ -6,7 +6,7 @@ import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { defaultOptions, meta } from './common/no-nested-object-value.const.ts';
+import { meta } from './common/no-nested-object-value.const.ts';
 import type { MessageIds, Options } from './common/no-nested-object-value.type.ts';
 import { isInsideDecoratorConfig } from './utils/decorator-config.util.ts';
 
@@ -98,7 +98,6 @@ const suggestionsFor = (
 export default createRule<Options, MessageIds>({
   name: 'no-nested-object-value',
   meta,
-  defaultOptions,
   create(context, [{ configFiles }]) {
     const isExemptFile = isConfigFile(context.filename, configFiles);
 

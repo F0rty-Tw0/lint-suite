@@ -91,7 +91,6 @@ const suggestionFor = (
 export default createRule<Options, MessageIds>({
   name: 'no-grouped-condition',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 

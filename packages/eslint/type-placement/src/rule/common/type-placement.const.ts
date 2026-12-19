@@ -37,11 +37,12 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
+const defaultOptions: Options = [{ internalPatterns: DEFAULT_INTERNAL_PATTERNS }];
+
 export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'problem',
   docs,
   schema,
+  defaultOptions,
   messages
 };
-
-export const defaultOptions: Options = [{ internalPatterns: DEFAULT_INTERNAL_PATTERNS }];

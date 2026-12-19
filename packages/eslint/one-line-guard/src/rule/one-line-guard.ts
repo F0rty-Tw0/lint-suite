@@ -30,11 +30,14 @@ const schema: JSONSchema.JSONSchema4[] = [
   }
 ];
 
+const defaultOptions: Options = [{ maxLineLength: 80 }];
+
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
   fixable: 'code',
   schema,
+  defaultOptions,
   messages
 };
 
@@ -86,12 +89,9 @@ const collapsedLine = (node: TSESTree.IfStatement, head: string, bodyText: strin
   return `${prefix}${head} ${bodyText}`;
 };
 
-const defaultOptions: Options = [{ maxLineLength: 80 }];
-
 export default createRule<Options, MessageIds>({
   name: 'one-line-guard',
   meta,
-  defaultOptions,
   create(context, [{ maxLineLength }]) {
     const { sourceCode } = context;
 
