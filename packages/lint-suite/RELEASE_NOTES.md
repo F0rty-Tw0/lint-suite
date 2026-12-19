@@ -144,17 +144,28 @@ update both packages together. Other changes in this package:
     `stylelint --fix`.
   - `storybook`: `storybook/static-csf-properties` at `error`. Values that
     Storybook reads without running the file, such as `title`, must be static.
+  - `storybook`: `storybook/await-interactions` now also checks functions
+    imported from `storybook/test`, such as `userEvent` and `expect`. Migration:
+    add `await`.
   - `base`, and so `recommended`: `import-x/no-self-import` now warns in
     JavaScript files too; `--max-warnings=0` gates fail. In TypeScript files it
     stays an error.
   - `typescript`, and so `recommended`: `import-x/order` now wants `../` imports
     before `./` imports. Before, it wanted the reverse. Migration: run
     `eslint --fix`.
+  - `typescript`, and so `recommended`: `local/no-unused-exports` now reports on
+    line 1 of the file. Before, it reported on the first statement, so an
+    `eslint-disable-next-line` comment above that statement no longer works.
+    Migration: put `/* eslint-disable local/no-unused-exports */` at the top of
+    the file.
   - `base` without `prettier`: `@stylistic/list-style` replaces
     `@stylistic/array-bracket-spacing` and `@stylistic/object-curly-spacing`,
     and also checks line breaks in lists. `recommended` is unaffected.
     Migration: run `eslint --fix`, and if you turned one of the two old rules
     off, turn `@stylistic/list-style` off instead.
+  - `base` without `prettier`: `@stylistic/type-generic-spacing` now also
+    reports spaces around type arguments, such as `Map < string >`. Migration:
+    run `eslint --fix`.
 - Rules removed upstream. A config that still turns one on fails, so remove or
   rename the entry:
   - `@stylistic/exp-list-style` is now `@stylistic/list-style`.
