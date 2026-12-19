@@ -1,3 +1,515 @@
 import type { RuleExample } from '../../common/rule-docs.type.ts';
 
-export const ANGULAR_OWN_EXAMPLES: RuleExample[] = [];
+export const ANGULAR_OWN_EXAMPLES: RuleExample[] = [
+  {
+    rule: 'lint-suite-angular/no-unused-angular-fields',
+    summary:
+      'Delete fields and methods of a component or directive that nothing reads, or use them in the class, the template or `host`.',
+    wrong: `import { Component, signal } from '@angular/core';
+
+@Component({ selector: 'app-cart', template: '{{ total() }}' })
+export class Cart {
+  protected readonly total = signal(0);
+  protected readonly discount = signal(0);
+}
+`,
+    right: `import { Component, signal } from '@angular/core';
+
+@Component({ selector: 'app-cart', template: '{{ total() }}' })
+export class Cart {
+  protected readonly total = signal(0);
+}
+`
+  },
+  {
+    rule: '@angular-eslint/prefer-signals',
+    summary:
+      'Use signal functions such as `input()` and `viewChild()` instead of `@Input()` and `@ViewChild()`, and make every signal field `readonly`.',
+    wrong: `import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'app-price', template: '{{ amount }} EUR' })
+export class Price {
+  @Input() public amount = 0;
+}
+`,
+    right: `import { Component, input } from '@angular/core';
+
+@Component({ selector: 'app-price', template: '{{ amount() }} EUR' })
+export class Price {
+  public readonly amount = input(0);
+}
+`
+  },
+  {
+    rule: '@angular-eslint/use-injectable-provided-in',
+    summary:
+      "Set `providedIn` in `@Injectable()`, usually to `'root'`, so a service that nothing uses is left out of the build.",
+    wrong: `import { Injectable } from '@angular/core';
+
+@Injectable()
+export class CartStorage {}
+`,
+    right: `import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartStorage {}
+`
+  },
+  {
+    rule: '@angular-eslint/prefer-signal-model',
+    summary:
+      'Use one `model()` instead of an `input()` and an `output()` with the same name plus `Change`.',
+    wrong: `import { Component, input, output } from '@angular/core';
+
+@Component({
+  selector: 'app-quantity',
+  template: '<button (click)="add()">{{ quantity() }}</button>'
+})
+export class Quantity {
+  public readonly quantity = input(1);
+  public readonly quantityChange = output<number>();
+
+  protected add(): void {
+    this.quantityChange.emit(this.quantity() + 1);
+  }
+}
+`,
+    right: `import { Component, model } from '@angular/core';
+
+@Component({
+  selector: 'app-quantity',
+  template: '<button (click)="add()">{{ quantity() }}</button>'
+})
+export class Quantity {
+  public readonly quantity = model(1);
+
+  protected add(): void {
+    this.quantity.set(this.quantity() + 1);
+  }
+}
+`,
+    note: 'Parents keep the same binding: `[(quantity)]="count"`.'
+  },
+  {
+    rule: '@angular-eslint/no-uncalled-signals',
+    summary:
+      'Call a signal to get its value before you test or compare it. The signal itself is a function, so it is always truthy.',
+    wrong: `import { signal } from '@angular/core';
+
+const isOpen = signal(false);
+
+export const menuLabel = (): string => (isOpen ? 'Close' : 'Open');
+`,
+    right: `import { signal } from '@angular/core';
+
+const isOpen = signal(false);
+
+export const menuLabel = (): string => (isOpen() ? 'Close' : 'Open');
+`
+  },
+  {
+    rule: '@angular-eslint/prefer-host-metadata-property',
+    summary:
+      'Write host bindings and listeners in the `host` property of the decorator instead of `@HostBinding()` and `@HostListener()`.',
+    wrong: `import { Directive, HostListener } from '@angular/core';
+
+@Directive({ selector: '[appPrint]' })
+export class Print {
+  @HostListener('click')
+  protected print(): void {
+    window.print();
+  }
+}
+`,
+    right: `import { Directive } from '@angular/core';
+
+@Directive({ selector: '[appPrint]', host: { '(click)': 'print()' } })
+export class Print {
+  protected print(): void {
+    window.print();
+  }
+}
+`
+  },
+  {
+    rule: '@angular-eslint/no-implicit-take-until-destroyed',
+    summary:
+      'Pass a `DestroyRef` to `takeUntilDestroyed()` outside a constructor or field initializer. Without it, Angular throws an error there.',
+    wrong: `import { Component, type OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
+
+@Component({ selector: 'app-clock', template: '' })
+export class Clock implements OnInit {
+  public ngOnInit(): void {
+    interval(1000).pipe(takeUntilDestroyed()).subscribe();
+  }
+}
+`,
+    right: `import { Component, DestroyRef, inject, type OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
+
+@Component({ selector: 'app-clock', template: '' })
+export class Clock implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
+  public ngOnInit(): void {
+    interval(1000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+  }
+}
+`
+  },
+  {
+    rule: '@angular-eslint/no-async-lifecycle-method',
+    summary:
+      'Do not make a lifecycle method `async`, because Angular does not wait for it. Move the async work into its own method.',
+    wrong: `import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-terms', template: '{{ text() }}' })
+export class Terms implements OnInit {
+  protected readonly text = signal('Loading');
+
+  public async ngOnInit(): Promise<void> {
+    const response = await fetch('/terms.txt');
+
+    this.text.set(await response.text());
+  }
+}
+`,
+    right: `import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-terms', template: '{{ text() }}' })
+export class Terms implements OnInit {
+  protected readonly text = signal('Loading');
+
+  public ngOnInit(): void {
+    void this.load();
+  }
+
+  private async load(): Promise<void> {
+    const response = await fetch('/terms.txt');
+
+    this.text.set(await response.text());
+  }
+}
+`,
+    note: 'Angular renders before the text is there in both versions, so the template needs a value for that time, such as `Loading`.'
+  },
+  {
+    rule: '@angular-eslint/prefer-output-readonly',
+    summary: 'Make every output `readonly`, so no code can replace it.',
+    wrong: `import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  public cleared = output();
+}
+`,
+    right: `import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  public readonly cleared = output();
+}
+`
+  },
+  {
+    rule: '@angular-eslint/prefer-output-emitter-ref',
+    summary:
+      'Create outputs with the `output()` function instead of `@Output()` and `EventEmitter`.',
+    wrong: `import { Component, EventEmitter, Output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  @Output() public readonly cleared = new EventEmitter<void>();
+}
+`,
+    right: `import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  public readonly cleared = output();
+}
+`
+  },
+  {
+    rule: '@angular-eslint/sort-lifecycle-methods',
+    summary:
+      'Write the lifecycle methods of a component in the order Angular calls them, such as `ngOnInit` before `ngOnDestroy`.',
+    wrong: `import { Component, type OnDestroy, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-dialog', template: '<ng-content />' })
+export class Dialog implements OnInit, OnDestroy {
+  public ngOnDestroy(): void {
+    document.body.style.overflow = '';
+  }
+
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+}
+`,
+    right: `import { Component, type OnDestroy, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-dialog', template: '<ng-content />' })
+export class Dialog implements OnInit, OnDestroy {
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+
+  public ngOnDestroy(): void {
+    document.body.style.overflow = '';
+  }
+}
+`
+  },
+  {
+    rule: '@angular-eslint/computed-must-return',
+    summary:
+      'Return a value from the function you pass to `computed()`. Without `return`, the signal is always `undefined`.',
+    wrong: `import { computed, signal } from '@angular/core';
+
+const prices = signal([5, 10]);
+
+export const itemCount = computed(() => {
+  prices().length;
+});
+`,
+    right: `import { computed, signal } from '@angular/core';
+
+const prices = signal([5, 10]);
+
+export const itemCount = computed(() => {
+  return prices().length;
+});
+`
+  },
+  {
+    rule: '@angular-eslint/reactive-context-must-read-signal',
+    summary:
+      'Read at least one signal inside `computed()`, `linkedSignal()` and `effect()`. Without one, they never run again when the data changes.',
+    wrong: `import { computed } from '@angular/core';
+
+let quantity = 1;
+
+export const total = computed(() => quantity * 20);
+
+export const addOne = (): void => {
+  quantity += 1;
+};
+`,
+    right: `import { computed, signal } from '@angular/core';
+
+const quantity = signal(1);
+
+export const total = computed(() => quantity() * 20);
+
+export const addOne = (): void => {
+  quantity.update((current) => current + 1);
+};
+`
+  },
+  {
+    rule: '@angular-eslint/no-duplicates-in-metadata-arrays',
+    summary:
+      'List each entry only once in arrays such as `imports` and `providers`.',
+    wrong: `import { Component } from '@angular/core';
+
+import { CartItem } from './cart-item';
+
+@Component({
+  selector: 'app-cart',
+  imports: [CartItem, CartItem],
+  template: '<app-cart-item />'
+})
+export class Cart {}
+`,
+    right: `import { Component } from '@angular/core';
+
+import { CartItem } from './cart-item';
+
+@Component({
+  selector: 'app-cart',
+  imports: [CartItem],
+  template: '<app-cart-item />'
+})
+export class Cart {}
+`
+  },
+  {
+    rule: '@angular-eslint/no-lifecycle-call',
+    summary:
+      'Do not call lifecycle methods such as `ngOnInit()` yourself. Move the shared code into its own method and call that.',
+    wrong: `import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-clock',
+  template: '<button (click)="refresh()">{{ time() }}</button>'
+})
+export class Clock implements OnInit {
+  protected readonly time = signal('');
+
+  public ngOnInit(): void {
+    this.time.set(new Date().toLocaleTimeString());
+  }
+
+  protected refresh(): void {
+    this.ngOnInit();
+  }
+}
+`,
+    right: `import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-clock',
+  template: '<button (click)="refresh()">{{ time() }}</button>'
+})
+export class Clock implements OnInit {
+  protected readonly time = signal('');
+
+  public ngOnInit(): void {
+    this.refresh();
+  }
+
+  protected refresh(): void {
+    this.time.set(new Date().toLocaleTimeString());
+  }
+}
+`
+  },
+  {
+    rule: '@angular-eslint/require-lifecycle-on-prototype',
+    summary:
+      'Write lifecycle hooks as methods, not as fields with an arrow function. Angular looks for them on the class and does not call a field.',
+    wrong: `import { Directive } from '@angular/core';
+
+@Directive({ selector: '[appLockScroll]' })
+export class LockScroll {
+  public ngOnInit = (): void => {
+    document.body.style.overflow = 'hidden';
+  };
+}
+`,
+    right: `import { Directive, type OnInit } from '@angular/core';
+
+@Directive({ selector: '[appLockScroll]' })
+export class LockScroll implements OnInit {
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+}
+`
+  },
+  {
+    rule: '@angular-eslint/relative-url-prefix',
+    summary:
+      'Start the paths in `templateUrl` and `styleUrl` with `./` or `../`.',
+    wrong: {
+      'x.ts': `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-cart', templateUrl: 'cart.html' })
+export class Cart {}
+`,
+      'cart.html': `<h2>Cart</h2>
+`
+    },
+    right: {
+      'x.ts': `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-cart', templateUrl: './cart.html' })
+export class Cart {}
+`,
+      'cart.html': `<h2>Cart</h2>
+`
+    }
+  },
+  {
+    rule: '@angular-eslint/use-component-selector',
+    summary:
+      'Give every component a `selector`, also the ones you open only through a route.',
+    wrong: `import { Component } from '@angular/core';
+
+@Component({ template: '<h1>Checkout</h1>' })
+export class Checkout {}
+`,
+    right: `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-checkout', template: '<h1>Checkout</h1>' })
+export class Checkout {}
+`
+  },
+  {
+    rule: '@angular-eslint/no-developer-preview',
+    summary:
+      'Do not use functions and types that Angular marks as developer preview, because any release may change them.',
+    wrong: `import {
+  type ApplicationConfig,
+  provideCheckNoChangesConfig,
+  provideZonelessChangeDetection
+} from '@angular/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZonelessChangeDetection(),
+    provideCheckNoChangesConfig({ exhaustive: true })
+  ]
+};
+`,
+    right: `import {
+  type ApplicationConfig,
+  provideZonelessChangeDetection
+} from '@angular/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideZonelessChangeDetection()]
+};
+`,
+    note: 'Which functions are in developer preview depends on your Angular version. Hover over the name in your editor to check.'
+  },
+  {
+    rule: '@angular-eslint/no-experimental',
+    summary:
+      'Do not use functions and types that are marked as experimental, because any release may change or remove them.',
+    wrong: `import { Component, debounced, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<input #box (input)="query.set(box.value)" /> {{ slowQuery() }}'
+})
+export class Search {
+  protected readonly query = signal('');
+  protected readonly slowQuery = debounced(this.query, 300).value;
+}
+`,
+    right: `import { Component, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime } from 'rxjs';
+
+@Component({
+  selector: 'app-search',
+  template: '<input #box (input)="query.set(box.value)" /> {{ slowQuery() }}'
+})
+export class Search {
+  protected readonly query = signal('');
+  protected readonly slowQuery = toSignal(
+    toObservable(this.query).pipe(debounceTime(300)),
+    { initialValue: '' }
+  );
+}
+`,
+    note: 'Which functions are experimental depends on your Angular version. Hover over the name in your editor to check.'
+  }
+];

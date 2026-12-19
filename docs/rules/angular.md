@@ -3,3 +3,1233 @@
 <!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: node --conditions=development shared/rule-docs/src/build-rule-docs.ts -->
 
 This preset checks Angular code in `.ts` files, inline templates included.
+
+- [Rules added by lint-suite](#rules-added-by-lint-suite)
+- [From angular-eslint `tsRecommended`](#from-angular-eslint-tsrecommended)
+
+## Rules added by lint-suite
+
+### `lint-suite-angular/no-unused-angular-fields`
+
+Delete fields and methods of a component or directive that nothing reads, or use them in the class, the template or `host`.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "analysis": "project"
+  }
+]
+```
+
+**Wrong**
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({ selector: 'app-cart', template: '{{ total() }}' })
+export class Cart {
+  protected readonly total = signal(0);
+  protected readonly discount = signal(0);
+}
+```
+
+**Right**
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({ selector: 'app-cart', template: '{{ total() }}' })
+export class Cart {
+  protected readonly total = signal(0);
+}
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unused-angular-fields#readme)
+
+### `@angular-eslint/computed-must-return`
+
+Return a value from the function you pass to `computed()`. Without `return`, the signal is always `undefined`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { computed, signal } from '@angular/core';
+
+const prices = signal([5, 10]);
+
+export const itemCount = computed(() => {
+  prices().length;
+});
+```
+
+**Right**
+
+```ts
+import { computed, signal } from '@angular/core';
+
+const prices = signal([5, 10]);
+
+export const itemCount = computed(() => {
+  return prices().length;
+});
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/computed-must-return.md)
+
+### `@angular-eslint/no-async-lifecycle-method`
+
+Do not make a lifecycle method `async`, because Angular does not wait for it. Move the async work into its own method.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-terms', template: '{{ text() }}' })
+export class Terms implements OnInit {
+  protected readonly text = signal('Loading');
+
+  public async ngOnInit(): Promise<void> {
+    const response = await fetch('/terms.txt');
+
+    this.text.set(await response.text());
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-terms', template: '{{ text() }}' })
+export class Terms implements OnInit {
+  protected readonly text = signal('Loading');
+
+  public ngOnInit(): void {
+    void this.load();
+  }
+
+  private async load(): Promise<void> {
+    const response = await fetch('/terms.txt');
+
+    this.text.set(await response.text());
+  }
+}
+```
+
+Angular renders before the text is there in both versions, so the template needs a value for that time, such as `Loading`.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-async-lifecycle-method.md)
+
+### `@angular-eslint/no-developer-preview`
+
+Do not use functions and types that Angular marks as developer preview, because any release may change them.
+
+**Warning**
+
+**Wrong**
+
+```ts
+import {
+  type ApplicationConfig,
+  provideCheckNoChangesConfig,
+  provideZonelessChangeDetection
+} from '@angular/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZonelessChangeDetection(),
+    provideCheckNoChangesConfig({ exhaustive: true })
+  ]
+};
+```
+
+**Right**
+
+```ts
+import {
+  type ApplicationConfig,
+  provideZonelessChangeDetection
+} from '@angular/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideZonelessChangeDetection()]
+};
+```
+
+Which functions are in developer preview depends on your Angular version. Hover over the name in your editor to check.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-developer-preview.md)
+
+### `@angular-eslint/no-duplicates-in-metadata-arrays`
+
+List each entry only once in arrays such as `imports` and `providers`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component } from '@angular/core';
+
+import { CartItem } from './cart-item';
+
+@Component({
+  selector: 'app-cart',
+  imports: [CartItem, CartItem],
+  template: '<app-cart-item />'
+})
+export class Cart {}
+```
+
+**Right**
+
+```ts
+import { Component } from '@angular/core';
+
+import { CartItem } from './cart-item';
+
+@Component({
+  selector: 'app-cart',
+  imports: [CartItem],
+  template: '<app-cart-item />'
+})
+export class Cart {}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-duplicates-in-metadata-arrays.md)
+
+### `@angular-eslint/no-experimental`
+
+Do not use functions and types that are marked as experimental, because any release may change or remove them.
+
+**Warning**
+
+**Wrong**
+
+```ts
+import { Component, debounced, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<input #box (input)="query.set(box.value)" /> {{ slowQuery() }}'
+})
+export class Search {
+  protected readonly query = signal('');
+  protected readonly slowQuery = debounced(this.query, 300).value;
+}
+```
+
+**Right**
+
+```ts
+import { Component, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime } from 'rxjs';
+
+@Component({
+  selector: 'app-search',
+  template: '<input #box (input)="query.set(box.value)" /> {{ slowQuery() }}'
+})
+export class Search {
+  protected readonly query = signal('');
+  protected readonly slowQuery = toSignal(
+    toObservable(this.query).pipe(debounceTime(300)),
+    { initialValue: '' }
+  );
+}
+```
+
+Which functions are experimental depends on your Angular version. Hover over the name in your editor to check.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-experimental.md)
+
+### `@angular-eslint/no-implicit-take-until-destroyed`
+
+Pass a `DestroyRef` to `takeUntilDestroyed()` outside a constructor or field initializer. Without it, Angular throws an error there.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, type OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
+
+@Component({ selector: 'app-clock', template: '' })
+export class Clock implements OnInit {
+  public ngOnInit(): void {
+    interval(1000).pipe(takeUntilDestroyed()).subscribe();
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Component, DestroyRef, inject, type OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
+
+@Component({ selector: 'app-clock', template: '' })
+export class Clock implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
+  public ngOnInit(): void {
+    interval(1000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-implicit-take-until-destroyed.md)
+
+### `@angular-eslint/no-lifecycle-call`
+
+Do not call lifecycle methods such as `ngOnInit()` yourself. Move the shared code into its own method and call that.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-clock',
+  template: '<button (click)="refresh()">{{ time() }}</button>'
+})
+export class Clock implements OnInit {
+  protected readonly time = signal('');
+
+  public ngOnInit(): void {
+    this.time.set(new Date().toLocaleTimeString());
+  }
+
+  protected refresh(): void {
+    this.ngOnInit();
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Component, signal, type OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-clock',
+  template: '<button (click)="refresh()">{{ time() }}</button>'
+})
+export class Clock implements OnInit {
+  protected readonly time = signal('');
+
+  public ngOnInit(): void {
+    this.refresh();
+  }
+
+  protected refresh(): void {
+    this.time.set(new Date().toLocaleTimeString());
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-lifecycle-call.md)
+
+### `@angular-eslint/no-uncalled-signals`
+
+Call a signal to get its value before you test or compare it. The signal itself is a function, so it is always truthy.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { signal } from '@angular/core';
+
+const isOpen = signal(false);
+
+export const menuLabel = (): string => (isOpen ? 'Close' : 'Open');
+```
+
+**Right**
+
+```ts
+import { signal } from '@angular/core';
+
+const isOpen = signal(false);
+
+export const menuLabel = (): string => (isOpen() ? 'Close' : 'Open');
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-uncalled-signals.md)
+
+### `@angular-eslint/prefer-host-metadata-property`
+
+Write host bindings and listeners in the `host` property of the decorator instead of `@HostBinding()` and `@HostListener()`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Directive, HostListener } from '@angular/core';
+
+@Directive({ selector: '[appPrint]' })
+export class Print {
+  @HostListener('click')
+  protected print(): void {
+    window.print();
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Directive } from '@angular/core';
+
+@Directive({ selector: '[appPrint]', host: { '(click)': 'print()' } })
+export class Print {
+  protected print(): void {
+    window.print();
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-host-metadata-property.md)
+
+### `@angular-eslint/prefer-output-emitter-ref`
+
+Create outputs with the `output()` function instead of `@Output()` and `EventEmitter`.
+
+**Warning**
+
+**Wrong**
+
+```ts
+import { Component, EventEmitter, Output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  @Output() public readonly cleared = new EventEmitter<void>();
+}
+```
+
+**Right**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  public readonly cleared = output();
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-output-emitter-ref.md)
+
+### `@angular-eslint/prefer-output-readonly`
+
+Make every output `readonly`, so no code can replace it.
+
+**Warning**
+
+**Wrong**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  public cleared = output();
+}
+```
+
+**Right**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-search',
+  template: '<button (click)="cleared.emit()">Clear</button>'
+})
+export class Search {
+  public readonly cleared = output();
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-output-readonly.md)
+
+### `@angular-eslint/prefer-signal-model`
+
+Use one `model()` instead of an `input()` and an `output()` with the same name plus `Change`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, input, output } from '@angular/core';
+
+@Component({
+  selector: 'app-quantity',
+  template: '<button (click)="add()">{{ quantity() }}</button>'
+})
+export class Quantity {
+  public readonly quantity = input(1);
+  public readonly quantityChange = output<number>();
+
+  protected add(): void {
+    this.quantityChange.emit(this.quantity() + 1);
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Component, model } from '@angular/core';
+
+@Component({
+  selector: 'app-quantity',
+  template: '<button (click)="add()">{{ quantity() }}</button>'
+})
+export class Quantity {
+  public readonly quantity = model(1);
+
+  protected add(): void {
+    this.quantity.set(this.quantity() + 1);
+  }
+}
+```
+
+Parents keep the same binding: `[(quantity)]="count"`.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-signal-model.md)
+
+### `@angular-eslint/prefer-signals`
+
+Use signal functions such as `input()` and `viewChild()` instead of `@Input()` and `@ViewChild()`, and make every signal field `readonly`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'app-price', template: '{{ amount }} EUR' })
+export class Price {
+  @Input() public amount = 0;
+}
+```
+
+**Right**
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({ selector: 'app-price', template: '{{ amount() }} EUR' })
+export class Price {
+  public readonly amount = input(0);
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-signals.md)
+
+### `@angular-eslint/reactive-context-must-read-signal`
+
+Read at least one signal inside `computed()`, `linkedSignal()` and `effect()`. Without one, they never run again when the data changes.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { computed } from '@angular/core';
+
+let quantity = 1;
+
+export const total = computed(() => quantity * 20);
+
+export const addOne = (): void => {
+  quantity += 1;
+};
+```
+
+**Right**
+
+```ts
+import { computed, signal } from '@angular/core';
+
+const quantity = signal(1);
+
+export const total = computed(() => quantity() * 20);
+
+export const addOne = (): void => {
+  quantity.update((current) => current + 1);
+};
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/reactive-context-must-read-signal.md)
+
+### `@angular-eslint/relative-url-prefix`
+
+Start the paths in `templateUrl` and `styleUrl` with `./` or `../`.
+
+**Error**
+
+**Wrong**
+
+`x.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-cart', templateUrl: 'cart.html' })
+export class Cart {}
+```
+
+`cart.html`
+
+```html
+<h2>Cart</h2>
+```
+
+**Right**
+
+`x.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-cart', templateUrl: './cart.html' })
+export class Cart {}
+```
+
+`cart.html`
+
+```html
+<h2>Cart</h2>
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/relative-url-prefix.md)
+
+### `@angular-eslint/require-lifecycle-on-prototype`
+
+Write lifecycle hooks as methods, not as fields with an arrow function. Angular looks for them on the class and does not call a field.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Directive } from '@angular/core';
+
+@Directive({ selector: '[appLockScroll]' })
+export class LockScroll {
+  public ngOnInit = (): void => {
+    document.body.style.overflow = 'hidden';
+  };
+}
+```
+
+**Right**
+
+```ts
+import { Directive, type OnInit } from '@angular/core';
+
+@Directive({ selector: '[appLockScroll]' })
+export class LockScroll implements OnInit {
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/require-lifecycle-on-prototype.md)
+
+### `@angular-eslint/sort-lifecycle-methods`
+
+Write the lifecycle methods of a component in the order Angular calls them, such as `ngOnInit` before `ngOnDestroy`.
+
+**Warning**
+
+**Wrong**
+
+```ts
+import { Component, type OnDestroy, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-dialog', template: '<ng-content />' })
+export class Dialog implements OnInit, OnDestroy {
+  public ngOnDestroy(): void {
+    document.body.style.overflow = '';
+  }
+
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Component, type OnDestroy, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-dialog', template: '<ng-content />' })
+export class Dialog implements OnInit, OnDestroy {
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+
+  public ngOnDestroy(): void {
+    document.body.style.overflow = '';
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/sort-lifecycle-methods.md)
+
+### `@angular-eslint/use-component-selector`
+
+Give every component a `selector`, also the ones you open only through a route.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ template: '<h1>Checkout</h1>' })
+export class Checkout {}
+```
+
+**Right**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-checkout', template: '<h1>Checkout</h1>' })
+export class Checkout {}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-component-selector.md)
+
+### `@angular-eslint/use-injectable-provided-in`
+
+Set `providedIn` in `@Injectable()`, usually to `'root'`, so a service that nothing uses is left out of the build.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable()
+export class CartStorage {}
+```
+
+**Right**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartStorage {}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-injectable-provided-in.md)
+
+## From angular-eslint `tsRecommended`
+
+### `@angular-eslint/contextual-lifecycle`
+
+Use a lifecycle method only in a class where Angular calls it. A service has only `ngOnDestroy`, so put its start code in the constructor.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Injectable, type OnInit } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Theme implements OnInit {
+  public ngOnInit(): void {
+    document.body.classList.add('dark');
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Theme {
+  public constructor() {
+    document.body.classList.add('dark');
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/contextual-lifecycle.md)
+
+### `@angular-eslint/no-empty-lifecycle-method`
+
+Delete lifecycle methods that have no code in them.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, type OnInit } from '@angular/core';
+
+@Component({ selector: 'app-footer', template: 'Corner Shop' })
+export class Footer implements OnInit {
+  public ngOnInit(): void {}
+}
+```
+
+**Right**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-footer', template: 'Corner Shop' })
+export class Footer {}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-empty-lifecycle-method.md)
+
+### `@angular-eslint/no-input-rename`
+
+Do not give an input an `alias`. Use the same name in the class and in templates.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({ selector: 'app-price', template: '{{ value() }} EUR' })
+export class Price {
+  public readonly value = input(0, { alias: 'amount' });
+}
+```
+
+**Right**
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({ selector: 'app-price', template: '{{ amount() }} EUR' })
+export class Price {
+  public readonly amount = input(0);
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-input-rename.md)
+
+### `@angular-eslint/no-inputs-metadata-property`
+
+Declare inputs as fields with `input()` instead of listing them in `inputs` of the decorator.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-price',
+  inputs: ['amount'],
+  template: '{{ amount }} EUR'
+})
+export class Price {
+  public amount = 0;
+}
+```
+
+**Right**
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-price',
+  template: '{{ amount() }} EUR'
+})
+export class Price {
+  public readonly amount = input(0);
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-inputs-metadata-property.md)
+
+### `@angular-eslint/no-output-native`
+
+Do not name an output like a browser event, such as `click` or `change`. The browser event can reach the same listener, which then runs twice.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-quantity',
+  template: '<input #field (input)="change.emit(field.value)" />'
+})
+export class Quantity {
+  public readonly change = output<string>();
+}
+```
+
+**Right**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-quantity',
+  template: '<input #field (input)="quantityChanged.emit(field.value)" />'
+})
+export class Quantity {
+  public readonly quantityChanged = output<string>();
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-output-native.md)
+
+### `@angular-eslint/no-output-on-prefix`
+
+Name an output after what happened, such as `saved`, without `on` in front.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-address',
+  template: '<button (click)="onSaved.emit()">Save</button>'
+})
+export class Address {
+  public readonly onSaved = output();
+}
+```
+
+**Right**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-address',
+  template: '<button (click)="saved.emit()">Save</button>'
+})
+export class Address {
+  public readonly saved = output();
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-output-on-prefix.md)
+
+### `@angular-eslint/no-output-rename`
+
+Do not give an output an `alias`. Use the same name in the class and in templates.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-address',
+  template: '<button (click)="done.emit()">Save</button>'
+})
+export class Address {
+  public readonly done = output({ alias: 'saved' });
+}
+```
+
+**Right**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-address',
+  template: '<button (click)="saved.emit()">Save</button>'
+})
+export class Address {
+  public readonly saved = output();
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-output-rename.md)
+
+### `@angular-eslint/no-outputs-metadata-property`
+
+Declare outputs as fields with `output()` instead of listing them in `outputs` of the decorator.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, EventEmitter } from '@angular/core';
+
+@Component({
+  selector: 'app-address',
+  outputs: ['saved'],
+  template: '<button (click)="saved.emit()">Save</button>'
+})
+export class Address {
+  public readonly saved = new EventEmitter<void>();
+}
+```
+
+**Right**
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-address',
+  template: '<button (click)="saved.emit()">Save</button>'
+})
+export class Address {
+  public readonly saved = output();
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-outputs-metadata-property.md)
+
+### `@angular-eslint/prefer-inject`
+
+Get services with `inject()` in a field instead of through constructor parameters.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Injectable } from '@angular/core';
+
+import { CartStorage } from './cart-storage';
+
+@Injectable({ providedIn: 'root' })
+export class Checkout {
+  public constructor(private readonly storage: CartStorage) {}
+
+  public finish(): void {
+    this.storage.clear();
+  }
+}
+```
+
+**Right**
+
+```ts
+import { inject, Injectable } from '@angular/core';
+
+import { CartStorage } from './cart-storage';
+
+@Injectable({ providedIn: 'root' })
+export class Checkout {
+  private readonly storage = inject(CartStorage);
+
+  public finish(): void {
+    this.storage.clear();
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-inject.md)
+
+### `@angular-eslint/prefer-on-push-component-change-detection`
+
+Remove `changeDetection` or set it to `OnPush`, and keep data that changes in signals so the template still updates.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+
+@Component({
+  selector: 'app-counter',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: '{{ seconds }}'
+})
+export class Counter {
+  protected seconds = 0;
+
+  public constructor() {
+    setInterval(() => (this.seconds += 1), 1000);
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-counter',
+  template: '{{ seconds() }}'
+})
+export class Counter {
+  protected readonly seconds = signal(0);
+
+  public constructor() {
+    setInterval(() => this.seconds.update((value) => value + 1), 1000);
+  }
+}
+```
+
+Since Angular 22, a component without `changeDetection` uses `OnPush`. In older versions, set `ChangeDetectionStrategy.OnPush` yourself.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-on-push-component-change-detection.md)
+
+### `@angular-eslint/prefer-standalone`
+
+Remove `standalone: false`, and list what the template uses in `imports` of the component instead of in an `NgModule`.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-cart',
+  standalone: false,
+  template: '<app-cart-item />'
+})
+export class Cart {}
+```
+
+**Right**
+
+```ts
+import { Component } from '@angular/core';
+
+import { CartItem } from './cart-item';
+
+@Component({
+  selector: 'app-cart',
+  imports: [CartItem],
+  template: '<app-cart-item />'
+})
+export class Cart {}
+```
+
+If an `NgModule` declares the component, move it there from `declarations` to `imports`.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-standalone.md)
+
+### `@angular-eslint/use-lifecycle-interface`
+
+Add the interface of each lifecycle method to the class, such as `implements OnInit` for `ngOnInit`.
+
+**Warning**
+
+**Wrong**
+
+```ts
+import { Directive } from '@angular/core';
+
+@Directive({ selector: '[appLockScroll]' })
+export class LockScroll {
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Directive, type OnInit } from '@angular/core';
+
+@Directive({ selector: '[appLockScroll]' })
+export class LockScroll implements OnInit {
+  public ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-lifecycle-interface.md)
+
+### `@angular-eslint/use-pipe-transform-interface`
+
+Add `implements PipeTransform` to every pipe, so TypeScript checks its `transform` method.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Pipe } from '@angular/core';
+
+@Pipe({ name: 'initials' })
+export class InitialsPipe {
+  public transform(name: string): string {
+    return name.slice(0, 2).toUpperCase();
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Pipe, type PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'initials' })
+export class InitialsPipe implements PipeTransform {
+  public transform(name: string): string {
+    return name.slice(0, 2).toUpperCase();
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-pipe-transform-interface.md)
