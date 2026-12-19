@@ -28,6 +28,9 @@ jobs:
           cache: true
           require-lockfile: true
 
+      - name: Format
+        run: pnpm exec prettier --check .
+
       - name: Typecheck
         run: pnpm exec nx run-many -t typecheck
 

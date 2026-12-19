@@ -32,7 +32,8 @@ pnpm --filter lint-suite add --save-catalog-name=<catalog> <package>
 1. Create a new branch: `git checkout -b feature/your-feature-name`
 2. Make your changes
 3. Run workspace checks: `pnpm exec nx run-many -t build typecheck lint test`
-4. Commit the changes with a clear message. Conventional Commit formatting is encouraged, but release selection does not require it.
+4. Check the formatting: `pnpm exec prettier --check .`
+5. Commit the changes with a clear message. Conventional Commit formatting is encouraged, but release selection does not require it.
 
 ### Nx Target Configuration
 
