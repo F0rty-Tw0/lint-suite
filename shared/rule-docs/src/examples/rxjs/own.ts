@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const RXJS_OWN_EXAMPLES: RuleExample[] = [
   {
     rule: '@smarttools/rxjs/prefer-observer',
-    summary:
-      'Pass one object with `next`, `error` and `complete` to `tap` and `subscribe` instead of separate functions.',
+    summary: 'Pass one object with `next`, `error` and `complete` to `tap` and `subscribe` instead of separate functions.',
     wrong: `import { of, tap } from 'rxjs';
 
 export const prices$ = of(5, 10).pipe(
@@ -26,8 +25,7 @@ export const prices$ = of(5, 10).pipe(
   },
   {
     rule: '@smarttools/rxjs/finnish',
-    summary:
-      'End the name of every observable, and of every function that returns one, with `$`.',
+    summary: 'End the name of every observable, and of every function that returns one, with `$`.',
     wrong: `import { interval } from 'rxjs';
 
 export const seconds = interval(1000);
@@ -39,8 +37,7 @@ export const seconds$ = interval(1000);
   },
   {
     rule: '@smarttools/rxjs/no-ignored-subscription',
-    summary:
-      'Keep the subscription that `subscribe` returns, so you can stop it later with `unsubscribe()`.',
+    summary: 'Keep the subscription that `subscribe` returns, so you can stop it later with `unsubscribe()`.',
     wrong: `import { interval } from 'rxjs';
 
 export const startClock = (): void => {
@@ -181,8 +178,7 @@ export const greeting$ = actions$.pipe(
   },
   {
     rule: '@smarttools/rxjs/no-topromise',
-    summary:
-      'Use `lastValueFrom()` or `firstValueFrom()` instead of `toPromise()`, which RxJS will remove.',
+    summary: 'Use `lastValueFrom()` or `firstValueFrom()` instead of `toPromise()`, which RxJS will remove.',
     wrong: `import { of } from 'rxjs';
 
 export const price = of(5, 10).toPromise();
@@ -195,8 +191,7 @@ export const price = lastValueFrom(of(5, 10));
   },
   {
     rule: '@smarttools/rxjs/throw-error',
-    summary:
-      'Pass an `Error` to `throwError` and `throw`, not text, so the error has a stack trace.',
+    summary: 'Pass an `Error` to `throwError` and `throw`, not text, so the error has a stack trace.',
     wrong: `import { throwError } from 'rxjs';
 
 export const order$ = throwError(() => 'Order not found');
@@ -208,8 +203,7 @@ export const order$ = throwError(() => new Error('Order not found'));
   },
   {
     rule: '@smarttools/rxjs/no-exposed-subjects',
-    summary:
-      'Make every subject `private` and share it with `asObservable()`, so other classes can listen but not send values.',
+    summary: 'Make every subject `private` and share it with `asObservable()`, so other classes can listen but not send values.',
     wrong: `import { Subject } from 'rxjs';
 
 export class Cart {
@@ -273,8 +267,7 @@ export const clearCart$ = actions$.pipe(
   },
   {
     rule: '@smarttools/rxjs/no-subscribe-handlers',
-    summary:
-      'Do the work in an operator such as `tap` and call `subscribe()` without arguments.',
+    summary: 'Do the work in an operator such as `tap` and call `subscribe()` without arguments.',
     wrong: `import { of } from 'rxjs';
 
 export const subscription = of(5, 10).subscribe({

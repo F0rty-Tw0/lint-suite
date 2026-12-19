@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const TYPESCRIPT_OWN_EXAMPLES: RuleExample[] = [
   {
     rule: '@typescript-eslint/adjacent-overload-signatures',
-    summary:
-      'Keep all overloads of one function or method next to each other, so that none of them is overlooked.',
+    summary: 'Keep all overloads of one function or method next to each other, so that none of them is overlooked.',
     wrong: `export type OrderApi = {
   find(id: number): Order;
   remove(id: number): void;
@@ -24,8 +23,7 @@ type Order = { readonly id: number };
   },
   {
     rule: '@typescript-eslint/explicit-function-return-type',
-    summary:
-      'Write the return type of every function and method. A change in the body can then not change the type without an error.',
+    summary: 'Write the return type of every function and method. A change in the body can then not change the type without an error.',
     wrong: `const withTax = (price: number) => price * 1.2;
 
 console.warn(withTax(100));
@@ -63,8 +61,7 @@ console.warn(withTax(100));
   },
   {
     rule: '@typescript-eslint/no-empty-function',
-    summary:
-      'Do not leave the body of a function empty. It is often unfinished code or hides an error.',
+    summary: 'Do not leave the body of a function empty. It is often unfinished code or hides an error.',
     wrong: `const saveDraft = async (): Promise<Response> => fetch('/draft');
 
 await saveDraft().catch(() => {});
@@ -186,8 +183,7 @@ export type NewUser = Omit<User, 'id'>;
   },
   {
     rule: '@typescript-eslint/no-unsafe-enum-assignment',
-    summary:
-      'Where an enum is expected, use a member of that enum, not its number or text.',
+    summary: 'Where an enum is expected, use a member of that enum, not its number or text.',
     wrong: `import { ChangeDetectionStrategy } from '@angular/core';
 
 export const strategy: ChangeDetectionStrategy = 0;
@@ -218,8 +214,7 @@ export const strategy: ChangeDetectionStrategy = ChangeDetectionStrategy.OnPush;
   },
   {
     rule: '@typescript-eslint/prefer-nullish-coalescing',
-    summary:
-      'Use `??` instead of `||` for a default value. `||` also replaces `0`, `false` and empty text.',
+    summary: 'Use `??` instead of `||` for a default value. `||` also replaces `0`, `false` and empty text.',
     wrong: `type ListOptions = { readonly limit?: number };
 
 export const limitOf = ({ limit }: ListOptions): number => limit || 10;
@@ -232,8 +227,7 @@ export const limitOf = ({ limit }: ListOptions): number => limit ?? 10;
   },
   {
     rule: '@typescript-eslint/prefer-optional-chain',
-    summary:
-      'Use `?.` to read a property of a value that can be missing, instead of checking the value with `&&` first.',
+    summary: 'Use `?.` to read a property of a value that can be missing, instead of checking the value with `&&` first.',
     wrong: `type Address = { readonly city: string };
 
 export const isLocal = (address?: Address): boolean => {
@@ -284,6 +278,19 @@ for (const id of [1, 2]) {
     note: 'A promise in an `if` without `await` is always true, also when it resolves to `false`.'
   },
   {
+    rule: '@typescript-eslint/no-deprecated',
+    summary: 'Do not use anything marked `@deprecated`. The message repeats the reason its author gave.',
+    wrong: `/** @deprecated Use \`priceOf\` instead. */
+const getPrice = (net: number): number => net * 1.2;
+
+export const total = getPrice(100);
+`,
+    right: `const priceOf = (net: number): number => net * 1.2;
+
+export const total = priceOf(100);
+`
+  },
+  {
     rule: '@typescript-eslint/promise-function-async',
     summary:
       'Add `async` to every function that returns a promise. Every error then arrives as a rejected promise, never as a direct throw.',
@@ -294,8 +301,7 @@ for (const id of [1, 2]) {
   },
   {
     rule: '@typescript-eslint/await-thenable',
-    summary:
-      'Use `await` only on a promise. Remove it from other values, or call the function that returns the promise.',
+    summary: 'Use `await` only on a promise. Remove it from other values, or call the function that returns the promise.',
     wrong: `const addTax = (price: number): number => price * 1.2;
 
 export const total = await addTax(100);
@@ -316,8 +322,7 @@ export const total = addTax(100);
   },
   {
     rule: '@typescript-eslint/only-throw-error',
-    summary:
-      'Throw an `Error` object, not text or another value. Only an `Error` has a stack trace that shows where it came from.',
+    summary: 'Throw an `Error` object, not text or another value. Only an `Error` has a stack trace that shows where it came from.',
     wrong: `export const checkCart = (items: string[]): void => {
   if (items.length === 0) throw 'The cart is empty';
 };
@@ -329,8 +334,7 @@ export const total = addTax(100);
   },
   {
     rule: '@typescript-eslint/no-array-delete',
-    summary:
-      'Remove array items with `splice`, not with `delete`. `delete` leaves an empty place and does not change the length.',
+    summary: 'Remove array items with `splice`, not with `delete`. `delete` leaves an empty place and does not change the length.',
     wrong: `const cart = ['apple', 'bread', 'milk'];
 
 delete cart[1];
@@ -363,8 +367,7 @@ cart.splice(1, 1);
   },
   {
     rule: '@typescript-eslint/require-await',
-    summary:
-      'Remove `async` from a function that does not use `await`, or add the missing `await`.',
+    summary: 'Remove `async` from a function that does not use `await`, or add the missing `await`.',
     wrong: `export const readTheme = async (): Promise<string> => {
   return localStorage.getItem('theme') ?? 'light';
 };
@@ -389,8 +392,7 @@ export const greet = (user: User): string => \`Hello \${user.name}\`;
   },
   {
     rule: '@typescript-eslint/restrict-plus-operands',
-    summary:
-      'Use `+` only with numbers and text, not with objects or arrays. An object is added as the text `[object Object]`.',
+    summary: 'Use `+` only with numbers and text, not with objects or arrays. An object is added as the text `[object Object]`.',
     wrong: `type Price = { readonly amount: number };
 
 export const label = (price: Price): string => price + ' EUR';
@@ -419,8 +421,7 @@ console.warn(withTax(price));
   },
   {
     rule: '@typescript-eslint/switch-exhaustiveness-check',
-    summary:
-      'Write a `case` for every value of the union type in a `switch`. A value that is added later is then reported here too.',
+    summary: 'Write a `case` for every value of the union type in a `switch`. A value that is added later is then reported here too.',
     wrong: `type Status = 'open' | 'paid' | 'canceled';
 
 export const logStatus = (status: Status): void => {
@@ -494,8 +495,7 @@ export const nameOf = (user: User): string => user.name;
   },
   {
     rule: '@typescript-eslint/no-confusing-void-expression',
-    summary:
-      'Do not return or store the result of a function that returns nothing. Call it in a line of its own.',
+    summary: 'Do not return or store the result of a function that returns nothing. Call it in a line of its own.',
     wrong: `export const submit = (email: string): void => {
   if (email === '') return console.warn('Enter an email address');
 
@@ -516,8 +516,7 @@ export const nameOf = (user: User): string => user.name;
   },
   {
     rule: '@typescript-eslint/no-dynamic-delete',
-    summary:
-      'Do not use `delete` with a key that is only known when the code runs. Use a `Map` for data whose keys come and go.',
+    summary: 'Do not use `delete` with a key that is only known when the code runs. Use a `Map` for data whose keys come and go.',
     wrong: `const cart: Record<string, number> = { apple: 2, bread: 1 };
 
 export const removeItem = (name: string): void => {
@@ -536,8 +535,7 @@ export const removeItem = (name: string): void => {
   },
   {
     rule: '@typescript-eslint/no-extraneous-class',
-    summary:
-      'Do not write a class that has only static members or no members at all. Export functions and constants instead.',
+    summary: 'Do not write a class that has only static members or no members at all. Export functions and constants instead.',
     wrong: `export class PriceUtils {
   public static withTax(price: number): number {
     return price * 1.2;
@@ -565,8 +563,7 @@ export const removeItem = (name: string): void => {
   },
   {
     rule: '@typescript-eslint/unified-signatures',
-    summary:
-      'Merge overloads that differ in only one parameter into one signature with a union type or an optional parameter.',
+    summary: 'Merge overloads that differ in only one parameter into one signature with a union type or an optional parameter.',
     wrong: `export type OrderApi = {
   remove(id: number): void;
   remove(id: string): void;
@@ -579,8 +576,7 @@ export const removeItem = (name: string): void => {
   },
   {
     rule: '@typescript-eslint/no-non-null-asserted-nullish-coalescing',
-    summary:
-      'Remove the `!` before `??`. The `!` says that the value is never missing, and `??` is there for a missing value.',
+    summary: 'Remove the `!` before `??`. The `!` says that the value is never missing, and `??` is there for a missing value.',
     wrong: `type User = { readonly nickname?: string };
 
 export const nameOf = (user: User): string => user.nickname! ?? 'Guest';
@@ -592,8 +588,7 @@ export const nameOf = (user: User): string => user.nickname ?? 'Guest';
   },
   {
     rule: '@typescript-eslint/prefer-find',
-    summary:
-      'Use `find()` to get the first match, not `filter()` with `[0]`. `find()` stops at the first match.',
+    summary: 'Use `find()` to get the first match, not `filter()` with `[0]`. `find()` stops at the first match.',
     wrong: `const prices = [5, 20, 80];
 
 export const firstHighPrice = prices.filter((price) => price > 10)[0];
@@ -605,8 +600,7 @@ export const firstHighPrice = prices.find((price) => price > 10);
   },
   {
     rule: '@typescript-eslint/prefer-for-of',
-    summary:
-      'Use a `for-of` loop when the index is only used to read the item.',
+    summary: 'Use a `for-of` loop when the index is only used to read the item.',
     wrong: `const names = ['Ada', 'Grace'];
 
 for (let index = 0; index < names.length; index++) {
@@ -622,8 +616,7 @@ for (const name of names) {
   },
   {
     rule: '@typescript-eslint/prefer-includes',
-    summary:
-      'Use `includes()` to check if a text or an array contains a value, instead of comparing `indexOf()` with `-1`.',
+    summary: 'Use `includes()` to check if a text or an array contains a value, instead of comparing `indexOf()` with `-1`.',
     wrong: `const roles = ['editor', 'admin'];
 
 export const isAdmin = roles.indexOf('admin') !== -1;
@@ -676,8 +669,7 @@ export const greeting = 'Hello ' + customer.name;
   },
   {
     rule: '@typescript-eslint/no-duplicate-type-constituents',
-    summary:
-      'List each type in a union or intersection once. A repeated type has no effect, and often another type was meant.',
+    summary: 'List each type in a union or intersection once. A repeated type has no effect, and often another type was meant.',
     wrong: `export type OrderStatus = 'open' | 'paid' | 'open';
 `,
     right: `export type OrderStatus = 'open' | 'paid' | 'sent';
@@ -685,8 +677,7 @@ export const greeting = 'Hello ' + customer.name;
   },
   {
     rule: '@typescript-eslint/no-for-in-array',
-    summary:
-      'Do not loop over an array with `for-in`. Use `for-of`, with `entries()` when you need the index.',
+    summary: 'Do not loop over an array with `for-in`. Use `for-of`, with `entries()` when you need the index.',
     wrong: `const products = ['apple', 'bread'];
 
 for (const index in products) {
@@ -724,8 +715,7 @@ for (const [index, product] of products.entries()) {
   },
   {
     rule: '@typescript-eslint/no-unnecessary-type-assertion',
-    summary:
-      'Remove `as` and `!` where the value already has that type. They can hide a real error when the type changes later.',
+    summary: 'Remove `as` and `!` where the value already has that type. They can hide a real error when the type changes later.',
     wrong: `const title = document.title;
 
 export const heading = title!.toUpperCase();
@@ -737,8 +727,7 @@ export const heading = title.toUpperCase();
   },
   {
     rule: '@typescript-eslint/no-unsafe-enum-comparison',
-    summary:
-      'Compare an enum value with a member of that enum, not with its number or text.',
+    summary: 'Compare an enum value with a member of that enum, not with its number or text.',
     wrong: `import { ChangeDetectionStrategy } from '@angular/core';
 
 export const isOnPush = (strategy: ChangeDetectionStrategy): boolean => {
@@ -837,8 +826,7 @@ export const form: LoginForm = { email: '', password: '' };
   },
   {
     rule: '@typescript-eslint/consistent-type-imports',
-    summary:
-      'Import types in their own `import type` line. It is removed from the built code, so it never loads a file.',
+    summary: 'Import types in their own `import type` line. It is removed from the built code, so it never loads a file.',
     wrong: `import { Observable, of } from 'rxjs';
 
 export const prices: Observable<number> = of(10, 20);
@@ -864,8 +852,7 @@ export const lineTotal = (line: OrderLine): number => line.price;
   },
   {
     rule: '@typescript-eslint/prefer-readonly',
-    summary:
-      'Add `readonly` to a private member that gets its value only where it is declared or in the constructor.',
+    summary: 'Add `readonly` to a private member that gets its value only where it is declared or in the constructor.',
     wrong: `export class OrderApi {
   private baseUrl = '/api/orders';
 

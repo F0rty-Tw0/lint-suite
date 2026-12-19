@@ -1,21 +1,8 @@
-import {
-  mkdir,
-  mkdtemp,
-  realpath,
-  rm,
-  symlink,
-  writeFile
-} from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import type {
-  ExampleFiles,
-  ExampleReport,
-  ExampleSide,
-  RuleExample,
-  RulePage
-} from '../common/rule-docs.type.ts';
+import type { ExampleFiles, ExampleReport, ExampleSide, RuleExample, RulePage } from '../common/rule-docs.type.ts';
 import { firstSampleOf } from '../pages/first-sample.ts';
 
 type ExampleLinting = (folder: string) => Promise<ExampleReport[]>;
@@ -44,20 +31,13 @@ const devDependencies = { '@storybook/addon-docs': '*' };
 const PACKAGE_JSON = { name: 'examples', private: true, devDependencies };
 
 /** Folder of one side of an example, relative to the temporary folder. */
-export const sideFolderOf = (
-  page: RulePage,
-  rule: string,
-  side: ExampleSide
-): string => {
+export const sideFolderOf = (page: RulePage, rule: string, side: ExampleSide): string => {
   const ruleFolder = rule.replaceAll('/', '_');
 
   return join(page.id, ruleFolder, side);
 };
 
-const filesOf = (
-  page: RulePage,
-  content: RuleExample[ExampleSide]
-): ExampleFiles => {
+const filesOf = (page: RulePage, content: RuleExample[ExampleSide]): ExampleFiles => {
   if (typeof content !== 'string') return content;
 
   const sample = firstSampleOf(page);
@@ -66,10 +46,7 @@ const filesOf = (
   return files;
 };
 
-const writeFiles = async (
-  folder: string,
-  files: ExampleFiles
-): Promise<void> => {
+const writeFiles = async (folder: string, files: ExampleFiles): Promise<void> => {
   for (const [name, text] of Object.entries(files)) {
     const path = join(folder, name);
 
@@ -78,11 +55,7 @@ const writeFiles = async (
   }
 };
 
-const writeExamples = async (
-  folder: string,
-  page: RulePage,
-  examples: RuleExample[]
-): Promise<void> => {
+const writeExamples = async (folder: string, page: RulePage, examples: RuleExample[]): Promise<void> => {
   const setupFiles: ExampleFiles = {
     'tsconfig.json': JSON.stringify(TSCONFIG),
     'package.json': JSON.stringify(PACKAGE_JSON)
@@ -104,11 +77,7 @@ const writeExamples = async (
  * Writes the examples to a temporary folder, lints them with that folder as working directory, and deletes it.
  * The working directory belongs to the whole process, so only one call may run at a time.
  */
-export const inExampleFolder = async (
-  page: RulePage,
-  examples: RuleExample[],
-  lint: ExampleLinting
-): Promise<ExampleReport[]> => {
+export const inExampleFolder = async (page: RulePage, examples: RuleExample[], lint: ExampleLinting): Promise<ExampleReport[]> => {
   const previous = process.cwd();
   const temporaryRoot = await realpath(tmpdir());
   const folder = await mkdtemp(join(temporaryRoot, 'rule-docs-'));

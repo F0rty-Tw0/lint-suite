@@ -17,6 +17,7 @@ import { SPEC_FILES, TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/no-base-to-string`: no turning an object into text when the result is `[object Object]`.
  * - `typescript/no-confusing-void-expression`: void-typed expressions only in statement position; arrow shorthand and the
  *   `void` operator are allowed.
+ * - `typescript/no-deprecated` (warn): no use of anything marked `@deprecated`.
  * - `typescript/no-duplicate-type-constituents`: no type listed twice in a union or intersection.
  * - `typescript/no-floating-promises`: handle every promise; `void promise` marks one as deliberately ignored.
  * - `typescript/no-for-in-array`: no `for-in` loop over an array.
@@ -76,10 +77,8 @@ export const typescriptTypeAware: OxlintConfig = {
         ],
         'typescript/no-array-delete': 'error',
         'typescript/no-base-to-string': 'error',
-        'typescript/no-confusing-void-expression': [
-          'error',
-          { ignoreArrowShorthand: true, ignoreVoidOperator: true }
-        ],
+        'typescript/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true, ignoreVoidOperator: true }],
+        'typescript/no-deprecated': 'warn',
         'typescript/no-duplicate-type-constituents': 'error',
         'typescript/no-floating-promises': ['error', { ignoreVoid: true }],
         'typescript/no-for-in-array': 'error',
@@ -108,10 +107,7 @@ export const typescriptTypeAware: OxlintConfig = {
         'typescript/promise-function-async': 'error',
         'typescript/require-await': 'error',
         'typescript/restrict-plus-operands': 'error',
-        'typescript/restrict-template-expressions': [
-          'error',
-          { allowBoolean: true, allowNumber: true }
-        ],
+        'typescript/restrict-template-expressions': ['error', { allowBoolean: true, allowNumber: true }],
         'typescript/return-await': ['error', 'in-try-catch'],
         'typescript/switch-exhaustiveness-check': 'error',
         'typescript/unbound-method': ['error', { ignoreStatic: true }]

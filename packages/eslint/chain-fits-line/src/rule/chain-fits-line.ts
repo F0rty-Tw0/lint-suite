@@ -7,13 +7,11 @@ type MemberCallCallee = { readonly callee: TSESTree.MemberExpression };
 type MemberCall = MemberCallCallee & TSESTree.CallExpression;
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Require every call in a member call chain to keep its property on the same line'
+  description: 'Require every call in a member call chain to keep its property on the same line'
 };
 
 const messages: Record<MessageIds, string> = {
-  chainWrapped:
-    'Call chain is wrapped across lines; keep every call on the same line or name intermediate steps.'
+  chainWrapped: 'Call chain is wrapped across lines; keep every call on the same line or name intermediate steps.'
 };
 
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
@@ -24,8 +22,7 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/chain-fits-line#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/chain-fits-line#readme'
 );
 
 const isMemberCall = (node: TSESTree.Node): node is MemberCall => {
@@ -37,9 +34,7 @@ const isMemberCall = (node: TSESTree.Node): node is MemberCall => {
 const spineReceiver = (node: TSESTree.Node): TSESTree.Node | undefined => {
   if (isMemberCall(node)) return node.callee.object;
 
-  if (node.type === TSESTree.AST_NODE_TYPES.MemberExpression) {
-    return node.object;
-  }
+  if (node.type === TSESTree.AST_NODE_TYPES.MemberExpression) return node.object;
 
   return undefined;
 };
@@ -62,14 +57,12 @@ const spinePropertyLines = (node: MemberCall): number[] => {
 export default createRule<Options, MessageIds>({
   name: 'chain-fits-line',
   meta,
-  defaultOptions: [],
   create(context) {
     const listeners: TSESLint.RuleListener = {
       CallExpression(node): void {
         if (!isMemberCall(node)) return;
 
-        const isOutermost =
-          node.parent.type !== TSESTree.AST_NODE_TYPES.MemberExpression;
+        const isOutermost = node.parent.type !== TSESTree.AST_NODE_TYPES.MemberExpression;
 
         if (!isOutermost) return;
 

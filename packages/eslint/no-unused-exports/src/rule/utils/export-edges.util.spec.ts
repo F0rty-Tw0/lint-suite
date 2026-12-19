@@ -1,17 +1,10 @@
 import assert from 'node:assert/strict';
 
-import {
-  ScriptTarget,
-  createSourceFile,
-  isExportDeclaration
-} from 'typescript';
+import { ScriptTarget, createSourceFile, isExportDeclaration } from 'typescript';
 import type { ExportDeclaration } from 'typescript';
 import { test } from 'vitest';
 
-import type {
-  EdgeAccumulator,
-  ModuleResolver
-} from '../common/no-unused-exports.type.ts';
+import type { EdgeAccumulator, ModuleResolver } from '../common/no-unused-exports.type.ts';
 import { addExportFrom, addLocalExport } from './export-edges.util.ts';
 
 const exportDeclarationOf = (code: string): ExportDeclaration => {
@@ -41,17 +34,13 @@ const resolveTo = (target: string | undefined): ModuleResolver => {
 };
 
 test('records a re-exported name and its origin', () => {
-  const statement = exportDeclarationOf(
-    "export { origin as renamed } from './mod';"
-  );
+  const statement = exportDeclarationOf("export { origin as renamed } from './mod';");
   const edges = emptyEdges();
 
   addExportFrom(statement, edges, resolveTo('target.ts'));
 
   assert.deepEqual(edges.exports, ['renamed']);
-  assert.deepEqual(edges.reExports, [
-    { target: 'target.ts', source: 'origin', exported: 'renamed' }
-  ]);
+  assert.deepEqual(edges.reExports, [{ target: 'target.ts', source: 'origin', exported: 'renamed' }]);
 });
 
 test('skips the re-export edge when the target cannot be resolved', () => {
@@ -94,9 +83,7 @@ test('records a namespace re-export as both an export and a star import', () => 
 });
 
 test('records a local export list without a module specifier', () => {
-  const statement = exportDeclarationOf(
-    'const a = 1;\nconst b = 2;\nexport { a, b };'
-  );
+  const statement = exportDeclarationOf('const a = 1;\nconst b = 2;\nexport { a, b };');
   const edges = emptyEdges();
 
   addLocalExport(statement, edges);

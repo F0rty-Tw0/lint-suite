@@ -21,8 +21,7 @@ import { formatPrice } from './format-price';
   },
   {
     rule: 'import-x/no-useless-path-segments',
-    summary:
-      'Write the shortest relative path to a file. Do not leave a folder and enter it again.',
+    summary: 'Write the shortest relative path to a file. Do not leave a folder and enter it again.',
     wrong: {
       'orders/receipt.ts': `import { formatPrice } from '../orders/format-price';
 
@@ -51,8 +50,7 @@ const sizes$ = of('S', 'M', 'L');
   },
   {
     rule: 'import-x/first',
-    summary:
-      'Put all imports at the top of the file. They run before the other code anyway, wherever they stand.',
+    summary: 'Put all imports at the top of the file. They run before the other code anyway, wherever they stand.',
     wrong: `import { map } from 'rxjs';
 
 const PAGE_SIZE = 20;
@@ -117,8 +115,7 @@ export const formatPrice = (price: number): string => \`\${price} \${CURRENCY}\`
   },
   {
     rule: 'import-x/consistent-type-specifier-style',
-    summary:
-      'Import types in a separate `import type` statement. Do not write `type` in front of single names.',
+    summary: 'Import types in a separate `import type` statement. Do not write `type` in front of single names.',
     wrong: `import { type Observable, map } from 'rxjs';
 `,
     right: `import type { Observable } from 'rxjs';
@@ -127,8 +124,7 @@ import { map } from 'rxjs';
   },
   {
     rule: 'import-x/no-anonymous-default-export',
-    summary:
-      'Give a default export a name, so that searches and error messages can show it.',
+    summary: 'Give a default export a name, so that searches and error messages can show it.',
     wrong: `export default (price: number): string => price.toFixed(2);
 `,
     right: `const formatPrice = (price: number): string => price.toFixed(2);

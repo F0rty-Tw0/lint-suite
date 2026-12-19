@@ -200,8 +200,7 @@ An ambient global or impure call name used as a value outside member access or a
 // src/utils/environment-alias.util.ts
 const { env } = process;
 const get = fetch;
-export const run = (tasks: (() => void)[]): void =>
-  tasks.forEach(queueMicrotask);
+export const run = (tasks: (() => void)[]): void => tasks.forEach(queueMicrotask);
 ```
 
 The named `utilPurityRule` export is for composed plugin registries.

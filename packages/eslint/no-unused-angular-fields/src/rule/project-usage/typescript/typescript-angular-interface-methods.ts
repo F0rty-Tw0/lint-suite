@@ -1,11 +1,5 @@
 import { SyntaxKind, isMethodSignature } from 'typescript';
-import type {
-  ClassLikeDeclaration,
-  Declaration,
-  Symbol,
-  Type,
-  TypeChecker
-} from 'typescript';
+import type { ClassLikeDeclaration, Declaration, Symbol, Type, TypeChecker } from 'typescript';
 
 import type { ReadSink } from '../common/project-usage.type.ts';
 import { addSymbolDeclarations } from './typescript-symbol-reads.ts';
@@ -26,12 +20,7 @@ const isAngularInterfaceMethod = (symbol: Symbol): boolean => {
   return declarations.some(isAngularMethodSignature);
 };
 
-const addImplementations = (
-  heritageType: Type,
-  classType: Type,
-  checker: TypeChecker,
-  sink: ReadSink
-): void => {
+const addImplementations = (heritageType: Type, classType: Type, checker: TypeChecker, sink: ReadSink): void => {
   for (const interfaceMethod of heritageType.getProperties()) {
     const isInterfaceMethod = isAngularInterfaceMethod(interfaceMethod);
 
@@ -49,15 +38,9 @@ const addImplementations = (
  * Angular calls lifecycle and forms methods through the interfaces a class
  * implements, so an implementation of one counts as read.
  */
-export const collectAngularInterfaceMethods = (
-  node: ClassLikeDeclaration,
-  checker: TypeChecker,
-  sink: ReadSink
-): void => {
+export const collectAngularInterfaceMethods = (node: ClassLikeDeclaration, checker: TypeChecker, sink: ReadSink): void => {
   const heritageClauses = node.heritageClauses ?? [];
-  const implementsClauses = heritageClauses.filter(
-    (clause) => clause.token === SyntaxKind.ImplementsKeyword
-  );
+  const implementsClauses = heritageClauses.filter((clause) => clause.token === SyntaxKind.ImplementsKeyword);
 
   if (implementsClauses.length === 0) return;
 

@@ -24,9 +24,7 @@ const languageOptions: Linter.LanguageOptions = {
 const ruleTester = new RuleTester({ languageOptions });
 
 const errorWithFix = (output: string): RuleTester.TestCaseError => {
-  const suggestions: RuleTester.SuggestionOutput[] = [
-    { messageId: 'extractReceiver', output }
-  ];
+  const suggestions: RuleTester.SuggestionOutput[] = [{ messageId: 'extractReceiver', output }];
   const error: RuleTester.TestCaseError = {
     messageId: 'chainReceiver',
     suggestions
@@ -79,11 +77,7 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'reports and fixes an await expression receiver',
     code: `async function f() {\n  (await a).b;\n}`,
     output: null,
-    errors: [
-      errorWithFix(
-        `async function f() {\n  const value = await a;\n  (value).b;\n}`
-      )
-    ]
+    errors: [errorWithFix(`async function f() {\n  const value = await a;\n  (value).b;\n}`)]
   },
   {
     name: 'reports and fixes a binary expression receiver',

@@ -1,41 +1,27 @@
 import type { ESLintUtils, TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  ForbiddenShape,
-  MessageIds,
-  Options
-} from './test-file-shape.type.ts';
+import type { ForbiddenShape, MessageIds, Options } from './test-file-shape.type.ts';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Restrict test-support file shapes and enforce naming and typing on stub and mock exports'
+  description: 'Restrict test-support file shapes and enforce naming and typing on stub and mock exports'
 };
 
 const messages: Record<MessageIds, string> = {
   forbiddenTestFile:
     "Test-support file shape '{{ shape }}' is not allowed; test-only files live under test/stubs, test/mocks, test/fixtures, or test/utils.",
-  stubName:
-    "Stub export '{{ name }}' must be named in SCREAMING_SNAKE_CASE ending in '_STUB'.",
+  stubName: "Stub export '{{ name }}' must be named in SCREAMING_SNAKE_CASE ending in '_STUB'.",
   stubType: "Stub export '{{ name }}' is missing an explicit type annotation.",
-  mockName:
-    "Mock export '{{ name }}' must be a camelCase name ending in 'Mock'.",
-  mockFactory:
-    "Mock export '{{ name }}' must be a function that returns fresh spies.",
+  mockName: "Mock export '{{ name }}' must be a camelCase name ending in 'Mock'.",
+  mockFactory: "Mock export '{{ name }}' must be a function that returns fresh spies.",
   mockReturnType: "Mock export '{{ name }}' is missing an explicit return type."
 };
 
-export const meta: ESLintUtils.NamedCreateRuleMeta<
-  MessageIds,
-  unknown,
-  Options
-> = {
+export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'problem',
   docs,
   schema: [],
   messages
 };
-
-export const defaultOptions: Options = [];
 
 export const FORBIDDEN_SHAPES: ForbiddenShape[] = [
   { pattern: /\.spec-support\.ts$/, shape: '.spec-support.ts' },

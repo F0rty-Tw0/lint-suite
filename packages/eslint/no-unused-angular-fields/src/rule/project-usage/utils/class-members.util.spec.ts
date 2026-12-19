@@ -11,20 +11,11 @@ import {
   isPropertyAccessExpression,
   isSourceFile
 } from 'typescript';
-import type {
-  ClassDeclaration,
-  ClassElement,
-  Node,
-  PropertyAccessExpression
-} from 'typescript';
+import type { ClassDeclaration, ClassElement, Node, PropertyAccessExpression } from 'typescript';
 import { test } from 'vitest';
 
 import { fixtureDirectory } from '../../test/utils/fixture-project.spec.util.ts';
-import {
-  isThisExpression,
-  ownMembersNamed,
-  thisClassOf
-} from './class-members.util.ts';
+import { isThisExpression, ownMembersNamed, thisClassOf } from './class-members.util.ts';
 
 const sampleFilename = join(fixtureDirectory('class-members'), 'sample.ts');
 const program = createProgram([sampleFilename], { noLib: true });

@@ -2,12 +2,7 @@ import { isClassElement, isIdentifier, isStringLiteralLike } from 'typescript';
 import type { Node, Program } from 'typescript';
 
 import { buildDirectiveIndex } from './angular/angular-directive-index.ts';
-import type {
-  DirectiveState,
-  ProjectIndex,
-  ProjectUsageIndex,
-  TemplateCheck
-} from './common/project-index.type.ts';
+import type { DirectiveState, ProjectIndex, ProjectUsageIndex, TemplateCheck } from './common/project-index.type.ts';
 import { reconcile } from './project-index-reconciliation.ts';
 
 const indexes = new Map<string, ProjectIndex>();
@@ -72,10 +67,7 @@ const createIndex = (): ProjectIndex => {
 export const projectUsageIsCurrent = (program: Program): boolean => {
   const configFilePath = program.getCompilerOptions()['configFilePath'];
 
-  return (
-    typeof configFilePath === 'string' &&
-    indexes.get(configFilePath)?.program === program
-  );
+  return typeof configFilePath === 'string' && indexes.get(configFilePath)?.program === program;
 };
 
 /**
@@ -86,10 +78,7 @@ export const projectUsageIsCurrent = (program: Program): boolean => {
  * and the files whose resolutions depended on them. `fileName` is the file
  * being linted; its own templates are always checked for freshness.
  */
-export const projectUsage = (
-  program: Program,
-  fileName: string
-): ProjectUsageIndex | null => {
+export const projectUsage = (program: Program, fileName: string): ProjectUsageIndex | null => {
   const configFilePath = program.getCompilerOptions()['configFilePath'];
 
   if (typeof configFilePath !== 'string') return null;

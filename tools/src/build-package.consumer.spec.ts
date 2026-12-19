@@ -1,10 +1,6 @@
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-  createPackageConsumer,
-  runPackageConsumerSmoke,
-  typecheckPackageConsumer
-} from './test/utils/package-consumer.spec.util.ts';
+import { createPackageConsumer, runPackageConsumerSmoke, typecheckPackageConsumer } from './test/utils/package-consumer.spec.util.ts';
 
 describe('FEATURE: packed package consumer', (): void => {
   describe('GIVEN built public packages', (): void => {
@@ -12,8 +8,10 @@ describe('FEATURE: packed package consumer', (): void => {
       const consumer = await createPackageConsumer();
 
       try {
-        runPackageConsumerSmoke(consumer);
-        typecheckPackageConsumer(consumer);
+        expect(() => runPackageConsumerSmoke(consumer)).not.toThrow();
+        expect(() => {
+          typecheckPackageConsumer(consumer);
+        }).not.toThrow();
       } finally {
         await consumer.dispose();
       }

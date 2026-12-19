@@ -5,11 +5,7 @@ import { onTestFinished, test } from 'vitest';
 import type { ConfigError } from '../common/modular-boundaries.type.ts';
 import { writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { listWorkspaceFiles } from '../workspace-listing.ts';
-import {
-  packageNameIndex,
-  projectRootIndex,
-  readWorkspaceProjects
-} from './workspace-projects.util.ts';
+import { packageNameIndex, projectRootIndex, readWorkspaceProjects } from './workspace-projects.util.ts';
 
 test('projects are indexed by root and by package name when they have one', (): void => {
   const workspace = writeTempWorkspace({
@@ -25,12 +21,7 @@ test('projects are indexed by root and by package name when they have one', (): 
   onTestFinished(workspace.dispose);
 
   const listing = listWorkspaceFiles(workspace.directory, readSet);
-  const projects = readWorkspaceProjects(
-    workspace.directory,
-    listing,
-    readSet,
-    errors
-  );
+  const projects = readWorkspaceProjects(workspace.directory, listing, readSet, errors);
   const byRoot = projectRootIndex(projects);
   const byName = packageNameIndex(projects);
   const files = errors.map((error) => error.file);

@@ -10,11 +10,7 @@ const rules = {
   ...modifierPlugin.rules,
   ...unstyledPlugin.rules
 };
-const versions = [
-  bemClassPlugin.meta?.version,
-  modifierPlugin.meta?.version,
-  unstyledPlugin.meta?.version
-];
+const versions = [bemClassPlugin.meta?.version, modifierPlugin.meta?.version, unstyledPlugin.meta?.version];
 // The ESLint cache compares the version, so it must change with any package.
 const meta = {
   name: 'lint-suite-angular-template',
@@ -79,10 +75,7 @@ export const angularTemplate = defineConfig([
       'lint-suite-angular-template': lintSuiteAngularTemplatePlugin
     },
     rules: {
-      'max-lines': [
-        'error',
-        { max: 150, skipBlankLines: true, skipComments: true }
-      ],
+      'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
       // A template class name no stylesheet of the component selects is
       // reported.
       // Bad: class="ghost" with no .ghost rule
@@ -127,10 +120,7 @@ export const angularTemplate = defineConfig([
       '@angular-eslint/template/prefer-static-string-properties': 'error', // Reduce change detection
       '@angular-eslint/template/no-non-null-assertion': 'error', // Forbid `!` assertions in templates
       '@angular-eslint/template/no-inline-styles': 'error', // Forbid inline style="..." attributes
-      '@angular-eslint/template/conditional-complexity': [
-        'warn',
-        { maxComplexity: 5 }
-      ], // Template readability
+      '@angular-eslint/template/conditional-complexity': ['warn', { maxComplexity: 5 }], // Template readability
       '@angular-eslint/template/attributes-order': [
         'error',
         {

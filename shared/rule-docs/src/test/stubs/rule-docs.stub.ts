@@ -1,10 +1,4 @@
-import type {
-  ActiveRule,
-  RuleExample,
-  RulePage,
-  RuleSetting,
-  SampleFile
-} from '../../common/rule-docs.type.ts';
+import type { ActiveRule, RuleExample, RulePage, RuleSetting, SampleFile } from '../../common/rule-docs.type.ts';
 
 export const RULE_SETTING_STUB: RuleSetting = {
   severity: 'error',

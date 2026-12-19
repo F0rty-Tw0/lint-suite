@@ -2,10 +2,7 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
-import {
-  ignoredDependencyMatcher,
-  isDevOnlyFile
-} from './dependency-filters.util.ts';
+import { ignoredDependencyMatcher, isDevOnlyFile } from './dependency-filters.util.ts';
 
 describe('FEATURE: dependency filters', (): void => {
   describe('GIVEN ignored dependency patterns', (): void => {

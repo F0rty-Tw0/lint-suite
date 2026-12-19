@@ -1,12 +1,5 @@
 import { ObjectFlags, TypeFlags } from 'typescript';
-import type {
-  InterfaceType,
-  ObjectType,
-  SourceFile,
-  Type,
-  TypeChecker,
-  TypeReference
-} from 'typescript';
+import type { InterfaceType, ObjectType, SourceFile, Type, TypeChecker, TypeReference } from 'typescript';
 
 const isObjectType = (type: Type): type is ObjectType => {
   return (type.flags & TypeFlags.Object) !== 0;
@@ -20,10 +13,7 @@ const isInterfaceType = (type: ObjectType): type is InterfaceType => {
   return (type.objectFlags & ObjectFlags.ClassOrInterface) !== 0;
 };
 
-const addDeclarationFiles = (
-  type: Type,
-  dependencies: Set<SourceFile>
-): void => {
+const addDeclarationFiles = (type: Type, dependencies: Set<SourceFile>): void => {
   for (const symbol of [type.getSymbol(), type.aliasSymbol]) {
     const declarations = symbol?.declarations ?? [];
 
@@ -47,12 +37,7 @@ const baseTypesOf = (checker: TypeChecker, type: Type): Type[] => {
   return checker.getBaseTypes(target);
 };
 
-export const addTypeDependencies = (
-  checker: TypeChecker,
-  type: Type,
-  dependencies: Set<SourceFile>,
-  seen: Set<Type>
-): void => {
+export const addTypeDependencies = (checker: TypeChecker, type: Type, dependencies: Set<SourceFile>, seen: Set<Type>): void => {
   const isSeen = seen.has(type);
 
   if (isSeen) return;

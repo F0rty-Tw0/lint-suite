@@ -33,15 +33,11 @@ const isExpressionWrapper = (parent: Node, child: Node): boolean => {
 const isPatternContainer = (parent: Node, child: Node): boolean => {
   const isArrayLiteral = isArrayLiteralExpression(parent);
 
-  if (isArrayLiteral) {
-    return parent.elements.some((element) => element === child);
-  }
+  if (isArrayLiteral) return parent.elements.some((element) => element === child);
 
   const isObjectLiteral = isObjectLiteralExpression(parent);
 
-  if (isObjectLiteral) {
-    return parent.properties.some((property) => property === child);
-  }
+  if (isObjectLiteral) return parent.properties.some((property) => property === child);
 
   const isAssignment = isPropertyAssignment(parent);
 
@@ -56,10 +52,7 @@ const isPatternContainer = (parent: Node, child: Node): boolean => {
 
 const isWriteTarget = (parent: Node, current: Node): boolean => {
   const isBinary = isBinaryExpression(parent);
-  const isBinaryTarget =
-    isBinary &&
-    parent.left === current &&
-    parent.operatorToken.kind === SyntaxKind.EqualsToken;
+  const isBinaryTarget = isBinary && parent.left === current && parent.operatorToken.kind === SyntaxKind.EqualsToken;
 
   if (isBinaryTarget) return true;
 
@@ -83,10 +76,7 @@ export const isWriteOnly = (node: Expression): boolean => {
   let current: Node = node;
   let parent = node.parent;
 
-  while (
-    isExpressionWrapper(parent, current) ||
-    isPatternContainer(parent, current)
-  ) {
+  while (isExpressionWrapper(parent, current) || isPatternContainer(parent, current)) {
     current = parent;
     parent = parent.parent;
   }

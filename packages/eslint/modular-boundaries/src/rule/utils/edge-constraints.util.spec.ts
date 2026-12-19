@@ -2,47 +2,28 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import type {
-  Constraint,
-  ConstraintSet,
-  EdgeReport,
-  Project
-} from '../common/modular-boundaries.type.ts';
-import {
-  constraintSetStub,
-  constraintStub,
-  projectStub,
-  sourceConstraintSetStub
-} from '../test/utils/check-edge.spec.util.ts';
+import type { Constraint, ConstraintSet, EdgeReport, Project } from '../common/modular-boundaries.type.ts';
+import { constraintSetStub, constraintStub, projectStub, sourceConstraintSetStub } from '../test/utils/check-edge.spec.util.ts';
 import { findConstraintViolation } from './edge-constraints.util.ts';
 
 const app = projectStub('app', { tags: ['type:app'] });
 const lib = projectStub('lib', { tags: ['type:ui'] });
 const bare = projectStub('bare');
 
-const violation = (
-  overrides: Partial<Constraint>,
-  target: Project
-): EdgeReport | undefined => {
+const violation = (overrides: Partial<Constraint>, target: Project): EdgeReport | undefined => {
   const constraints = sourceConstraintSetStub(overrides, app);
 
   return findConstraintViolation(constraints, { source: app, target });
 };
 
-const messageOf = (
-  constraints: ConstraintSet,
-  target: Project
-): string | undefined => {
+const messageOf = (constraints: ConstraintSet, target: Project): string | undefined => {
   const report = findConstraintViolation(constraints, { source: app, target });
 
   return report?.messageId;
 };
 
 test('onlyTags passes when the target carries one of the tags', (): void => {
-  assert.equal(
-    violation({ onlyTags: ['type:util', 'type:ui'] }, lib),
-    undefined
-  );
+  assert.equal(violation({ onlyTags: ['type:util', 'type:ui'] }, lib), undefined);
 });
 
 test('onlyTags [] reports only when the target has tags (Nx)', (): void => {

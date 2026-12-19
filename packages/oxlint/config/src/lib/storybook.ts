@@ -1,9 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 
-import {
-  STORYBOOK_MAIN_FILES,
-  STORYBOOK_STORIES_FILES
-} from '../common/file-globs.const.ts';
+import { STORYBOOK_MAIN_FILES, STORYBOOK_STORIES_FILES } from '../common/file-globs.const.ts';
 import { STORYBOOK_PLUGIN } from '../common/js-plugin.const.ts';
 
 /**
@@ -61,10 +58,7 @@ export const storybook: OxlintConfig = {
     {
       files: STORYBOOK_MAIN_FILES,
       rules: {
-        'storybook/no-uninstalled-addons': [
-          'error',
-          { packageJsonLocation: '', ignore: [] }
-        ]
+        'storybook/no-uninstalled-addons': ['error', { packageJsonLocation: '', ignore: [] }]
       }
     }
   ]

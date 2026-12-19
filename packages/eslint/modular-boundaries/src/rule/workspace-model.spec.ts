@@ -6,15 +6,8 @@ import { onTestFinished, test, vi } from 'vitest';
 
 import type { PathAlias } from './common/modular-boundaries.type.ts';
 import type { FixtureWorkspace } from './test/common/fixture-workspace.type.ts';
-import {
-  copyFixtureWorkspace,
-  writeTempWorkspace
-} from './test/utils/fixture-workspace.spec.util.ts';
-import {
-  buildWorkspaceModel,
-  projectForFile,
-  workspaceModelFor
-} from './workspace-model.ts';
+import { copyFixtureWorkspace, writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
+import { buildWorkspaceModel, projectForFile, workspaceModelFor } from './workspace-model.ts';
 
 const PAST_WINDOW_MS = 10_001;
 
@@ -170,10 +163,7 @@ test('a malformed root turbo.json or .moon/workspace.yml is a config error namin
   });
   const model = buildWorkspaceModel(workspace.directory);
   const files = model.errors.map((error) => error.file).toSorted();
-  const expected = [
-    workspace.file('.moon/workspace.yml'),
-    workspace.file('turbo.json')
-  ];
+  const expected = [workspace.file('.moon/workspace.yml'), workspace.file('turbo.json')];
 
   assert.deepEqual(files, expected);
 });
@@ -198,10 +188,7 @@ test('after the window an edited manifest rebuilds the model', (): void => {
   const file = workspace.file('libs/util/src/u.ts');
   const first = workspaceModelFor(file);
 
-  rewrite(
-    workspace.file('libs/util/project.json'),
-    '{ "name": "util", "tags": ["scope:new"] }'
-  );
+  rewrite(workspace.file('libs/util/project.json'), '{ "name": "util", "tags": ["scope:new"] }');
   vi.advanceTimersByTime(PAST_WINDOW_MS);
 
   const second = workspaceModelFor(file);

@@ -2,10 +2,7 @@ import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
 import { ANGULAR_FILES } from '../common/file-globs.const.ts';
-import {
-  ANGULAR_ESLINT_PLUGIN,
-  NO_UNUSED_ANGULAR_FIELDS_PLUGIN
-} from '../common/js-plugin.const.ts';
+import { ANGULAR_ESLINT_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
 
 const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
@@ -70,14 +67,8 @@ export const angular: OxlintConfig = {
         '@angular-eslint/no-output-rename': 'error',
         '@angular-eslint/no-outputs-metadata-property': 'error',
         '@angular-eslint/prefer-inject': 'error',
-        '@angular-eslint/prefer-on-push-component-change-detection': [
-          'error',
-          { allowExplicitOnPush: true }
-        ],
-        '@angular-eslint/prefer-standalone': [
-          'error',
-          { allowExplicitStandalone: true }
-        ],
+        '@angular-eslint/prefer-on-push-component-change-detection': ['error', { allowExplicitOnPush: true }],
+        '@angular-eslint/prefer-standalone': ['error', { allowExplicitStandalone: true }],
         '@angular-eslint/use-pipe-transform-interface': 'error',
         '@angular-eslint/use-lifecycle-interface': 'warn',
         '@angular-eslint/prefer-signals': [
@@ -90,14 +81,8 @@ export const angular: OxlintConfig = {
             additionalSignalCreationFunctions: []
           }
         ],
-        '@angular-eslint/use-injectable-provided-in': [
-          'error',
-          { allowProvidedInNull: false }
-        ],
-        '@angular-eslint/prefer-signal-model': [
-          'error',
-          { useTypeChecking: false }
-        ],
+        '@angular-eslint/use-injectable-provided-in': ['error', { allowProvidedInNull: false }],
+        '@angular-eslint/prefer-signal-model': ['error', { useTypeChecking: false }],
         '@angular-eslint/prefer-host-metadata-property': 'error',
         '@angular-eslint/no-implicit-take-until-destroyed': 'error',
         '@angular-eslint/no-async-lifecycle-method': 'error',

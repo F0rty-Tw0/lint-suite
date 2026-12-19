@@ -1,7 +1,7 @@
 import { defineConfig } from 'eslint/config';
 
-import { sharedPackageConfig } from '../../eslint.config.base.ts';
+import { baseConfig } from '../../eslint.config.base.ts';
 
-const config = defineConfig(sharedPackageConfig);
+const config = defineConfig(baseConfig);
 
 export default config;

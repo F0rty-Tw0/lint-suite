@@ -4,12 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { isMap, isScalar, parseDocument } from 'yaml';
 
-const fixtureDirectory = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'fixtures',
-  'package-consumer'
-);
+const fixtureDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'package-consumer');
 
 export const allowedBuilds = async (): Promise<Record<string, boolean>> => {
   const source = await readFile('pnpm-workspace.yaml', 'utf8');
@@ -20,9 +15,7 @@ export const allowedBuilds = async (): Promise<Record<string, boolean>> => {
 
   const configuration = document.get('allowBuilds', true);
 
-  if (!isMap(configuration)) {
-    throw new Error('Expected pnpm-workspace.yaml to define allowBuilds');
-  }
+  if (!isMap(configuration)) throw new Error('Expected pnpm-workspace.yaml to define allowBuilds');
 
   const builds: Record<string, boolean> = {};
 
@@ -30,17 +23,13 @@ export const allowedBuilds = async (): Promise<Record<string, boolean>> => {
     const key = item.key;
     const value = item.value;
 
-    if (!isScalar(key) || !isScalar(value)) {
-      throw new Error('Expected allowBuilds to contain scalar package entries');
-    }
+    if (!isScalar(key) || !isScalar(value)) throw new Error('Expected allowBuilds to contain scalar package entries');
 
     const name: unknown = key.value;
     const allowed: unknown = value.value;
 
     if (typeof name !== 'string' || typeof allowed !== 'boolean') {
-      throw new Error(
-        'Expected allowBuilds to contain boolean package entries'
-      );
+      throw new Error('Expected allowBuilds to contain boolean package entries');
     }
 
     builds[name] = allowed;

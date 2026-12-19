@@ -2,10 +2,7 @@ import { projectRuleTester } from '@lint-suite/rule-test-support/utils/project-r
 
 import { fixtureDirectory } from '../../test/utils/fixture-project.spec.util.ts';
 import { rule, ruleName } from '../../test/utils/rule-under-test.spec.util.ts';
-import {
-  memberError,
-  projectInvalidCase
-} from '../test/utils/project-analysis-case.spec.util.ts';
+import { memberError, projectInvalidCase } from '../test/utils/project-analysis-case.spec.util.ts';
 
 const projectDirectory = fixtureDirectory('project');
 const projectTester = projectRuleTester(projectDirectory);

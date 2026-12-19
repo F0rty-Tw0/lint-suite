@@ -8,29 +8,19 @@ describe('FEATURE: lostAgainstPlain', () => {
     it('WHEN neither the mirrored config nor oxlint enables it THEN it is lost', async () => {
       const lost = await lostAgainstPlain([CONSOLE_ON], [], {}, 'src/a.ts');
 
-      expect(lost).toEqual(['no-console']);
+      expect(lost).toStrictEqual(['no-console']);
     });
 
     it('WHEN the mirrored config enables it THEN nothing is lost', async () => {
-      const lost = await lostAgainstPlain(
-        [CONSOLE_ON],
-        [CONSOLE_ON],
-        {},
-        'src/a.ts'
-      );
+      const lost = await lostAgainstPlain([CONSOLE_ON], [CONSOLE_ON], {}, 'src/a.ts');
 
-      expect(lost).toEqual([]);
+      expect(lost).toStrictEqual([]);
     });
 
     it('WHEN oxlint enables it THEN nothing is lost', async () => {
-      const lost = await lostAgainstPlain(
-        [CONSOLE_ON],
-        [],
-        CONSOLE_OXLINT,
-        'src/a.ts'
-      );
+      const lost = await lostAgainstPlain([CONSOLE_ON], [], CONSOLE_OXLINT, 'src/a.ts');
 
-      expect(lost).toEqual([]);
+      expect(lost).toStrictEqual([]);
     });
   });
 });

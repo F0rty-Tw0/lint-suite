@@ -2,25 +2,17 @@ import { TSESTree } from '@typescript-eslint/utils';
 
 type ExportNodes = Map<string, TSESTree.Node>;
 
-type NamedDeclaration = Exclude<
-  TSESTree.NamedExportDeclarations,
-  TSESTree.VariableDeclaration
->;
+type NamedDeclaration = Exclude<TSESTree.NamedExportDeclarations, TSESTree.VariableDeclaration>;
 
 const { AST_NODE_TYPES } = TSESTree;
 
-const exportedName = (
-  exported: TSESTree.Identifier | TSESTree.StringLiteral
-): string => {
+const exportedName = (exported: TSESTree.Identifier | TSESTree.StringLiteral): string => {
   if (exported.type === AST_NODE_TYPES.Identifier) return exported.name;
 
   return exported.value;
 };
 
-const addVariableNodes = (
-  declaration: TSESTree.VariableDeclaration,
-  nodes: ExportNodes
-): void => {
+const addVariableNodes = (declaration: TSESTree.VariableDeclaration, nodes: ExportNodes): void => {
   for (const declarator of declaration.declarations) {
     const { id } = declarator;
 
@@ -30,10 +22,7 @@ const addVariableNodes = (
   }
 };
 
-const addNamedDeclarationNode = (
-  declaration: NamedDeclaration,
-  nodes: ExportNodes
-): void => {
+const addNamedDeclarationNode = (declaration: NamedDeclaration, nodes: ExportNodes): void => {
   const { id } = declaration;
 
   if (!id) return;
@@ -43,10 +32,7 @@ const addNamedDeclarationNode = (
   nodes.set(id.name, id);
 };
 
-const addNamedExportNodes = (
-  statement: TSESTree.ExportNamedDeclaration,
-  nodes: ExportNodes
-): void => {
+const addNamedExportNodes = (statement: TSESTree.ExportNamedDeclaration, nodes: ExportNodes): void => {
   for (const specifier of statement.specifiers) {
     const name = exportedName(specifier.exported);
 

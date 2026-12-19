@@ -1,12 +1,7 @@
 import type { OxlintConfig, OxlintOverride } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
-import {
-  enabledBuiltInPlugins,
-  isRulePluginEnabled,
-  overrideRunnableRules,
-  runnableRules
-} from './oxlint-plugins.util.ts';
+import { enabledBuiltInPlugins, isRulePluginEnabled, overrideRunnableRules, runnableRules } from './oxlint-plugins.util.ts';
 
 type PluginTreeCase = {
   readonly tree: string;
@@ -59,14 +54,11 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
         config: vitestOverEmpty,
         expected: ['eslint', 'unicorn', 'typescript', 'oxc', 'vitest']
       }
-    ])(
-      'WHEN the tree has $tree THEN the enabled plugins match',
-      ({ config, expected }) => {
-        const plugins = enabledBuiltInPlugins(config);
+    ])('WHEN the tree has $tree THEN the enabled plugins match', ({ config, expected }) => {
+      const plugins = enabledBuiltInPlugins(config);
 
-        expect(plugins).toEqual(expected);
-      }
-    );
+      expect(plugins).toStrictEqual(expected);
+    });
   });
 
   describe('GIVEN the enabled plugins eslint and typescript', () => {
@@ -78,14 +70,11 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
       ['unicorn/no-null', false],
       ['import/no-self-import', false],
       ['local/one-line-guard', true]
-    ])(
-      'WHEN %s is checked THEN its plugin is enabled is %s',
-      (key, expected) => {
-        const isEnabled = isRulePluginEnabled(key, plugins);
+    ])('WHEN %s is checked THEN its plugin is enabled is %s', (key, expected) => {
+      const isEnabled = isRulePluginEnabled(key, plugins);
 
-        expect(isEnabled).toBe(expected);
-      }
-    );
+      expect(isEnabled).toBe(expected);
+    });
 
     it('WHEN a rules record is filtered THEN only rules of enabled or JS plugins remain', () => {
       const rules = {
@@ -96,7 +85,7 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
 
       const runnable = runnableRules(rules, plugins);
 
-      expect(runnable).toEqual({
+      expect(runnable).toStrictEqual({
         'eslint/no-console': 'error',
         'local/one-line-guard': 'error'
       });
@@ -118,7 +107,7 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
     it('WHEN the base plugins lack import THEN module-graph import rules do not run', () => {
       const runnable = overrideRunnableRules(rules, ['eslint'], override);
 
-      expect(runnable).toEqual({
+      expect(runnable).toStrictEqual({
         'unicorn/no-null': 'error',
         'import/no-namespace': 'error'
       });
@@ -129,7 +118,7 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
 
       const runnable = overrideRunnableRules(rules, basePlugins, override);
 
-      expect(runnable).toEqual({
+      expect(runnable).toStrictEqual({
         'unicorn/no-null': 'error',
         'import/no-namespace': 'error',
         'import/no-self-import': 'error'

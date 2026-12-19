@@ -42,8 +42,7 @@ export class Footer {}
   },
   {
     rule: '@angular-eslint/no-input-rename',
-    summary:
-      'Do not give an input an `alias`. Use the same name in the class and in templates.',
+    summary: 'Do not give an input an `alias`. Use the same name in the class and in templates.',
     wrong: `import { Component, input } from '@angular/core';
 
 @Component({ selector: 'app-price', template: '{{ value() }} EUR' })
@@ -61,8 +60,7 @@ export class Price {
   },
   {
     rule: '@angular-eslint/no-inputs-metadata-property',
-    summary:
-      'Declare inputs as fields with `input()` instead of listing them in `inputs` of the decorator.',
+    summary: 'Declare inputs as fields with `input()` instead of listing them in `inputs` of the decorator.',
     wrong: `import { Component } from '@angular/core';
 
 @Component({
@@ -112,8 +110,7 @@ export class Quantity {
   },
   {
     rule: '@angular-eslint/no-output-on-prefix',
-    summary:
-      'Name an output after what happened, such as `saved`, without `on` in front.',
+    summary: 'Name an output after what happened, such as `saved`, without `on` in front.',
     wrong: `import { Component, output } from '@angular/core';
 
 @Component({
@@ -137,8 +134,7 @@ export class Address {
   },
   {
     rule: '@angular-eslint/no-output-rename',
-    summary:
-      'Do not give an output an `alias`. Use the same name in the class and in templates.',
+    summary: 'Do not give an output an `alias`. Use the same name in the class and in templates.',
     wrong: `import { Component, output } from '@angular/core';
 
 @Component({
@@ -162,8 +158,7 @@ export class Address {
   },
   {
     rule: '@angular-eslint/no-outputs-metadata-property',
-    summary:
-      'Declare outputs as fields with `output()` instead of listing them in `outputs` of the decorator.',
+    summary: 'Declare outputs as fields with `output()` instead of listing them in `outputs` of the decorator.',
     wrong: `import { Component, EventEmitter } from '@angular/core';
 
 @Component({
@@ -188,8 +183,7 @@ export class Address {
   },
   {
     rule: '@angular-eslint/prefer-inject',
-    summary:
-      'Get services with `inject()` in a field instead of through constructor parameters.',
+    summary: 'Get services with `inject()` in a field instead of through constructor parameters.',
     wrong: `import { Injectable } from '@angular/core';
 
 import { CartStorage } from './cart-storage';
@@ -219,8 +213,7 @@ export class Checkout {
   },
   {
     rule: '@angular-eslint/prefer-on-push-component-change-detection',
-    summary:
-      'Remove `changeDetection` or set it to `OnPush`, and keep data that changes in signals so the template still updates.',
+    summary: 'Remove `changeDetection` or set it to `OnPush`, and keep data that changes in signals so the template still updates.',
     wrong: `import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
@@ -254,8 +247,7 @@ export class Counter {
   },
   {
     rule: '@angular-eslint/prefer-standalone',
-    summary:
-      'Remove `standalone: false`, and list what the template uses in `imports` of the component instead of in an `NgModule`.',
+    summary: 'Remove `standalone: false`, and list what the template uses in `imports` of the component instead of in an `NgModule`.',
     wrong: `import { Component } from '@angular/core';
 
 @Component({
@@ -280,8 +272,7 @@ export class Cart {}
   },
   {
     rule: '@angular-eslint/use-pipe-transform-interface',
-    summary:
-      'Add `implements PipeTransform` to every pipe, so TypeScript checks its `transform` method.',
+    summary: 'Add `implements PipeTransform` to every pipe, so TypeScript checks its `transform` method.',
     wrong: `import { Pipe } from '@angular/core';
 
 @Pipe({ name: 'initials' })
@@ -303,8 +294,7 @@ export class InitialsPipe implements PipeTransform {
   },
   {
     rule: '@angular-eslint/use-lifecycle-interface',
-    summary:
-      'Add the interface of each lifecycle method to the class, such as `implements OnInit` for `ngOnInit`.',
+    summary: 'Add the interface of each lifecycle method to the class, such as `implements OnInit` for `ngOnInit`.',
     wrong: `import { Directive } from '@angular/core';
 
 @Directive({ selector: '[appLockScroll]' })

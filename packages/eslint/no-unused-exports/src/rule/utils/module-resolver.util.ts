@@ -1,16 +1,9 @@
 import { isStringLiteralLike } from 'typescript';
 import type { Expression, Node, SourceFile, TypeChecker } from 'typescript';
 
-import type {
-  IsExternalFile,
-  ModuleResolution,
-  ModuleResolver
-} from '../common/no-unused-exports.type.ts';
+import type { IsExternalFile, ModuleResolution, ModuleResolver } from '../common/no-unused-exports.type.ts';
 
-const declarationOf = (
-  specifier: Expression,
-  checker: TypeChecker
-): Node | undefined => {
+const declarationOf = (specifier: Expression, checker: TypeChecker): Node | undefined => {
   const symbol = checker.getSymbolAtLocation(specifier);
 
   if (!symbol) return undefined;
@@ -18,10 +11,7 @@ const declarationOf = (
   return symbol.valueDeclaration ?? symbol.declarations?.[0];
 };
 
-const declaredSourceFile = (
-  specifier: Expression,
-  checker: TypeChecker
-): SourceFile | undefined => {
+const declaredSourceFile = (specifier: Expression, checker: TypeChecker): SourceFile | undefined => {
   const declaration = declarationOf(specifier, checker);
 
   if (!declaration) return undefined;
@@ -29,10 +19,7 @@ const declaredSourceFile = (
   return declaration.getSourceFile();
 };
 
-const moduleTarget = (
-  sourceFile: SourceFile,
-  isExternal: IsExternalFile
-): string | undefined => {
+const moduleTarget = (sourceFile: SourceFile, isExternal: IsExternalFile): string | undefined => {
   if (sourceFile.isDeclarationFile) return undefined;
 
   const isSourceExternal = isExternal(sourceFile);
@@ -47,10 +34,7 @@ const moduleTarget = (
  * first, then the disk when the checker knows nothing. A literal specifier
  * found nowhere is listed in `dangling`.
  */
-export const moduleResolver = (
-  resolution: ModuleResolution,
-  dangling: string[]
-): ModuleResolver => {
+export const moduleResolver = (resolution: ModuleResolution, dangling: string[]): ModuleResolver => {
   const { checker, isExternal, onDisk } = resolution;
 
   return (specifier) => {

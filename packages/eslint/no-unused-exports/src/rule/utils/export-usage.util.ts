@@ -1,17 +1,9 @@
 import { STAR_NAME } from '../common/no-unused-exports.const.ts';
-import type {
-  ReExportEdge,
-  ReExportIndex,
-  UsageContext,
-  UsageKey,
-  UsageWalk
-} from '../common/no-unused-exports.type.ts';
+import type { ReExportEdge, ReExportIndex, UsageContext, UsageKey, UsageWalk } from '../common/no-unused-exports.type.ts';
 
 const MAX_DEPTH = 50;
 
-export const reExportIndex = (
-  byFile: UsageContext['byFile']
-): ReExportIndex => {
+export const reExportIndex = (byFile: UsageContext['byFile']): ReExportIndex => {
   const index: ReExportIndex = new Map();
 
   for (const [fileName, edges] of byFile) {
@@ -55,12 +47,7 @@ const isNewStep = (walk: UsageWalk, key: string): boolean => {
   return true;
 };
 
-const markName = (
-  context: UsageContext,
-  fileName: string,
-  name: string,
-  walk: UsageWalk
-): void => {
+const markName = (context: UsageContext, fileName: string, name: string, walk: UsageWalk): void => {
   const isNew = isNewStep(walk, `${fileName} ${name}`);
 
   if (!isNew) return;
@@ -86,11 +73,7 @@ const markName = (
   }
 };
 
-const markAll = (
-  context: UsageContext,
-  fileName: string,
-  walk: UsageWalk
-): void => {
+const markAll = (context: UsageContext, fileName: string, walk: UsageWalk): void => {
   const isNew = isNewStep(walk, `${fileName} ${STAR_NAME}`);
 
   if (!isNew) return;
@@ -112,11 +95,7 @@ const markAll = (
   }
 };
 
-export const markUsage = (
-  context: UsageContext,
-  target: string,
-  name: string
-): UsageKey[] => {
+export const markUsage = (context: UsageContext, target: string, name: string): UsageKey[] => {
   const keys: UsageKey[] = [];
   const walk: UsageWalk = { visited: new Set(), depth: 0, keys };
 

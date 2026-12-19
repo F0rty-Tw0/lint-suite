@@ -294,6 +294,7 @@ Unknown options are an ESLint configuration error.
 
 - Used packages: imports resolved as `modular-boundaries` resolves them. An npm package counts by name; a workspace package counts when another project imports it by its package name. A workspace package reached only through a tsconfig path alias is not a use, so a `workspace:*` entry for it is reported unused.
 - `import.meta.resolve('x')` and `require.resolve('x')` with a string literal also count as uses of `x`, for this rule only. The calls are found by parsing the file, so text in a comment or a string does not count, and neither does a variable or substituted template argument.
+- Bundled private packages: a published package cannot depend on a package with `"private": true` at run time, so that code must be bundled. When a package that is not private imports a private workspace package by its package name, the private package's imports, and those of the private packages it imports, count as used for `unusedDependency`. Imports in test and config files do not count here. `missingDependency` does not look through private packages, so it never asks for a dependency only they import.
 - Catalogs: read from `pnpm-workspace.yaml` only. The default catalog is the top-level `catalog`, else `catalogs.default`; `catalog:` and `catalog:default` both refer to it. A named catalog `catalogs.<n>` is `catalog:<n>`.
 - Catalog choice: the default catalog when it lists the package, else the one named catalog that lists it, else none.
 - Installed version: from the nearest `node_modules/<name>/package.json`, searching from the project root up to the workspace root.
@@ -320,7 +321,7 @@ Every check skips `ignoredDependencies`, and each reports on its own, so a raw r
 
 `@types/babel__core` counts as the `@types/` package of `@babel/core`.
 
-Removing an unused entry is a suggestion, never applied by `--fix`, because some uses cannot be seen: a plugin named in a settings object, a variable specifier, a private package bundled into the build. List those in `ignoredDependencies`.
+Removing an unused entry is a suggestion, never applied by `--fix`, because some uses cannot be seen: a plugin named in a settings object, a variable specifier, a private package imported through a tsconfig path alias. List those in `ignoredDependencies`.
 
 Which spec kinds and sections each check looks at:
 

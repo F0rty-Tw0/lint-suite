@@ -1,12 +1,7 @@
 import type { DummyRuleMap, OxlintConfig, OxlintOverride } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
-import {
-  assertPrefixedRuleKeys,
-  canonicalRules,
-  pluginOfRuleKey,
-  toCanonicalRuleKey
-} from './rule-key.util.ts';
+import { assertPrefixedRuleKeys, canonicalRules, pluginOfRuleKey, toCanonicalRuleKey } from './rule-key.util.ts';
 
 const ALIAS_CASES: [string, string][] = [
   ['eslint/no-console', 'eslint/no-console'],
@@ -16,15 +11,9 @@ const ALIAS_CASES: [string, string][] = [
   ['eslint-plugin-unicorn/no-null', 'unicorn/no-null'],
   ['react-hooks/exhaustive-deps', 'react/exhaustive-deps'],
   ['jsx_a11y/alt-text', 'jsx-a11y/alt-text'],
-  [
-    'react_perf/jsx-no-new-object-as-prop',
-    'react-perf/jsx-no-new-object-as-prop'
-  ],
+  ['react_perf/jsx-no-new-object-as-prop', 'react-perf/jsx-no-new-object-as-prop'],
   ['@next/next/no-img-element', 'nextjs/no-img-element'],
-  [
-    'deepscan/bad-array-method-on-arguments',
-    'oxc/bad-array-method-on-arguments'
-  ]
+  ['deepscan/bad-array-method-on-arguments', 'oxc/bad-array-method-on-arguments']
 ];
 
 const JS_PLUGIN_KEYS: string[] = [
@@ -36,25 +25,19 @@ const JS_PLUGIN_KEYS: string[] = [
 
 describe('FEATURE: rule keys', () => {
   describe('GIVEN keys oxlint resolves through a plugin alias, probed on oxlint 1.88', () => {
-    it.each(ALIAS_CASES)(
-      'WHEN %s is made canonical THEN it is %s',
-      (key, expected) => {
-        const canonical = toCanonicalRuleKey(key);
+    it.each(ALIAS_CASES)('WHEN %s is made canonical THEN it is %s', (key, expected) => {
+      const canonical = toCanonicalRuleKey(key);
 
-        expect(canonical).toBe(expected);
-      }
-    );
+      expect(canonical).toBe(expected);
+    });
   });
 
   describe('GIVEN keys of JS plugins', () => {
-    it.each(JS_PLUGIN_KEYS)(
-      'WHEN %s is made canonical THEN it is unchanged',
-      (key) => {
-        const canonical = toCanonicalRuleKey(key);
+    it.each(JS_PLUGIN_KEYS)('WHEN %s is made canonical THEN it is unchanged', (key) => {
+      const canonical = toCanonicalRuleKey(key);
 
-        expect(canonical).toBe(key);
-      }
-    );
+      expect(canonical).toBe(key);
+    });
   });
 
   describe('GIVEN a key without a plugin prefix', () => {
@@ -77,9 +60,7 @@ describe('FEATURE: rule keys', () => {
 
       const assertKeys = (): void => assertPrefixedRuleKeys(config);
 
-      expect(assertKeys).toThrow(
-        "Bare rule name 'no-null' in extends[0].overrides[0].rules"
-      );
+      expect(assertKeys).toThrow("Bare rule name 'no-null' in extends[0].overrides[0].rules");
     });
 
     it('WHEN every key has a prefix THEN nothing is thrown', () => {
@@ -112,13 +93,13 @@ describe('FEATURE: rule keys', () => {
 
       const canonical = canonicalRules(rules);
 
-      expect(canonical).toEqual({ 'eslint/default-param-last': 'off' });
+      expect(canonical).toStrictEqual({ 'eslint/default-param-last': 'off' });
     });
 
     it('WHEN it is missing THEN the result is empty', () => {
       const canonical = canonicalRules(undefined);
 
-      expect(canonical).toEqual({});
+      expect(canonical).toStrictEqual({});
     });
   });
 });

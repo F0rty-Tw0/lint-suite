@@ -1,13 +1,7 @@
 import { builtinModules } from 'node:module';
 import { dirname, isAbsolute, resolve } from 'node:path';
 
-import type {
-  PathAlias,
-  Project,
-  SpecifierMatcher,
-  Target,
-  WorkspaceModel
-} from '../common/modular-boundaries.type.ts';
+import type { PathAlias, Project, SpecifierMatcher, Target, WorkspaceModel } from '../common/modular-boundaries.type.ts';
 import { projectForFile } from '../workspace-model.ts';
 
 type AliasMatch = { readonly prefixLength: number; readonly path: string };
@@ -16,10 +10,7 @@ const SKIP: Target = { kind: 'skip' };
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 const NPM_SPECIFIER = /^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*(\/.*)?$/i;
 
-const isAllowed = (
-  specifier: string,
-  allow: SpecifierMatcher[] | undefined
-): boolean => {
+const isAllowed = (specifier: string, allow: SpecifierMatcher[] | undefined): boolean => {
   const matches = (matcher: SpecifierMatcher): boolean => matcher(specifier);
 
   return allow?.some(matches) ?? false;
@@ -36,10 +27,7 @@ const packageNameOf = (specifier: string): string => {
   return segments.slice(0, count).join('/');
 };
 
-const projectTarget = (
-  project: Project | undefined,
-  via: 'relative' | 'package' | 'alias'
-): Target => {
+const projectTarget = (project: Project | undefined, via: 'relative' | 'package' | 'alias'): Target => {
   if (project === undefined) return SKIP;
 
   const target: Target = { kind: 'project', project, via };
@@ -47,10 +35,7 @@ const projectTarget = (
   return target;
 };
 
-const matchWildcardAlias = (
-  alias: PathAlias,
-  specifier: string
-): AliasMatch[] => {
+const matchWildcardAlias = (alias: PathAlias, specifier: string): AliasMatch[] => {
   const [prefix = '', suffix, ...rest] = alias.pattern.split('*');
   const isSingleWildcard = suffix !== undefined && rest.length === 0;
 
@@ -71,10 +56,7 @@ const matchWildcardAlias = (
 };
 
 /** TypeScript `paths` semantics: an exact key wins, then the longest prefix. */
-const aliasPathFor = (
-  aliases: PathAlias[],
-  specifier: string
-): string | undefined => {
+const aliasPathFor = (aliases: PathAlias[], specifier: string): string | undefined => {
   const exact = aliases.find((alias) => alias.pattern === specifier);
 
   if (exact !== undefined) return exact.target;
@@ -86,8 +68,7 @@ const aliasPathFor = (
   let best: AliasMatch | undefined;
 
   for (const match of matches) {
-    const isLonger =
-      best === undefined || match.prefixLength > best.prefixLength;
+    const isLonger = best === undefined || match.prefixLength > best.prefixLength;
 
     if (isLonger) best = match;
   }
@@ -102,11 +83,7 @@ const isPathSpecifier = (specifier: string): boolean => {
   return isRelative || isAbsolutePath;
 };
 
-const isIgnoredSpecifier = (
-  specifier: string,
-  allow: SpecifierMatcher[] | undefined,
-  isPath: boolean
-): boolean => {
+const isIgnoredSpecifier = (specifier: string, allow: SpecifierMatcher[] | undefined, isPath: boolean): boolean => {
   const isAllowedSpecifier = isAllowed(specifier, allow);
   const isBuiltin = isNodeBuiltin(specifier);
   const isSubpathImport = specifier.startsWith('#');

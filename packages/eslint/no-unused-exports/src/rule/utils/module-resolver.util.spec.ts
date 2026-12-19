@@ -5,10 +5,7 @@ import type { Expression, SourceFile } from 'typescript';
 import { test } from 'vitest';
 
 import type { ModuleResolution } from '../common/no-unused-exports.type.ts';
-import {
-  fixtureProgram,
-  fixtureSourceFile
-} from '../test/utils/fixture-program.spec.util.ts';
+import { fixtureProgram, fixtureSourceFile } from '../test/utils/fixture-program.spec.util.ts';
 import { moduleResolver } from './module-resolver.util.ts';
 
 const FIXTURE = 'edge-cases';
@@ -25,9 +22,7 @@ const never = (): undefined => undefined;
 
 const onTarget = (): SourceFile => target;
 
-const resolution = (
-  overrides: Partial<ModuleResolution> = {}
-): ModuleResolution => {
+const resolution = (overrides: Partial<ModuleResolution> = {}): ModuleResolution => {
   const base: ModuleResolution = {
     checker,
     isExternal: isNeverExternal,

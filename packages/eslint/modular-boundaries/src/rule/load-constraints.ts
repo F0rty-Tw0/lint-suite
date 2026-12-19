@@ -10,11 +10,7 @@ import type {
   WorkspaceModel
 } from './common/modular-boundaries.type.ts';
 import { configConstraints } from './utils/config-constraints.util.ts';
-import {
-  compiledPatterns,
-  importMatcher,
-  tagMatcherIn
-} from './utils/tag-patterns.util.ts';
+import { compiledPatterns, importMatcher, tagMatcherIn } from './utils/tag-patterns.util.ts';
 
 const setsByModel = new WeakMap<WorkspaceModel, Map<string, ConstraintSet>>();
 
@@ -58,11 +54,7 @@ const translateEslintConstraint = (entry: DepConstraint): Constraint => {
   return constraint;
 };
 
-const matchesTags = (
-  match: ConstraintMatch,
-  tags: string[],
-  patterns: CompiledPatterns
-): boolean => {
+const matchesTags = (match: ConstraintMatch, tags: string[], patterns: CompiledPatterns): boolean => {
   const carries = (pattern: string): boolean => {
     const matches = tagMatcherIn(patterns, pattern);
 
@@ -103,9 +95,7 @@ const isEslintOrigin = (constraint: Constraint): boolean => {
   return constraint.origin === 'eslint';
 };
 
-const eslintMatchedProjects = (
-  sourceMatches: Map<Project, Constraint[]>
-): Set<Project> => {
+const eslintMatchedProjects = (sourceMatches: Map<Project, Constraint[]>): Set<Project> => {
   const matched = new Set<Project>();
 
   for (const [project, constraints] of sourceMatches) {
@@ -118,10 +108,7 @@ const eslintMatchedProjects = (
 };
 
 /** Merge order: ESLint, root `turbo.json`, `.moon/workspace.yml`. */
-const loadConstraints = (
-  model: WorkspaceModel,
-  options: RuleOptions
-): ConstraintSet => {
+const loadConstraints = (model: WorkspaceModel, options: RuleOptions): ConstraintSet => {
   const depConstraints = options.depConstraints ?? [];
   const eslintConstraints = depConstraints.map(translateEslintConstraint);
   const errors: ConfigError[] = [];
@@ -129,18 +116,8 @@ const loadConstraints = (
   const constraints = [...eslintConstraints, ...translated];
   const patterns = compiledPatterns(constraints);
   const { projects } = model;
-  const sourceMatches = matchesBySide(
-    constraints,
-    projects,
-    'source',
-    patterns
-  );
-  const targetMatches = matchesBySide(
-    constraints,
-    projects,
-    'target',
-    patterns
-  );
+  const sourceMatches = matchesBySide(constraints, projects, 'source', patterns);
+  const targetMatches = matchesBySide(constraints, projects, 'target', patterns);
   const eslintSourceMatched = eslintMatchedProjects(sourceMatches);
   const allowPatterns = options.allow ?? [];
   const allow = allowPatterns.map(importMatcher);
@@ -159,12 +136,8 @@ const loadConstraints = (
 };
 
 /** Cached per model and per `JSON.stringify(options)`, so deep-equal options share one set. */
-export const constraintsFor = (
-  model: WorkspaceModel,
-  options: RuleOptions
-): ConstraintSet => {
-  const setsByOptions =
-    setsByModel.get(model) ?? new Map<string, ConstraintSet>();
+export const constraintsFor = (model: WorkspaceModel, options: RuleOptions): ConstraintSet => {
+  const setsByOptions = setsByModel.get(model) ?? new Map<string, ConstraintSet>();
   const optionsKey = JSON.stringify(options);
   const cached = setsByOptions.get(optionsKey);
 

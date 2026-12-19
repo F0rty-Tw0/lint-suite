@@ -3,11 +3,7 @@
   "defaultBase": "master",
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
-    "production": [
-      "default",
-      "!{projectRoot}/**/*.spec.ts",
-      "!{projectRoot}/**/test/**"
-    ],
+    "production": ["default", "!{projectRoot}/**/*.spec.ts", "!{projectRoot}/**/test/**"],
     "lintConfig": [
       "{workspaceRoot}/eslint.config.base.ts",
       "{workspaceRoot}/packages/lint-suite/src/**/*.ts",

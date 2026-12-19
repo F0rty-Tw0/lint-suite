@@ -1,10 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-import {
-  createFileCache,
-  readCached
-} from '@lint-suite/rule-internals/file-cache.ts';
+import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
 import { linkedStylesheetHrefs } from '@lint-suite/rule-internals/utils/template-links.util.ts';
 
 type LinkIndex = {
@@ -92,8 +89,7 @@ const templatesByStylesheet = (root: string): Map<string, string[]> => {
 const currentLinkIndex = (): LinkIndex => {
   const now = performance.now();
   const cached = linkIndex;
-  const isFresh =
-    cached !== null && now - cached.builtAt < cached.buildDuration * 100;
+  const isFresh = cached !== null && now - cached.builtAt < cached.buildDuration * 100;
 
   if (isFresh) return cached;
 

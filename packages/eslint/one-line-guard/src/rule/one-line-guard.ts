@@ -6,13 +6,11 @@ type Options = [OneLineGuardOptions];
 type MessageIds = 'oneLineGuard';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Require a lone return/throw/continue/break guard to drop its braces when the whole if statement fits on one line'
+  description: 'Require a lone return/throw/continue/break guard to drop its braces when the whole if statement fits on one line'
 };
 
 const messages: Record<MessageIds, string> = {
-  oneLineGuard:
-    'Lone {{ keyword }} guard fits within {{ max }} columns; write it on one line without braces.'
+  oneLineGuard: 'Lone {{ keyword }} guard fits within {{ max }} columns; write it on one line without braces.'
 };
 
 const maxLineLengthSchema: JSONSchema.JSONSchema4 = {
@@ -32,17 +30,19 @@ const schema: JSONSchema.JSONSchema4[] = [
   }
 ];
 
+const defaultOptions: Options = [{ maxLineLength: 80 }];
+
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
   fixable: 'code',
   schema,
+  defaultOptions,
   messages
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/one-line-guard#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/one-line-guard#readme'
 );
 
 const GUARD_KEYWORDS = new Set([
@@ -52,9 +52,7 @@ const GUARD_KEYWORDS = new Set([
   TSESTree.AST_NODE_TYPES.BreakStatement
 ]);
 
-const soleStatement = (
-  body: TSESTree.Statement
-): TSESTree.Statement | undefined => {
+const soleStatement = (body: TSESTree.Statement): TSESTree.Statement | undefined => {
   if (body.type !== TSESTree.AST_NODE_TYPES.BlockStatement) return undefined;
 
   if (body.body.length !== 1) return undefined;
@@ -62,9 +60,7 @@ const soleStatement = (
   return body.body[0];
 };
 
-const guardStatement = (
-  node: TSESTree.IfStatement
-): TSESTree.Statement | undefined => {
+const guardStatement = (node: TSESTree.IfStatement): TSESTree.Statement | undefined => {
   if (node.alternate) return undefined;
 
   const statement = soleStatement(node.consequent);
@@ -78,10 +74,7 @@ const guardStatement = (
   return statement;
 };
 
-const headText = (
-  node: TSESTree.IfStatement,
-  sourceCode: TSESLint.SourceCode
-): string => {
+const headText = (node: TSESTree.IfStatement, sourceCode: TSESLint.SourceCode): string => {
   const start = node.range[0];
   const end = node.consequent.range[0];
   const rawHead = sourceCode.text.slice(start, end);
@@ -89,24 +82,16 @@ const headText = (
   return rawHead.trimEnd();
 };
 
-const collapsedLine = (
-  node: TSESTree.IfStatement,
-  head: string,
-  bodyText: string,
-  sourceCode: TSESLint.SourceCode
-): string => {
+const collapsedLine = (node: TSESTree.IfStatement, head: string, bodyText: string, sourceCode: TSESLint.SourceCode): string => {
   const line = sourceCode.lines[node.loc.start.line - 1] ?? '';
   const prefix = line.slice(0, node.loc.start.column);
 
   return `${prefix}${head} ${bodyText}`;
 };
 
-const defaultOptions: Options = [{ maxLineLength: 80 }];
-
 export default createRule<Options, MessageIds>({
   name: 'one-line-guard',
   meta,
-  defaultOptions,
   create(context, [{ maxLineLength }]) {
     const { sourceCode } = context;
 
@@ -116,8 +101,7 @@ export default createRule<Options, MessageIds>({
 
         if (!statement) return;
 
-        const hasComments =
-          sourceCode.getCommentsInside(node.consequent).length > 0;
+        const hasComments = sourceCode.getCommentsInside(node.consequent).length > 0;
 
         if (hasComments) return;
 
@@ -141,8 +125,7 @@ export default createRule<Options, MessageIds>({
 
         const keyword = keywordToken.value;
         const data = { keyword, max: maxLineLength };
-        const fix: TSESLint.ReportFixFunction = (fixer) =>
-          fixer.replaceText(node.consequent, bodyText);
+        const fix: TSESLint.ReportFixFunction = (fixer) => fixer.replaceText(node.consequent, bodyText);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'oneLineGuard',

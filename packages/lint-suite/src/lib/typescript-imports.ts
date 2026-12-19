@@ -19,28 +19,22 @@ export const typescriptImports = defineConfig([
       'import-x/order': [
         'error',
         {
-          groups: [
-            'builtin',
-            'external',
-            'internal',
-            ['parent', 'sibling'],
-            'index',
-            'unknown'
-          ],
+          groups: ['builtin', 'external', 'internal', ['parent', 'sibling'], 'index', 'unknown'],
           pathGroups,
           pathGroupsExcludedImportTypes: ['builtin'],
           'newlines-between': 'always',
           alphabetize: { order: 'asc', caseInsensitive: true }
         }
       ],
-      // TypeScript already checks these four; import-x would re-parse every import with a parser resolved by name, which fails under pnpm.
+      // TypeScript reports these two itself.
       'import-x/namespace': 'off',
       'import-x/default': 'off',
       'import-x/no-named-as-default': 'off',
+      // Reports normal uses of a default import, such as `tseslint.parser`.
       'import-x/no-named-as-default-member': 'off',
-      'import-x/no-unresolved': 'error',
+      // TypeScript reports a missing module itself, and honours `customConditions`, which the import-x resolver does not read.
+      'import-x/no-unresolved': 'off',
       'import-x/no-duplicates': 'error',
-      'import-x/prefer-default-export': 'off',
       'import-x/no-useless-path-segments': 'error',
       'import-x/newline-after-import': 'error',
       'import-x/first': 'error',

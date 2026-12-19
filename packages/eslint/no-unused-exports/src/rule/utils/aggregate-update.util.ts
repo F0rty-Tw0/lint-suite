@@ -10,11 +10,7 @@ import type {
 } from '../common/no-unused-exports.type.ts';
 import { markUsage, reExportIndex } from './export-usage.util.ts';
 
-const countDelta = (
-  counts: Map<string, number>,
-  key: string,
-  delta: number
-): void => {
+const countDelta = (counts: Map<string, number>, key: string, delta: number): void => {
   const current = counts.get(key);
   const next = (current ?? 0) + delta;
 
@@ -40,10 +36,7 @@ const usageDelta = (usage: ExportUsage, key: UsageKey, delta: number): void => {
   else usage.delete(key.fileName);
 };
 
-const fileContribution = (
-  context: UsageContext,
-  edges: FileEdges
-): FileContribution => {
+const fileContribution = (context: UsageContext, edges: FileEdges): FileContribution => {
   const usage: UsageKey[] = [];
   const imported: string[] = [];
   const starTouched: string[] = [];
@@ -75,11 +68,7 @@ const fileContribution = (
   return contribution;
 };
 
-const applyContribution = (
-  aggregate: Aggregate,
-  contribution: FileContribution,
-  delta: number
-): void => {
+const applyContribution = (aggregate: Aggregate, contribution: FileContribution, delta: number): void => {
   for (const key of contribution.usage) {
     usageDelta(aggregate.usage, key, delta);
   }
@@ -148,10 +137,7 @@ const replaceEdges = (aggregate: Aggregate, change: FileChange): void => {
   aggregate.reExportsByName.set(change.fileName, new Map());
 };
 
-export const updateAggregate = (
-  aggregate: Aggregate,
-  changes: FileChange[]
-): void => {
+export const updateAggregate = (aggregate: Aggregate, changes: FileChange[]): void => {
   for (const change of changes) {
     dropFile(aggregate, change.fileName);
     replaceEdges(aggregate, change);

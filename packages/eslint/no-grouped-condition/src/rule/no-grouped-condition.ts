@@ -8,13 +8,11 @@ type MessageIds = 'groupedCondition' | 'hoistGroup';
 type ReportRoot = { readonly statement: TSESTree.Statement };
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Require a mixed-operator group inside a logical condition to be hoisted into a named const'
+  description: 'Require a mixed-operator group inside a logical condition to be hoisted into a named const'
 };
 
 const messages: Record<MessageIds, string> = {
-  groupedCondition:
-    'This group mixes a different operator than its enclosing condition; hoist it into a named const.',
+  groupedCondition: 'This group mixes a different operator than its enclosing condition; hoist it into a named const.',
   hoistGroup: 'Extract the group into a named const.'
 };
 
@@ -27,15 +25,12 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-grouped-condition#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-grouped-condition#readme'
 );
 
 const GROUP_NAME = 'isGroup';
 
-const outermostLogical = (
-  node: TSESTree.LogicalExpression
-): TSESTree.LogicalExpression => {
+const outermostLogical = (node: TSESTree.LogicalExpression): TSESTree.LogicalExpression => {
   let current = node;
 
   while (current.parent.type === TSESTree.AST_NODE_TYPES.LogicalExpression) {
@@ -45,9 +40,7 @@ const outermostLogical = (
   return current;
 };
 
-const reportRootOf = (
-  node: TSESTree.LogicalExpression
-): ReportRoot | undefined => {
+const reportRootOf = (node: TSESTree.LogicalExpression): ReportRoot | undefined => {
   const outermost = outermostLogical(node);
   const { parent } = outermost;
 
@@ -59,12 +52,9 @@ const reportRootOf = (
     return reportRoot;
   }
 
-  if (parent.type !== TSESTree.AST_NODE_TYPES.VariableDeclarator) {
-    return undefined;
-  }
+  if (parent.type !== TSESTree.AST_NODE_TYPES.VariableDeclarator) return undefined;
 
-  const isConstInit =
-    parent.init === outermost && parent.parent.kind === 'const';
+  const isConstInit = parent.init === outermost && parent.parent.kind === 'const';
 
   if (!isConstInit) return undefined;
 
@@ -101,14 +91,11 @@ const suggestionFor = (
 export default createRule<Options, MessageIds>({
   name: 'no-grouped-condition',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 
     const listeners: TSESLint.RuleListener = {
-      'LogicalExpression > LogicalExpression'(
-        node: TSESTree.LogicalExpression
-      ): void {
+      'LogicalExpression > LogicalExpression'(node: TSESTree.LogicalExpression): void {
         const { parent } = node;
 
         if (parent.type !== TSESTree.AST_NODE_TYPES.LogicalExpression) return;
@@ -121,11 +108,7 @@ export default createRule<Options, MessageIds>({
 
         if (!reportRoot) return;
 
-        const suggestion = suggestionFor(
-          node,
-          reportRoot.statement,
-          sourceCode
-        );
+        const suggestion = suggestionFor(node, reportRoot.statement, sourceCode);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'groupedCondition',

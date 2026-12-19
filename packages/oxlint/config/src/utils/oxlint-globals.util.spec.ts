@@ -7,7 +7,7 @@ describe('FEATURE: toOxlintGlobals', () => {
     it('WHEN it is mapped THEN it becomes writable', () => {
       const mapped = toOxlintGlobals({ process: true });
 
-      expect(mapped).toEqual({ process: 'writable' });
+      expect(mapped).toStrictEqual({ process: 'writable' });
     });
   });
 
@@ -15,7 +15,7 @@ describe('FEATURE: toOxlintGlobals', () => {
     it('WHEN it is mapped THEN it becomes readonly', () => {
       const mapped = toOxlintGlobals({ window: false });
 
-      expect(mapped).toEqual({ window: 'readonly' });
+      expect(mapped).toStrictEqual({ window: 'readonly' });
     });
   });
 
@@ -23,7 +23,7 @@ describe('FEATURE: toOxlintGlobals', () => {
     it('WHEN they are mapped THEN the result is empty', () => {
       const mapped = toOxlintGlobals({});
 
-      expect(mapped).toEqual({});
+      expect(mapped).toStrictEqual({});
     });
   });
 });

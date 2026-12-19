@@ -7,18 +7,12 @@ import stylelintScss from 'stylelint-scss';
 
 import { inlineStylesSyntax } from './lib/inline-styles.ts';
 
-const resolveConfig = (specifier: string): string => {
-  const url = import.meta.resolve(specifier);
-
-  return fileURLToPath(url);
-};
+const standardUrl = import.meta.resolve('stylelint-config-standard');
+const standardScssUrl = import.meta.resolve('stylelint-config-standard-scss');
+const recessOrderUrl = import.meta.resolve('stylelint-config-recess-order');
 
 const stylesheetRules: Config = {
-  extends: [
-    resolveConfig('stylelint-config-standard'),
-    resolveConfig('stylelint-config-standard-scss'),
-    resolveConfig('stylelint-config-recess-order')
-  ],
+  extends: [fileURLToPath(standardUrl), fileURLToPath(standardScssUrl), fileURLToPath(recessOrderUrl)],
   plugins: [...stylelintScss, bemPattern, noUnusedClasses],
   rules: {
     'selector-class-pattern':

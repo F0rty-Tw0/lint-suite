@@ -1,9 +1,4 @@
-export const ESLINT_JS_RULES: string[] = [
-  'no-restricted-syntax',
-  'spaced-comment',
-  'no-octal',
-  'no-dupe-args'
-];
+export const ESLINT_JS_RULES: string[] = ['no-restricted-syntax', 'spaced-comment', 'no-octal', 'no-dupe-args'];
 
 export const ESLINT_PLUGIN_PACKAGE_PREFIX = 'eslint-plugin-';
 

@@ -22,6 +22,8 @@ const eslint = new ESLint({
   overrideConfig: [...typescriptRecommended, ...typescriptImports]
 });
 
+const UNRESOLVED_ID = 'import-x/no-unresolved';
+
 const uselessPathIds = async (code: string): Promise<(string | null)[]> => {
   const filePath = join(workspace, 'nested', 'a.ts');
   const ruleIds = await reportedRuleIds(eslint, code, filePath);
@@ -36,18 +38,23 @@ afterAll(() => {
 describe('FEATURE: typescript imports preset', () => {
   describe('GIVEN a file one folder below an index.ts', () => {
     it('WHEN it imports ../index.ts THEN no-useless-path-segments reports nothing', async () => {
-      const ruleIds = await uselessPathIds(
-        "export { value } from '../index.ts';\n"
-      );
+      const ruleIds = await uselessPathIds("export { value } from '../index.ts';\n");
 
-      expect(ruleIds).toEqual([]);
+      expect(ruleIds).toStrictEqual([]);
     });
     it('WHEN it imports ../nested/../index.ts THEN no-useless-path-segments is reported', async () => {
-      const ruleIds = await uselessPathIds(
-        "export { value } from '../nested/../index.ts';\n"
-      );
+      const ruleIds = await uselessPathIds("export { value } from '../nested/../index.ts';\n");
 
-      expect(ruleIds).toEqual([RULE_ID]);
+      expect(ruleIds).toStrictEqual([RULE_ID]);
+    });
+  });
+
+  describe('GIVEN an import of a missing file', () => {
+    it('WHEN a TypeScript file is linted THEN no-unresolved leaves it to the compiler', async () => {
+      const filePath = join(workspace, 'a.ts');
+      const ruleIds = await reportedRuleIds(eslint, "export { value } from './missing.ts';\n", filePath);
+
+      expect(ruleIds).not.toContain(UNRESOLVED_ID);
     });
   });
 });

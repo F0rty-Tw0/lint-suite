@@ -6,10 +6,7 @@ import { TYPE_AWARE_ONLY_CAUSE } from '../common/parity.const.ts';
 import type { EslintSampleConfig, ParityInput } from '../common/parity.type.ts';
 import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
 import { RESOLVED_OXLINT_CONFIG_STUB } from '../stubs/oxlint-config.stub.ts';
-import {
-  ESLINT_SAMPLE_CONFIG_STUB,
-  PARITY_INPUT_STUB
-} from '../stubs/parity.stub.ts';
+import { ESLINT_SAMPLE_CONFIG_STUB, PARITY_INPUT_STUB } from '../stubs/parity.stub.ts';
 import { parityDiff } from './parity.spec.util.ts';
 
 const NEEDS_TYPE_INFO_CAUSE = 'Needs type info, no oxlint path';
@@ -61,6 +58,27 @@ const consoleNeedsTypeInfo: MissingTable = {
   causes: new Map([['no-console', NEEDS_TYPE_INFO_CAUSE]])
 };
 
+const OPERANDS_RULE = 'local/max-condition-operands';
+
+const OXLINT_OPERANDS_RULES = { [OPERANDS_RULE]: 'error' };
+
+const oxlintOperands: ResolvedOxlintConfig = {
+  ...RESOLVED_OXLINT_CONFIG_STUB,
+  jsPlugins: ['local'],
+  rules: OXLINT_OPERANDS_RULES
+};
+
+const eslintOperands = (max: number): EslintSampleConfig => {
+  const entry = ['error', { max }];
+  const rules = { [OPERANDS_RULE]: entry };
+  const sampleConfig: EslintSampleConfig = {
+    ...ESLINT_SAMPLE_CONFIG_STUB,
+    rules
+  };
+
+  return sampleConfig;
+};
+
 describe('FEATURE: parityDiff', () => {
   describe('GIVEN a rule ESLint enables and oxlint does not', () => {
     it('WHEN the configs are compared THEN the rule is reported missing', () => {
@@ -71,9 +89,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
-        '[pass] src/a.ts no-console: missing (expected eslint/no-console)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: missing (expected eslint/no-console)']);
     });
   });
 
@@ -87,9 +103,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
-        '[pass] src/a.ts no-console: severity (eslint error, oxlint warn)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: severity (eslint error, oxlint warn)']);
     });
   });
 
@@ -103,9 +117,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
-        '[pass] src/a.ts no-console: options (eslint [{"allow":["warn"]}], oxlint [])'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: options (eslint [{"allow":["warn"]}], oxlint [])']);
     });
 
     it('WHEN the rule is an option deviation THEN nothing is reported', () => {
@@ -118,7 +130,33 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
+    });
+  });
+
+  describe('GIVEN a local rule oxlint enables without options', () => {
+    it('WHEN ESLint runs it with its default options THEN nothing is reported', () => {
+      const input: ParityInput = {
+        ...PARITY_INPUT_STUB,
+        eslint: eslintOperands(3),
+        oxlint: oxlintOperands
+      };
+
+      const diffs = parityDiff(input);
+
+      expect(diffs).toStrictEqual([]);
+    });
+
+    it('WHEN ESLint runs it with other options THEN the options are reported', () => {
+      const input: ParityInput = {
+        ...PARITY_INPUT_STUB,
+        eslint: eslintOperands(5),
+        oxlint: oxlintOperands
+      };
+
+      const diffs = parityDiff(input);
+
+      expect(diffs).toStrictEqual([`[pass] src/a.ts ${OPERANDS_RULE}: options (eslint [{"max":5}], oxlint [{"max":3}])`]);
     });
   });
 
@@ -132,7 +170,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
 
     it('WHEN the pass is type-aware and oxlint has the rule THEN nothing is reported', () => {
@@ -146,7 +184,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
 
     it('WHEN the pass is type-aware and oxlint lacks the rule THEN the rule is reported missing', () => {
@@ -159,9 +197,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
-        '[pass] src/a.ts no-console: missing (expected eslint/no-console)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: missing (expected eslint/no-console)']);
     });
   });
 
@@ -176,7 +212,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.ts no-console: reverse (listed under "Needs type info, no oxlint path", enabled in oxlint)'
       ]);
     });
@@ -188,9 +224,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
-        '[pass] src/a.ts eslint/no-console: reverse (enabled in oxlint, no enabled ESLint counterpart)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts eslint/no-console: reverse (enabled in oxlint, no enabled ESLint counterpart)']);
     });
   });
 });

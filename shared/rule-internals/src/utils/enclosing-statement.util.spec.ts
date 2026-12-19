@@ -34,7 +34,6 @@ const capture = (code: string): Captured => {
   };
   const rule: TSESLint.RuleModule<'captured'> = {
     meta,
-    defaultOptions: [],
     create: (): TSESLint.RuleListener => listeners
   };
   const rules = { capture: rule };
@@ -67,9 +66,7 @@ test('climbs to the statement directly under the program', () => {
 });
 
 test('stops at the statement inside a block, not the block', () => {
-  const { declarations, receivers } = capture(
-    'function f() { const a = b.c(); }'
-  );
+  const { declarations, receivers } = capture('function f() { const a = b.c(); }');
   const [receiver] = receivers;
   const [declaration] = declarations;
 

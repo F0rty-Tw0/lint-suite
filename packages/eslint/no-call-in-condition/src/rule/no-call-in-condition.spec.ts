@@ -38,10 +38,7 @@ const fixtureCode = (file: string): string => {
   return readFileSync(join(fixtures, file), 'utf8');
 };
 
-const hoistSuggestion = (
-  name: string,
-  output: string
-): RuleTester.SuggestionOutput => {
+const hoistSuggestion = (name: string, output: string): RuleTester.SuggestionOutput => {
   const data = { name };
   const hoistCall: RuleTester.SuggestionOutput = {
     messageId: 'hoistCall',
@@ -52,11 +49,7 @@ const hoistSuggestion = (
   return hoistCall;
 };
 
-const hoisted = (
-  callee: string,
-  name: string,
-  output: string
-): RuleTester.TestCaseError[] => {
+const hoisted = (callee: string, name: string, output: string): RuleTester.TestCaseError[] => {
   const suggestions = [hoistSuggestion(name, output)];
   const data = { callee };
   const error: RuleTester.TestCaseError = {
@@ -68,17 +61,9 @@ const hoisted = (
   return [error];
 };
 
-const namelessError: RuleTester.TestCaseError[] = [
-  { messageId: 'callInCondition', suggestions: [] }
-];
+const namelessError: RuleTester.TestCaseError[] = [{ messageId: 'callInCondition', suggestions: [] }];
 
-const signalClassLines = [
-  'class Panel {',
-  '  render() {',
-  '    if (this.check(1)) return;',
-  '  }',
-  '}'
-];
+const signalClassLines = ['class Panel {', '  render() {', '    if (this.check(1)) return;', '  }', '}'];
 const signalClass = signalClassLines.join('\n');
 const signalClassOutputLines = [
   'class Panel {',
@@ -90,11 +75,7 @@ const signalClassOutputLines = [
 ];
 const signalClassOutput = signalClassOutputLines.join('\n');
 
-const boolConstLines = [
-  'const isNamed = validate(order) && order.name;',
-  '',
-  'if (isNamed) {}'
-];
+const boolConstLines = ['const isNamed = validate(order) && order.name;', '', 'if (isNamed) {}'];
 const boolConst = boolConstLines.join('\n');
 const boolConstOutputLines = [
   'const validateResult = validate(order);',
@@ -103,13 +84,7 @@ const boolConstOutputLines = [
   'if (isNamed) {}'
 ];
 const boolConstOutput = boolConstOutputLines.join('\n');
-const laterConstLines = [
-  'function run() {',
-  '  if (isNamed) {}',
-  '}',
-  '',
-  'const isNamed = validate(order) && order.name;'
-];
+const laterConstLines = ['function run() {', '  if (isNamed) {}', '}', '', 'const isNamed = validate(order) && order.name;'];
 const laterConst = laterConstLines.join('\n');
 const laterConstOutputLines = [
   'function run() {',
@@ -121,30 +96,15 @@ const laterConstOutputLines = [
 ];
 const laterConstOutput = laterConstOutputLines.join('\n');
 const destructuredConst = 'const { data } = load(key) || {};\nif (data) {}';
-const destructuredConstOutputLines = [
-  'const loadResult = load(key);',
-  'const { data } = loadResult || {};',
-  'if (data) {}'
-];
+const destructuredConstOutputLines = ['const loadResult = load(key);', 'const { data } = loadResult || {};', 'if (data) {}'];
 const destructuredConstOutput = destructuredConstOutputLines.join('\n');
 
-const predicateInlineLines = [
-  'const looksLikeFoo = (value: unknown): value is Foo => true;',
-  'if (looksLikeFoo(input)) {}'
-];
+const predicateInlineLines = ['const looksLikeFoo = (value: unknown): value is Foo => true;', 'if (looksLikeFoo(input)) {}'];
 const predicateInlineCode = predicateInlineLines.join('\n');
 const looksPredicateOptions = [{ allowPredicates: ['^looks'] }];
-const namedConstLines = [
-  'const isNamed = validate(order);',
-  '',
-  'if (isNamed) {}'
-];
+const namedConstLines = ['const isNamed = validate(order);', '', 'if (isNamed) {}'];
 const namedConstCode = namedConstLines.join('\n');
-const fallbackConstLines = [
-  "const severity = printed.get(name) ?? 'absent';",
-  '',
-  'if (severity !== expected) {}'
-];
+const fallbackConstLines = ["const severity = printed.get(name) ?? 'absent';", '', 'if (severity !== expected) {}'];
 const fallbackConstCode = fallbackConstLines.join('\n');
 
 const valid: RuleTester.ValidTestCase[] = [
@@ -191,38 +151,22 @@ const invalid: RuleTester.InvalidTestCase[] = [
   {
     name: 'reports a bare call in the condition',
     code: `if (validate(order)) {}`,
-    errors: hoisted(
-      'validate',
-      'validateResult',
-      `const validateResult = validate(order);\nif (validateResult) {}`
-    )
+    errors: hoisted('validate', 'validateResult', `const validateResult = validate(order);\nif (validateResult) {}`)
   },
   {
     name: 'reports a negated call',
     code: `if (!validate(order)) {}`,
-    errors: hoisted(
-      'validate',
-      'validateResult',
-      `const validateResult = validate(order);\nif (!validateResult) {}`
-    )
+    errors: hoisted('validate', 'validateResult', `const validateResult = validate(order);\nif (!validateResult) {}`)
   },
   {
     name: 'reports a call joined by a logical operator',
     code: `if (isReady && validate(order)) {}`,
-    errors: hoisted(
-      'validate',
-      'validateResult',
-      `const validateResult = validate(order);\nif (isReady && validateResult) {}`
-    )
+    errors: hoisted('validate', 'validateResult', `const validateResult = validate(order);\nif (isReady && validateResult) {}`)
   },
   {
     name: 'reports a call compared to a value',
     code: `if (countLines(order) > 2) {}`,
-    errors: hoisted(
-      'countLines',
-      'countLinesResult',
-      `const countLinesResult = countLines(order);\nif (countLinesResult > 2) {}`
-    )
+    errors: hoisted('countLines', 'countLinesResult', `const countLinesResult = countLines(order);\nif (countLinesResult > 2) {}`)
   },
   {
     name: 'reports a call inside a boolean const feeding an if',
@@ -247,20 +191,12 @@ const invalid: RuleTester.InvalidTestCase[] = [
   {
     name: 'reports a method call on another object',
     code: `if (order.validate()) {}`,
-    errors: hoisted(
-      'order.validate',
-      'validateResult',
-      `const validateResult = order.validate();\nif (validateResult) {}`
-    )
+    errors: hoisted('order.validate', 'validateResult', `const validateResult = order.validate();\nif (validateResult) {}`)
   },
   {
     name: 'hoists with the CRLF line break of a CRLF file',
     code: `a();\r\nif (validate(order)) {}`,
-    errors: hoisted(
-      'validate',
-      'validateResult',
-      `a();\r\nconst validateResult = validate(order);\r\nif (validateResult) {}`
-    )
+    errors: hoisted('validate', 'validateResult', `a();\r\nconst validateResult = validate(order);\r\nif (validateResult) {}`)
   },
   {
     name: 'reports without a suggestion when the callee has no name',

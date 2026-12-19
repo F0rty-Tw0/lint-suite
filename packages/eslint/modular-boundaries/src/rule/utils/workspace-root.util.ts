@@ -1,10 +1,7 @@
 import { basename, dirname, join, resolve } from 'node:path';
 
 import { ROOT_MARKERS } from '../common/modular-boundaries.const.ts';
-import type {
-  ParseResult,
-  ReadSet
-} from '../common/modular-boundaries.type.ts';
+import type { ParseResult, ReadSet } from '../common/modular-boundaries.type.ts';
 import { isRecord } from './guards.util.ts';
 import { readTracked } from './tracked-read.util.ts';
 
@@ -32,10 +29,7 @@ const isRootTurbo = (data: unknown): boolean => {
   return !('extends' in data);
 };
 
-const isMarkerContent = (
-  name: string,
-  result: ParseResult<unknown>
-): boolean => {
+const isMarkerContent = (name: string, result: ParseResult<unknown>): boolean => {
   if (name === 'package.json') return result.ok && hasWorkspaces(result.data);
 
   if (name === 'turbo.json') return result.ok && isRootTurbo(result.data);
@@ -48,8 +42,7 @@ export const markedDirectory = (file: string): string | undefined => {
   const directory = dirname(file);
   const name = basename(file);
   const parentName = basename(directory);
-  const isMoonWorkspace =
-    name === MOON_WORKSPACE && parentName === MOON_DIRECTORY;
+  const isMoonWorkspace = name === MOON_WORKSPACE && parentName === MOON_DIRECTORY;
 
   if (isMoonWorkspace) return dirname(directory);
 
@@ -75,19 +68,13 @@ export const isMarkerFile = (file: string, readSet: ReadSet): boolean => {
   return isMarkerContent(name, result);
 };
 
-export const isWorkspaceRoot = (
-  directory: string,
-  readSet: ReadSet
-): boolean => {
+export const isWorkspaceRoot = (directory: string, readSet: ReadSet): boolean => {
   const markerFiles = ROOT_MARKERS.map((marker) => join(directory, marker));
 
   return markerFiles.some((file) => isMarkerFile(file, readSet));
 };
 
-export const findWorkspaceRoot = (
-  directory: string,
-  readSet: ReadSet
-): string | undefined => {
+export const findWorkspaceRoot = (directory: string, readSet: ReadSet): string | undefined => {
   const current = resolve(directory);
   const isRoot = isWorkspaceRoot(current, readSet);
 

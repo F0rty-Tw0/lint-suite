@@ -1,7 +1,4 @@
-import type {
-  DepConstraint,
-  RuleOptions
-} from '../../common/modular-boundaries.type.ts';
+import type { DepConstraint, RuleOptions } from '../../common/modular-boundaries.type.ts';
 
 export const BENCHMARK_PROJECT_COUNT = 500;
 

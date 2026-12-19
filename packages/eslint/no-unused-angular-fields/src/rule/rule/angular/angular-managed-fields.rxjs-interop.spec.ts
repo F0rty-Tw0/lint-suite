@@ -1,11 +1,7 @@
 import type { RuleTester } from 'eslint';
 
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from '../../test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
 import { unusedFieldError } from '../../test/utils/unused-member-error.spec.util.ts';
 import type { RuleOptions } from '../common/no-unused-angular-fields.type.ts';
 

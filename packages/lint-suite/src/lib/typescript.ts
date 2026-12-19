@@ -33,7 +33,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
  *   name first.
  * - `local/no-spread-expression`: spread only a name or a member access.
- * - `local/no-unused-exports`: an export no file in the program imports is dead; entry points exempt.
+ * - `local/no-unused-exports`: an export no file in the program imports is dead; entry points and files in the
+ *   package.json `exports` exempt.
  * - `local/one-line-guard`: a lone `return`/`throw`/`continue`/`break` guard drops its braces when it fits in 135 characters.
  * - `local/readonly-type-properties`: primitive-typed type and interface properties are `readonly`; arrays stay `T[]`,
  *   never `readonly T[]`. Suggestions only.
@@ -70,6 +71,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/no-floating-promises`: every promise is awaited or handled; `void promise` marks one as ignored.
  * - `@typescript-eslint/no-misused-promises` (warn): no promises where they are not handled, such as an `if` condition or
  *   a void callback.
+ * - `@typescript-eslint/no-deprecated` (warn): no use of anything marked `@deprecated`.
  * - `@typescript-eslint/promise-function-async`: a function that returns a promise is marked `async`.
  * - `@typescript-eslint/await-thenable`: no `await` on a value that is not a promise.
  * - `@typescript-eslint/no-inferrable-types` (warn): no type annotation on a number, string or boolean that the
@@ -126,7 +128,6 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Imports:
  * - `import-x/order`: imports grouped builtin (`@angular` and `@nestjs` first), external, internal, parent and sibling,
  *   index; a blank line between groups; alphabetical inside each group.
- * - `import-x/no-unresolved`: every import resolves to a file or package.
  * - `import-x/no-duplicates`: no importing one module in several statements.
  * - `import-x/no-useless-path-segments`: no unneeded path segments in imports.
  * - `import-x/newline-after-import`: a blank line after the last import.
@@ -141,10 +142,10 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/prefer-readonly`: private members never reassigned outside the constructor are `readonly`.
  *
  * Turned off:
- * - `import-x/namespace`, `import-x/default`, `import-x/no-named-as-default`, `import-x/no-named-as-default-member`:
- *   TypeScript already checks these; import-x would re-parse every import with a parser resolved by name, which fails
- *   under pnpm.
- * - `import-x/prefer-default-export`: named exports are preferred.
+ * - `import-x/namespace`, `import-x/default`: TypeScript already reports a missing export.
+ * - `import-x/no-named-as-default`: a default import may share its name with a named export of the same module.
+ * - `import-x/no-named-as-default-member`: it reports normal uses of a default import, such as `tseslint.parser`.
+ * - `import-x/no-unresolved`: TypeScript already reports an import it cannot find.
  *
  * Turned off in `*.action.ts` and `*.actions.ts`:
  * - `@typescript-eslint/parameter-properties`: NGXS actions carry their payload as constructor parameter properties

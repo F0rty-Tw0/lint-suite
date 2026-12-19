@@ -1,34 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  MINIFIED_GLOBS,
-  OXLINT_GLOBS
-} from '../test/common/oxlint-globs.const.ts';
-import {
-  minifiedFileGlobs,
-  oxlintFileGlobs,
-  toEslintFiles,
-  toOxlintScopedFiles
-} from './eslint-files.util.ts';
+import { MINIFIED_GLOBS, OXLINT_GLOBS } from '../test/common/oxlint-globs.const.ts';
+import { minifiedFileGlobs, oxlintFileGlobs, toEslintFiles, toOxlintScopedFiles } from './eslint-files.util.ts';
 
 describe('FEATURE: toEslintFiles', () => {
   describe('GIVEN patterns', () => {
     it('WHEN a pattern has no slash THEN it matches at any depth', () => {
       const files = toEslintFiles(['*.ts', '*.spec.ts']);
 
-      expect(files).toEqual(['**/*.ts', '**/*.spec.ts']);
+      expect(files).toStrictEqual(['**/*.ts', '**/*.spec.ts']);
     });
 
     it('WHEN a pattern has a slash THEN it is unchanged', () => {
       const files = toEslintFiles(['src/*.ts', '**/*.ts', 'apps/**/*.html']);
 
-      expect(files).toEqual(['src/*.ts', '**/*.ts', 'apps/**/*.html']);
+      expect(files).toStrictEqual(['src/*.ts', '**/*.ts', 'apps/**/*.html']);
     });
 
     it('WHEN there are no patterns THEN the result is empty', () => {
       const files = toEslintFiles([]);
 
-      expect(files).toEqual([]);
+      expect(files).toStrictEqual([]);
     });
   });
 });
@@ -38,7 +30,7 @@ describe('FEATURE: oxlintFileGlobs', () => {
     it('WHEN they are read as globs THEN each matches its extension at any depth', () => {
       const globs = oxlintFileGlobs();
 
-      expect(globs).toEqual(OXLINT_GLOBS);
+      expect(globs).toStrictEqual(OXLINT_GLOBS);
     });
   });
 });
@@ -48,7 +40,7 @@ describe('FEATURE: minifiedFileGlobs', () => {
     it('WHEN they are read as globs THEN each matches a file name holding its marker at any depth', () => {
       const globs = minifiedFileGlobs();
 
-      expect(globs).toEqual(MINIFIED_GLOBS);
+      expect(globs).toStrictEqual(MINIFIED_GLOBS);
     });
   });
 });
@@ -60,14 +52,14 @@ describe('FEATURE: toOxlintScopedFiles', () => {
       (glob) => {
         const files = toOxlintScopedFiles([glob]);
 
-        expect(files).toEqual([glob]);
+        expect(files).toStrictEqual([glob]);
       }
     );
 
     it('WHEN a glob can match files oxlint never lints THEN it is paired with every oxlint extension glob', () => {
       const files = toOxlintScopedFiles(['scripts/**']);
 
-      expect(files).toEqual([
+      expect(files).toStrictEqual([
         ['scripts/**', '**/*.js'],
         ['scripts/**', '**/*.jsx'],
         ['scripts/**', '**/*.cjs'],
@@ -91,7 +83,7 @@ describe('FEATURE: toOxlintScopedFiles', () => {
 
         const files = toOxlintScopedFiles([glob]);
 
-        expect(files).toEqual(expected);
+        expect(files).toStrictEqual(expected);
       }
     );
   });

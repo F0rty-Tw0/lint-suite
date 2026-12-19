@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { OxlintDiagnostic, SmokeTrigger } from '../common/smoke.type.ts';
-import {
-  isReported,
-  parseDiagnostics,
-  toDiagnosticCode
-} from './oxlint-report.spec.util.ts';
+import { isReported, parseDiagnostics, toDiagnosticCode } from './oxlint-report.spec.util.ts';
 
 const diagnostic: OxlintDiagnostic = {
   code: 'local(one-line-guard)',
@@ -39,9 +35,7 @@ describe('FEATURE: oxlint report helpers', () => {
 
       const parsed = parseDiagnostics(report);
 
-      expect(parsed).toEqual([
-        { code: '', filename: 'a/b.ts', message: 'Error running JS plugin.' }
-      ]);
+      expect(parsed).toStrictEqual([{ code: '', filename: 'a/b.ts', message: 'Error running JS plugin.' }]);
     });
 
     it('WHEN the report has no diagnostics list THEN parsing throws', () => {

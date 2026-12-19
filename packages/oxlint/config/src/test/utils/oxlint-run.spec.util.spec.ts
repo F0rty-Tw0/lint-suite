@@ -18,7 +18,7 @@ describe('FEATURE: parse oxlint run output', () => {
 
       const parsed = parseRunOutput(run, parseJson);
 
-      expect(parsed).toEqual([1]);
+      expect(parsed).toStrictEqual([1]);
     });
   });
 
@@ -26,9 +26,7 @@ describe('FEATURE: parse oxlint run output', () => {
     it('WHEN it is parsed THEN the error carries the stderr', () => {
       const parse = (): unknown => parseRunOutput(failedRun, parseJson);
 
-      expect(parse).toThrow(
-        'oxlint output did not parse: Failed to parse oxlint.config.ts'
-      );
+      expect(parse).toThrow('oxlint output did not parse: Failed to parse oxlint.config.ts');
     });
   });
 });

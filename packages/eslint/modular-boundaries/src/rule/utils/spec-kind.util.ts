@@ -2,18 +2,7 @@ import semver from 'semver';
 
 import type { SpecKind } from '../common/dependency-checks.type.ts';
 
-const OTHER_PREFIXES = [
-  'npm:',
-  'file:',
-  'link:',
-  'portal:',
-  'patch:',
-  'git+',
-  'git:',
-  'github:',
-  'http://',
-  'https://'
-];
+const OTHER_PREFIXES = ['npm:', 'file:', 'link:', 'portal:', 'patch:', 'git+', 'git:', 'github:', 'http://', 'https://'];
 
 const GITHUB_SHORTHAND = /^[^\s/@:]+\/[^\s/]+$/u;
 

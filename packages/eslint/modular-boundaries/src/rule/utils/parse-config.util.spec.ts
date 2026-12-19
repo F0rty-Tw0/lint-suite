@@ -2,13 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import {
-  parseJson,
-  parseJsonc,
-  parseLines,
-  parseYaml,
-  parserFor
-} from './parse-config.util.ts';
+import { parseJson, parseJsonc, parseLines, parseYaml, parserFor } from './parse-config.util.ts';
 
 test('parseJsonc accepts comments and trailing commas', (): void => {
   const result = parseJsonc('{ // c\n "tags": ["a"], }', '/w/turbo.json');

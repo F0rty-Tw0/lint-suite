@@ -7,16 +7,9 @@ export const baseRecommended: OxlintConfig = {
   plugins: ['import'],
   jsPlugins: [STYLISTIC_PLUGIN],
   rules: {
-    '@stylistic/jsx-curly-brace-presence': [
-      'error',
-      { props: 'never', children: 'never', propElementValues: 'always' }
-    ],
+    '@stylistic/jsx-curly-brace-presence': ['error', { props: 'never', children: 'never', propElementValues: 'always' }],
     '@stylistic/jsx-function-call-newline': ['error', 'multiline'],
-    '@stylistic/lines-between-class-members': [
-      'error',
-      'always',
-      { exceptAfterOverload: true, exceptAfterSingleLine: true }
-    ],
+    '@stylistic/lines-between-class-members': ['error', 'always', { exceptAfterOverload: true, exceptAfterSingleLine: true }],
     '@stylistic/spaced-comment': [
       'error',
       'always',

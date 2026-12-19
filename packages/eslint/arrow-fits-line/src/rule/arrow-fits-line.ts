@@ -10,8 +10,7 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  arrowBodyWrapped:
-    'Expression body of this arrow function spans multiple lines; wrap it in a block with an explicit return.'
+  arrowBodyWrapped: 'Expression body of this arrow function spans multiple lines; wrap it in a block with an explicit return.'
 };
 
 const schema: JSONSchema.JSONSchema4[] = [];
@@ -25,28 +24,19 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/arrow-fits-line'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/arrow-fits-line'
 );
 
-const isMultiLine = (body: TSESTree.Expression): boolean =>
-  body.loc.start.line !== body.loc.end.line;
+const isMultiLine = (body: TSESTree.Expression): boolean => body.loc.start.line !== body.loc.end.line;
 
-const arrowIndent = (
-  node: TSESTree.ArrowFunctionExpressionWithExpressionBody,
-  sourceCode: TSESLint.SourceCode
-): string => {
+const arrowIndent = (node: TSESTree.ArrowFunctionExpressionWithExpressionBody, sourceCode: TSESLint.SourceCode): string => {
   const line = sourceCode.lines[node.loc.start.line - 1] ?? '';
   const leadingWhitespace = /^\s*/u.exec(line);
 
   return leadingWhitespace ? leadingWhitespace[0] : '';
 };
 
-const wrappedBody = (
-  indent: string,
-  bodyText: string,
-  lineBreak: string
-): string => {
+const wrappedBody = (indent: string, bodyText: string, lineBreak: string): string => {
   const innerIndent = `${indent}  `;
 
   return `{${lineBreak}${innerIndent}return ${bodyText};${lineBreak}${indent}}`;
@@ -71,16 +61,12 @@ const replacementRange = (
 export default createRule<Options, MessageIds>({
   name: 'arrow-fits-line',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 
     const listeners: TSESLint.RuleListener = {
-      'ArrowFunctionExpression[expression=true]'(
-        node: TSESTree.ArrowFunctionExpressionWithExpressionBody
-      ): void {
-        const isObjectBody =
-          node.body.type === TSESTree.AST_NODE_TYPES.ObjectExpression;
+      'ArrowFunctionExpression[expression=true]'(node: TSESTree.ArrowFunctionExpressionWithExpressionBody): void {
+        const isObjectBody = node.body.type === TSESTree.AST_NODE_TYPES.ObjectExpression;
 
         if (isObjectBody) return;
 
@@ -93,8 +79,7 @@ export default createRule<Options, MessageIds>({
         const range = replacementRange(node, sourceCode);
         const lineBreak = lineBreakOf(sourceCode.text);
         const replacement = wrappedBody(indent, bodyText, lineBreak);
-        const fix: TSESLint.ReportFixFunction = (fixer) =>
-          fixer.replaceTextRange(range, replacement);
+        const fix: TSESLint.ReportFixFunction = (fixer) => fixer.replaceTextRange(range, replacement);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'arrowBodyWrapped',

@@ -65,8 +65,7 @@ export const Submitted = {
   },
   {
     rule: 'storybook/default-exports',
-    summary:
-      'Add a default export that names the component. Storybook cannot load a story file without it.',
+    summary: 'Add a default export that names the component. Storybook cannot load a story file without it.',
     wrong: `import { ButtonComponent } from './button.component';
 
 export const Primary = { args: { label: 'Save' } };
@@ -80,8 +79,7 @@ export const Primary = { args: { label: 'Save' } };
   },
   {
     rule: 'storybook/hierarchy-separator',
-    summary:
-      'Separate the groups in a `title` with `/`. Storybook no longer splits a title at `|`.',
+    summary: 'Separate the groups in a `title` with `/`. Storybook no longer splits a title at `|`.',
     wrong: `export default {
   title: 'Forms|Button',
   component: ButtonComponent
@@ -175,8 +173,7 @@ export const Primary = { args: { label: 'Save' } };
   },
   {
     rule: 'storybook/story-exports',
-    summary:
-      'Export at least one story from a story file. Without one, Storybook has nothing to show.',
+    summary: 'Export at least one story from a story file. Without one, Storybook has nothing to show.',
     wrong: `export default { component: ButtonComponent };
 
 const Primary = { args: { label: 'Save' } };
@@ -237,8 +234,7 @@ export const Clicked = {
   },
   {
     rule: 'storybook/no-uninstalled-addons',
-    summary:
-      'List only addons that are in your `package.json`. Correct the name, or install the addon.',
+    summary: 'List only addons that are in your `package.json`. Correct the name, or install the addon.',
     wrong: {
       '.storybook/main.ts': `export default {
   framework: '@storybook/angular',

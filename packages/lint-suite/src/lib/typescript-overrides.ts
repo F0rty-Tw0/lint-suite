@@ -25,14 +25,7 @@ export const typescriptOverrides = defineConfig([
     }
   },
   {
-    files: [
-      '**/*.spec.ts',
-      '**/*.test.ts',
-      '**/*.spec.js',
-      '**/*.test.js',
-      '**/*.e2e.ts',
-      '**/*.e2e.js'
-    ],
+    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.spec.js', '**/*.test.js', '**/*.e2e.ts', '**/*.e2e.js'],
     rules: {
       'no-empty-function': 'off',
       '@typescript-eslint/no-empty-function': 'off',

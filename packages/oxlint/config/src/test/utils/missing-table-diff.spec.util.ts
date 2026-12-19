@@ -27,16 +27,11 @@ export const deviationCauseDiff = (missing: MissingTable): string[] => {
   return diffs;
 };
 
-export const staleRowDiff = (
-  missing: MissingTable,
-  eslintEnabled: ReadonlySet<string>
-): string[] => {
+export const staleRowDiff = (missing: MissingTable, eslintEnabled: ReadonlySet<string>): string[] => {
   const causeRules = missing.causes.keys();
   const listed = [...causeRules, ...missing.deviations];
   const isStale = (rule: string): boolean => !eslintEnabled.has(rule);
   const stale = listed.filter(isStale);
 
-  return stale.map(
-    (rule) => `[MISSING.md] ${rule}: stale (ESLint never enables it)`
-  );
+  return stale.map((rule) => `[MISSING.md] ${rule}: stale (ESLint never enables it)`);
 };

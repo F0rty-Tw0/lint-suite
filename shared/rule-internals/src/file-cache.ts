@@ -1,20 +1,9 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  statSync,
-  writeFileSync
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import type { BigIntStats } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { threadId } from 'node:worker_threads';
 
-import type {
-  CachedFile,
-  FileCache,
-  FileCacheIdentity
-} from './common/file-cache.type.ts';
+import type { CachedFile, FileCache, FileCacheIdentity } from './common/file-cache.type.ts';
 import { PACKAGE_IDENTITY } from './package-version.ts';
 import { storedEntries } from './utils/stored-entries.util.ts';
 
@@ -38,25 +27,17 @@ const cacheDirectory = (): string | null => {
   return join(process.cwd(), 'node_modules', '.cache', 'lint-suite');
 };
 
-const cacheFile = (
-  name: string,
-  identity: FileCacheIdentity
-): string | null => {
+const cacheFile = (name: string, identity: FileCacheIdentity): string | null => {
   const directory = cacheDirectory();
 
   if (directory === null) return null;
 
   const identityParts = [identity.packageName, identity.packageVersion];
   const identitySource = JSON.stringify(identityParts);
-  const safeIdentity = Buffer.from(identitySource, 'utf8').toString(
-    'base64url'
-  );
+  const safeIdentity = Buffer.from(identitySource, 'utf8').toString('base64url');
   const safeName = Buffer.from(name, 'utf8').toString('base64url');
 
-  return join(
-    directory,
-    `${safeIdentity}.${safeName}.v${CACHE_FORMAT_VERSION}.json`
-  );
+  return join(directory, `${safeIdentity}.${safeName}.v${CACHE_FORMAT_VERSION}.json`);
 };
 
 const load = <T>(cache: FileCache<T>): void => {
@@ -84,8 +65,7 @@ const dropDeletedEntries = (cache: FileCache<unknown>): void => {
 };
 
 /** Per process and worker thread, so concurrent `--concurrency` workers never share a temp file. */
-export const temporaryFileName = (file: string): string =>
-  `${file}.${process.pid}.${threadId}.tmp`;
+export const temporaryFileName = (file: string): string => `${file}.${process.pid}.${threadId}.tmp`;
 
 const write = (cache: FileCache<unknown>): void => {
   const file = cacheFile(cache.name, cache.identity);
@@ -131,10 +111,7 @@ const registerFlush = (): void => {
  * (or `LINT_SUITE_CACHE_DIR`; `LINT_SUITE_CACHE=0` disables the disk copy).
  * Values must survive JSON.
  */
-export const createFileCache = <T>(
-  name: string,
-  identity: FileCacheIdentity = PACKAGE_IDENTITY
-): FileCache<T> => {
+export const createFileCache = <T>(name: string, identity: FileCacheIdentity = PACKAGE_IDENTITY): FileCache<T> => {
   const cache: FileCache<T> = { name, identity, entries: new Map() };
 
   registerFlush();
@@ -159,11 +136,7 @@ const textOrNull = (path: string): string | null => {
 };
 
 /** `null` when the file cannot be stat'ed or read; an error `parse` throws propagates. */
-export const readCached = <T>(
-  cache: FileCache<T>,
-  path: string,
-  parse: FileParser<T>
-): T | null => {
+export const readCached = <T>(cache: FileCache<T>, path: string, parse: FileParser<T>): T | null => {
   const isLoaded = loadedCaches.has(cache);
 
   if (!isLoaded) load(cache);
@@ -172,9 +145,7 @@ export const readCached = <T>(
 
   if (stats === null) return null;
 
-  const version =
-    `${cache.identity.packageName}:${cache.identity.packageVersion}:` +
-    `${stats.mtimeNs}:${stats.size}`;
+  const version = `${cache.identity.packageName}:${cache.identity.packageVersion}:${stats.mtimeNs}:${stats.size}`;
   const cached = cache.entries.get(path);
 
   if (cached?.version === version) return cached.value;

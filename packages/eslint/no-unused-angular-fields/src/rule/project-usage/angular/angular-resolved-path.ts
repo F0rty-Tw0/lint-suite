@@ -1,21 +1,9 @@
 import { SignatureKind, TypeFlags } from 'typescript';
-import type {
-  ClassLikeDeclaration,
-  Symbol,
-  Type,
-  TypeChecker
-} from 'typescript';
+import type { ClassLikeDeclaration, Symbol, Type, TypeChecker } from 'typescript';
 
-import type {
-  ReadSegment,
-  ReadSink,
-  ResolvedPathOptions
-} from '../common/project-usage.type.ts';
+import type { ReadSegment, ReadSink, ResolvedPathOptions } from '../common/project-usage.type.ts';
 import { ownMembersNamed } from '../utils/class-members.util.ts';
-import {
-  stringIndexTypes,
-  symbolsForName
-} from '../utils/type-property-symbols.util.ts';
+import { stringIndexTypes, symbolsForName } from '../utils/type-property-symbols.util.ts';
 
 type FlaggedType = { readonly flags: TypeFlags };
 
@@ -41,12 +29,7 @@ const callReturnTypes = (checker: TypeChecker, type: Type): Type[] => {
   return signatures.map((signature) => signature.getReturnType());
 };
 
-const memberTypes = (
-  symbols: Set<Symbol>,
-  declaration: ClassLikeDeclaration,
-  checker: TypeChecker,
-  sink: ReadSink
-): Type[] => {
+const memberTypes = (symbols: Set<Symbol>, declaration: ClassLikeDeclaration, checker: TypeChecker, sink: ReadSink): Type[] => {
   const types: Type[] = [];
 
   for (const symbol of symbols) {
@@ -60,11 +43,7 @@ const memberTypes = (
   return types;
 };
 
-const addOwnMemberPath = (
-  declaration: ClassLikeDeclaration,
-  names: ReadSegment[],
-  sink: ReadSink
-): boolean => {
+const addOwnMemberPath = (declaration: ClassLikeDeclaration, names: ReadSegment[], sink: ReadSink): boolean => {
   const [only] = names;
   const isSingle = names.length === 1 && only !== undefined;
 
@@ -79,13 +58,7 @@ const addOwnMemberPath = (
   return true;
 };
 
-export const addResolvedPath = ({
-  allowMissingRoot,
-  checker,
-  declaration,
-  names,
-  sink
-}: ResolvedPathOptions): boolean => {
+export const addResolvedPath = ({ allowMissingRoot, checker, declaration, names, sink }: ResolvedPathOptions): boolean => {
   const isOwnMember = addOwnMemberPath(declaration, names, sink);
 
   if (isOwnMember) return true;

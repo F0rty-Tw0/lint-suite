@@ -37,7 +37,5 @@ export type StylesheetClasses = {
 export type StylesheetLookup = () => StylesheetClasses;
 
 export type TemplateParserServices = {
-  readonly convertNodeSourceSpanToLoc: (
-    span: ParseSourceSpan
-  ) => TSESTree.SourceLocation;
+  readonly convertNodeSourceSpanToLoc: (span: ParseSourceSpan) => TSESTree.SourceLocation;
 };

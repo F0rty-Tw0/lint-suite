@@ -42,8 +42,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'at-rule-no-deprecated',
-    summary:
-      'Do not use at-rules that were removed from CSS, such as `@nest` and `@viewport`. Nested selectors work without `@nest`.',
+    summary: 'Do not use at-rules that were removed from CSS, such as `@nest` and `@viewport`. Nested selectors work without `@nest`.',
     wrong: `.card {
   @nest .dark-theme & {
     color: white;
@@ -59,8 +58,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'at-rule-no-vendor-prefix',
-    summary:
-      'Write at-rules such as `@keyframes` without a vendor prefix. Current browsers support the standard name.',
+    summary: 'Write at-rules such as `@keyframes` without a vendor prefix. Current browsers support the standard name.',
     wrong: `@-webkit-keyframes spin {
   to {
     transform: rotate(360deg);
@@ -76,8 +74,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'block-no-empty',
-    summary:
-      'Do not leave a block empty. Add the missing declarations or delete the rule.',
+    summary: 'Do not leave a block empty. Add the missing declarations or delete the rule.',
     wrong: `.card {
   color: navy;
 }
@@ -92,8 +89,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'block-no-redundant-nested-style-rules',
-    summary:
-      'Do not wrap declarations in a nested `& { }` block. Write them directly in the parent rule.',
+    summary: 'Do not wrap declarations in a nested `& { }` block. Write them directly in the parent rule.',
     wrong: `.card {
   & {
     color: navy;
@@ -107,8 +103,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'color-function-alias-notation',
-    summary:
-      'Use `rgb()` and `hsl()` instead of `rgba()` and `hsla()`. They accept an alpha value too.',
+    summary: 'Use `rgb()` and `hsl()` instead of `rgba()` and `hsla()`. They accept an alpha value too.',
     wrong: `.overlay {
   background-color: rgba(0 0 0 / 50%);
 }
@@ -120,8 +115,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'color-function-notation',
-    summary:
-      'Separate the values in a color function with spaces instead of commas. Put a slash before the alpha value.',
+    summary: 'Separate the values in a color function with spaces instead of commas. Put a slash before the alpha value.',
     wrong: `.overlay {
   background-color: rgb(0, 0, 0, 50%);
 }
@@ -145,8 +139,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'comment-empty-line-before',
-    summary:
-      'Put an empty line before a `/* */` comment, unless it comes first in a block.',
+    summary: 'Put an empty line before a `/* */` comment, unless it comes first in a block.',
     wrong: `.header {
   color: navy;
 }
@@ -181,8 +174,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'container-name-pattern',
-    summary:
-      'Write container names in kebab-case: lowercase words with hyphens between them.',
+    summary: 'Write container names in kebab-case: lowercase words with hyphens between them.',
     wrong: `.products {
   container: productList / inline-size;
 }
@@ -206,8 +198,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'custom-media-pattern',
-    summary:
-      'Write the names of custom media queries in kebab-case: lowercase words with hyphens between them.',
+    summary: 'Write the names of custom media queries in kebab-case: lowercase words with hyphens between them.',
     wrong: `@custom-media --wideScreen (width >= 64rem);
 
 @media (--wideScreen) {
@@ -247,8 +238,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'custom-property-no-missing-var-function',
-    summary:
-      'Read a custom property with `var()`. Without it the browser ignores the declaration.',
+    summary: 'Read a custom property with `var()`. Without it the browser ignores the declaration.',
     wrong: `:root {
   --brand-color: navy;
 }
@@ -269,8 +259,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'custom-property-pattern',
-    summary:
-      'Write the names of custom properties in kebab-case: lowercase words with hyphens between them.',
+    summary: 'Write the names of custom properties in kebab-case: lowercase words with hyphens between them.',
     wrong: `:root {
   --brandColor: navy;
 }
@@ -282,8 +271,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'declaration-block-no-duplicate-custom-properties',
-    summary:
-      'Set each custom property only once in a block. The last value wins, so the earlier one has no effect.',
+    summary: 'Set each custom property only once in a block. The last value wins, so the earlier one has no effect.',
     wrong: `:root {
   --brand-color: navy;
   --text-color: black;
@@ -298,8 +286,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'declaration-block-no-duplicate-properties',
-    summary:
-      'Set each property only once in a block. The last value wins, so the earlier one has no effect.',
+    summary: 'Set each property only once in a block. The last value wins, so the earlier one has no effect.',
     wrong: `.card {
   color: navy;
   background-color: white;
@@ -315,8 +302,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'declaration-block-no-redundant-longhand-properties',
-    summary:
-      'Use the shorthand property when you set all of its parts, such as `padding` for all four sides.',
+    summary: 'Use the shorthand property when you set all of its parts, such as `padding` for all four sides.',
     wrong: `.card {
   padding-top: 1rem;
   padding-right: 2rem;
@@ -331,8 +317,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'declaration-block-no-shorthand-property-overrides',
-    summary:
-      'Write a shorthand property before its longhand properties. A shorthand that comes later resets them.',
+    summary: 'Write a shorthand property before its longhand properties. A shorthand that comes later resets them.',
     wrong: `.card {
   padding-left: 2rem;
   padding: 1rem;
@@ -366,8 +351,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'declaration-property-value-keyword-no-deprecated',
-    summary:
-      'Do not use deprecated keywords as values. Use the current keyword instead.',
+    summary: 'Do not use deprecated keywords as values. Use the current keyword instead.',
     wrong: `.sidebar {
   overflow: overlay;
 }
@@ -430,8 +414,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'function-name-case',
-    summary:
-      'Write function names in lowercase. Names such as `translateX` keep their capital letters.',
+    summary: 'Write function names in lowercase. Names such as `translateX` keep their capital letters.',
     wrong: `.content {
   width: Calc(100% - 2rem);
 }
@@ -476,8 +459,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'keyframe-block-no-duplicate-selectors',
-    summary:
-      'Write each step of an animation only once. Put all declarations of the step in one block.',
+    summary: 'Write each step of an animation only once. Put all declarations of the step in one block.',
     wrong: `@keyframes slide-in {
   0% {
     opacity: 0;
@@ -508,8 +490,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'keyframe-declaration-no-important',
-    summary:
-      'Do not use `!important` inside `@keyframes`. Browsers ignore a declaration that has it there.',
+    summary: 'Do not use `!important` inside `@keyframes`. Browsers ignore a declaration that has it there.',
     wrong: `@keyframes fade-in {
   from {
     opacity: 0 !important;
@@ -558,8 +539,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'keyframes-name-pattern',
-    summary:
-      'Write animation names in kebab-case: lowercase words with hyphens between them.',
+    summary: 'Write animation names in kebab-case: lowercase words with hyphens between them.',
     wrong: `.dialog {
   animation: fadeIn 200ms;
 }
@@ -600,8 +580,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'length-zero-no-unit',
-    summary:
-      'Write a length of zero without a unit. Zero is the same length in every unit.',
+    summary: 'Write a length of zero without a unit. Zero is the same length in every unit.',
     wrong: `.card {
   margin: 0px;
 }
@@ -613,8 +592,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'lightness-notation',
-    summary:
-      'Write the lightness in `oklch()`, `oklab()`, `lch()` and `lab()` as a percentage.',
+    summary: 'Write the lightness in `oklch()`, `oklab()`, `lch()` and `lab()` as a percentage.',
     wrong: `.link {
   color: oklch(0.5 0.15 250deg);
 }
@@ -626,8 +604,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'media-feature-name-no-unknown',
-    summary:
-      'Use only media features that exist. An unknown name is usually a typo, and the styles inside are then never applied.',
+    summary: 'Use only media features that exist. An unknown name is usually a typo, and the styles inside are then never applied.',
     wrong: `@media (prefers-color-sheme: dark) {
   .card {
     color: white;
@@ -643,8 +620,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'media-feature-name-no-vendor-prefix',
-    summary:
-      'Do not use media features with a vendor prefix. Use `resolution` to check for high-density screens.',
+    summary: 'Do not use media features with a vendor prefix. Use `resolution` to check for high-density screens.',
     wrong: `@media (-webkit-min-device-pixel-ratio: 2) {
   .logo {
     background-image: url("logo-large.png");
@@ -661,8 +637,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'media-feature-range-notation',
-    summary:
-      'Compare sizes in media queries with `>=`, `<=`, `>` and `<` instead of the prefixes `min-` and `max-`.',
+    summary: 'Compare sizes in media queries with `>=`, `<=`, `>` and `<` instead of the prefixes `min-` and `max-`.',
     wrong: `@media (min-width: 40rem) {
   .menu {
     display: flex;
@@ -714,8 +689,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'nesting-selector-no-missing-scoping-root',
-    summary:
-      'Use `&` only inside another rule. At the top level of a file it has no parent selector to stand for.',
+    summary: 'Use `&` only inside another rule. At the top level of a file it has no parent selector to stand for.',
     wrong: `.button {
   color: navy;
 }
@@ -756,8 +730,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-invalid-double-slash-comments',
-    summary:
-      'Write comments in `.css` files as `/* */`. CSS has no `//` comments, so the browser drops the rule that follows.',
+    summary: 'Write comments in `.css` files as `/* */`. CSS has no `//` comments, so the browser drops the rule that follows.',
     wrong: {
       'menu.css': `// Main navigation
 .menu {
@@ -773,13 +746,11 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
 `
     },
     note: 'You will not see a report for Wrong. This preset reads every file as SCSS, where `//` comments are valid, so look for them in `.css` files yourself.',
-    untested:
-      'reported nothing: the preset parses all files with postcss-scss, which reads `//` as a comment'
+    untested: 'reported nothing: the preset parses all files with postcss-scss, which reads `//` as a comment'
   },
   {
     rule: 'no-invalid-position-at-import-rule',
-    summary:
-      'Put `@import` above all other styles. Browsers ignore an import that comes after a style rule.',
+    summary: 'Put `@import` above all other styles. Browsers ignore an import that comes after a style rule.',
     wrong: `.menu {
   display: flex;
 }
@@ -836,8 +807,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'property-no-deprecated',
-    summary:
-      'Do not use deprecated properties. Use the current property instead.',
+    summary: 'Do not use deprecated properties. Use the current property instead.',
     wrong: `.gallery {
   display: grid;
   grid-gap: 1rem;
@@ -851,8 +821,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'property-no-unknown',
-    summary:
-      'Use only properties that exist. An unknown name is usually a typo, and the browser ignores the declaration.',
+    summary: 'Use only properties that exist. An unknown name is usually a typo, and the browser ignores the declaration.',
     wrong: `.card {
   backgroud-color: white;
 }
@@ -878,8 +847,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'rule-empty-line-before',
-    summary:
-      'Put an empty line before a rule that has several lines, unless it comes first in a block.',
+    summary: 'Put an empty line before a rule that has several lines, unless it comes first in a block.',
     wrong: `.header {
   color: navy;
 }
@@ -898,8 +866,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-anb-no-unmatchable',
-    summary:
-      'Do not use `:nth-child(0)` or similar selectors that never match. Counting starts at 1.',
+    summary: 'Do not use `:nth-child(0)` or similar selectors that never match. Counting starts at 1.',
     wrong: `li:nth-child(0) {
   font-weight: bold;
 }
@@ -936,8 +903,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-id-pattern',
-    summary:
-      'Write IDs in kebab-case: lowercase words with hyphens between them.',
+    summary: 'Write IDs in kebab-case: lowercase words with hyphens between them.',
     wrong: `#mainMenu {
   display: flex;
 }
@@ -964,8 +930,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-no-unmatchable',
-    summary:
-      'Do not write selectors that can never match. Their styles are never applied.',
+    summary: 'Do not write selectors that can never match. Their styles are never applied.',
     wrong: `.item::before:first-child {
   content: "New";
 }
@@ -978,8 +943,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-no-vendor-prefix',
-    summary:
-      'Write pseudo-classes and pseudo-elements without a vendor prefix. Current browsers support the standard name.',
+    summary: 'Write pseudo-classes and pseudo-elements without a vendor prefix. Current browsers support the standard name.',
     wrong: `input::-webkit-input-placeholder {
   color: gray;
 }
@@ -991,8 +955,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-not-notation',
-    summary:
-      'Put all selectors in one `:not()`, separated by commas, instead of several `:not()` in a row.',
+    summary: 'Put all selectors in one `:not()`, separated by commas, instead of several `:not()` in a row.',
     wrong: `.tab:not(.is-active):not(.is-disabled) {
   color: gray;
 }
@@ -1005,8 +968,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-pseudo-class-no-unknown',
-    summary:
-      'Use only pseudo-classes that exist. An unknown name is usually a typo, and the browser ignores the whole rule.',
+    summary: 'Use only pseudo-classes that exist. An unknown name is usually a typo, and the browser ignores the whole rule.',
     wrong: `.link:hovr {
   color: teal;
 }
@@ -1018,8 +980,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-pseudo-element-colon-notation',
-    summary:
-      'Write pseudo-elements such as `::before` with two colons. One colon is for pseudo-classes such as `:hover`.',
+    summary: 'Write pseudo-elements such as `::before` with two colons. One colon is for pseudo-classes such as `:hover`.',
     wrong: `.required:after {
   content: "*";
 }
@@ -1031,8 +992,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-pseudo-element-no-unknown',
-    summary:
-      'Use only pseudo-elements that exist. An unknown name is usually a typo, and the browser ignores the whole rule.',
+    summary: 'Use only pseudo-elements that exist. An unknown name is usually a typo, and the browser ignores the whole rule.',
     wrong: `.required::affter {
   content: "*";
 }
@@ -1056,8 +1016,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'selector-type-no-unknown',
-    summary:
-      'Select only elements that exist. An unknown name is usually a typo or a class without its dot.',
+    summary: 'Select only elements that exist. An unknown name is usually a typo or a class without its dot.',
     wrong: `buton {
   color: navy;
 }
@@ -1083,8 +1042,7 @@ export const STYLELINT_STANDARD_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'string-no-newline',
-    summary:
-      'Keep a string on one line. Write a line break inside it as `\\A `, because a real one makes the string invalid.',
+    summary: 'Keep a string on one line. Write a line break inside it as `\\A `, because a real one makes the string invalid.',
     wrong: `.hint::after {
   white-space: pre;
   content: "First line
@@ -1128,8 +1086,7 @@ Second line";
   },
   {
     rule: 'value-no-vendor-prefix',
-    summary:
-      'Write values without a vendor prefix. Current browsers support the standard value.',
+    summary: 'Write values without a vendor prefix. Current browsers support the standard value.',
     wrong: `.header {
   position: -webkit-sticky;
   top: 0;

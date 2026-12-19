@@ -2,15 +2,9 @@ import { Linter } from 'eslint';
 import type { ESLint, RuleTester } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
-import {
-  rule,
-  ruleName,
-  ruleTester,
-  unexpectedClassError
-} from './test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester, unexpectedClassError } from './test/utils/rule-under-test.spec.util.ts';
 
-const PREFIXED =
-  '<div class="js-a__b__c qa-a__b__c mat-a__b__c cdk-a__b__c mdc-a__b__c"></div>';
+const PREFIXED = '<div class="js-a__b__c qa-a__b__c mat-a__b__c cdk-a__b__c mdc-a__b__c"></div>';
 const replacedPatterns = [{ ignoreClassPatterns: ['^swiper_'] }];
 const noPatterns = [{ ignoreClassPatterns: [] }];
 const unknownKey = { globalStyles: [] };
@@ -73,9 +67,7 @@ describe('FEATURE: bem-class-pattern configuration', () => {
     it('WHEN the rule runs THEN it names the required parser', () => {
       const lint = (): Linter.LintMessage[] => lintScript('error');
 
-      expect(lint).toThrow(
-        "bem-class-pattern requires '@angular-eslint/template-parser'."
-      );
+      expect(lint).toThrow("bem-class-pattern requires '@angular-eslint/template-parser'.");
     });
   });
 

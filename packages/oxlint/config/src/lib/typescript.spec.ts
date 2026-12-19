@@ -13,25 +13,19 @@ describe('FEATURE: typescript', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = typescript.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
     it('WHEN its plugins are read THEN import is native', () => {
       const plugins = typescript.plugins;
 
-      expect(plugins).toEqual(['import']);
+      expect(plugins).toStrictEqual(['import']);
     });
 
     it('WHEN its parts are read THEN overrides come last', () => {
-      const parts = [
-        typescriptRecommended,
-        typescriptSafety,
-        typescriptConsistency,
-        typescriptImports,
-        typescriptOverrides
-      ];
+      const parts = [typescriptRecommended, typescriptSafety, typescriptConsistency, typescriptImports, typescriptOverrides];
 
-      expect(typescript.extends).toEqual(parts);
+      expect(typescript.extends).toStrictEqual(parts);
     });
   });
 

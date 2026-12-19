@@ -7,9 +7,7 @@ import { writePublishedManifest } from './build-package-manifest.ts';
 
 const packageRoot = process.argv[2];
 
-if (!packageRoot) {
-  throw new Error('Usage: node tools/src/build-package.ts <project-root>');
-}
+if (!packageRoot) throw new Error('Usage: node tools/src/build-package.ts <project-root>');
 
 const context = await buildPackageContext(packageRoot);
 

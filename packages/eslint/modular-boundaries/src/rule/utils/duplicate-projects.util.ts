@@ -1,11 +1,7 @@
 import { join, relative } from 'node:path';
 
 import { MANIFEST_NAMES } from '../common/modular-boundaries.const.ts';
-import type {
-  CheckedProjects,
-  ConfigError,
-  Project
-} from '../common/modular-boundaries.type.ts';
+import type { CheckedProjects, ConfigError, Project } from '../common/modular-boundaries.type.ts';
 import { toPosixPath } from './posix-path.util.ts';
 
 type Collision = {
@@ -16,10 +12,7 @@ type Collision = {
 
 type ProjectKey = (project: Project) => string | undefined;
 
-const groupBy = (
-  projects: Project[],
-  key: ProjectKey
-): Map<string, Project[]> => {
+const groupBy = (projects: Project[], key: ProjectKey): Map<string, Project[]> => {
   const groups = new Map<string, Project[]>();
 
   for (const project of projects) {
@@ -36,11 +29,7 @@ const groupBy = (
   return groups;
 };
 
-const addCollisions = (
-  collisions: Map<string, Collision>,
-  group: Project[],
-  clash: string
-): void => {
+const addCollisions = (collisions: Map<string, Collision>, group: Project[], clash: string): void => {
   for (const [index, first] of group.entries()) {
     const later = group.slice(index + 1);
 
@@ -63,11 +52,7 @@ const primaryManifest = (project: Project, manifests: Set<string>): string => {
   return manifest ?? project.root;
 };
 
-const collisionError = (
-  root: string,
-  collision: Collision,
-  manifests: Set<string>
-): ConfigError => {
+const collisionError = (root: string, collision: Collision, manifests: Set<string>): ConfigError => {
   const firstFile = primaryManifest(collision.first, manifests);
   const secondFile = primaryManifest(collision.second, manifests);
   const firstPosix = toPosixPath(firstFile);
@@ -91,11 +76,7 @@ const collisionError = (
  * `ConfigError` per colliding pair on the later of the pair's primary manifests.
  * The message names the earlier manifest relative to `root`, in POSIX form.
  */
-export const dropDuplicateProjects = (
-  root: string,
-  projects: Project[],
-  manifests: Set<string>
-): CheckedProjects => {
+export const dropDuplicateProjects = (root: string, projects: Project[], manifests: Set<string>): CheckedProjects => {
   const collisions = new Map<string, Collision>();
   const idGroups = groupBy(projects, (project) => project.id);
   const nameGroups = groupBy(projects, (project) => project.packageName);

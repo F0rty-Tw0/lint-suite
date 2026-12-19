@@ -14,8 +14,7 @@ const SOURCES: Record<string, string> = {
   'private/a.ts': "import { b } from './b.ts';\nexport const a = b;\n",
   'private/b.ts': 'export const b = 1;\n',
   'private/c.ts': 'export const c = 1;\n',
-  'dependency/index.ts':
-    "import { c } from '../private/c.ts';\nexport const d = c;\n"
+  'dependency/index.ts': "import { c } from '../private/c.ts';\nexport const d = c;\n"
 };
 
 const COMPILER_OPTIONS: ts.CompilerOptions = {

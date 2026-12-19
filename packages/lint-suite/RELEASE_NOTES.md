@@ -145,6 +145,59 @@ has an example for each rule. To turn one off, add this after the preset:
 }
 ```
 
+### Dependencies of bundled private packages
+
+`modular-boundaries/dependency-checks` no longer reports a dependency as unused
+when a published package needs it only through a private workspace package
+(`"private": true`) that it imports by name. If you listed such a package in
+`ignoredDependencies`, you can remove it.
+
+### Unused exports and unresolved imports
+
+- `local/no-unused-exports` now treats the source files that the `exports` field
+  of the nearest `package.json` points to as entry points. You can remove them
+  from `entryPoints`.
+- The `typescript` preset, and so `recommended`, turns `import-x/no-unresolved`
+  off for TypeScript files, because TypeScript already reports an import it
+  cannot find. JavaScript files keep the rule. Migration: if you lint TypeScript
+  without type-checking it, turn the rule on again after the preset.
+
+### Deprecated ESLint rules
+
+ESLint 11 removes its own `max-len` and `spaced-comment` rules, so the `base`
+preset, and so `recommended`, no longer uses them. Breaking changes:
+
+- `max-len` is now `@stylistic/max-len`, with the same options.
+- `spaced-comment` is gone. `@stylistic/spaced-comment` was already on, so most
+  comment problems were reported twice. `/// <reference />`, `/*! ... */` and
+  lines of only slashes are no longer reported.
+- `@lint-suite/oxlint-config` no longer runs `eslint-js/spaced-comment`, for the
+  same reason.
+
+Migration: rename both rules in your overrides and `eslint-disable` comments.
+
+### Use of deprecated APIs
+
+The `typescript` preset, and so `recommended`, now enables
+`@typescript-eslint/no-deprecated` as a warning. It reports the use of anything
+marked `@deprecated`. The Oxlint `typescriptTypeAware` preset runs the same rule
+as `typescript/no-deprecated`. A run with `--max-warnings=0` fails on it until
+you replace the old API or turn the rule off.
+
+### Default options of the rules
+
+The rules in the `@lint-suite/eslint-*` packages now declare their defaults in
+`meta.defaultOptions`, because the top-level `defaultOptions` is deprecated.
+Their behavior is the same. Migration: if your code reads `rule.defaultOptions`,
+read `rule.meta.defaultOptions` instead. Rules without options no longer have
+either.
+
+### Type of `recommended`
+
+`recommended` now has the type `Config[]` from `eslint/config`, like the presets
+it combines. Before, it had the type `ConfigArray` from `typescript-eslint`, and
+TypeScript rejected `defineConfig(recommended)` in an `eslint.config.ts`.
+
 ### Oxlint config
 
 `@lint-suite/oxlint-config` now accepts `lint-suite` 3 and 4
@@ -229,6 +282,32 @@ that lists its active rules, each with its severity, its options and a Wrong and
 a Right example. If several presets turn on the same rule, one page has the
 examples and the others link to it. `recommended` only combines other presets,
 and `prettier` only turns rules off.
+
+## v3.0.1
+
+### RxJS rule names
+
+The `rxjs` preset now sets its rules only as `@smarttools/rxjs/<rule>`. Before,
+it registered the same plugin a second time under the name `rxjs`. Breaking
+changes:
+
+- `rxjs/<rule>` is now `@smarttools/rxjs/<rule>`. Migration: rename the rules in
+  your overrides and `eslint-disable` comments.
+- `@smarttools/rxjs/no-async-subscribe` is now off. The preset always meant to
+  turn it off, but did so only under the old name, so async functions passed to
+  `subscribe` were reported as errors. In TypeScript files,
+  `@typescript-eslint/no-misused-promises` from the `typescript` preset still
+  warns about them. JavaScript files have no such check. To get the error back,
+  add this after the preset:
+
+```ts
+{
+  files: ['**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
+  rules: {
+    '@smarttools/rxjs/no-async-subscribe': 'error'
+  }
+}
+```
 
 ## v2.3.0
 

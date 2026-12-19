@@ -29,8 +29,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-else-closing-brace-space-after',
-    summary:
-      'Put one space between the `}` of an `@else if` block and the next `@else`.',
+    summary: 'Put one space between the `}` of an `@else if` block and the next `@else`.',
     wrong: `@mixin badge($size) {
   @if $size == small {
     padding: 2px;
@@ -54,8 +53,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-else-empty-line-before',
-    summary:
-      'Do not put an empty line before `@else`. It belongs to the `@if` above it.',
+    summary: 'Do not put an empty line before `@else`. It belongs to the `@if` above it.',
     wrong: `@mixin badge($size) {
   @if $size == small {
     padding: 2px;
@@ -98,8 +96,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-function-parentheses-space-before',
-    summary:
-      'Do not put a space between the name of a function and its parentheses.',
+    summary: 'Do not put a space between the name of a function and its parentheses.',
     wrong: `@function grid-gap ($count) {
   @return $count * 8px;
 }
@@ -111,8 +108,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-function-pattern',
-    summary:
-      'Write the names of Sass functions in kebab-case: lowercase words joined with hyphens.',
+    summary: 'Write the names of Sass functions in kebab-case: lowercase words joined with hyphens.',
     wrong: `@function gridGap($count) {
   @return $count * 8px;
 }
@@ -132,8 +128,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-if-closing-brace-newline-after',
-    summary:
-      'Keep `@else` on the same line as the `}` of the `@if` block. If no `@else` follows, start a new line after the `}`.',
+    summary: 'Keep `@else` on the same line as the `}` of the `@if` block. If no `@else` follows, start a new line after the `}`.',
     wrong: `@mixin badge($size) {
   @if $size == small {
     padding: 2px;
@@ -154,8 +149,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-if-closing-brace-space-after',
-    summary:
-      'Put one space between the `}` of an `@if` block and the `@else` that follows.',
+    summary: 'Put one space between the `}` of an `@if` block and the `@else` that follows.',
     wrong: `@mixin badge($size) {
   @if $size == small {
     padding: 2px;
@@ -175,8 +169,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-mixin-argumentless-call-parentheses',
-    summary:
-      'Leave out the empty parentheses when you include a mixin without arguments.',
+    summary: 'Leave out the empty parentheses when you include a mixin without arguments.',
     wrong: `@mixin card-shadow {
   box-shadow: 0 2px 4px gray;
 }
@@ -196,8 +189,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-mixin-parentheses-space-before',
-    summary:
-      'Do not put a space between the name of a mixin and its parentheses.',
+    summary: 'Do not put a space between the name of a mixin and its parentheses.',
     wrong: `@mixin card-padding ($size) {
   padding: $size;
 }
@@ -209,8 +201,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-mixin-pattern',
-    summary:
-      'Write the names of mixins in kebab-case: lowercase words joined with hyphens.',
+    summary: 'Write the names of mixins in kebab-case: lowercase words joined with hyphens.',
     wrong: `@mixin cardShadow {
   box-shadow: 0 2px 4px gray;
 }
@@ -230,8 +221,7 @@ export const STYLELINT_STANDARD_SCSS_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'scss/at-rule-conditional-no-parentheses',
-    summary:
-      'Leave out the parentheses around the whole condition of `@if`, `@else if` and `@while`. Sass does not need them.',
+    summary: 'Leave out the parentheses around the whole condition of `@if`, `@else if` and `@while`. Sass does not need them.',
     wrong: `@mixin columns($count) {
   @if ($count > 1) {
     display: grid;
@@ -295,8 +285,7 @@ $column-width: math.div($page-width, 3);
   },
   {
     rule: 'scss/dollar-variable-pattern',
-    summary:
-      'Write the names of Sass variables in kebab-case: lowercase words joined with hyphens.',
+    summary: 'Write the names of Sass variables in kebab-case: lowercase words joined with hyphens.',
     wrong: `$cardGap: 8px;
 
 .card {
@@ -312,8 +301,7 @@ $column-width: math.div($page-width, 3);
   },
   {
     rule: 'scss/double-slash-comment-empty-line-before',
-    summary:
-      'Put an empty line before a `//` comment, so that it is clear which code it belongs to.',
+    summary: 'Put an empty line before a `//` comment, so that it is clear which code it belongs to.',
     wrong: `.menu {
   position: absolute;
   // Keeps the menu above the page header
@@ -341,8 +329,7 @@ $card-gap: 8px;
   },
   {
     rule: 'scss/percent-placeholder-pattern',
-    summary:
-      'Write the names of placeholders in kebab-case: lowercase words joined with hyphens.',
+    summary: 'Write the names of placeholders in kebab-case: lowercase words joined with hyphens.',
     wrong: `%boxPadding {
   padding: 8px;
 }
@@ -390,8 +377,7 @@ $card-gap: 8px;
   },
   {
     rule: 'unit-no-unknown',
-    summary:
-      'Use only units that exist in CSS. An unknown unit is usually a typo, and browsers ignore the whole declaration.',
+    summary: 'Use only units that exist in CSS. An unknown unit is usually a typo, and browsers ignore the whole declaration.',
     wrong: `.card {
   padding: 16xp;
 }
@@ -520,8 +506,7 @@ $card-gap: 8px;
   },
   {
     rule: 'scss/function-quote-no-quoted-strings-inside',
-    summary:
-      'Do not call `quote()` on text that already has quotes. The call changes nothing.',
+    summary: 'Do not call `quote()` on text that already has quotes. The call changes nothing.',
     wrong: `$heading-font: quote('Open Sans');
 
 .title {
@@ -537,8 +522,7 @@ $card-gap: 8px;
   },
   {
     rule: 'scss/function-unquote-no-unquoted-strings-inside',
-    summary:
-      'Do not call `unquote()` on text that has no quotes. The call changes nothing.',
+    summary: 'Do not call `unquote()` on text that has no quotes. The call changes nothing.',
     wrong: `$title-align: unquote(center);
 
 .title {
@@ -572,8 +556,7 @@ $card-gap: 8px;
   },
   {
     rule: 'scss/load-partial-extension',
-    summary:
-      'Leave out `.scss` when you load a Sass file. Sass finds the file without it.',
+    summary: 'Leave out `.scss` when you load a Sass file. Sass finds the file without it.',
     wrong: `@use 'theme.scss';
 
 .card {

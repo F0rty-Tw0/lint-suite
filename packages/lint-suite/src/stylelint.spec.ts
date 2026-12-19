@@ -9,11 +9,7 @@ import { stylelint } from './stylelint.ts';
 
 const FIXTURES = join(import.meta.dirname, 'test/fixtures/bem-pattern');
 
-const reportedWarnings = async (
-  folder: string,
-  fileName: string,
-  code: string
-): Promise<Warning[]> => {
+const reportedWarnings = async (folder: string, fileName: string, code: string): Promise<Warning[]> => {
   const cwd = vi.spyOn(process, 'cwd').mockReturnValue(folder);
 
   onTestFinished(() => cwd.mockRestore());
@@ -25,11 +21,7 @@ const reportedWarnings = async (
   return results[0]?.warnings ?? [];
 };
 
-const reportedRules = async (
-  folder: string,
-  fileName: string,
-  code: string
-): Promise<string[]> => {
+const reportedRules = async (folder: string, fileName: string, code: string): Promise<string[]> => {
   const warnings = await reportedWarnings(folder, fileName, code);
 
   return warnings.map((warning) => warning.rule);
@@ -51,9 +43,7 @@ describe('FEATURE: stylelint preset', () => {
       const code = '.card {\n  color: red;\n}\n';
 
       const rules = await reportedRules(FIXTURES, 'table.scss', code);
-      const bemRules = rules.filter(
-        (rule) => rule === 'lint-suite/bem-pattern'
-      );
+      const bemRules = rules.filter((rule) => rule === 'lint-suite/bem-pattern');
 
       expect(bemRules).toHaveLength(1);
     });
@@ -79,16 +69,12 @@ describe('FEATURE: stylelint preset', () => {
     });
 
     it('WHEN an emoji and a longer name come first THEN the BEM problem is at its selector', async () => {
-      const component = componentSource(
-        '`\n  .table,\n  .table a { color: red; }`'
-      );
+      const component = componentSource('`\n  .table,\n  .table a { color: red; }`');
       const code = `/* \u{1F680} */ ${component}`;
 
       const warnings = await reportedWarnings(FIXTURES, 'table.ts', code);
 
-      const bemWarnings = warnings.filter(
-        (warning) => warning.rule === 'lint-suite/bem-pattern'
-      );
+      const bemWarnings = warnings.filter((warning) => warning.rule === 'lint-suite/bem-pattern');
       const position: unknown = expect.objectContaining({
         line: 5,
         column: 10,
@@ -96,7 +82,7 @@ describe('FEATURE: stylelint preset', () => {
         endColumn: 11
       });
 
-      expect(bemWarnings).toEqual([position]);
+      expect(bemWarnings).toStrictEqual([position]);
     });
 
     it('WHEN they follow the rules THEN nothing is reported', async () => {
@@ -104,7 +90,7 @@ describe('FEATURE: stylelint preset', () => {
 
       const rules = await reportedRules(FIXTURES, 'table.ts', code);
 
-      expect(rules).toEqual([]);
+      expect(rules).toStrictEqual([]);
     });
   });
 
@@ -114,7 +100,7 @@ describe('FEATURE: stylelint preset', () => {
 
       const rules = await reportedRules(import.meta.dirname, 'plain.ts', code);
 
-      expect(rules).toEqual([]);
+      expect(rules).toStrictEqual([]);
     });
   });
 });

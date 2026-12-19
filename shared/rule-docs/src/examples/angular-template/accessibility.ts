@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   {
     rule: '@angular-eslint/template/alt-text',
-    summary:
-      'Give every image an `alt` text that says what it shows. Screen readers read it out.',
+    summary: 'Give every image an `alt` text that says what it shows. Screen readers read it out.',
     wrong: `<img height="200" ngSrc="/red-shoe.jpg" width="300" />
 `,
     right: `<img alt="Red running shoe" height="200" ngSrc="/red-shoe.jpg" width="300" />
@@ -22,8 +21,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/elements-content',
-    summary:
-      'Put text in every heading, link and button, or give it an `aria-label`. Without it a screen reader only says "button".',
+    summary: 'Put text in every heading, link and button, or give it an `aria-label`. Without it a screen reader only says "button".',
     wrong: `<button class="close-icon" type="button" (click)="close()"></button>
 `,
     right: `<button
@@ -36,8 +34,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/interactive-supports-focus',
-    summary:
-      'Make every element with a click or key handler reachable with the Tab key. Add `tabindex="0"`, or use a `<button>`.',
+    summary: 'Make every element with a click or key handler reachable with the Tab key. Add `tabindex="0"`, or use a `<button>`.',
     wrong: `<div role="button" (click)="openCart()" (keydown.enter)="openCart()">Cart</div>
 `,
     right: `<div
@@ -52,8 +49,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/label-has-associated-control',
-    summary:
-      'Connect every `<label>` to its form field. Set `for` to the `id` of the field, or put the field inside the label.',
+    summary: 'Connect every `<label>` to its form field. Set `for` to the `id` of the field, or put the field inside the label.',
     wrong: `<label>Email</label>
 <input id="email" type="email" />
 `,
@@ -63,8 +59,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/mouse-events-have-key-events',
-    summary:
-      'Add `focus` next to `mouseover` and `blur` next to `mouseout`, so keyboard users get the same result as mouse users.',
+    summary: 'Add `focus` next to `mouseover` and `blur` next to `mouseout`, so keyboard users get the same result as mouse users.',
     wrong: `<button type="button" (mouseout)="hideHint()" (mouseover)="showHint()">
   Delivery
 </button>
@@ -91,8 +86,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/no-distracting-elements',
-    summary:
-      'Do not use `<marquee>` or `<blink>`. Moving text is hard to read, and both elements are outdated.',
+    summary: 'Do not use `<marquee>` or `<blink>`. Moving text is hard to read, and both elements are outdated.',
     wrong: `<marquee>Sale ends today</marquee>
 `,
     right: `<p>Sale ends today</p>
@@ -100,8 +94,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/role-has-required-aria',
-    summary:
-      'Add the ARIA attributes that a `role` needs. A checkbox, for example, must say whether it is checked.',
+    summary: 'Add the ARIA attributes that a `role` needs. A checkbox, for example, must say whether it is checked.',
     wrong: `<span role="checkbox" tabindex="0">Gift wrap</span>
 `,
     right: `<span [attr.aria-checked]="isGift()" role="checkbox" tabindex="0">Gift wrap</span>
@@ -110,8 +103,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/table-scope',
-    summary:
-      'Use `scope` only on `<th>`. If the cell is a heading, change `<td>` to `<th>`. If not, remove `scope`.',
+    summary: 'Use `scope` only on `<th>`. If the cell is a heading, change `<td>` to `<th>`. If not, remove `scope`.',
     wrong: `<table>
   <tr>
     <td scope="row">Price</td>
@@ -129,8 +121,7 @@ export const ANGULAR_TEMPLATE_ACCESSIBILITY_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/valid-aria',
-    summary:
-      'Use only ARIA attributes that exist, with values they allow. Browsers ignore a misspelled name without an error.',
+    summary: 'Use only ARIA attributes that exist, with values they allow. Browsers ignore a misspelled name without an error.',
     wrong: `<h2 id="filters">Filters</h2>
 <section aria-labeledby="filters">{{ filterText() }}</section>
 `,

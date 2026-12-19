@@ -14,17 +14,15 @@ export const ONE_LINE_GUARD_RULE = 'local/one-line-guard';
 
 const GUARD_FILE = 'apps/shell/src/local-one-line-guard.ts';
 
-export const SUPPRESSED_GUARD_FILE =
-  'apps/shell/src/suppressed-one-line-guard.ts';
+export const SUPPRESSED_GUARD_FILE = 'apps/shell/src/suppressed-one-line-guard.ts';
 
-export const MINIFIED_GUARD_FILE =
-  'apps/shell/src/minified-one-line-guard.min.ts';
+export const MINIFIED_GUARD_FILE = 'apps/shell/src/minified-one-line-guard.min.ts';
 
 export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   { rule: ONE_LINE_GUARD_RULE, file: GUARD_FILE },
   {
-    rule: 'eslint-js/spaced-comment',
-    file: 'apps/shell/src/eslint-js-spaced-comment.ts'
+    rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/eslint-js-no-restricted-syntax.ts'
   },
   {
     rule: '@stylistic/padding-line-between-statements',

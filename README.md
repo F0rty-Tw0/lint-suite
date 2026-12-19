@@ -135,21 +135,9 @@ export default [
 `recommended` is intentionally framework-agnostic — it ships only the language + architecture + format baseline (`base`, `javascript`, `typescript`, `json`, `boundaries`, `prettier`). Add the framework/tooling configs your project actually uses:
 
 ```js
-import {
-  recommended,
-  angular,
-  angularTemplate,
-  rxjs,
-  vitest
-} from 'lint-suite/eslint';
+import { recommended, angular, angularTemplate, rxjs, vitest } from 'lint-suite/eslint';
 
-export default [
-  ...recommended,
-  ...angular,
-  ...angularTemplate,
-  ...rxjs,
-  ...vitest
-];
+export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vitest];
 ```
 
 `recommended` already ends with `prettier`. The composable configs above are rule-only, so appending them after `recommended` is safe — but if a config you add re-enables a formatting rule, append `...prettier` again at the very end.

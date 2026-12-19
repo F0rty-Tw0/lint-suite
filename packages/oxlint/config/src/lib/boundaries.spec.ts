@@ -17,7 +17,7 @@ describe('FEATURE: boundaries', () => {
 
       const keys = Object.keys(resolved.settings);
 
-      expect(keys).toEqual(['boundaries/elements', 'import/resolver']);
+      expect(keys).toStrictEqual(['boundaries/elements', 'import/resolver']);
     });
   });
 
@@ -55,7 +55,7 @@ describe('FEATURE: boundaries', () => {
     it('WHEN its JS plugin specifiers are read THEN both plugins are file URLs', () => {
       const flags = fileUrlFlags(boundaries);
 
-      expect(flags).toEqual([true, true]);
+      expect(flags).toStrictEqual([true, true]);
     });
   });
 });

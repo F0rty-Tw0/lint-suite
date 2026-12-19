@@ -6,11 +6,7 @@ import { join } from 'node:path';
 import type { Program, SourceFile } from 'typescript';
 import { test } from 'vitest';
 
-import type {
-  Aggregate,
-  FileEdges,
-  ModuleResolution
-} from './common/no-unused-exports.type.ts';
+import type { Aggregate, FileEdges, ModuleResolution } from './common/no-unused-exports.type.ts';
 import { diskResolver } from './disk-resolver.ts';
 import { exportIndex } from './export-index.ts';
 import {
@@ -54,8 +50,7 @@ const indexedFiles = (source: Program): SourceFile[] => {
 
 const freshAggregate = (source: Program): Aggregate => {
   const checker = source.getTypeChecker();
-  const isExternal = (file: SourceFile): boolean =>
-    source.isSourceFileFromExternalLibrary(file);
+  const isExternal = (file: SourceFile): boolean => source.isSourceFileFromExternalLibrary(file);
   const onDisk = diskResolver(source);
   const resolution: ModuleResolution = { checker, isExternal, onDisk };
   const byFile = new Map<string, FileEdges>();
@@ -115,8 +110,7 @@ test('indexes edges for every non declaration file', () => {
 });
 
 test('patches the index in place when a plain importer drops an import', () => {
-  const text =
-    "import { consumed } from './consumer';\n\nexport const started = consumed.id;\n";
+  const text = "import { consumed } from './consumer';\n\nexport const started = consumed.id;\n";
   const saved = savedProgram('main.ts', text);
 
   const index = exportIndex(saved);
@@ -127,8 +121,7 @@ test('patches the index in place when a plain importer drops an import', () => {
 });
 
 test('patches the index in place when a plain importer gains an import', () => {
-  const text =
-    "import { starDead } from './star-origin';\n\nexport const started = starDead;\n";
+  const text = "import { starDead } from './star-origin';\n\nexport const started = starDead;\n";
   const saved = savedProgram('main.ts', text);
 
   const index = exportIndex(saved);
@@ -170,8 +163,7 @@ test('keeps aggregates of different projects apart', () => {
   });
   const indexA = exportIndex(projectA);
   const usageBefore = usageOf(indexA, 'used.ts', 'usedValue');
-  const text =
-    "import { starDead } from './star-origin';\n\nexport const started = starDead;\n";
+  const text = "import { starDead } from './star-origin';\n\nexport const started = starDead;\n";
   const edited = editedSourceFile(program, FIXTURE, 'main.ts', text);
   const projectB = derivedProgram(program, roots, edited, {
     configFilePath: 'tsconfig.project-b.json'
@@ -202,10 +194,7 @@ test('links an importer to a file created after the import was written', () => {
   const importer = join(directory, 'importer.ts');
   const target = join(directory, 'later.ts');
 
-  writeFileSync(
-    importer,
-    "import { later } from './later';\n\nexport const started = later;\n"
-  );
+  writeFileSync(importer, "import { later } from './later';\n\nexport const started = later;\n");
 
   const before = filesProgram([importer]);
   const dangling = exportIndex(before);

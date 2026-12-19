@@ -1,4 +1,4 @@
-import type { ConfigArray } from 'typescript-eslint';
+import type { Config } from 'eslint/config';
 
 import { angularTemplate } from './lib/angular-template.ts';
 import { angular } from './lib/angular.ts';
@@ -22,7 +22,7 @@ import { vitest } from './lib/vitest.ts';
  * Not included: {@link angular}, {@link angularTemplate}, {@link rxjs}, {@link storybook}, {@link vitest},
  * {@link playwright}.
  */
-export const recommended: ConfigArray = [
+export const recommended: Config[] = [
   ...base,
   ...javascript,
   ...typescript,
@@ -31,17 +31,4 @@ export const recommended: ConfigArray = [
   ...prettier // Must be last to disable formatting rules that conflict with Prettier
 ];
 
-export {
-  base,
-  javascript,
-  typescript,
-  angular,
-  angularTemplate,
-  rxjs,
-  json,
-  boundaries,
-  storybook,
-  vitest,
-  playwright,
-  prettier
-};
+export { base, javascript, typescript, angular, angularTemplate, rxjs, json, boundaries, storybook, vitest, playwright, prettier };

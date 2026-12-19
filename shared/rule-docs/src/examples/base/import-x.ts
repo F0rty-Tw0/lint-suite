@@ -12,8 +12,7 @@ export default formats;
 export const BASE_IMPORT_X_EXAMPLES: RuleExample[] = [
   {
     rule: 'import-x/no-unresolved',
-    summary:
-      'Import only files and packages that exist. Check the path for typos, or install the missing package.',
+    summary: 'Import only files and packages that exist. Check the path for typos, or install the missing package.',
     wrong: {
       'cart.js': `import { formatPrice } from './prices';
 
@@ -31,8 +30,7 @@ export const total = formatPrice(20);
   },
   {
     rule: 'import-x/named',
-    summary:
-      'Import only names that the other file exports. Check the name for typos, or add the missing export.',
+    summary: 'Import only names that the other file exports. Check the name for typos, or add the missing export.',
     wrong: {
       'cart.js': `import { formatPrise } from './price';
 
@@ -50,8 +48,7 @@ export const total = formatPrice(20);
   },
   {
     rule: 'import-x/namespace',
-    summary:
-      'After `import * as name`, use only members that the other file exports.',
+    summary: 'After `import * as name`, use only members that the other file exports.',
     wrong: {
       'cart.js': `import * as price from './price';
 
@@ -69,8 +66,7 @@ export const total = price.formatPrice(20);
   },
   {
     rule: 'import-x/default',
-    summary:
-      'Import without braces only from a file that has an `export default`. Put braces around the name of any other export.',
+    summary: 'Import without braces only from a file that has an `export default`. Put braces around the name of any other export.',
     wrong: {
       'cart.js': `import formatPrice from './price';
 
@@ -88,8 +84,7 @@ export const total = formatPrice(20);
   },
   {
     rule: 'import-x/export',
-    summary:
-      'Export each name only once from a file. When two files export the same name, give one of them a new name.',
+    summary: 'Export each name only once from a file. When two files export the same name, give one of them a new name.',
     wrong: {
       'index.js': `export * from './cart';
 
@@ -132,8 +127,7 @@ export const total = formatPrice(20);
   },
   {
     rule: 'import-x/no-named-as-default-member',
-    summary:
-      'When a file exports a name directly, import that name with braces instead of reading it from the default export.',
+    summary: 'When a file exports a name directly, import that name with braces instead of reading it from the default export.',
     wrong: {
       'cart.js': `import formats from './price';
 
@@ -174,8 +168,7 @@ ${PRICE_FILE}`
   },
   {
     rule: 'import-x/no-self-import',
-    summary:
-      'Do not import a file into itself. Use the name directly, it is already there.',
+    summary: 'Do not import a file into itself. Use the name directly, it is already there.',
     wrong: {
       'price.js': `import * as prices from './price';
 

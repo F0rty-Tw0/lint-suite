@@ -3,10 +3,7 @@ import { basename, dirname, relative } from 'node:path';
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
 
-import type {
-  DiscoveredRoot,
-  WorkspaceListing
-} from '../common/modular-boundaries.type.ts';
+import type { DiscoveredRoot, WorkspaceListing } from '../common/modular-boundaries.type.ts';
 
 const LEADING_DOT_SLASH = /^\.\//u;
 const TRAILING_SLASHES = /\/+$/u;
@@ -43,10 +40,7 @@ const workspaceMatcher = (entries: string[]): GlobMatcher => {
   return matches;
 };
 
-export const manifestDirectories = (
-  listing: WorkspaceListing,
-  name: string
-): string[] => {
+export const manifestDirectories = (listing: WorkspaceListing, name: string): string[] => {
   const isNamed = (file: string): boolean => basename(file) === name;
   const manifests = listing.manifests.filter(isNamed);
 
@@ -63,11 +57,7 @@ export const toRoot = (root: string): DiscoveredRoot => {
  * Roots among `directories` whose path relative to `root` matches the workspace
  * glob `entries`. `!` entries exclude; an empty include list matches nothing.
  */
-export const globRoots = (
-  root: string,
-  directories: string[],
-  entries: string[]
-): DiscoveredRoot[] => {
+export const globRoots = (root: string, directories: string[], entries: string[]): DiscoveredRoot[] => {
   const matches = workspaceMatcher(entries);
   const isMatch = (directory: string): boolean => {
     const path = relative(root, directory);

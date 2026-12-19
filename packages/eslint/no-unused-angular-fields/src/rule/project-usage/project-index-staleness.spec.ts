@@ -17,10 +17,7 @@ import { emptyProjectIndex } from './test/utils/project-index.spec.util.ts';
 
 const { program, sourceFile } = fixtureProgram('destructuring', 'sample.ts');
 
-const entryFor = (
-  source: FileEntry['sourceFile'],
-  overrides: Partial<FileEntry> = {}
-): FileEntry => {
+const entryFor = (source: FileEntry['sourceFile'], overrides: Partial<FileEntry> = {}): FileEntry => {
   const entry: FileEntry = {
     dangling: false,
     declarations: new Set(),

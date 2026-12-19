@@ -29,8 +29,7 @@ products.forEach((product) => {
   },
   {
     rule: '@stylistic/block-spacing',
-    summary:
-      'Put a space after `{` and before `}` when a block is on one line.',
+    summary: 'Put a space after `{` and before `}` when a block is on one line.',
     wrong: `class Cart {
   items: Product[] = []
   clear() {this.items = []}
@@ -44,8 +43,7 @@ products.forEach((product) => {
   },
   {
     rule: '@stylistic/brace-style',
-    summary:
-      'Put `else`, `catch` and `finally` on a new line, not behind the closing brace.',
+    summary: 'Put `else`, `catch` and `finally` on a new line, not behind the closing brace.',
     wrong: `if (isPaid) {
   ship(order)
 } else {
@@ -84,8 +82,7 @@ else {
   },
   {
     rule: '@stylistic/comma-style',
-    summary:
-      'Put the comma at the end of the line, not at the start of the next one.',
+    summary: 'Put the comma at the end of the line, not at the start of the next one.',
     wrong: `const product = {
   name: 'Mug'
   , price: 12
@@ -107,8 +104,7 @@ else {
   },
   {
     rule: '@stylistic/dot-location',
-    summary:
-      'When a chain continues on a new line, start that line with the dot.',
+    summary: 'When a chain continues on a new line, start that line with the dot.',
     wrong: `const names = products.
   filter(isAvailable).
   map(getName)
@@ -128,8 +124,7 @@ else {
   },
   {
     rule: '@stylistic/generator-star-spacing',
-    summary:
-      'In a generator function, put the `*` right after `function` and a space after it.',
+    summary: 'In a generator function, put the `*` right after `function` and a space after it.',
     wrong: `function *pageNumbers() {
   yield 1
 }
@@ -184,8 +179,7 @@ else {
   },
   {
     rule: '@stylistic/keyword-spacing',
-    summary:
-      'Put a space before and after keywords such as `if`, `else` and `return`.',
+    summary: 'Put a space before and after keywords such as `if`, `else` and `return`.',
     wrong: `if(isPaid) ship(order)
 `,
     right: `if (isPaid) ship(order)
@@ -193,8 +187,7 @@ else {
   },
   {
     rule: '@stylistic/lines-between-class-members',
-    summary:
-      'Put an empty line after each class member that takes more than one line.',
+    summary: 'Put an empty line after each class member that takes more than one line.',
     wrong: `class Cart {
   items: Product[] = []
   add(product: Product) {
@@ -246,8 +239,7 @@ ship(order)
   },
   {
     rule: '@stylistic/member-delimiter-style',
-    summary:
-      'In a type or interface, write no `;` or `,` after members on their own lines. Separate members on one line with commas.',
+    summary: 'In a type or interface, write no `;` or `,` after members on their own lines. Separate members on one line with commas.',
     wrong: `type Product = {
   name: string;
   price: number;
@@ -265,8 +257,7 @@ type Size = { width: number, height: number }
   },
   {
     rule: '@stylistic/multiline-ternary',
-    summary:
-      'When a ternary runs over several lines, start a new line before both `?` and `:`.',
+    summary: 'When a ternary runs over several lines, start a new line before both `?` and `:`.',
     wrong: `const label = isPaid ? 'Paid'
   : 'Open'
 `,
@@ -277,8 +268,7 @@ type Size = { width: number, height: number }
   },
   {
     rule: '@stylistic/new-parens',
-    summary:
-      'Write parentheses after the class name in `new`, also without arguments.',
+    summary: 'Write parentheses after the class name in `new`, also without arguments.',
     wrong: `const createdAt = new Date
 `,
     right: `const createdAt = new Date()
@@ -286,8 +276,7 @@ type Size = { width: number, height: number }
   },
   {
     rule: '@stylistic/no-extra-parens',
-    summary:
-      'Do not wrap a function in parentheses when they change nothing. Parentheses around other expressions are not checked.',
+    summary: 'Do not wrap a function in parentheses when they change nothing. Parentheses around other expressions are not checked.',
     wrong: `const addTax = ((price: number) => price * 1.2)
 `,
     right: `const addTax = (price: number) => price * 1.2
@@ -338,8 +327,7 @@ const currency = 'EUR'
   },
   {
     rule: '@stylistic/no-multiple-empty-lines',
-    summary:
-      'Use at most one empty line in a row, and none at the start or end of a file.',
+    summary: 'Use at most one empty line in a row, and none at the start or end of a file.',
     wrong: `pay(order)
 
 
@@ -365,8 +353,7 @@ ship(order)
   },
   {
     rule: '@stylistic/no-trailing-spaces',
-    summary:
-      'Do not leave spaces or tabs at the end of a line, also not on empty lines or in comments.',
+    summary: 'Do not leave spaces or tabs at the end of a line, also not on empty lines or in comments.',
     wrong: `const name = 'Mug' \u0020
 const price = 12
 `,
@@ -377,8 +364,7 @@ const price = 12
   },
   {
     rule: '@stylistic/no-whitespace-before-property',
-    summary:
-      'Do not put a space around the dot of a property, or before its square bracket.',
+    summary: 'Do not put a space around the dot of a property, or before its square bracket.',
     wrong: `const name = product. name
 const price = prices [size]
 `,
@@ -388,8 +374,7 @@ const price = prices[size]
   },
   {
     rule: '@stylistic/operator-linebreak',
-    summary:
-      'When an expression continues on a new line, start that line with the operator.',
+    summary: 'When an expression continues on a new line, start that line with the operator.',
     wrong: `const total = price +
   shipping
 `,
@@ -399,8 +384,7 @@ const price = prices[size]
   },
   {
     rule: '@stylistic/padded-blocks',
-    summary:
-      'Do not put an empty line at the start or end of a block, class or `switch`.',
+    summary: 'Do not put an empty line at the start or end of a block, class or `switch`.',
     wrong: `if (isPaid) {
 
   ship(order)
@@ -414,8 +398,7 @@ const price = prices[size]
   },
   {
     rule: '@stylistic/quote-props',
-    summary:
-      'Write property names without quotes. If one name in an object needs quotes, put quotes around all of them.',
+    summary: 'Write property names without quotes. If one name in an object needs quotes, put quotes around all of them.',
     wrong: `const product = { 'name': 'Mug', 'price': 12 }
 
 const headers = {
@@ -433,8 +416,7 @@ const headers = {
   },
   {
     rule: '@stylistic/quotes',
-    summary:
-      'Put strings in single quotes, also when the text contains one. Backticks are allowed.',
+    summary: 'Put strings in single quotes, also when the text contains one. Backticks are allowed.',
     wrong: `const name = "Mug"
 const message = "It's sold out"
 `,
@@ -462,8 +444,7 @@ const price = 12
   },
   {
     rule: '@stylistic/semi-spacing',
-    summary:
-      'Put a space after a semicolon and none before it, such as in a `for` loop.',
+    summary: 'Put a space after a semicolon and none before it, such as in a `for` loop.',
     wrong: `for (let page = 1 ;page <= 3;page++) {
   load(page)
 }
@@ -512,8 +493,7 @@ const loadCart = async () => fetch('/cart')
   },
   {
     rule: '@stylistic/space-infix-ops',
-    summary:
-      'Put a space on both sides of operators such as `+`, `=` and `===`.',
+    summary: 'Put a space on both sides of operators such as `+`, `=` and `===`.',
     wrong: `const total = price+shipping
 `,
     right: `const total = price + shipping
@@ -521,8 +501,7 @@ const loadCart = async () => fetch('/cart')
   },
   {
     rule: '@stylistic/space-unary-ops',
-    summary:
-      'Do not put a space between a value and `!`, `-`, `++` or `--`. Put one after word operators such as `typeof`.',
+    summary: 'Do not put a space between a value and `!`, `-`, `++` or `--`. Put one after word operators such as `typeof`.',
     wrong: `const isOpen = ! isPaid
 const kind = typeof(order)
 `,
@@ -572,8 +551,7 @@ type GetPrice = (name: string) => number
   },
   {
     rule: '@stylistic/type-generic-spacing',
-    summary:
-      'Do not put spaces before or inside the angle brackets of a generic type.',
+    summary: 'Do not put spaces before or inside the angle brackets of a generic type.',
     wrong: `const prices: Map < string, number > = new Map()
 `,
     right: `const prices: Map<string, number> = new Map()
@@ -581,8 +559,7 @@ type GetPrice = (name: string) => number
   },
   {
     rule: '@stylistic/type-named-tuple-spacing',
-    summary:
-      'In a tuple type with names, put a space after each colon and none before it.',
+    summary: 'In a tuple type with names, put a space after each colon and none before it.',
     wrong: `type Size = [width:number, height :number]
 `,
     right: `type Size = [width: number, height: number]
@@ -590,8 +567,7 @@ type GetPrice = (name: string) => number
   },
   {
     rule: '@stylistic/wrap-iife',
-    summary:
-      'Put parentheses around a function that is called right where it is written.',
+    summary: 'Put parentheses around a function that is called right where it is written.',
     wrong: `const total = function () {
   return price + shipping
 }()
@@ -637,8 +613,7 @@ type GetPrice = (name: string) => number
   },
   {
     rule: '@stylistic/jsx-closing-tag-location',
-    summary:
-      'When a JSX element runs over several lines, put the closing tag on its own line, in line with the opening tag.',
+    summary: 'When a JSX element runs over several lines, put the closing tag on its own line, in line with the opening tag.',
     wrong: {
       'product.js': `const message = (
   <p>
@@ -658,8 +633,7 @@ type GetPrice = (name: string) => number
   },
   {
     rule: '@stylistic/jsx-curly-brace-presence',
-    summary:
-      'Write plain text in JSX without curly braces. Put curly braces around an element that is passed as a prop.',
+    summary: 'Write plain text in JSX without curly braces. Put curly braces around an element that is passed as a prop.',
     wrong: {
       'product.js': `const label = <p className={'price'}>{'Sold out'}</p>
 const button = <Button icon=<Star /> />
@@ -673,8 +647,7 @@ const button = <Button icon={<Star />} />
   },
   {
     rule: '@stylistic/jsx-curly-newline',
-    summary:
-      'In JSX, put a line break after `{` and before `}`, or at neither of them.',
+    summary: 'In JSX, put a line break after `{` and before `}`, or at neither of them.',
     wrong: {
       'product.js': `const label = (
   <p>
@@ -719,8 +692,7 @@ const button = <Button icon={<Star />} />
   },
   {
     rule: '@stylistic/jsx-first-prop-new-line',
-    summary:
-      'When a JSX tag with several props runs over more than one line, put the first prop on a new line too.',
+    summary: 'When a JSX tag with several props runs over more than one line, put the first prop on a new line too.',
     wrong: {
       'product.js': `const photo = (
   <img src={url}
@@ -741,8 +713,7 @@ const button = <Button icon={<Star />} />
   },
   {
     rule: '@stylistic/jsx-function-call-newline',
-    summary:
-      'When a JSX element passed to a function runs over several lines, put a line break before and after it.',
+    summary: 'When a JSX element passed to a function runs over several lines, put a line break before and after it.',
     wrong: {
       'product.js': `render(<Cart>
   <Total />
@@ -760,8 +731,7 @@ const button = <Button icon={<Star />} />
   },
   {
     rule: '@stylistic/jsx-indent-props',
-    summary:
-      'Indent JSX props on their own lines by two spaces from the start of the tag.',
+    summary: 'Indent JSX props on their own lines by two spaces from the start of the tag.',
     wrong: {
       'product.js': `const photo = (
   <img
@@ -783,8 +753,7 @@ const button = <Button icon={<Star />} />
   },
   {
     rule: '@stylistic/jsx-max-props-per-line',
-    summary:
-      'When a JSX tag runs over several lines, put each prop on its own line.',
+    summary: 'When a JSX tag runs over several lines, put each prop on its own line.',
     wrong: {
       'product.js': `const photo = (
   <img
@@ -805,8 +774,7 @@ const button = <Button icon={<Star />} />
   },
   {
     rule: '@stylistic/jsx-one-expression-per-line',
-    summary:
-      'Put each JSX element or expression on its own line. A single child may stay on the line of its parent.',
+    summary: 'Put each JSX element or expression on its own line. A single child may stay on the line of its parent.',
     wrong: {
       'product.js': `const total = (
   <p>
@@ -841,8 +809,7 @@ const button = <Button icon={<Star />} />
   },
   {
     rule: '@stylistic/jsx-tag-spacing',
-    summary:
-      'Put a space before `/>` in a JSX tag, and no other spaces next to `<`, `>` or `</`.',
+    summary: 'Put a space before `/>` in a JSX tag, and no other spaces next to `<`, `>` or `</`.',
     wrong: {
       'product.js': `const photo = <img alt="Mug"/>
 const label = <p >Sold out</p>
@@ -856,8 +823,7 @@ const label = <p>Sold out</p>
   },
   {
     rule: '@stylistic/jsx-wrap-multilines',
-    summary:
-      'Put parentheses around JSX that runs over several lines, with a line break after `(` and before `)`.',
+    summary: 'Put parentheses around JSX that runs over several lines, with a line break after `(` and before `)`.',
     wrong: {
       'product.js': `const message = <p>
   Sold out

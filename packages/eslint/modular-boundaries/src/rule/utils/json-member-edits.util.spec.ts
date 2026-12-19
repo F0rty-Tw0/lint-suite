@@ -2,16 +2,8 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
-import type {
-  ObjectRanges,
-  TextEdit,
-  TextRange
-} from '../common/dependency-checks.type.ts';
-import {
-  memberInsertion,
-  memberRemoval,
-  valueReplacement
-} from './json-member-edits.util.ts';
+import type { ObjectRanges, TextEdit, TextRange } from '../common/dependency-checks.type.ts';
+import { memberInsertion, memberRemoval, valueReplacement } from './json-member-edits.util.ts';
 
 const MULTI_LINE = '{\n    "a": "1",\n    "c": "3"\n}';
 const CRLF = '{\r\n  "a": "1",\r\n  "b": "2",\r\n  "c": "3"\r\n}';
@@ -86,10 +78,7 @@ describe('FEATURE: JSON member edits', (): void => {
     it('WHEN a member is inserted THEN CRLF is kept', (): void => {
       const text = '{\r\n  "a": "1",\r\n  "c": "3"\r\n}';
 
-      assert.equal(
-        inserted(text, 2),
-        '{\r\n  "a": "1",\r\n  "c": "3",\r\n  "b": "2"\r\n}'
-      );
+      assert.equal(inserted(text, 2), '{\r\n  "a": "1",\r\n  "c": "3",\r\n  "b": "2"\r\n}');
     });
 
     it('WHEN the first member is removed THEN its comma and line go', (): void => {

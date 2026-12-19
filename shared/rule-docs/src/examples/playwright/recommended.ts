@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   {
     rule: 'playwright/consistent-spacing-between-blocks',
-    summary:
-      'Put an empty line between tests, hooks, steps and `test.describe` blocks, and between them and other code.',
+    summary: 'Put an empty line between tests, hooks, steps and `test.describe` blocks, and between them and other code.',
     wrong: `test.describe('Cart', () => {
   test('shows the empty cart', async ({ page }) => {
     await page.goto('/cart');
@@ -31,8 +30,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/expect-expect',
-    summary:
-      'Check a result with `expect` in every test. A test without it passes as long as no action fails.',
+    summary: 'Check a result with `expect` in every test. A test without it passes as long as no action fails.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.getByRole('button', { name: 'Pay' }).click();
@@ -49,8 +47,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/max-nested-describe',
-    summary:
-      'Do not nest `test.describe` blocks more than five levels deep. Join levels into one title.',
+    summary: 'Do not nest `test.describe` blocks more than five levels deep. Join levels into one title.',
     wrong: `test.describe('Shop', () => {
   test.describe('Cart', () => {
     test.describe('Member', () => {
@@ -155,8 +152,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-duplicate-hooks',
-    summary:
-      'Use each hook, such as `test.beforeEach`, only once in a `test.describe` block. Put the code of both into one.',
+    summary: 'Use each hook, such as `test.beforeEach`, only once in a `test.describe` block. Put the code of both into one.',
     wrong: `test.describe('Cart', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/cart');
@@ -185,8 +181,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-duplicate-slow',
-    summary:
-      'Call `test.slow()` only once for a test. Every call makes the time limit three times longer again.',
+    summary: 'Call `test.slow()` only once for a test. Every call makes the time limit three times longer again.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     test.slow();
@@ -257,8 +252,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-focused-test',
-    summary:
-      'Remove `.only` before you commit. With it, Playwright runs only the tests marked with it and leaves out the others.',
+    summary: 'Remove `.only` before you commit. With it, Playwright runs only the tests marked with it and leaves out the others.',
     wrong: `test.describe('Cart', () => {
   test.only('shows the empty cart', async ({ page }) => {
     await page.goto('/cart');
@@ -276,8 +270,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-force-option',
-    summary:
-      'Do not use `{ force: true }`. It also clicks elements that a user cannot reach. Remove what blocks the element first.',
+    summary: 'Do not use `{ force: true }`. It also clicks elements that a user cannot reach. Remove what blocks the element first.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.getByRole('button', { name: 'Pay' }).click({ force: true });
@@ -297,8 +290,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-identical-title',
-    summary:
-      'Give each test and each `test.describe` block in the same block its own title, so that a report shows which one failed.',
+    summary: 'Give each test and each `test.describe` block in the same block its own title, so that a report shows which one failed.',
     wrong: `test.describe('Cart', () => {
   test('shows the cart', async ({ page }) => {
     await page.goto('/cart');
@@ -326,8 +318,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-nested-step',
-    summary:
-      'Do not put a `test.step()` inside another one. Write the steps one after the other.',
+    summary: 'Do not put a `test.step()` inside another one. Write the steps one after the other.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await test.step('pay', async () => {
@@ -374,8 +365,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-page-pause',
-    summary:
-      'Remove `page.pause()` when you finish debugging. It stops the test until someone continues it by hand.',
+    summary: 'Remove `page.pause()` when you finish debugging. It stops the test until someone continues it by hand.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.pause();
@@ -394,8 +384,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-skipped-test',
-    summary:
-      'Do not leave `.skip` in the code. Repair the test and run it again, or delete it.',
+    summary: 'Do not leave `.skip` in the code. Repair the test and run it again, or delete it.',
     wrong: `test.describe('Cart', () => {
   test.skip('shows the total', async ({ page }) => {
     await page.goto('/cart');
@@ -476,8 +465,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-unused-locators',
-    summary:
-      'Use every locator for an action or an assertion. A locator alone does nothing.',
+    summary: 'Use every locator for an action or an assertion. A locator alone does nothing.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.getByRole('button', { name: 'Pay' }).click();
@@ -535,8 +523,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-wait-for-navigation',
-    summary:
-      'Use `page.waitForURL()` instead of `page.waitForNavigation()`, which can miss a page change that happens too early.',
+    summary: 'Use `page.waitForURL()` instead of `page.waitForNavigation()`, which can miss a page change that happens too early.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.getByRole('button', { name: 'Pay' }).click();
@@ -556,8 +543,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-wait-for-selector',
-    summary:
-      'Remove `page.waitForSelector()`. Actions and assertions on a locator already wait for the element.',
+    summary: 'Remove `page.waitForSelector()`. Actions and assertions on a locator already wait for the element.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.waitForSelector('.pay-button');
@@ -576,8 +562,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-wait-for-timeout',
-    summary:
-      'Do not wait for a fixed time. Remove `page.waitForTimeout()` and wait for a result on the page with an assertion.',
+    summary: 'Do not wait for a fixed time. Remove `page.waitForTimeout()` and wait for a result on the page with an assertion.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.getByRole('button', { name: 'Pay' }).click();
@@ -597,8 +582,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/prefer-hooks-in-order',
-    summary:
-      'Write hooks in the order in which they run: `beforeAll`, `beforeEach`, `afterEach`, `afterAll`.',
+    summary: 'Write hooks in the order in which they run: `beforeAll`, `beforeEach`, `afterEach`, `afterAll`.',
     wrong: `test.describe('Cart', () => {
   test.afterEach(async ({ request }) => {
     await request.delete('/api/cart');
@@ -630,8 +614,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/prefer-hooks-on-top',
-    summary:
-      'Write hooks above the tests of the same block. A hook also runs for the tests above it, which is easy to miss.',
+    summary: 'Write hooks above the tests of the same block. A hook also runs for the tests above it, which is easy to miss.',
     wrong: `test.describe('Cart', () => {
   test('shows the empty cart', async ({ page }) => {
     await expect(page.getByText('Your cart is empty')).toBeVisible();
@@ -693,8 +676,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/prefer-to-have-length',
-    summary:
-      'Use `toHaveLength()` to check the length of a list. A failed test then shows the list, not only a number.',
+    summary: 'Use `toHaveLength()` to check the length of a list. A failed test then shows the list, not only a number.',
     wrong: `test.describe('Orders API', () => {
   test('lists the orders', async ({ request }) => {
     const response = await request.get('/api/orders');
@@ -754,8 +736,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/valid-expect',
-    summary:
-      'Give `expect` one value and call a matcher on it. Without the `()` after the matcher nothing is checked.',
+    summary: 'Give `expect` one value and call a matcher on it. Without the `()` after the matcher nothing is checked.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await page.getByRole('button', { name: 'Pay' }).click();
@@ -774,8 +755,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/valid-expect-in-promise',
-    summary:
-      'Use `await` for a promise that has an `expect` in its `then()`. Otherwise the test can end before the check runs.',
+    summary: 'Use `await` for a promise that has an `expect` in its `then()`. Otherwise the test can end before the check runs.',
     wrong: `test.describe('Shop server', () => {
   test('is running', async () => {
     fetch('http://localhost:4200/health').then((response) => {
@@ -796,8 +776,7 @@ export const PLAYWRIGHT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/valid-test-tags',
-    summary:
-      'Start every tag with `@`, and write tags as a string or a list of strings.',
+    summary: 'Start every tag with `@`, and write tags as a string or a list of strings.',
     wrong: `test.describe('Cart', () => {
   test('shows the empty cart', { tag: 'smoke' }, async ({ page }) => {
     await page.goto('/cart');

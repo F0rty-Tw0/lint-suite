@@ -11,19 +11,19 @@ describe('FEATURE: base', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = base.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
     it('WHEN its plugins are read THEN import is native', () => {
       const plugins = base.plugins;
 
-      expect(plugins).toEqual(['import']);
+      expect(plugins).toStrictEqual(['import']);
     });
 
     it('WHEN its parts are read THEN they are recommended, practices and limits', () => {
       const parts = [baseRecommended, basePractices, baseLimits];
 
-      expect(base.extends).toEqual(parts);
+      expect(base.extends).toStrictEqual(parts);
     });
   });
 

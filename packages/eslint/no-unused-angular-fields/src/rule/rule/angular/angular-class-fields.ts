@@ -12,12 +12,7 @@ import type {
   ReportUnusedMembersOptions
 } from '../common/no-unused-angular-fields.type.ts';
 import { angularClassMetadata } from './angular-imports.ts';
-import {
-  declaresNgOnChanges,
-  fieldCandidate,
-  implementedFormsMethods,
-  methodCandidate
-} from './angular-member-candidates.ts';
+import { declaresNgOnChanges, fieldCandidate, implementedFormsMethods, methodCandidate } from './angular-member-candidates.ts';
 import { metadataReads } from './angular-metadata-reads.ts';
 
 type ClassReportOptions = {
@@ -26,20 +21,13 @@ type ClassReportOptions = {
   readonly projectAnalysis: boolean;
 };
 
-const memberCandidates = (
-  node: AngularClassNode,
-  options: FieldCandidateOptions
-): MemberCandidate[] => {
+const memberCandidates = (node: AngularClassNode, options: FieldCandidateOptions): MemberCandidate[] => {
   const implementedMethods = implementedFormsMethods(node);
   const members: MemberCandidate[] = [];
 
   for (const element of node.body.body) {
     const fieldMatch = fieldCandidate(element, options);
-    const methodMatch = methodCandidate(
-      element,
-      options.localPrivateOnly,
-      implementedMethods
-    );
+    const methodMatch = methodCandidate(element, options.localPrivateOnly, implementedMethods);
     const candidate = fieldMatch ?? methodMatch;
 
     if (candidate) {
@@ -50,10 +38,7 @@ const memberCandidates = (
   return members;
 };
 
-const reportMember = (
-  context: ReportContext,
-  candidate: MemberCandidate
-): void => {
+const reportMember = (context: ReportContext, candidate: MemberCandidate): void => {
   const data = { name: candidate.name };
   const report: TSESLint.ReportDescriptor<MessageIds> = {
     data,
@@ -64,11 +49,7 @@ const reportMember = (
   context.report(report);
 };
 
-const reportUnreadMembers = (
-  members: MemberCandidate[],
-  reads: Set<string>,
-  options: ReportUnusedMembersOptions
-): void => {
+const reportUnreadMembers = (members: MemberCandidate[], reads: Set<string>, options: ReportUnusedMembersOptions): void => {
   for (const candidate of members) {
     const isTemplateRead = reads.has(candidate.name);
 
@@ -82,11 +63,7 @@ const reportUnreadMembers = (
   }
 };
 
-const reportClassMembers = (
-  entry: ClassEntry,
-  ngClass: AngularClassMetadata,
-  report: ClassReportOptions
-): void => {
+const reportClassMembers = (entry: ClassEntry, ngClass: AngularClassMetadata, report: ClassReportOptions): void => {
   const { options, projectAnalysis } = report;
   const isLocalOnlyClass = !ngClass.component || entry.node.abstract === true;
   const candidateOptions: FieldCandidateOptions = {
@@ -98,9 +75,7 @@ const reportClassMembers = (
     sourceCode: options.context.sourceCode
   };
   const members = memberCandidates(entry.node, candidateOptions);
-  const unreadMembers = members.filter(
-    (candidate) => !entry.reads.has(candidate.name)
-  );
+  const unreadMembers = members.filter((candidate) => !entry.reads.has(candidate.name));
 
   if (unreadMembers.length === 0) return;
 
@@ -119,9 +94,7 @@ const reportClassMembers = (
   reportUnreadMembers(unreadMembers, reads, options);
 };
 
-export const reportUnusedMembers = (
-  options: ReportUnusedMembersOptions
-): void => {
+export const reportUnusedMembers = (options: ReportUnusedMembersOptions): void => {
   const projectAnalysis = options.projectMemberUsed !== undefined;
   const localTemplates = !projectAnalysis || !options.projectIndexed();
   const report: ClassReportOptions = {

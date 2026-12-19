@@ -9,12 +9,8 @@ const eslint = new ESLint({
   overrideConfig: [...base, ...typescript]
 });
 
-const rulesFor = async (
-  file: string
-): Promise<ESLint.CalculatedConfig['rules']> => {
-  const config = (await eslint.calculateConfigForFile(
-    file
-  )) as ESLint.CalculatedConfig;
+const rulesFor = async (file: string): Promise<ESLint.CalculatedConfig['rules']> => {
+  const config = (await eslint.calculateConfigForFile(file)) as ESLint.CalculatedConfig;
 
   return config.rules;
 };
@@ -24,13 +20,13 @@ describe('ACTION_FILES', () => {
     const singular = await rulesFor('todo.action.ts');
     const plural = await rulesFor('todo.actions.ts');
 
-    expect(plural).toEqual(singular);
+    expect(plural).toStrictEqual(singular);
   });
 
   it('keeps a plain TypeScript file out of the action rules', async () => {
     const action = await rulesFor('todo.actions.ts');
     const plain = await rulesFor('actions.ts');
 
-    expect(plain).not.toEqual(action);
+    expect(plain).not.toStrictEqual(action);
   });
 });

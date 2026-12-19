@@ -5,26 +5,19 @@ import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  MessageIds,
-  RuleOptions,
-  TemplateParserServices
-} from './common/no-unstyled-classes.type.ts';
+import type { MessageIds, RuleOptions, TemplateParserServices } from './common/no-unstyled-classes.type.ts';
 import { templateStylesheets } from './styles/template-stylesheets.ts';
 
 type Options = [RuleOptions];
 
-const PARSER_REQUIRED =
-  "no-unstyled-classes requires '@angular-eslint/template-parser'.";
+const PARSER_REQUIRED = "no-unstyled-classes requires '@angular-eslint/template-parser'.";
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Disallow template class names that no stylesheet of the component selects'
+  description: 'Disallow template class names that no stylesheet of the component selects'
 };
 
 const messages: Record<MessageIds, string> = {
-  unstyledClass:
-    "Class '{{name}}' is not selected by any stylesheet of this template."
+  unstyledClass: "Class '{{name}}' is not selected by any stylesheet of this template."
 };
 
 const stringItems: JSONSchema.JSONSchema4 = { type: 'string' };
@@ -54,13 +47,6 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
-const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
-  type: 'problem',
-  docs,
-  schema,
-  messages
-};
-
 const ruleDefaults: RuleOptions = {
   ignoreClassPatterns: ['^(js|qa|mat|cdk|mdc)-'],
   globalStyles: []
@@ -68,14 +54,19 @@ const ruleDefaults: RuleOptions = {
 
 const defaultOptions: Options = [ruleDefaults];
 
+const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
+  type: 'problem',
+  docs,
+  schema,
+  defaultOptions,
+  messages
+};
+
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unstyled-classes#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unstyled-classes#readme'
 );
 
-const isTemplateServices = (
-  services: object
-): services is TemplateParserServices => {
+const isTemplateServices = (services: object): services is TemplateParserServices => {
   if (!('convertNodeSourceSpanToLoc' in services)) return false;
 
   return typeof services.convertNodeSourceSpanToLoc === 'function';
@@ -84,7 +75,6 @@ const isTemplateServices = (
 export default createRule<Options, MessageIds>({
   name: 'no-unstyled-classes',
   meta,
-  defaultOptions,
   create(context, [options]): TSESLint.RuleListener {
     const { parserServices } = context.sourceCode;
 
@@ -93,12 +83,7 @@ export default createRule<Options, MessageIds>({
     if (!isTemplateServices(parserServices)) throw new Error(PARSER_REQUIRED);
 
     const ignored = options.ignoreClassPatterns.map(toRegExp);
-    const stylesheets = templateStylesheets(
-      context.filename,
-      context.sourceCode.text,
-      context.cwd,
-      options.globalStyles
-    );
+    const stylesheets = templateStylesheets(context.filename, context.sourceCode.text, context.cwd, options.globalStyles);
     const listeners: TSESLint.RuleListener = {
       Element(node: TmplAstElement): void {
         const isCustomElement = node.name.includes('-');

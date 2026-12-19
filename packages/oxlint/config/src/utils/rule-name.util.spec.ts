@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  isEnabled,
-  normalizeSeverity,
-  toEslintRuleNames,
-  toOxlintRuleName
-} from './rule-name.util.ts';
+import { isEnabled, normalizeSeverity, toEslintRuleNames, toOxlintRuleName } from './rule-name.util.ts';
 
 const UNCHANGED_NAMES: string[] = [
   'local/one-line-guard',
@@ -43,12 +38,7 @@ const EXTENSION_NAMES: string[] = [
   'prefer-destructuring'
 ];
 
-const ESLINT_JS_NAMES: string[] = [
-  'spaced-comment',
-  'no-restricted-syntax',
-  'no-octal',
-  'no-dupe-args'
-];
+const ESLINT_JS_NAMES: string[] = ['spaced-comment', 'no-restricted-syntax', 'no-octal', 'no-dupe-args'];
 
 const ESLINT_TO_OXLINT: [string, string][] = [
   ['no-console', 'eslint/no-console'],
@@ -64,134 +54,92 @@ const OXLINT_TO_ESLINT: [string, string][] = [
 
 describe('FEATURE: rule-name map', () => {
   describe('GIVEN an ESLint rule name', () => {
-    it.each(ESLINT_TO_OXLINT)(
-      'WHEN %s is mapped to oxlint THEN it is %s',
-      (name, expected) => {
-        const oxlintName = toOxlintRuleName(name);
+    it.each(ESLINT_TO_OXLINT)('WHEN %s is mapped to oxlint THEN it is %s', (name, expected) => {
+      const oxlintName = toOxlintRuleName(name);
 
-        expect(oxlintName).toBe(expected);
-      }
-    );
+      expect(oxlintName).toBe(expected);
+    });
 
-    it.each(ESLINT_JS_NAMES)(
-      'WHEN core rule %s oxlint lacks is mapped THEN it is eslint-js/x',
-      (name) => {
-        const oxlintName = toOxlintRuleName(name);
+    it.each(ESLINT_JS_NAMES)('WHEN core rule %s oxlint lacks is mapped THEN it is eslint-js/x', (name) => {
+      const oxlintName = toOxlintRuleName(name);
 
-        expect(oxlintName).toBe(`eslint-js/${name}`);
-      }
-    );
+      expect(oxlintName).toBe(`eslint-js/${name}`);
+    });
 
-    it.each(EXTENSION_NAMES)(
-      'WHEN the typescript-eslint extension rule %s is mapped THEN it is eslint/x',
-      (name) => {
-        const oxlintName = toOxlintRuleName(`@typescript-eslint/${name}`);
+    it.each(EXTENSION_NAMES)('WHEN the typescript-eslint extension rule %s is mapped THEN it is eslint/x', (name) => {
+      const oxlintName = toOxlintRuleName(`@typescript-eslint/${name}`);
 
-        expect(oxlintName).toBe(`eslint/${name}`);
-      }
-    );
+      expect(oxlintName).toBe(`eslint/${name}`);
+    });
 
-    it.each(EXTENSION_NAMES)(
-      'WHEN the core rule %s is mapped THEN it is eslint/x',
-      (name) => {
-        const oxlintName = toOxlintRuleName(name);
+    it.each(EXTENSION_NAMES)('WHEN the core rule %s is mapped THEN it is eslint/x', (name) => {
+      const oxlintName = toOxlintRuleName(name);
 
-        expect(oxlintName).toBe(`eslint/${name}`);
-      }
-    );
+      expect(oxlintName).toBe(`eslint/${name}`);
+    });
 
-    it.each(UNCHANGED_NAMES)(
-      'WHEN plugin rule %s is mapped THEN it is unchanged',
-      (name) => {
-        const oxlintName = toOxlintRuleName(name);
+    it.each(UNCHANGED_NAMES)('WHEN plugin rule %s is mapped THEN it is unchanged', (name) => {
+      const oxlintName = toOxlintRuleName(name);
 
-        expect(oxlintName).toBe(name);
-      }
-    );
+      expect(oxlintName).toBe(name);
+    });
   });
 
   describe('GIVEN an oxlint rule name', () => {
-    it.each(OXLINT_TO_ESLINT)(
-      'WHEN %s is mapped to ESLint THEN it is %s',
-      (name, expected) => {
-        const eslintNames = toEslintRuleNames(name);
+    it.each(OXLINT_TO_ESLINT)('WHEN %s is mapped to ESLint THEN it is %s', (name, expected) => {
+      const eslintNames = toEslintRuleNames(name);
 
-        expect(eslintNames).toEqual([expected]);
-      }
-    );
+      expect(eslintNames).toStrictEqual([expected]);
+    });
 
-    it.each(ESLINT_JS_NAMES)(
-      'WHEN eslint-js/%s is mapped THEN it is the core rule',
-      (name) => {
-        const eslintNames = toEslintRuleNames(`eslint-js/${name}`);
+    it.each(ESLINT_JS_NAMES)('WHEN eslint-js/%s is mapped THEN it is the core rule', (name) => {
+      const eslintNames = toEslintRuleNames(`eslint-js/${name}`);
 
-        expect(eslintNames).toEqual([name]);
-      }
-    );
+      expect(eslintNames).toStrictEqual([name]);
+    });
 
-    it.each(EXTENSION_NAMES)(
-      'WHEN eslint/%s is mapped THEN it is the core and the typescript-eslint rule',
-      (name) => {
-        const eslintNames = toEslintRuleNames(`eslint/${name}`);
+    it.each(EXTENSION_NAMES)('WHEN eslint/%s is mapped THEN it is the core and the typescript-eslint rule', (name) => {
+      const eslintNames = toEslintRuleNames(`eslint/${name}`);
 
-        expect(eslintNames).toEqual([name, `@typescript-eslint/${name}`]);
-      }
-    );
+      expect(eslintNames).toStrictEqual([name, `@typescript-eslint/${name}`]);
+    });
 
-    it.each(UNCHANGED_NAMES)(
-      'WHEN plugin rule %s is mapped THEN it is unchanged',
-      (name) => {
-        const eslintNames = toEslintRuleNames(name);
+    it.each(UNCHANGED_NAMES)('WHEN plugin rule %s is mapped THEN it is unchanged', (name) => {
+      const eslintNames = toEslintRuleNames(name);
 
-        expect(eslintNames).toEqual([name]);
-      }
-    );
+      expect(eslintNames).toStrictEqual([name]);
+    });
   });
 
   describe('GIVEN a rule config entry', () => {
-    it.each([[2], ['deny'], [['error', {}]]])(
-      'WHEN it is %j THEN severity is error',
-      (entry) => {
-        const severity = normalizeSeverity(entry);
+    it.each([[2], ['deny'], [['error', {}]]])('WHEN it is %j THEN severity is error', (entry) => {
+      const severity = normalizeSeverity(entry);
 
-        expect(severity).toBe('error');
-      }
-    );
+      expect(severity).toBe('error');
+    });
 
-    it.each([[1], ['warn'], [['warn']]])(
-      'WHEN it is %j THEN severity is warn',
-      (entry) => {
-        const severity = normalizeSeverity(entry);
+    it.each([[1], ['warn'], [['warn']]])('WHEN it is %j THEN severity is warn', (entry) => {
+      const severity = normalizeSeverity(entry);
 
-        expect(severity).toBe('warn');
-      }
-    );
+      expect(severity).toBe('warn');
+    });
 
-    it.each([[0], ['allow'], ['off'], [undefined]])(
-      'WHEN it is %j THEN severity is off',
-      (entry) => {
-        const severity = normalizeSeverity(entry);
+    it.each([[0], ['allow'], ['off'], [undefined]])('WHEN it is %j THEN severity is off', (entry) => {
+      const severity = normalizeSeverity(entry);
 
-        expect(severity).toBe('off');
-      }
-    );
+      expect(severity).toBe('off');
+    });
 
-    it.each([[2], ['warn'], [['error', {}]]])(
-      'WHEN it is %j THEN the rule is enabled',
-      (entry) => {
-        const enabled = isEnabled(entry);
+    it.each([[2], ['warn'], [['error', {}]]])('WHEN it is %j THEN the rule is enabled', (entry) => {
+      const enabled = isEnabled(entry);
 
-        expect(enabled).toBe(true);
-      }
-    );
+      expect(enabled).toBe(true);
+    });
 
-    it.each([[0], ['off'], [['off']], [undefined]])(
-      'WHEN it is %j THEN the rule is not enabled',
-      (entry) => {
-        const enabled = isEnabled(entry);
+    it.each([[0], ['off'], [['off']], [undefined]])('WHEN it is %j THEN the rule is not enabled', (entry) => {
+      const enabled = isEnabled(entry);
 
-        expect(enabled).toBe(false);
-      }
-    );
+      expect(enabled).toBe(false);
+    });
   });
 });

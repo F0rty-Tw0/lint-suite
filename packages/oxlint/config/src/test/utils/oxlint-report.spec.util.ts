@@ -27,9 +27,7 @@ export const parseDiagnostics = (stdout: string): OxlintDiagnostic[] => {
 
   const { diagnostics } = report;
 
-  if (!Array.isArray(diagnostics)) {
-    throw new Error('oxlint report has no diagnostics list');
-  }
+  if (!Array.isArray(diagnostics)) throw new Error('oxlint report has no diagnostics list');
 
   return diagnostics.map(toDiagnostic);
 };
@@ -42,10 +40,7 @@ export const toDiagnosticCode = (rule: string): string => {
   return `${plugin}(${name})`;
 };
 
-export const isReported = (
-  diagnostics: OxlintDiagnostic[],
-  trigger: SmokeTrigger
-): boolean => {
+export const isReported = (diagnostics: OxlintDiagnostic[], trigger: SmokeTrigger): boolean => {
   const code = toDiagnosticCode(trigger.rule);
   const isTrigger = (diagnostic: OxlintDiagnostic): boolean => {
     const isCode = diagnostic.code === code;

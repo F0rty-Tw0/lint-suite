@@ -42,8 +42,8 @@ import { baseRecommended } from './base-recommended.ts';
  * - `class-methods-use-this`: a class method that never uses `this` should not be a method.
  * - `no-underscore-dangle`: no leading or trailing underscores in identifiers, `this._x` and `obj._x` included; declaring a
  *   parameter, destructured name, object key, class, class member or type with one is not reported.
- * - `max-len`: lines hold at most 135 characters; comments exempt.
- * - `spaced-comment`: a space after `//` and `/*`.
+ * - `@stylistic/max-len`: lines hold at most 135 characters; comments exempt.
+ * - `@stylistic/spaced-comment`: a space after `//` and `/*`; block comments also end with one.
  * - `@stylistic/padding-line-between-statements`: a blank line after a block of variable declarations, after an export
  *   that precedes another export or a `const`, and before `if`, `for`, `return`, `throw`, `switch`, `try`, `class` and
  *   `function`.
@@ -61,15 +61,8 @@ import { baseRecommended } from './base-recommended.ts';
  * Turned off in test files:
  * - `max-lines-per-function`: `describe` blocks may be long.
  *
- * Turned off in `*.action.ts` and `*.actions.ts`:
- * - `max-classes-per-file`: NGXS actions are one class each, and related actions share one file.
- *
  * Turned off in `*.state.ts`:
  * - `class-methods-use-this`: NGXS `@Action` handlers are class methods that work through `ctx: StateContext` and the
  *   action argument, so most never use `this`.
  */
-export const base = defineConfig([
-  ...baseRecommended,
-  ...basePractices,
-  ...baseLimits
-]);
+export const base = defineConfig([...baseRecommended, ...basePractices, ...baseLimits]);

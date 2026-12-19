@@ -3,8 +3,7 @@ import type { GlobMatcher } from '../common/glob-matcher.type.ts';
 const GLOB_TOKEN = /\*\*\/|\*\*|\*|\?|\{[^}]*\}|[^*?{]+/gu;
 const REGEXP_ESCAPE = /[.*+?^${}()|[\]\\]/gu;
 
-const escapeLiteral = (value: string): string =>
-  value.replaceAll(REGEXP_ESCAPE, '\\$&');
+const escapeLiteral = (value: string): string => value.replaceAll(REGEXP_ESCAPE, '\\$&');
 
 const braceAlternatives = (token: string): string => {
   const inner = token.slice(1, -1);
@@ -47,8 +46,7 @@ const stripAllDepthPrefix = (pattern: string): string => {
   return pattern.slice(ALL_DEPTH_PREFIX.length);
 };
 
-const sharesAllDepthPrefix = (patterns: string[]): boolean =>
-  patterns.every((pattern) => pattern.startsWith(ALL_DEPTH_PREFIX));
+const sharesAllDepthPrefix = (patterns: string[]): boolean => patterns.every((pattern) => pattern.startsWith(ALL_DEPTH_PREFIX));
 
 const combinedSource = (patterns: string[]): string => {
   const hoistPrefix = sharesAllDepthPrefix(patterns);

@@ -1,11 +1,4 @@
-import {
-  canHaveDecorators,
-  forEachChild,
-  getDecorators,
-  isClassLike,
-  isIdentifier,
-  isStringLiteralLike
-} from 'typescript';
+import { canHaveDecorators, forEachChild, getDecorators, isClassLike, isIdentifier, isStringLiteralLike } from 'typescript';
 import type { ClassLikeDeclaration, Node, SourceFile } from 'typescript';
 
 const isDecoratedClass = (node: ClassLikeDeclaration): boolean => {

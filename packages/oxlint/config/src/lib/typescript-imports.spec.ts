@@ -15,7 +15,7 @@ describe('FEATURE: typescriptImports', () => {
     it('WHEN import/no-cycle is read THEN it keeps the depth and external options', () => {
       const entry = ruleAt(typescriptImports, 'src/a.ts', 'import/no-cycle');
 
-      expect(entry).toEqual([
+      expect(entry).toStrictEqual([
         'error',
         {
           maxDepth: 2,
@@ -37,7 +37,7 @@ describe('FEATURE: typescriptImports', () => {
 
   describe('GIVEN the config', () => {
     it('WHEN its plugins are read THEN import is native', () => {
-      expect(typescriptImports.plugins).toEqual(['import']);
+      expect(typescriptImports.plugins).toStrictEqual(['import']);
     });
   });
 });

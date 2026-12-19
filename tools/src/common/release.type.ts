@@ -12,13 +12,9 @@ export type ReleaseProject = {
 
 type ReleaseConfiguration = NonNullable<NxJsonConfiguration['release']>;
 
-export type ChangelogConfiguration = NonNullable<
-  ReleaseConfiguration['changelog']
->;
+export type ChangelogConfiguration = NonNullable<ReleaseConfiguration['changelog']>;
 
-export type ProjectChangelogConfiguration = NonNullable<
-  ChangelogConfiguration['projectChangelogs']
->;
+export type ProjectChangelogConfiguration = NonNullable<ChangelogConfiguration['projectChangelogs']>;
 
 export type VersionConfiguration = NonNullable<ReleaseConfiguration['version']>;
 

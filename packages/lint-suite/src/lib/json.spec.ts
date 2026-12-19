@@ -30,16 +30,12 @@ describe('FEATURE: json preset', () => {
     ])('WHEN %s is linted THEN nothing is reported', async (filePath) => {
       const ruleIds = await reportedRuleIds(eslint, commentedSource, filePath);
 
-      expect(ruleIds).toEqual([]);
+      expect(ruleIds).toStrictEqual([]);
     });
     it('WHEN package.json is linted THEN a parse error is reported', async () => {
-      const ruleIds = await reportedRuleIds(
-        eslint,
-        commentedSource,
-        'package.json'
-      );
+      const ruleIds = await reportedRuleIds(eslint, commentedSource, 'package.json');
 
-      expect(ruleIds).toEqual([null]);
+      expect(ruleIds).toStrictEqual([null]);
     });
   });
   describe('GIVEN a source with duplicate keys', () => {
@@ -48,7 +44,7 @@ describe('FEATURE: json preset', () => {
 
       const ruleIds = await reportedRuleIds(eslint, source, 'tsconfig.json');
 
-      expect(ruleIds).toEqual(['json/no-duplicate-keys']);
+      expect(ruleIds).toStrictEqual(['json/no-duplicate-keys']);
     });
   });
 });

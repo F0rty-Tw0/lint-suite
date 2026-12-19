@@ -15,10 +15,7 @@ const unhideDotSegments = (value: string): string => {
 };
 
 /** Bare patterns match the basename, others the whole path; dot segments are matchable. */
-export const matchesOverride = (
-  override: OxlintOverride,
-  posixPath: string
-): boolean => {
+export const matchesOverride = (override: OxlintOverride, posixPath: string): boolean => {
   const baseName = posix.basename(posixPath);
   const matchesPattern = (pattern: string): boolean => {
     const isBare = !pattern.includes('/');

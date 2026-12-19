@@ -3,10 +3,7 @@ import type { DummyRuleMap, OxlintConfig, OxlintOverride } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
 import { oxlintOverlap } from './eslint.ts';
-import {
-  MINIFIED_GLOBS,
-  OXLINT_GLOBS
-} from './test/common/oxlint-globs.const.ts';
+import { MINIFIED_GLOBS, OXLINT_GLOBS } from './test/common/oxlint-globs.const.ts';
 import { eslintConfigFor } from './test/utils/eslint-sample-config.spec.util.ts';
 import { overlapOffNames } from './test/utils/overlap.spec.util.ts';
 import { defineLintSuiteConfig } from './utils/define-lint-suite-config.util.ts';
@@ -19,11 +16,7 @@ const coreRules: Linter.RulesRecord = {
 
 const coreRulesOn: Linter.Config = { files: ['**/*.ts'], rules: coreRules };
 
-const severityAfterOverlap = async (
-  config: OxlintConfig,
-  rule: string,
-  sample: string
-): Promise<string> => {
+const severityAfterOverlap = async (config: OxlintConfig, rule: string, sample: string): Promise<string> => {
   const overlay = oxlintOverlap(config);
   const combined = [coreRulesOn, ...overlay];
   const sampleConfig = await eslintConfigFor(combined, sample);
@@ -78,10 +71,7 @@ const consoleErrorConfig: OxlintConfig = { rules: consoleError };
 
 const bareConsoleOffConfig: OxlintConfig = { rules: bareConsoleOff };
 
-const bareOffConfig = defineLintSuiteConfig(
-  consoleErrorConfig,
-  bareConsoleOffConfig
-);
+const bareOffConfig = defineLintSuiteConfig(consoleErrorConfig, bareConsoleOffConfig);
 
 const typescriptOnlyRules: DummyRuleMap = {
   'unicorn/no-null': 'error',
@@ -165,29 +155,18 @@ const ignorePatternsConfig: OxlintConfig = {
   ignorePatterns: ['generated/**', 'gen', 'src/**', '!src/keep.ts']
 };
 
-const ignoredConfig = defineLintSuiteConfig(
-  consoleErrorConfig,
-  ignorePatternsConfig
-);
+const ignoredConfig = defineLintSuiteConfig(consoleErrorConfig, ignorePatternsConfig);
 
 describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins and ignores', () => {
   describe('GIVEN a top-level rule turned off in an override under an alias oxlint treats as the same rule', () => {
     it('WHEN ESLint evaluates scripts/a.ts THEN the rule stays on', async () => {
-      const severity = await severityAfterOverlap(
-        aliasOffConfig,
-        'default-param-last',
-        'scripts/a.ts'
-      );
+      const severity = await severityAfterOverlap(aliasOffConfig, 'default-param-last', 'scripts/a.ts');
 
       expect(severity).toBe('error');
     });
 
     it('WHEN ESLint evaluates src/a.ts THEN the rule is off', async () => {
-      const severity = await severityAfterOverlap(
-        aliasOffConfig,
-        'default-param-last',
-        'src/a.ts'
-      );
+      const severity = await severityAfterOverlap(aliasOffConfig, 'default-param-last', 'src/a.ts');
 
       expect(severity).toBe('off');
     });
@@ -199,7 +178,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
       const ignores = ['scripts/**', ...MINIFIED_GLOBS];
       const expected = [{ files: OXLINT_GLOBS, ignores, rules: selfImportOff }];
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
   });
 
@@ -207,9 +186,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN it throws naming the key and its place', () => {
       const overlap = (): Linter.Config[] => oxlintOverlap(bareOffConfig);
 
-      expect(overlap).toThrow(
-        "Bare rule name 'no-console' in extends[1].rules"
-      );
+      expect(overlap).toThrow("Bare rule name 'no-console' in extends[1].rules");
     });
   });
 
@@ -217,10 +194,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN rules of plugins oxlint skips are not turned off', () => {
       const names = overlapOffNames(typescriptOnlyConfig);
 
-      expect(names).toEqual([
-        '@typescript-eslint/no-explicit-any',
-        'no-console'
-      ]);
+      expect(names).toStrictEqual(['@typescript-eslint/no-explicit-any', 'no-console']);
     });
   });
 
@@ -228,7 +202,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN rules of the default plugins are turned off and others are not', () => {
       const names = overlapOffNames(defaultPluginsConfig);
 
-      expect(names).toEqual(['oxc/erasing-op', 'unicorn/no-null']);
+      expect(names).toStrictEqual(['oxc/erasing-op', 'unicorn/no-null']);
     });
   });
 
@@ -236,7 +210,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN the extended plugins join the default plugins', () => {
       const names = overlapOffNames(extendedImportConfig);
 
-      expect(names).toEqual(['import-x/no-self-import', 'unicorn/no-null']);
+      expect(names).toStrictEqual(['import-x/no-self-import', 'unicorn/no-null']);
     });
   });
 
@@ -244,7 +218,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN the default plugins are dropped', () => {
       const names = overlapOffNames(ownPluginsConfig);
 
-      expect(names).toEqual(['import-x/no-self-import']);
+      expect(names).toStrictEqual(['import-x/no-self-import']);
     });
   });
 
@@ -252,14 +226,14 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN its rules are turned off except the module-graph rules oxlint skips there', () => {
       const names = overlapOffNames(overridePluginsConfig);
 
-      expect(names).toEqual(['import-x/no-namespace', 'unicorn/no-null']);
+      expect(names).toStrictEqual(['import-x/no-namespace', 'unicorn/no-null']);
     });
 
     it('WHEN a later override turns a rule off without enabling its plugin THEN the block does not ignore its files', () => {
       const blocks = oxlintOverlap(overridePluginsConfig);
       const noNullBlock = blocks.find(hasNoNull);
 
-      expect(noNullBlock).toEqual(scriptsBlock);
+      expect(noNullBlock).toStrictEqual(scriptsBlock);
     });
   });
 
@@ -271,17 +245,10 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
       ['src/a.ts', 'error'],
       ['src/keep.ts', 'off'],
       ['lib/a.ts', 'off']
-    ])(
-      'WHEN ESLint evaluates %s THEN no-console is %s',
-      async (sample, severity) => {
-        const actual = await severityAfterOverlap(
-          ignoredConfig,
-          'no-console',
-          sample
-        );
+    ])('WHEN ESLint evaluates %s THEN no-console is %s', async (sample, severity) => {
+      const actual = await severityAfterOverlap(ignoredConfig, 'no-console', sample);
 
-        expect(actual).toBe(severity);
-      }
-    );
+      expect(actual).toBe(severity);
+    });
   });
 });

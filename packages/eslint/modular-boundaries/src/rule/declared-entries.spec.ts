@@ -3,10 +3,7 @@ import assert from 'node:assert/strict';
 import json from '@eslint/json';
 import { describe, it } from 'vitest';
 
-import type {
-  DeclaredEntry,
-  ObjectNode
-} from './common/dependency-checks.type.ts';
+import type { DeclaredEntry, ObjectNode } from './common/dependency-checks.type.ts';
 import { declaredEntries } from './declared-entries.ts';
 
 const MANIFEST = `{

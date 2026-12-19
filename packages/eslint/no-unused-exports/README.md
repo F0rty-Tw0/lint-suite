@@ -67,6 +67,19 @@ rules: {
 }
 ```
 
+Files that the `exports` field of the nearest `package.json` points to are always entry points too, under any condition. A `*` matches any path, as in Node.js:
+
+```json
+{
+  "exports": {
+    ".": { "development": "./src/api.ts", "default": "./dist/api.js" },
+    "./utils/*.ts": "./src/utils/*.ts"
+  }
+}
+```
+
+Here `src/api.ts` and every `.ts` file below `src/utils` are entry points. Only source files count: the rule does not map `./dist/api.js` back to the file it was built from, so list that file in `entryPoints`. A changed `package.json` is read again after 10 seconds.
+
 ## Examples
 
 Each fixture below is checked by this rule alone, with the shown files included by the `tsconfig.json` above. Examples marked **entry point** use the default `entryPoints`; changing that option changes which files are exempt.

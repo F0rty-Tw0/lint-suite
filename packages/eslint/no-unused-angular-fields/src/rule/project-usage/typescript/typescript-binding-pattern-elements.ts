@@ -1,21 +1,7 @@
-import {
-  isArrayBindingPattern,
-  isIdentifier,
-  isObjectBindingPattern,
-  isOmittedExpression
-} from 'typescript';
-import type {
-  ArrayBindingElement,
-  BindingElement,
-  BindingPattern,
-  Node,
-  TypeChecker
-} from 'typescript';
+import { isArrayBindingPattern, isIdentifier, isObjectBindingPattern, isOmittedExpression } from 'typescript';
+import type { ArrayBindingElement, BindingElement, BindingPattern, Node, TypeChecker } from 'typescript';
 
-import type {
-  DestructuringPattern,
-  PatternElementRead
-} from '../common/project-usage.type.ts';
+import type { DestructuringPattern, PatternElementRead } from '../common/project-usage.type.ts';
 import { propertyName } from './typescript-symbol-reads.ts';
 
 export const isBindingPattern = (node: Node): node is BindingPattern => {
@@ -25,9 +11,7 @@ export const isBindingPattern = (node: Node): node is BindingPattern => {
   return isArrayPattern || isObjectPattern;
 };
 
-const nestedPattern = (
-  element: BindingElement
-): DestructuringPattern | null => {
+const nestedPattern = (element: BindingElement): DestructuringPattern | null => {
   const isNested = isBindingPattern(element.name);
 
   if (!isNested) return null;
@@ -35,10 +19,7 @@ const nestedPattern = (
   return element.name;
 };
 
-const bindingNames = (
-  checker: TypeChecker,
-  element: BindingElement
-): string[] | null => {
+const bindingNames = (checker: TypeChecker, element: BindingElement): string[] | null => {
   if (element.propertyName) return propertyName(checker, element.propertyName);
 
   const isIdentifierName = isIdentifier(element.name);
@@ -48,10 +29,7 @@ const bindingNames = (
   return [element.name.text];
 };
 
-const arrayElementRead = (
-  element: ArrayBindingElement,
-  index: number
-): PatternElementRead | null => {
+const arrayElementRead = (element: ArrayBindingElement, index: number): PatternElementRead | null => {
   const isOmitted = isOmittedExpression(element);
 
   if (isOmitted) return null;
@@ -70,10 +48,7 @@ const arrayElementRead = (
   return read;
 };
 
-const objectElementRead = (
-  element: BindingElement,
-  checker: TypeChecker
-): PatternElementRead => {
+const objectElementRead = (element: BindingElement, checker: TypeChecker): PatternElementRead => {
   const isRestElement = Boolean(element.dotDotDotToken);
 
   if (isRestElement) {
@@ -98,10 +73,7 @@ const objectElementRead = (
 };
 
 /** Reads made by every element of one array or object binding pattern. */
-export const bindingPatternElements = (
-  pattern: BindingPattern,
-  checker: TypeChecker
-): PatternElementRead[] => {
+export const bindingPatternElements = (pattern: BindingPattern, checker: TypeChecker): PatternElementRead[] => {
   const isArrayPattern = isArrayBindingPattern(pattern);
 
   if (isArrayPattern) {

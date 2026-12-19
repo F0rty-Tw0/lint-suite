@@ -33,13 +33,9 @@ describe('FEATURE: rule page', () => {
     ];
 
     it('WHEN the page is rendered THEN own rules come first and sections follow in order', () => {
-      const markdown = renderPage(
-        RULE_PAGE_STUB,
-        ['first', 'empty', 'second'],
-        entries
-      );
+      const markdown = renderPage(RULE_PAGE_STUB, ['first', 'empty', 'second'], entries);
 
-      expect(headingsOf(markdown)).toEqual([
+      expect(headingsOf(markdown)).toStrictEqual([
         'JSON',
         'Rules added by lint-suite',
         '`lint-suite-rxjs/c`',
@@ -77,23 +73,18 @@ describe('FEATURE: rule page', () => {
   });
 
   describe('GIVEN the pages of the presets', () => {
-    it.each(PAGES)(
-      'WHEN the $id page has every rule THEN its anchors are unique',
-      async (page) => {
-        const activeRules = await activeRulesOf(page);
-        const extended = await page.extended();
-        const titles = extended.map(({ title }) => title);
-        const entries = activeRules.map(({ rule, section }) =>
-          entryOf(rule, section)
-        );
+    it.each(PAGES)('WHEN the $id page has every rule THEN its anchors are unique', async (page) => {
+      const activeRules = await activeRulesOf(page);
+      const extended = await page.extended();
+      const titles = extended.map(({ title }) => title);
+      const entries = activeRules.map(({ rule, section }) => entryOf(rule, section));
 
-        const markdown = renderPage(page, titles, entries);
+      const markdown = renderPage(page, titles, entries);
 
-        const anchors = headingsOf(markdown).map(ruleAnchor);
-        const unique = new Set(anchors);
+      const anchors = headingsOf(markdown).map(ruleAnchor);
+      const unique = new Set(anchors);
 
-        expect(anchors).toHaveLength(unique.size);
-      }
-    );
+      expect(anchors).toHaveLength(unique.size);
+    });
   });
 });

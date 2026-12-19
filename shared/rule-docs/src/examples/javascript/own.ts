@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const JAVASCRIPT_OWN_EXAMPLES: RuleExample[] = [
   {
     rule: 'no-unused-expressions',
-    summary:
-      'Do not write a statement that only computes a value. Use `if` when the second part should run only sometimes.',
+    summary: 'Do not write a statement that only computes a value. Use `if` when the second part should run only sometimes.',
     wrong: `export function saveDraft(draft, storage) {
   draft.isChanged && storage.save(draft);
 }
@@ -25,8 +24,7 @@ export const JAVASCRIPT_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-empty-function',
-    summary:
-      'Give every function a body. If it does nothing on purpose, say why in a comment inside it.',
+    summary: 'Give every function a body. If it does nothing on purpose, say why in a comment inside it.',
     wrong: `export const silentLogger = {
   log() {}
 };
@@ -40,8 +38,7 @@ export const JAVASCRIPT_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'prefer-rest-params',
-    summary:
-      'Collect the arguments of a function with a rest parameter such as `...prices` instead of reading `arguments`.',
+    summary: 'Collect the arguments of a function with a rest parameter such as `...prices` instead of reading `arguments`.',
     wrong: `export function cheapest() {
   return Math.min(...arguments);
 }
@@ -53,8 +50,7 @@ export const JAVASCRIPT_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'prefer-spread',
-    summary:
-      'Pass the items of an array as arguments with `...` instead of `.apply()`.',
+    summary: 'Pass the items of an array as arguments with `...` instead of `.apply()`.',
     wrong: `export function highest(prices) {
   return Math.max.apply(Math, prices);
 }

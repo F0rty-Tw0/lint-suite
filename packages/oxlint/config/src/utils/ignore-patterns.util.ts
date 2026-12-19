@@ -45,10 +45,7 @@ export const toEslintIgnores = (patterns: string[]): string[] => {
   return patterns.flatMap(toIgnoreGlobs);
 };
 
-export const isIgnoredPath = (
-  patterns: string[],
-  posixPath: string
-): boolean => {
+export const isIgnoredPath = (patterns: string[], posixPath: string): boolean => {
   const globs = toEslintIgnores(patterns);
   let isIgnored = false;
 

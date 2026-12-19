@@ -11,11 +11,11 @@ describe('FEATURE: recommended', () => {
     it('WHEN its parts are read THEN they are base, javascript, typescript and boundaries', () => {
       const parts = [base, javascript, typescript, boundaries];
 
-      expect(recommended.extends).toEqual(parts);
+      expect(recommended.extends).toStrictEqual(parts);
     });
 
     it('WHEN it is read THEN the default correctness set is off', () => {
-      expect(recommended.categories).toEqual({ correctness: 'off' });
+      expect(recommended.categories).toStrictEqual({ correctness: 'off' });
     });
   });
 });

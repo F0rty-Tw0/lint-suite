@@ -1,8 +1,4 @@
-import type {
-  ParserServicesWithTypeInformation,
-  TSESLint,
-  TSESTree
-} from '@typescript-eslint/utils';
+import type { ParserServicesWithTypeInformation, TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 export type CallExemptions = {
   readonly allowed: RegExp[];
@@ -37,8 +33,4 @@ export type Options = [RuleOptions];
 
 export type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
 
-export type CallReporter = (
-  calls: TSESTree.CallExpression[],
-  statement: HoistTarget,
-  exemptions: CallExemptions
-) => void;
+export type CallReporter = (calls: TSESTree.CallExpression[], statement: HoistTarget, exemptions: CallExemptions) => void;

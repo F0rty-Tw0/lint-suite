@@ -4,7 +4,7 @@ import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import { checkEdge } from './check-edge.ts';
-import { defaultOptions, meta } from './common/modular-boundaries.const.ts';
+import { meta } from './common/modular-boundaries.const.ts';
 import type {
   ConfigError,
   EdgeVisitor,
@@ -29,17 +29,12 @@ type CycleCheck = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/modular-boundaries#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/modular-boundaries#readme'
 );
 
 const FIRST_LINE: TSESTree.Position = { line: 1, column: 0 };
 
-const reportConfigError = (
-  context: RuleContext,
-  root: string,
-  error: ConfigError
-): void => {
+const reportConfigError = (context: RuleContext, root: string, error: ConfigError): void => {
   const path = relative(root, error.file);
   const file = toPosixPath(path);
   const data = { file, message: error.message };
@@ -55,12 +50,7 @@ const isInside = (root: string, path: string): boolean => {
 };
 
 /** README § Checks, step 5: thunks so the project graph is built only when checkEdge reaches the cycle step. */
-const cycleCheckFor = (
-  model: WorkspaceModel,
-  options: RuleOptions,
-  source: Project,
-  target: Target
-): CycleCheck => {
+const cycleCheckFor = (model: WorkspaceModel, options: RuleOptions, source: Project, target: Target): CycleCheck => {
   const noCycleCheck: CycleCheck = {};
   const isEnabled = options.checkCircularDependencies !== false;
 
@@ -70,8 +60,7 @@ const cycleCheckFor = (
 
   const ignored = options.ignoredCircularDependencies ?? [];
   const cycleCheck: CycleCheck = {
-    reachesSource: (): boolean =>
-      reachesSource(model, ignored, target.project, source),
+    reachesSource: (): boolean => reachesSource(model, ignored, target.project, source),
     cyclePath: (): string[] => {
       const path = shortestProjectPath(model, ignored, target.project, source);
 
@@ -85,7 +74,6 @@ const cycleCheckFor = (
 export default createRule<Options, MessageIds>({
   name: 'modular-boundaries',
   meta,
-  defaultOptions,
   create(context, [options]): TSESLint.RuleListener {
     const noListeners: TSESLint.RuleListener = {};
     const { filename } = context;

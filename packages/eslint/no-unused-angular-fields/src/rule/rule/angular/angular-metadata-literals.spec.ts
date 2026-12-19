@@ -2,11 +2,7 @@ import type { RuleTester } from 'eslint';
 
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
 import { component } from '../../test/utils/component-source.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from '../../test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
 import { unusedFieldError } from '../../test/utils/unused-member-error.spec.util.ts';
 
 const acceptsComputedMetadataKey: RuleTester.ValidTestCase = {
@@ -39,9 +35,6 @@ const readsTemplateLiteralTemplate: RuleTester.InvalidTestCase = {
 
 const valid: RuleTester.ValidTestCase[] = [acceptsComputedMetadataKey];
 
-const invalid: RuleTester.InvalidTestCase[] = [
-  readsTemplateUnderQuotedKey,
-  readsTemplateLiteralTemplate
-];
+const invalid: RuleTester.InvalidTestCase[] = [readsTemplateUnderQuotedKey, readsTemplateLiteralTemplate];
 
 ruleTester.run(ruleName, rule, { valid, invalid });

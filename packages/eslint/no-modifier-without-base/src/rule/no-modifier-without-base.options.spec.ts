@@ -2,15 +2,9 @@ import { Linter } from 'eslint';
 import type { ESLint, RuleTester } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
-import {
-  missingBaseError,
-  rule,
-  ruleName,
-  ruleTester
-} from './test/utils/rule-under-test.spec.util.ts';
+import { missingBaseError, rule, ruleName, ruleTester } from './test/utils/rule-under-test.spec.util.ts';
 
-const PREFIXED =
-  '<div class="js-a--b qa-a--b mat-a--b cdk-a--b mdc-a--b"></div>';
+const PREFIXED = '<div class="js-a--b qa-a--b mat-a--b cdk-a--b mdc-a--b"></div>';
 const replacedPatterns = [{ ignoreClassPatterns: ['^btn--'] }];
 const noPatterns = [{ ignoreClassPatterns: [] }];
 const unknownKey = { globalStyles: [] };
@@ -73,9 +67,7 @@ describe('FEATURE: no-modifier-without-base configuration', () => {
     it('WHEN the rule runs THEN it names the required parser', () => {
       const lint = (): Linter.LintMessage[] => lintScript('error');
 
-      expect(lint).toThrow(
-        "no-modifier-without-base requires '@angular-eslint/template-parser'."
-      );
+      expect(lint).toThrow("no-modifier-without-base requires '@angular-eslint/template-parser'.");
     });
   });
 

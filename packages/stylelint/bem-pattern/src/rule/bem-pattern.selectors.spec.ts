@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { messages } from './bem-pattern.ts';
 import type { RuleOptions } from './common/bem-pattern.type.ts';
-import {
-  lintStylesheet,
-  reportedTexts
-} from './test/utils/lint-stylesheet.spec.util.ts';
+import { lintStylesheet, reportedTexts } from './test/utils/lint-stylesheet.spec.util.ts';
 
 const rejectedTexts = (compounds: string[], block = 'table'): string[] => {
   return compounds.map((each) => messages.rejectedSelector(each, block));
@@ -32,7 +29,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the selector is %s THEN nothing is reported', async (selector) => {
       const texts = await reportedTexts(`${selector} {}`);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -42,21 +39,16 @@ describe('FEATURE: bem-pattern selectors', () => {
       async (selector) => {
         const texts = await reportedTexts(`${selector} {}`);
 
-        expect(texts).toEqual([]);
+        expect(texts).toStrictEqual([]);
       }
     );
 
-    it.each([
-      '::ng-deep .mat-icon',
-      '.table ::ng-deep .mat-icon',
-      '.table /deep/ .card',
-      '.table >>> .card'
-    ])(
+    it.each(['::ng-deep .mat-icon', '.table ::ng-deep .mat-icon', '.table /deep/ .card', '.table >>> .card'])(
       'WHEN the class is behind the boundary of %s THEN nothing is reported',
       async (selector) => {
         const texts = await reportedTexts(`${selector} {}`);
 
-        expect(texts).toEqual([]);
+        expect(texts).toStrictEqual([]);
       }
     );
   });
@@ -84,30 +76,24 @@ describe('FEATURE: bem-pattern selectors', () => {
       [':host.card', '.card'],
       ['.card::ng-deep .x', '.card'],
       ['.card, .card::before', '.card']
-    ])(
-      'WHEN the selector is %s THEN %s is reported once',
-      async (selector, compound) => {
-        const texts = await reportedTexts(`${selector} {}`);
+    ])('WHEN the selector is %s THEN %s is reported once', async (selector, compound) => {
+      const texts = await reportedTexts(`${selector} {}`);
 
-        expect(texts).toEqual(rejectedTexts([compound]));
-      }
-    );
+      expect(texts).toStrictEqual(rejectedTexts([compound]));
+    });
   });
 
   describe('GIVEN nested rules', () => {
     it.each([
       ['.table { .card {} }', ['.card']],
       ['.table { &__row {} &--big {} &-row {} }', ['.table-row']],
-      [
-        '.table { @media print { &__row {} } @include mq { .card {} } }',
-        ['.card']
-      ],
+      ['.table { @media print { &__row {} } @include mq { .card {} } }', ['.card']],
       ['.card { .other {} }', ['.card', '.other']],
       ['.a, .b { .card {} }', ['.a', '.b', '.card']]
     ])('WHEN the code is %s THEN %j is reported', async (code, compounds) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toEqual(rejectedTexts(compounds));
+      expect(texts).toStrictEqual(rejectedTexts(compounds));
     });
 
     it('WHEN only the inner rule has a declaration THEN the outer rule is reported once', async () => {
@@ -118,13 +104,13 @@ describe('FEATURE: bem-pattern selectors', () => {
       const [text] = rejectedTexts(['.card']);
       const problem: unknown = expect.objectContaining({ line: 1, text });
 
-      expect(result.warnings).toEqual([problem]);
+      expect(result.warnings).toStrictEqual([problem]);
     });
 
     it('WHEN the nested selector follows @at-root THEN nothing is reported', async () => {
       const texts = await reportedTexts('.table { @at-root .card {} }');
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -139,18 +125,17 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the code is %s THEN nothing is reported', async (code) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
 
-    it.each([
-      '.card .table__row-#{$i} {}',
-      '.card:nth-child(#{$n}) {}',
-      '@mixin m { & .card {} }'
-    ])('WHEN the code is %s THEN .card is reported', async (code) => {
-      const texts = await reportedTexts(code);
+    it.each(['.card .table__row-#{$i} {}', '.card:nth-child(#{$n}) {}', '@mixin m { & .card {} }'])(
+      'WHEN the code is %s THEN .card is reported',
+      async (code) => {
+        const texts = await reportedTexts(code);
 
-      expect(texts).toEqual(rejectedTexts(['.card']));
-    });
+        expect(texts).toStrictEqual(rejectedTexts(['.card']));
+      }
+    );
   });
 
   describe('GIVEN rules whose selectors cannot be judged', () => {
@@ -165,7 +150,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the code is %s THEN nothing is reported', async (code) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -173,7 +158,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     it('WHEN they share a selector list THEN the rule is checked', async () => {
       const texts = await reportedTexts('from, tr {}');
 
-      expect(texts).toEqual(rejectedTexts(['from', 'tr']));
+      expect(texts).toStrictEqual(rejectedTexts(['from', 'tr']));
     });
   });
 
@@ -183,7 +168,7 @@ describe('FEATURE: bem-pattern selectors', () => {
 
       const texts = await reportedTexts(code, {}, 'Table.component.scss');
 
-      expect(texts).toEqual(rejectedTexts(['.table'], 'Table'));
+      expect(texts).toStrictEqual(rejectedTexts(['.table'], 'Table'));
     });
   });
 
@@ -195,25 +180,22 @@ describe('FEATURE: bem-pattern selectors', () => {
       async (selector) => {
         const texts = await reportedTexts(`${selector} {}`, options);
 
-        expect(texts).toEqual([]);
+        expect(texts).toStrictEqual([]);
       }
     );
 
-    it.each(['.sng-button', '.sngtable', '.sng-my-lib-table'])(
-      'WHEN the selector is %s THEN it is reported',
-      async (selector) => {
-        const texts = await reportedTexts(`${selector} {}`, options);
+    it.each(['.sng-button', '.sngtable', '.sng-my-lib-table'])('WHEN the selector is %s THEN it is reported', async (selector) => {
+      const texts = await reportedTexts(`${selector} {}`, options);
 
-        expect(texts).toEqual(rejectedTexts([selector]));
-      }
-    );
+      expect(texts).toStrictEqual(rejectedTexts([selector]));
+    });
 
     it('WHEN a class matches a default ignore pattern THEN nothing is reported', async () => {
       const texts = await reportedTexts('.table.is-open {}', {
         prefixes: ['sng']
       });
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -223,13 +205,13 @@ describe('FEATURE: bem-pattern selectors', () => {
     it('WHEN a class matches THEN nothing is reported', async () => {
       const texts = await reportedTexts('.table .mat-icon {}', options);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
 
     it('WHEN a class matches only the replaced default THEN it is reported', async () => {
       const texts = await reportedTexts('.table.is-open {}', options);
 
-      expect(texts).toEqual(rejectedTexts(['.table.is-open']));
+      expect(texts).toStrictEqual(rejectedTexts(['.table.is-open']));
     });
   });
 });

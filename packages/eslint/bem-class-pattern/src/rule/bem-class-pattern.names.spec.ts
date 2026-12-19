@@ -1,28 +1,10 @@
 import type { RuleTester } from 'eslint';
 
-import {
-  rule,
-  ruleName,
-  ruleTester,
-  unexpectedClassError
-} from './test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester, unexpectedClassError } from './test/utils/rule-under-test.spec.util.ts';
 
-const matchingNames = [
-  'table__row',
-  'table--big',
-  'table__row--is-open',
-  '_-table__row',
-  'u-table__row',
-  'mdi--home'
-];
+const matchingNames = ['table__row', 'table--big', 'table__row--is-open', '_-table__row', 'u-table__row', 'mdi--home'];
 const namesWithoutSeparator = ['table', 'mb-sm', '-mt-2', 'table-', 'tableRow'];
-const namesWithOtherCharacters = [
-  'md:flex',
-  'w-1/2',
-  'grid-cols-[1fr_auto]',
-  'bg-[--x]',
-  'md:a__b__c'
-];
+const namesWithOtherCharacters = ['md:flex', 'w-1/2', 'grid-cols-[1fr_auto]', 'bg-[--x]', 'md:a__b__c'];
 const misshapenNames = [
   'table_active',
   'tableRow_',
@@ -36,8 +18,7 @@ const misshapenNames = [
   'table__-row'
 ];
 const messageError: RuleTester.TestCaseError = {
-  message:
-    "Class 'table__row__cell' does not match the BEM pattern 'block__element--modifier'."
+  message: "Class 'table__row__cell' does not match the BEM pattern 'block__element--modifier'."
 };
 
 const validCase = (name: string, reason: string): RuleTester.ValidTestCase => {
@@ -49,10 +30,7 @@ const validCase = (name: string, reason: string): RuleTester.ValidTestCase => {
   return testCase;
 };
 
-const invalidCase = (
-  name: string,
-  reason: string
-): RuleTester.InvalidTestCase => {
+const invalidCase = (name: string, reason: string): RuleTester.InvalidTestCase => {
   const testCase: RuleTester.InvalidTestCase = {
     name: `reports ${name}, ${reason}`,
     code: `<div class="${name}"></div>`,

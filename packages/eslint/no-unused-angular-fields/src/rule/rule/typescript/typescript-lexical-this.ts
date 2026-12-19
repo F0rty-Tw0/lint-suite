@@ -1,15 +1,10 @@
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-type FunctionNode =
-  | TSESTree.ArrowFunctionExpression
-  | TSESTree.FunctionDeclaration
-  | TSESTree.FunctionExpression;
+type FunctionNode = TSESTree.ArrowFunctionExpression | TSESTree.FunctionDeclaration | TSESTree.FunctionExpression;
 
 const componentThis = (node: FunctionNode, thisStack: boolean[]): boolean => {
-  if (node.type === TSESTree.AST_NODE_TYPES.ArrowFunctionExpression) {
-    return thisStack.at(-1) ?? false;
-  }
+  if (node.type === TSESTree.AST_NODE_TYPES.ArrowFunctionExpression) return thisStack.at(-1) ?? false;
 
   const { parent } = node;
 
@@ -18,9 +13,7 @@ const componentThis = (node: FunctionNode, thisStack: boolean[]): boolean => {
   return !parent.static;
 };
 
-export const lexicalThisVisitor = (
-  thisStack: boolean[]
-): TSESLint.RuleListener => {
+export const lexicalThisVisitor = (thisStack: boolean[]): TSESLint.RuleListener => {
   const listeners: TSESLint.RuleListener = {
     FunctionDeclaration(node: TSESTree.FunctionDeclaration): void {
       thisStack.push(componentThis(node, thisStack));

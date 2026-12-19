@@ -1,11 +1,7 @@
 import { IndexKind } from 'typescript';
 import type { Symbol, Type, TypeChecker } from 'typescript';
 
-export const symbolsForName = (
-  checker: TypeChecker,
-  type: Type,
-  name: string
-): Symbol[] => {
+export const symbolsForName = (checker: TypeChecker, type: Type, name: string): Symbol[] => {
   const symbol = checker.getPropertyOfType(checker.getApparentType(type), name);
 
   if (symbol) return [symbol];
@@ -26,10 +22,7 @@ export const symbolsForName = (
 };
 
 export const stringIndexTypes = (checker: TypeChecker, type: Type): Type[] => {
-  const indexedType = checker.getIndexTypeOfType(
-    checker.getApparentType(type),
-    IndexKind.String
-  );
+  const indexedType = checker.getIndexTypeOfType(checker.getApparentType(type), IndexKind.String);
 
   if (indexedType) return [indexedType];
 

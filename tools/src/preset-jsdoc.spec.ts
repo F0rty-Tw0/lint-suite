@@ -16,15 +16,10 @@ type NamedDeclaration = {
   readonly declaration: ts.Declaration;
 };
 
-type WrapperExpression =
-  ts.ParenthesizedExpression | ts.AsExpression | ts.SatisfiesExpression;
+type WrapperExpression = ts.ParenthesizedExpression | ts.AsExpression | ts.SatisfiesExpression;
 
 const REPO_ROOT = join(import.meta.dirname, '../..');
-const ENTRIES = [
-  'packages/lint-suite/src/eslint.ts',
-  'packages/lint-suite/src/stylelint.ts',
-  'packages/oxlint/config/src/index.ts'
-];
+const ENTRIES = ['packages/lint-suite/src/eslint.ts', 'packages/lint-suite/src/stylelint.ts', 'packages/oxlint/config/src/index.ts'];
 const BLOB_URL = 'https://github.com/F0rty-Tw0/lint-suite/blob/master';
 // A new preset needs a page in docs/rules or an entry here.
 const EXPORTS_WITHOUT_PAGE = [
@@ -58,9 +53,7 @@ const resolveAlias = (symbol: ts.Symbol): ts.Symbol => {
   return checker.getAliasedSymbol(symbol);
 };
 
-const declarationOf = (
-  symbol: ts.Symbol | undefined
-): ts.Declaration | undefined => {
+const declarationOf = (symbol: ts.Symbol | undefined): ts.Declaration | undefined => {
   if (symbol === undefined) return undefined;
 
   const resolved = resolveAlias(symbol);
@@ -84,8 +77,7 @@ const literalTextOf = (node: ts.Node | undefined): string[] => {
 };
 
 const specifiersOf = (statement: ts.Statement): string[] => {
-  const isModuleStatement =
-    ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement);
+  const isModuleStatement = ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement);
 
   if (!isModuleStatement) return [];
 
@@ -94,9 +86,7 @@ const specifiersOf = (statement: ts.Statement): string[] => {
 
 const relativeImports = (sourceFile: ts.SourceFile): string[] => {
   const directory = dirname(sourceFile.fileName);
-  const specifiers = sourceFile.statements.flatMap((statement) =>
-    specifiersOf(statement)
-  );
+  const specifiers = sourceFile.statements.flatMap((statement) => specifiersOf(statement));
   const local = specifiers.filter((specifier) => specifier.startsWith('.'));
 
   return local.map((specifier) => resolve(directory, specifier));
@@ -110,10 +100,7 @@ const sourceFileAt = (path: string): ts.SourceFile[] => {
   return [sourceFile];
 };
 
-const unseenImports = (
-  sourceFile: ts.SourceFile,
-  seen: ReadonlySet<string>
-): ts.SourceFile[] => {
+const unseenImports = (sourceFile: ts.SourceFile, seen: ReadonlySet<string>): ts.SourceFile[] => {
   const imports = relativeImports(sourceFile);
   const unique = new Set(imports);
   const paths = Array.from(unique);
@@ -123,10 +110,7 @@ const unseenImports = (
 };
 
 // Walks relative imports from the preset's own file, stopping at the files of the entry's other exports.
-const ownFiles = (
-  start: ts.SourceFile,
-  presetFiles: ReadonlySet<string>
-): ts.SourceFile[] => {
+const ownFiles = (start: ts.SourceFile, presetFiles: ReadonlySet<string>): ts.SourceFile[] => {
   const seen = new Set(presetFiles);
   const files = [start];
 
@@ -144,12 +128,9 @@ const ownFiles = (
   return files;
 };
 
-const initializerOf = (
-  symbol: ts.Symbol | undefined
-): ts.Expression | undefined => {
+const initializerOf = (symbol: ts.Symbol | undefined): ts.Expression | undefined => {
   const declaration = declarationOf(symbol);
-  const isVariable =
-    declaration !== undefined && ts.isVariableDeclaration(declaration);
+  const isVariable = declaration !== undefined && ts.isVariableDeclaration(declaration);
 
   if (!isVariable) return undefined;
 
@@ -158,14 +139,8 @@ const initializerOf = (
 
 // `({ ... })`, `{ ... } as const` and `{ ... } satisfies T` wrap the literal.
 // Not followed: `cond ? A : B`, `Object.freeze({ ... })` and computed keys; no preset sets rules that way.
-const isWrapper = (
-  expression: ts.Expression
-): expression is WrapperExpression => {
-  return (
-    ts.isParenthesizedExpression(expression) ||
-    ts.isAsExpression(expression) ||
-    ts.isSatisfiesExpression(expression)
-  );
+const isWrapper = (expression: ts.Expression): expression is WrapperExpression => {
+  return ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression);
 };
 
 const unwrapped = (expression: ts.Expression): ts.Expression => {
@@ -174,9 +149,7 @@ const unwrapped = (expression: ts.Expression): ts.Expression => {
   return unwrapped(expression.expression);
 };
 
-const asObjectLiteral = (
-  expression: ts.Expression | undefined
-): ts.ObjectLiteralExpression | undefined => {
+const asObjectLiteral = (expression: ts.Expression | undefined): ts.ObjectLiteralExpression | undefined => {
   if (expression === undefined) return undefined;
 
   const literal = unwrapped(expression);
@@ -186,9 +159,7 @@ const asObjectLiteral = (
   return literal;
 };
 
-const objectLiteralFrom = (
-  expression: ts.Expression
-): ts.ObjectLiteralExpression | undefined => {
+const objectLiteralFrom = (expression: ts.Expression): ts.ObjectLiteralExpression | undefined => {
   const literal = asObjectLiteral(expression);
 
   if (literal !== undefined) return literal;
@@ -199,9 +170,7 @@ const objectLiteralFrom = (
   return asObjectLiteral(initializer);
 };
 
-const rulesObjectOf = (
-  property: ts.ObjectLiteralElementLike
-): ts.ObjectLiteralExpression | undefined => {
+const rulesObjectOf = (property: ts.ObjectLiteralElementLike): ts.ObjectLiteralExpression | undefined => {
   if (ts.isShorthandPropertyAssignment(property)) {
     const symbol = checker.getShorthandAssignmentValueSymbol(property);
     const initializer = initializerOf(symbol);
@@ -222,9 +191,7 @@ const literalNameOf = (name: ts.PropertyName): string[] => {
   return [name.text];
 };
 
-const ruleNamesOf = (
-  rulesObject: ts.ObjectLiteralExpression | undefined
-): string[] => {
+const ruleNamesOf = (rulesObject: ts.ObjectLiteralExpression | undefined): string[] => {
   if (rulesObject === undefined) return [];
 
   return rulesObject.properties.flatMap((property) => {
@@ -239,13 +206,8 @@ const ruleNamesOf = (
   });
 };
 
-const propertyNamed = (
-  objectLiteral: ts.ObjectLiteralExpression,
-  name: string
-): ts.ObjectLiteralElementLike | undefined => {
-  return objectLiteral.properties.find(
-    (property) => property.name?.getText() === name
-  );
+const propertyNamed = (objectLiteral: ts.ObjectLiteralExpression, name: string): ts.ObjectLiteralElementLike | undefined => {
+  return objectLiteral.properties.find((property) => property.name?.getText() === name);
 };
 
 const rulesSetBy = (objectLiteral: ts.ObjectLiteralExpression): string[] => {
@@ -349,12 +311,8 @@ const pageOf = (documented: DocumentedExport): string => {
   return `docs/rules/${pageName}.md`;
 };
 
-const DOCUMENTED_EXPORTS = ENTRIES.flatMap((entry) =>
-  documentedExportsOf(entry)
-);
-const PRESETS_WITH_RULES = DOCUMENTED_EXPORTS.filter(
-  ({ rules }) => rules.length > 0
-);
+const DOCUMENTED_EXPORTS = ENTRIES.flatMap((entry) => documentedExportsOf(entry));
+const PRESETS_WITH_RULES = DOCUMENTED_EXPORTS.filter(({ rules }) => rules.length > 0);
 const EXPORTS_WITH_PAGE = DOCUMENTED_EXPORTS.filter((documented) => {
   const key = keyOf(documented);
 
@@ -363,14 +321,11 @@ const EXPORTS_WITH_PAGE = DOCUMENTED_EXPORTS.filter((documented) => {
 
 describe('FEATURE: JSDoc of the exported lint presets', (): void => {
   describe('GIVEN every named export of a preset entry file', (): void => {
-    it.each(DOCUMENTED_EXPORTS)(
-      'WHEN $name from $entry is read THEN its JSDoc is not empty',
-      ({ doc }): void => {
-        const text = doc.replace(/[/*\s]/g, '');
+    it.each(DOCUMENTED_EXPORTS)('WHEN $name from $entry is read THEN its JSDoc is not empty', ({ doc }): void => {
+      const text = doc.replace(/[/*\s]/g, '');
 
-        expect(text, 'missing JSDoc').not.toBe('');
-      }
-    );
+      expect(text, 'missing JSDoc').not.toBe('');
+    });
   });
 
   describe('GIVEN a preset that sets rules in its own source', (): void => {
@@ -379,21 +334,18 @@ describe('FEATURE: JSDoc of the exported lint presets', (): void => {
       ({ doc, rules }): void => {
         const missing = rules.filter((rule) => !doc.includes(`\`${rule}\``));
 
-        expect(missing, 'rules missing from the JSDoc').toEqual([]);
+        expect(missing, 'rules missing from the JSDoc').toStrictEqual([]);
       }
     );
   });
 
   describe('GIVEN a preset that has a rule page', (): void => {
-    it.each(EXPORTS_WITH_PAGE)(
-      'WHEN $name from $entry is read THEN its JSDoc links to its rule page',
-      (documented): void => {
-        const page = pageOf(documented);
-        const pagePath = join(REPO_ROOT, page);
+    it.each(EXPORTS_WITH_PAGE)('WHEN $name from $entry is read THEN its JSDoc links to its rule page', (documented): void => {
+      const page = pageOf(documented);
+      const pagePath = join(REPO_ROOT, page);
 
-        expect(existsSync(pagePath), `${page} does not exist`).toBe(true);
-        expect(documented.doc, 'missing link').toContain(`${BLOB_URL}/${page}`);
-      }
-    );
+      expect(existsSync(pagePath), `${page} does not exist`).toBe(true);
+      expect(documented.doc, 'missing link').toContain(`${BLOB_URL}/${page}`);
+    });
   });
 });

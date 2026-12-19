@@ -5,10 +5,7 @@ type ComponentSourceOptions = {
   readonly classDeclaration?: string;
 };
 
-export const component = (
-  body: string,
-  options: ComponentSourceOptions = {}
-): string => {
+export const component = (body: string, options: ComponentSourceOptions = {}): string => {
   const {
     metadata = "template: ''",
     imports = 'Component',

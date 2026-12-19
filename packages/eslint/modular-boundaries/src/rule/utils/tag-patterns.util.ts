@@ -1,9 +1,4 @@
-import type {
-  CompiledPatterns,
-  Constraint,
-  SpecifierMatcher,
-  TagMatcher
-} from '../common/modular-boundaries.type.ts';
+import type { CompiledPatterns, Constraint, SpecifierMatcher, TagMatcher } from '../common/modular-boundaries.type.ts';
 
 const ANY_TAGS: TagMatcher = () => true;
 
@@ -67,10 +62,8 @@ const wildcardMatcher = (pattern: string): SpecifierMatcher | undefined => {
   const isInfixPattern = pattern.includes('/**/');
   const prefix = pattern.slice(0, -2);
   const deep: SpecifierMatcher = (specifier) => specifier.startsWith(prefix);
-  const segment: SpecifierMatcher = (specifier) =>
-    matchOneMoreSegment(pattern, specifier);
-  const infix: SpecifierMatcher = (specifier) =>
-    matchPrefixAndSuffix(pattern, specifier);
+  const segment: SpecifierMatcher = (specifier) => matchOneMoreSegment(pattern, specifier);
+  const infix: SpecifierMatcher = (specifier) => matchPrefixAndSuffix(pattern, specifier);
 
   if (isDeepPattern) return deep;
 
@@ -121,9 +114,7 @@ const globEntry = (pattern: string): [string, RegExp] => {
 };
 
 /** Every tag and external-import pattern of `constraints`, compiled once. */
-export const compiledPatterns = (
-  constraints: Constraint[]
-): CompiledPatterns => {
+export const compiledPatterns = (constraints: Constraint[]): CompiledPatterns => {
   const tagPatterns = constraints.flatMap(tagPatternsOf);
   const globPatterns = constraints.flatMap(globPatternsOf);
   const tags = new Map(tagPatterns.map(tagEntry));
@@ -133,16 +124,10 @@ export const compiledPatterns = (
   return patterns;
 };
 
-export const tagMatcherIn = (
-  patterns: CompiledPatterns,
-  pattern: string
-): TagMatcher => {
+export const tagMatcherIn = (patterns: CompiledPatterns, pattern: string): TagMatcher => {
   return patterns.tags.get(pattern) ?? tagMatcher(pattern);
 };
 
-export const globRegExpIn = (
-  patterns: CompiledPatterns,
-  pattern: string
-): RegExp => {
+export const globRegExpIn = (patterns: CompiledPatterns, pattern: string): RegExp => {
   return patterns.globs.get(pattern) ?? mapGlobToRegExp(pattern);
 };

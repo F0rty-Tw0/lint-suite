@@ -2,15 +2,8 @@ import type { RuleTester } from 'eslint';
 
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
 import { component } from '../../test/utils/component-source.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from '../../test/utils/rule-under-test.spec.util.ts';
-import {
-  unusedFieldError,
-  unusedMethodError
-} from '../../test/utils/unused-member-error.spec.util.ts';
+import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
+import { unusedFieldError, unusedMethodError } from '../../test/utils/unused-member-error.spec.util.ts';
 
 const ignoresExportedDirectiveMethods: RuleTester.ValidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,
@@ -64,15 +57,12 @@ const ignoresExportedDirectiveFields: RuleTester.ValidTestCase = {
 const ignoresAbstractNonPrivateMembers: RuleTester.ValidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,
   name: 'conservatively ignores non-private members of abstract components',
-  code: component(
-    `protected forSubclass = 'used elsewhere'; helper(): void {}`,
-    {
-      metadata: "template: ''",
-      imports: 'Component',
-      decorator: 'Component',
-      classDeclaration: 'abstract class BaseComponent'
-    }
-  )
+  code: component(`protected forSubclass = 'used elsewhere'; helper(): void {}`, {
+    metadata: "template: ''",
+    imports: 'Component',
+    decorator: 'Component',
+    classDeclaration: 'abstract class BaseComponent'
+  })
 };
 
 const exemptsImplementedFormsMethods: RuleTester.ValidTestCase = {
@@ -159,12 +149,7 @@ const reportsUnreadDecoratedBindings: RuleTester.InvalidTestCase = {
           @In() name = ''; @ng.Input({ required: true }) id!: string;
           @Output() changed = new Emitter<string>(); @ng.Output() closed = new ng.EventEmitter<void>();
         }`,
-  errors: [
-    unusedFieldError('name'),
-    unusedFieldError('id'),
-    unusedFieldError('changed'),
-    unusedFieldError('closed')
-  ]
+  errors: [unusedFieldError('name'), unusedFieldError('id'), unusedFieldError('changed'), unusedFieldError('closed')]
 };
 
 const reportsUnreadDecoratedQueries: RuleTester.InvalidTestCase = {
@@ -176,21 +161,16 @@ const reportsUnreadDecoratedQueries: RuleTester.InvalidTestCase = {
           @Child('a') view: unknown; @ng.ViewChildren('a') views: unknown;
           @ContentChild('b') content: unknown; @ContentChildren('b') contents: unknown;
         }`,
-  errors: [
-    unusedFieldError('view'),
-    unusedFieldError('views'),
-    unusedFieldError('content'),
-    unusedFieldError('contents')
-  ]
+  errors: [unusedFieldError('view'), unusedFieldError('views'), unusedFieldError('content'), unusedFieldError('contents')]
 };
 
 const reportsDecoratedOutputWithNgOnChanges: RuleTester.InvalidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,
   name: 'reports an unread decorated output of a class declaring ngOnChanges',
-  code: component(
-    `@Output() changed = new EventEmitter<string>(); ngOnChanges(): void {}`,
-    { metadata: "template: ''", imports: 'Component, EventEmitter, Output' }
-  ),
+  code: component(`@Output() changed = new EventEmitter<string>(); ngOnChanges(): void {}`, {
+    metadata: "template: ''",
+    imports: 'Component, EventEmitter, Output'
+  }),
   errors: [unusedFieldError('changed')]
 };
 

@@ -6,10 +6,7 @@ import type { ESLint } from 'eslint';
 import { describe, test } from 'vitest';
 
 import plugin from '../../../index.ts';
-import type {
-  DepConstraint,
-  RuleOptions
-} from '../../common/modular-boundaries.type.ts';
+import type { DepConstraint, RuleOptions } from '../../common/modular-boundaries.type.ts';
 
 const pluginRule = plugin.rules?.['modular-boundaries'];
 
@@ -37,12 +34,7 @@ export const constraintOptions = (constraint: DepConstraint): RuleOptions => {
   return options;
 };
 
-export const validCase = (
-  name: string,
-  filename: string,
-  code: string,
-  options: RuleOptions = {}
-): RuleTester.ValidTestCase => {
+export const validCase = (name: string, filename: string, code: string, options: RuleOptions = {}): RuleTester.ValidTestCase => {
   const ruleOptions = [options];
   const testCase: RuleTester.ValidTestCase = {
     name,
@@ -60,10 +52,7 @@ const errorFor = (messageId: string): RuleTester.TestCaseError => {
   return error;
 };
 
-export const invalidCase = (
-  testCase: RuleTester.ValidTestCase,
-  ...messageIds: string[]
-): RuleTester.InvalidTestCase => {
+export const invalidCase = (testCase: RuleTester.ValidTestCase, ...messageIds: string[]): RuleTester.InvalidTestCase => {
   const errors = messageIds.map(errorFor);
   const invalid: RuleTester.InvalidTestCase = { ...testCase, errors };
 

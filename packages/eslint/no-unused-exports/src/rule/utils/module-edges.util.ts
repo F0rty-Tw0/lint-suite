@@ -8,21 +8,9 @@ import {
   isModuleDeclaration,
   isNamespaceImport
 } from 'typescript';
-import type {
-  ImportClause,
-  ImportDeclaration,
-  Node,
-  SourceFile,
-  Statement
-} from 'typescript';
+import type { ImportClause, ImportDeclaration, Node, SourceFile, Statement } from 'typescript';
 
-import type {
-  EdgeAccumulator,
-  FileEdges,
-  ImportEdge,
-  ModuleResolution,
-  ModuleResolver
-} from '../common/no-unused-exports.type.ts';
+import type { EdgeAccumulator, FileEdges, ImportEdge, ModuleResolution, ModuleResolver } from '../common/no-unused-exports.type.ts';
 import { addExportFrom, addLocalExport } from './export-edges.util.ts';
 import { exportedNames } from './exported-names.util.ts';
 import { moduleResolver } from './module-resolver.util.ts';
@@ -53,11 +41,7 @@ const importNames = (clause: ImportClause | undefined): string[] => {
   return names;
 };
 
-const addImport = (
-  statement: ImportDeclaration,
-  edges: EdgeAccumulator,
-  resolve: ModuleResolver
-): void => {
+const addImport = (statement: ImportDeclaration, edges: EdgeAccumulator, resolve: ModuleResolver): void => {
   const target = resolve(statement.moduleSpecifier);
 
   if (target === undefined) return;
@@ -70,10 +54,7 @@ const addImport = (
 
 const DYNAMIC_IMPORT_TEXT = 'import(';
 
-const dynamicImportTarget = (
-  node: Node,
-  resolve: ModuleResolver
-): string | undefined => {
+const dynamicImportTarget = (node: Node, resolve: ModuleResolver): string | undefined => {
   if (!isCallExpression(node)) return undefined;
 
   const isDynamicImport = node.expression.kind === SyntaxKind.ImportKeyword;
@@ -83,11 +64,7 @@ const dynamicImportTarget = (
   return resolve(node.arguments[0]);
 };
 
-const collectDynamicImports = (
-  node: Node,
-  resolve: ModuleResolver,
-  targets: string[]
-): void => {
+const collectDynamicImports = (node: Node, resolve: ModuleResolver, targets: string[]): void => {
   const target = dynamicImportTarget(node, resolve);
 
   if (target !== undefined) targets.push(target);
@@ -97,11 +74,7 @@ const collectDynamicImports = (
   });
 };
 
-const addDynamicImports = (
-  sourceFile: SourceFile,
-  edges: EdgeAccumulator,
-  resolve: ModuleResolver
-): void => {
+const addDynamicImports = (sourceFile: SourceFile, edges: EdgeAccumulator, resolve: ModuleResolver): void => {
   const hasDynamicImport = sourceFile.text.includes(DYNAMIC_IMPORT_TEXT);
 
   if (!hasDynamicImport) return;
@@ -122,10 +95,7 @@ const addDefaultExport = (edges: EdgeAccumulator): void => {
   edges.declared.add('default');
 };
 
-const addDeclaredExports = (
-  statement: Statement,
-  edges: EdgeAccumulator
-): void => {
+const addDeclaredExports = (statement: Statement, edges: EdgeAccumulator): void => {
   for (const name of exportedNames(statement)) {
     edges.exports.push(name);
     edges.declared.add(name);
@@ -145,10 +115,7 @@ const emptyEdges = (): EdgeAccumulator => {
   return edges;
 };
 
-export const moduleEdges = (
-  sourceFile: SourceFile,
-  resolution: ModuleResolution
-): FileEdges => {
+export const moduleEdges = (sourceFile: SourceFile, resolution: ModuleResolution): FileEdges => {
   const edges = emptyEdges();
   const resolve = moduleResolver(resolution, edges.dangling);
   let skipped = false;

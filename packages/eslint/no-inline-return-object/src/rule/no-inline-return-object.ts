@@ -7,13 +7,11 @@ type Options = [];
 type MessageIds = 'inlineReturnObject';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Require an inline returned object literal to be named as a constant first'
+  description: 'Require an inline returned object literal to be named as a constant first'
 };
 
 const messages: Record<MessageIds, string> = {
-  inlineReturnObject:
-    'Object literal is returned inline; name it as a constant first.'
+  inlineReturnObject: 'Object literal is returned inline; name it as a constant first.'
 };
 
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
@@ -25,14 +23,10 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme'
 );
 
-const wrappingRange = (
-  objectExpression: TSESTree.ObjectExpression,
-  sourceCode: TSESLint.SourceCode
-): Readonly<[number, number]> => {
+const wrappingRange = (objectExpression: TSESTree.ObjectExpression, sourceCode: TSESLint.SourceCode): Readonly<[number, number]> => {
   const before = sourceCode.getTokenBefore(objectExpression);
   const after = sourceCode.getTokenAfter(objectExpression);
   const isWrapped = before?.value === '(' && after?.value === ')';
@@ -51,10 +45,7 @@ const returnSuggestion = (
   const objectText = sourceCode.getText(objectExpression);
   const lineBreak = lineBreakOf(sourceCode.text);
   const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const declaration = fixer.insertTextBefore(
-      node,
-      `const result = ${objectText};${lineBreak}${lineBreak}${indent}`
-    );
+    const declaration = fixer.insertTextBefore(node, `const result = ${objectText};${lineBreak}${lineBreak}${indent}`);
     const replaced = fixer.replaceText(objectExpression, 'result');
     const fixes = [declaration, replaced];
 
@@ -79,8 +70,7 @@ const arrowSuggestion = (
   const lineBreak = lineBreakOf(sourceCode.text);
   const replacement = `{${lineBreak}${bodyIndent}const result = ${objectText};${lineBreak}${lineBreak}${bodyIndent}return result;${lineBreak}${indent}}`;
   const range = wrappingRange(objectExpression, sourceCode);
-  const fix: TSESLint.ReportFixFunction = (fixer) =>
-    fixer.replaceTextRange(range, replacement);
+  const fix: TSESLint.ReportFixFunction = (fixer) => fixer.replaceTextRange(range, replacement);
   const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
     messageId: 'inlineReturnObject',
     fix
@@ -92,15 +82,12 @@ const arrowSuggestion = (
 export default createRule<Options, MessageIds>({
   name: 'no-inline-return-object',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 
     const listeners: TSESLint.RuleListener = {
       ReturnStatement(node): void {
-        if (node.argument?.type !== TSESTree.AST_NODE_TYPES.ObjectExpression) {
-          return;
-        }
+        if (node.argument?.type !== TSESTree.AST_NODE_TYPES.ObjectExpression) return;
 
         const objectExpression = node.argument;
         const suggest = [returnSuggestion(node, objectExpression, sourceCode)];

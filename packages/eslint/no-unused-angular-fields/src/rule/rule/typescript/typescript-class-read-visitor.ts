@@ -1,27 +1,14 @@
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  AngularClassNode,
-  ClassEntry,
-  DynamicClasses
-} from '../common/no-unused-angular-fields.type.ts';
-import {
-  destructuredThisReads,
-  isThisExpression
-} from './typescript-field-reads.ts';
+import type { AngularClassNode, ClassEntry, DynamicClasses } from '../common/no-unused-angular-fields.type.ts';
+import { destructuredThisReads, isThisExpression } from './typescript-field-reads.ts';
 import { lexicalThisVisitor } from './typescript-lexical-this.ts';
 import { isWriteOnly } from './typescript-write-targets.ts';
 
-type DestructuringNode =
-  TSESTree.AssignmentExpression | TSESTree.VariableDeclarator;
+type DestructuringNode = TSESTree.AssignmentExpression | TSESTree.VariableDeclarator;
 
-const enterClass = (
-  node: AngularClassNode,
-  classes: ClassEntry[],
-  stack: ClassEntry[],
-  thisStack: boolean[]
-): void => {
+const enterClass = (node: AngularClassNode, classes: ClassEntry[], stack: ClassEntry[], thisStack: boolean[]): void => {
   const entry: ClassEntry = {
     node,
     reads: new Set<string>()

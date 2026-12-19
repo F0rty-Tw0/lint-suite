@@ -1,7 +1,6 @@
 import { TSESTree } from '@typescript-eslint/utils';
 
-type BodyContainer =
-  TSESTree.BlockStatement | TSESTree.Program | TSESTree.StaticBlock;
+type BodyContainer = TSESTree.BlockStatement | TSESTree.Program | TSESTree.StaticBlock;
 
 const isBodyContainer = (node: TSESTree.Node): node is BodyContainer => {
   return (

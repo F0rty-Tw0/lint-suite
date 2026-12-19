@@ -85,10 +85,7 @@ export type PageRules = {
   readonly extendedTitles: string[];
 };
 
-export type RuleDetails = Pick<
-  ActiveRule,
-  'hasDefaultOptions' | 'description' | 'url'
->;
+export type RuleDetails = Pick<ActiveRule, 'hasDefaultOptions' | 'description' | 'url'>;
 
 export type SampleRules = {
   readonly label: string;
@@ -114,9 +111,7 @@ export type RuleExample = {
 };
 
 /** ESLint and Stylelint share some rule names, so each linter has its own list. */
-export type RuleExamples = Readonly<
-  Record<PagePreset['linter'], RuleExample[]>
->;
+export type RuleExamples = Readonly<Record<PagePreset['linter'], RuleExample[]>>;
 
 export type PageEntry = {
   readonly rule: string;

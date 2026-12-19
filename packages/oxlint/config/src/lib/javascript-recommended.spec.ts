@@ -9,7 +9,7 @@ describe('FEATURE: javascriptRecommended', () => {
       const rule = 'eslint/no-undef';
       const entry = ruleAt(javascriptRecommended, 'src/a.js', rule);
 
-      expect(entry).toEqual(['error', { typeof: false }]);
+      expect(entry).toStrictEqual(['error', { typeof: false }]);
     });
 
     it('WHEN eslint-js/no-dupe-args is read THEN it is an error', () => {
@@ -40,7 +40,7 @@ describe('FEATURE: javascriptRecommended', () => {
     it('WHEN its JS plugin specifiers are read THEN eslint-js is a file URL', () => {
       const flags = fileUrlFlags(javascriptRecommended);
 
-      expect(flags).toEqual([true]);
+      expect(flags).toStrictEqual([true]);
     });
   });
 });

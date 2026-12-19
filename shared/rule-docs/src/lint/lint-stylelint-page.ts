@@ -3,11 +3,7 @@ import { extname, relative } from 'node:path';
 import stylelint from 'stylelint';
 import type { Config, LintResult, Warning } from 'stylelint';
 
-import type {
-  LintMessage,
-  LintedFile,
-  RulePage
-} from '../common/rule-docs.type.ts';
+import type { LintMessage, LintedFile, RulePage } from '../common/rule-docs.type.ts';
 
 const messageOf = ({ rule, text }: Warning): LintMessage => {
   const isParseError = rule === 'CssSyntaxError';
@@ -16,9 +12,7 @@ const messageOf = ({ rule, text }: Warning): LintMessage => {
   return lintMessage;
 };
 
-const selectorErrorOf = (
-  error: LintResult['parseErrors'][number]
-): LintMessage => {
+const selectorErrorOf = (error: LintResult['parseErrors'][number]): LintMessage => {
   const { text } = error;
   const lintMessage: LintMessage = { rule: null, text, isParseError: true };
 
@@ -33,9 +27,7 @@ const isUnknownRule = ({ rule, text }: Warning): boolean => {
 const assertRulesExist = (results: LintResult[]): void => {
   const warnings = results.flatMap((result) => result.warnings);
   const unknownRules = warnings.filter(isUnknownRule);
-  const wrongOptions = results.flatMap(
-    (result) => result.invalidOptionWarnings
-  );
+  const wrongOptions = results.flatMap((result) => result.invalidOptionWarnings);
   const problems = [...unknownRules, ...wrongOptions];
   const texts = problems.map(({ text }) => text);
   const uniqueTexts = Array.from(new Set(texts));
@@ -55,11 +47,7 @@ const linted = (folder: string, result: LintResult): LintedFile => {
 };
 
 /** Lints the files with the extensions of the page's samples; rejects when a rule is unknown or has wrong options. */
-export const lintStylelintPage = async (
-  folder: string,
-  page: RulePage,
-  preset: Config
-): Promise<LintedFile[]> => {
+export const lintStylelintPage = async (folder: string, page: RulePage, preset: Config): Promise<LintedFile[]> => {
   const extensions = page.samples.map(({ name }) => extname(name));
   const uniqueExtensions = Array.from(new Set(extensions));
   const files = uniqueExtensions.map((extension) => {

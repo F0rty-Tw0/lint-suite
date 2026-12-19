@@ -30,10 +30,7 @@ const addedSectionOf = (entries: PageEntry[]): PageSection => {
   return section;
 };
 
-const extendedSectionOf = (
-  title: string,
-  entries: PageEntry[]
-): PageSection => {
+const extendedSectionOf = (title: string, entries: PageEntry[]): PageSection => {
   const extended = entries.filter(({ section }) => section === title);
   const section: PageSection = {
     heading: `From ${title}`,
@@ -58,19 +55,11 @@ const renderDocument = (title: string, parts: string[]): string => {
 };
 
 /** `extendedTitles` gives the order of the sections after the first one. */
-export const renderPage = (
-  page: RulePage,
-  extendedTitles: string[],
-  entries: PageEntry[]
-): string => {
-  const extended = extendedTitles.map((title) =>
-    extendedSectionOf(title, entries)
-  );
+export const renderPage = (page: RulePage, extendedTitles: string[], entries: PageEntry[]): string => {
+  const extended = extendedTitles.map((title) => extendedSectionOf(title, entries));
   const all = [addedSectionOf(entries), ...extended];
   const sections = all.filter((section) => section.entries.length > 0);
-  const links = sections.map(
-    ({ heading }) => `- [${heading}](#${ruleAnchor(heading)})`
-  );
+  const links = sections.map(({ heading }) => `- [${heading}](#${ruleAnchor(heading)})`);
   const texts = sections.map(renderSection);
 
   if (sections.length === 0) return renderDocument(page.title, [page.intro]);
@@ -81,8 +70,5 @@ export const renderPage = (
 export const renderIndex = (pages: RulePage[]): string => {
   const links = pages.map(({ id, title }) => `- [${title}](${id}.md)`);
 
-  return renderDocument('Rules', [
-    'Each page lists the rules that one lint-suite preset turns on.',
-    links.join('\n')
-  ]);
+  return renderDocument('Rules', ['Each page lists the rules that one lint-suite preset turns on.', links.join('\n')]);
 };

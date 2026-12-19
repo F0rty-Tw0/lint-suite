@@ -57,12 +57,7 @@ const leadingGap = (text: string, object: ObjectRanges): string => {
  * `index` is past the end. The text after `{` separates it from its neighbour,
  * so indentation and the newline style carry over.
  */
-export const memberInsertion = (
-  text: string,
-  object: ObjectRanges,
-  member: string,
-  index: number
-): TextEdit => {
+export const memberInsertion = (text: string, object: ObjectRanges, member: string, index: number): TextEdit => {
   const gap = leadingGap(text, object);
   const next = object.members[index];
   const last = object.members.at(-1);
@@ -78,10 +73,7 @@ export const memberInsertion = (
  * Removes the member at `index` with one separating comma: up to the next
  * member, else back from the previous one; a sole member empties the object.
  */
-export const memberRemoval = (
-  object: ObjectRanges,
-  index: number
-): TextEdit | undefined => {
+export const memberRemoval = (object: ObjectRanges, index: number): TextEdit | undefined => {
   const { members, range } = object;
   const current = members[index];
   const next = members[index + 1];

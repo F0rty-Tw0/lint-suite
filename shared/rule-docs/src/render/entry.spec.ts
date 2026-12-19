@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  ActiveRule,
-  RuleExample,
-  RulePage,
-  RuleSetting,
-  SampleSetting
-} from '../common/rule-docs.type.ts';
-import {
-  ACTIVE_RULE_STUB,
-  RULE_EXAMPLE_STUB,
-  RULE_PAGE_STUB,
-  RULE_SETTING_STUB
-} from '../test/stubs/rule-docs.stub.ts';
+import type { ActiveRule, RuleExample, RulePage, RuleSetting, SampleSetting } from '../common/rule-docs.type.ts';
+import { ACTIVE_RULE_STUB, RULE_EXAMPLE_STUB, RULE_PAGE_STUB, RULE_SETTING_STUB } from '../test/stubs/rule-docs.stub.ts';
 import { renderEntry, renderShortEntry, ruleAnchor } from './entry.ts';
 
 const FULL_ENTRY = `### \`json/no-duplicate-keys\`
@@ -104,10 +93,7 @@ describe('FEATURE: rule entry', () => {
     it.each<[string, SampleSetting]>([
       ['Off in `*.spec.ts`', inSpecs(null)],
       ['Warning in `*.spec.ts`', inSpecs(warning)],
-      [
-        'Other options in `*.spec.ts`\n\n```json\n[\n  "smart"\n]\n```',
-        inSpecs(settingWith(['smart']))
-      ]
+      ['Other options in `*.spec.ts`\n\n```json\n[\n  "smart"\n]\n```', inSpecs(settingWith(['smart']))]
     ])('WHEN it is rendered THEN the line is %j', (expected, other) => {
       const entry = renderActive({ others: [other] });
 
@@ -127,9 +113,7 @@ describe('FEATURE: rule entry', () => {
 
       const entry = renderActive({ onlyIn: 'package.json', others });
 
-      expect(entry).toContain(
-        '**Error**\n\nOnly in `package.json`\n\n**Wrong**'
-      );
+      expect(entry).toContain('**Error**\n\nOnly in `package.json`\n\n**Wrong**');
     });
   });
 
@@ -145,9 +129,7 @@ describe('FEATURE: rule entry', () => {
     it('WHEN they hold a regular expression THEN it is printed as text', () => {
       const entry = renderActive({ setting: settingWith([/^a$/u]) });
 
-      expect(entry).toContain(
-        '**Options**\n\n```json\n[\n  "/^a$/u"\n]\n```\n\n**Wrong**'
-      );
+      expect(entry).toContain('**Options**\n\n```json\n[\n  "/^a$/u"\n]\n```\n\n**Wrong**');
     });
 
     it('WHEN they hold functions THEN the functions are left out', () => {
@@ -196,9 +178,7 @@ describe('FEATURE: rule entry', () => {
 
       const entry = renderExample({ wrong: lines.join('\n') });
 
-      expect(entry).toContain(
-        `\`\`\`json\n${shown}\n\`\`\`\n\n… and 31 more lines.\n\n**Right**`
-      );
+      expect(entry).toContain(`\`\`\`json\n${shown}\n\`\`\`\n\n… and 31 more lines.\n\n**Right**`);
     });
 
     it('WHEN it has 40 lines and a final newline THEN it is shown in full', () => {
@@ -214,9 +194,7 @@ describe('FEATURE: rule entry', () => {
 
       const entry = renderExample({ wrong });
 
-      expect(entry).toContain(
-        '**Wrong**\n\n`a.ts`\n\n```ts\na;\n```\n\n`b.component.html`\n\n```html\n<b></b>\n```\n\n**Right**'
-      );
+      expect(entry).toContain('**Wrong**\n\n`a.ts`\n\n```ts\na;\n```\n\n`b.component.html`\n\n```html\n<b></b>\n```\n\n**Right**');
     });
 
     it('WHEN it contains three backticks THEN the fence has four', () => {
@@ -248,9 +226,7 @@ describe('FEATURE: rule entry', () => {
     });
 
     it('WHEN there is no sentence at all THEN it throws with the rule name', () => {
-      expect(() => renderActive({ description: null })).toThrow(
-        'json/no-duplicate-keys'
-      );
+      expect(() => renderActive({ description: null })).toThrow('json/no-duplicate-keys');
     });
   });
 
@@ -273,10 +249,7 @@ describe('FEATURE: rule entry', () => {
   describe('GIVEN a heading', () => {
     it.each([
       ['@angular-eslint/prefer-signals', 'angular-eslintprefer-signals'],
-      [
-        'From angular-eslint `tsRecommended`',
-        'from-angular-eslint-tsrecommended'
-      ]
+      ['From angular-eslint `tsRecommended`', 'from-angular-eslint-tsrecommended']
     ])('WHEN it is %s THEN its anchor is %s', (heading, expected) => {
       const anchor = ruleAnchor(heading);
 

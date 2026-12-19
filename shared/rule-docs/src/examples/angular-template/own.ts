@@ -55,8 +55,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'lint-suite-angular-template/bem-class-pattern',
-    summary:
-      'Write BEM class names as `block__element--modifier`, with at most one element and one modifier.',
+    summary: 'Write BEM class names as `block__element--modifier`, with at most one element and one modifier.',
     wrong: `<span class="card__header__title">Order</span>
 <span class="card card_active">Paid</span>
 `,
@@ -75,8 +74,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/no-any',
-    summary:
-      'Do not use `$any()`. It turns off type checking for the value. Correct the type in the component instead.',
+    summary: 'Do not use `$any()`. It turns off type checking for the value. Correct the type in the component instead.',
     wrong: `<p>{{ $any(product()).discount }}</p>
 `,
     right: `<p>{{ product().discount }}</p>
@@ -85,8 +83,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/no-duplicate-attributes',
-    summary:
-      'Set each attribute, input and output only once per element. Keep the one you need and remove the other.',
+    summary: 'Set each attribute, input and output only once per element. Keep the one you need and remove the other.',
     wrong: `<app-price [currency]="currency()" currency="EUR" />
 `,
     right: `<app-price [currency]="currency()" />
@@ -95,8 +92,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/button-has-type',
-    summary:
-      'Give every `<button>` a `type`. Without one it is a submit button, and a click sends the form around it.',
+    summary: 'Give every `<button>` a `type`. Without one it is a submit button, and a click sends the form around it.',
     wrong: `<form>
   <button (click)="addRow()">Add row</button>
 </form>
@@ -121,8 +117,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-self-closing-tags',
-    summary:
-      'Close components without content with `/>`. Native elements such as `<div></div>` are not checked.',
+    summary: 'Close components without content with `/>`. Native elements such as `<div></div>` are not checked.',
     wrong: `<app-cart [items]="items()"></app-cart>
 `,
     right: `<app-cart [items]="items()" />
@@ -130,8 +125,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-ngsrc',
-    summary:
-      'Use `ngSrc` instead of `src` on images. Angular then loads them lazily and reserves their space on the page.',
+    summary: 'Use `ngSrc` instead of `src` on images. Angular then loads them lazily and reserves their space on the page.',
     wrong: `<img alt="Red shoe" height="200" src="/red-shoe.jpg" width="300" />
 `,
     right: `<img alt="Red shoe" height="200" ngSrc="/red-shoe.jpg" width="300" />
@@ -150,8 +144,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/no-interpolation-in-attributes',
-    summary:
-      'Bind an attribute with `[name]="value"` instead of `{{ }}`, also when only a part of the text changes.',
+    summary: 'Bind an attribute with `[name]="value"` instead of `{{ }}`, also when only a part of the text changes.',
     wrong: `<a href="/orders/{{ orderId() }}">Order</a>
 `,
     right: `<a [href]="\`/orders/\${orderId()}\`">Order</a>
@@ -185,8 +178,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-at-else',
-    summary:
-      'Use `@else` instead of a second `@if` with the opposite condition.',
+    summary: 'Use `@else` instead of a second `@if` with the opposite condition.',
     wrong: `@if (isPaid()) {
   <p>Paid</p>
 }
@@ -203,8 +195,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-at-empty',
-    summary:
-      'Show the text for an empty list in an `@empty` block after `@for`, not in a separate `@if`.',
+    summary: 'Show the text for an empty list in an `@empty` block after `@for`, not in a separate `@if`.',
     wrong: `@for (order of orders(); track order.id) {
   <p>{{ order.name }}</p>
 }
@@ -234,8 +225,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/no-empty-control-flow',
-    summary:
-      'Do not leave a block such as `@if` or `@else` empty. Remove it, or turn the condition around.',
+    summary: 'Do not leave a block such as `@if` or `@else` empty. Remove it, or turn the condition around.',
     wrong: `@if (isLoading()) {
 } @else {
   <app-orders />
@@ -248,8 +238,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-class-binding',
-    summary:
-      'Use `[class.name]` or `[class]` instead of `[ngClass]`. Both are part of Angular templates and need no import.',
+    summary: 'Use `[class.name]` or `[class]` instead of `[ngClass]`. Both are part of Angular templates and need no import.',
     wrong: `<li [ngClass]="{ 'tab--active': isActive() }" class="tab">Orders</li>
 `,
     right: `<li [class.tab--active]="isActive()" class="tab">Orders</li>
@@ -257,8 +246,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-style-binding',
-    summary:
-      'Use `[style.property]` instead of `[ngStyle]`. It is part of Angular templates and needs no import.',
+    summary: 'Use `[style.property]` instead of `[ngStyle]`. It is part of Angular templates and needs no import.',
     wrong: `<div [ngStyle]="{ 'width.%': progress() }"></div>
 `,
     right: `<div [style.width.%]="progress()"></div>
@@ -267,8 +255,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-static-string-properties',
-    summary:
-      'Write a fixed text as a plain attribute, without square brackets. Angular then does not check it for changes.',
+    summary: 'Write a fixed text as a plain attribute, without square brackets. Angular then does not check it for changes.',
     wrong: `<app-badge [label]="'New'" />
 `,
     right: `<app-badge label="New" />
@@ -276,8 +263,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/no-non-null-assertion',
-    summary:
-      'Do not use `!` to claim that a value exists. Use `?.`, or check the value with `@if`.',
+    summary: 'Do not use `!` to claim that a value exists. Use `?.`, or check the value with `@if`.',
     wrong: `<p>{{ user()!.name }}</p>
 `,
     right: `<p>{{ user()?.name }}</p>
@@ -285,8 +271,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/no-inline-styles',
-    summary:
-      'Put styles in the stylesheet of the component and set a class. `style`, `[style]` and `[ngStyle]` are all reported.',
+    summary: 'Put styles in the stylesheet of the component and set a class. `style`, `[style]` and `[ngStyle]` are all reported.',
     wrong: {
       'x.component.html': `<p style="color: red">Payment failed</p>
 `
@@ -302,8 +287,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/conditional-complexity',
-    summary:
-      'Keep conditions in the template short. Move a long one into a `computed` signal of the component and give it a name.',
+    summary: 'Keep conditions in the template short. Move a long one into a `computed` signal of the component and give it a name.',
     wrong: {
       'x.component.html': `@if (
   order().isPaid &&

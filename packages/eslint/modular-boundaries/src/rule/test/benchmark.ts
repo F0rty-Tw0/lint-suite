@@ -13,10 +13,7 @@ import plugin from '../../index.ts';
 import { STALE_AFTER_MS } from '../common/modular-boundaries.const.ts';
 import { projectGraphFor } from '../project-graph.ts';
 import { validateModel, workspaceModelFor } from '../workspace-model.ts';
-import {
-  BENCHMARK_FILES_PER_PROJECT,
-  BENCHMARK_PROJECT_COUNT
-} from './common/modular-boundaries.const.ts';
+import { BENCHMARK_FILES_PER_PROJECT, BENCHMARK_PROJECT_COUNT } from './common/modular-boundaries.const.ts';
 import { writeWorkspace } from './utils/benchmark-workspace.spec.util.ts';
 
 type Stamp = {
@@ -52,9 +49,7 @@ const lintConfig = (): Linter.Config => {
   return config;
 };
 
-const messageCounts = (
-  results: ESLint.LintResult[]
-): Record<string, number> => {
+const messageCounts = (results: ESLint.LintResult[]): Record<string, number> => {
   const counts: Record<string, number> = {};
 
   for (const result of results) {
@@ -96,9 +91,7 @@ const lintChild = async (mode: string, root: string): Promise<void> => {
   const countsByMessage = messageCounts(results);
   const counts = JSON.stringify(countsByMessage);
 
-  report(
-    `${mode}: ${results.length} files linted in ${lintMs.toFixed(0)} ms; messages ${counts}`
-  );
+  report(`${mode}: ${results.length} files linted in ${lintMs.toFixed(0)} ms; messages ${counts}`);
 
   if (mode !== 'warm') return;
 
@@ -107,9 +100,7 @@ const lintChild = async (mode: string, root: string): Promise<void> => {
   const ratio = (passMs * passes) / lintMs;
   const percent = ratio * 100;
 
-  report(
-    `warm: revalidation pass ${passMs.toFixed(1)} ms × ${passes} passes / ${lintMs.toFixed(0)} ms = ${percent.toFixed(2)} %`
-  );
+  report(`warm: revalidation pass ${passMs.toFixed(1)} ms × ${passes} passes / ${lintMs.toFixed(0)} ms = ${percent.toFixed(2)} %`);
 };
 
 const runChild = (mode: string, root: string, cacheDirectory: string): void => {
@@ -117,9 +108,7 @@ const runChild = (mode: string, root: string, cacheDirectory: string): void => {
   const args = [...process.execArgv, SCRIPT, mode, root];
   const child = spawnSync(process.execPath, args, { env, stdio: 'inherit' });
 
-  if (child.status !== 0) {
-    throw new Error(`${mode} run exited with ${child.status}`);
-  }
+  if (child.status !== 0) throw new Error(`${mode} run exited with ${child.status}`);
 };
 
 const isSpecifiersCache = (entry: string): boolean => {
@@ -130,9 +119,7 @@ const specifiersStamp = (cacheDirectory: string): Stamp => {
   const names = readdirSync(cacheDirectory);
   const name = names.find(isSpecifiersCache);
 
-  if (name === undefined) {
-    throw new Error(`no specifiers cache in ${cacheDirectory}`);
-  }
+  if (name === undefined) throw new Error(`no specifiers cache in ${cacheDirectory}`);
 
   const stats = statSync(join(cacheDirectory, name), { bigint: true });
   const stamp: Stamp = { ino: stats.ino, mtimeNs: stats.mtimeNs };
@@ -144,9 +131,7 @@ const runBenchmark = (): void => {
   const generationStarted = performance.now();
   const root = writeWorkspace();
   const generationMs = performance.now() - generationStarted;
-  const cacheDirectory = mkdtempSync(
-    join(tmpdir(), 'modular-boundaries-bench-cache-')
-  );
+  const cacheDirectory = mkdtempSync(join(tmpdir(), 'modular-boundaries-bench-cache-'));
 
   report(
     `workspace: ${BENCHMARK_PROJECT_COUNT} projects × ${BENCHMARK_FILES_PER_PROJECT} files in ${root} (${generationMs.toFixed(0)} ms)`
@@ -160,15 +145,10 @@ const runBenchmark = (): void => {
     runChild('warm', root, cacheDirectory);
 
     const after = specifiersStamp(cacheDirectory);
-    const isUnchanged =
-      before.ino === after.ino && before.mtimeNs === after.mtimeNs;
+    const isUnchanged = before.ino === after.ino && before.mtimeNs === after.mtimeNs;
 
-    report(
-      `specifiers cache before warm: ino ${before.ino} mtimeNs ${before.mtimeNs}`
-    );
-    report(
-      `specifiers cache after warm:  ino ${after.ino} mtimeNs ${after.mtimeNs}`
-    );
+    report(`specifiers cache before warm: ino ${before.ino} mtimeNs ${before.mtimeNs}`);
+    report(`specifiers cache after warm:  ino ${after.ino} mtimeNs ${after.mtimeNs}`);
     report(`specifiers cache unchanged (0 parses): ${isUnchanged}`);
 
     if (!isUnchanged) process.exitCode = 1;

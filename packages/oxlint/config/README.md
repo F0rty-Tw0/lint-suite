@@ -15,12 +15,7 @@ Peers: `oxlint >=1.98.0`, `typescript`, and `eslint`. `eslint` is required even 
 Create `oxlint.config.ts`:
 
 ```ts
-import {
-  defineLintSuiteConfig,
-  recommended,
-  angular,
-  vitest
-} from '@lint-suite/oxlint-config';
+import { defineLintSuiteConfig, recommended, angular, vitest } from '@lint-suite/oxlint-config';
 
 export default defineLintSuiteConfig(recommended, angular, vitest, {
   rules: { 'eslint/no-console': 'warn' }
@@ -69,19 +64,11 @@ An oxlint preset plus the `eslint-missing` preset of the same name gives you the
 
 ```ts
 // eslint.config.ts
-import {
-  recommended,
-  angular,
-  angularTemplate
-} from '@lint-suite/oxlint-config/eslint-missing';
+import { recommended, angular, angularTemplate } from '@lint-suite/oxlint-config/eslint-missing';
 export default [...recommended, ...angular, ...angularTemplate];
 
 // oxlint.config.ts
-import {
-  recommended,
-  angular,
-  defineLintSuiteConfig
-} from '@lint-suite/oxlint-config';
+import { recommended, angular, defineLintSuiteConfig } from '@lint-suite/oxlint-config';
 export default defineLintSuiteConfig(recommended, angular);
 ```
 

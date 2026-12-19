@@ -48,10 +48,7 @@ const isStylelintOn = (entry: unknown): boolean => {
 const readStylelintConfig = async (title: string): Promise<ExtendedConfig> => {
   const config = { extends: [title] };
   const options = { config, configBasedir: import.meta.dirname };
-  const resolved = await Promise.all([
-    stylelint.resolveConfig('x.scss', options),
-    stylelint.resolveConfig('x.css', options)
-  ]);
+  const resolved = await Promise.all([stylelint.resolveConfig('x.scss', options), stylelint.resolveConfig('x.css', options)]);
   const entries = resolved.flatMap((file) => Object.entries(file?.rules ?? {}));
   const on = entries.filter(([, entry]) => isStylelintOn(entry));
   const rules = new Set(on.map(([rule]) => rule));
@@ -70,53 +67,22 @@ export const extendedRules: Readonly<Record<PageId, ExtendedReader>> = {
     ['eslint-plugin-import-x `recommended`', [importXConfigs.recommended]],
     ['@stylistic `recommended`', [stylistic.configs.recommended]]
   ),
-  javascript: eslintReader([
-    '@eslint/js `recommended`',
-    [js.configs.recommended]
-  ]),
+  javascript: eslintReader(['@eslint/js `recommended`', [js.configs.recommended]]),
   typescript: eslintReader(
     ['eslint-plugin-import-x `typescript`', [importXConfigs.typescript]],
     ['@eslint/js `recommended`', [js.configs.recommended]],
     ['typescript-eslint `recommended`', typescriptConfigs.recommended]
   ),
-  angular: eslintReader([
-    'angular-eslint `tsRecommended`',
-    angularConfigs.tsRecommended
-  ]),
+  angular: eslintReader(['angular-eslint `tsRecommended`', angularConfigs.tsRecommended]),
   'angular-template': eslintReader(
-    [
-      'angular-eslint `templateAccessibility`',
-      angularConfigs.templateAccessibility
-    ],
+    ['angular-eslint `templateAccessibility`', angularConfigs.templateAccessibility],
     ['angular-eslint `templateRecommended`', angularConfigs.templateRecommended]
   ),
-  rxjs: eslintReader([
-    '@smarttools/eslint-plugin-rxjs `recommended`',
-    [rxjs.configs.recommended]
-  ]),
-  vitest: eslintReader([
-    '@vitest/eslint-plugin `recommended`',
-    [vitest.configs.recommended]
-  ]),
-  playwright: eslintReader([
-    'eslint-plugin-playwright `flat/recommended`',
-    [playwright.configs['flat/recommended']]
-  ]),
-  json: eslintReader([
-    '@eslint/json `recommended`',
-    [json.configs.recommended]
-  ]),
-  storybook: eslintReader([
-    'eslint-plugin-storybook `flat/recommended`',
-    storybookConfigs['flat/recommended']
-  ]),
-  boundaries: eslintReader([
-    'eslint-plugin-boundaries `recommended`',
-    [boundaries.configs.recommended]
-  ]),
-  stylelint: stylelintReader(
-    'stylelint-config-standard',
-    'stylelint-config-standard-scss',
-    'stylelint-config-recess-order'
-  )
+  rxjs: eslintReader(['@smarttools/eslint-plugin-rxjs `recommended`', [rxjs.configs.recommended]]),
+  vitest: eslintReader(['@vitest/eslint-plugin `recommended`', [vitest.configs.recommended]]),
+  playwright: eslintReader(['eslint-plugin-playwright `flat/recommended`', [playwright.configs['flat/recommended']]]),
+  json: eslintReader(['@eslint/json `recommended`', [json.configs.recommended]]),
+  storybook: eslintReader(['eslint-plugin-storybook `flat/recommended`', storybookConfigs['flat/recommended']]),
+  boundaries: eslintReader(['eslint-plugin-boundaries `recommended`', [boundaries.configs.recommended]]),
+  stylelint: stylelintReader('stylelint-config-standard', 'stylelint-config-standard-scss', 'stylelint-config-recess-order')
 };

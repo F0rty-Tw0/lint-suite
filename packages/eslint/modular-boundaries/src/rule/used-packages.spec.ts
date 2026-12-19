@@ -33,20 +33,14 @@ const setup = (extraFiles: Record<string, string> = {}): Setup => {
   return result;
 };
 
-const appUses = (
-  { workspace, model }: Setup,
-  ignoredFiles: string[] = DEFAULT_IGNORED_FILES
-): Record<string, string[]> => {
+const appUses = ({ workspace, model }: Setup, ignoredFiles: string[] = DEFAULT_IGNORED_FILES): Record<string, string[]> => {
   const used = usedPackagesFor(model, ignoredFiles);
   const app = model.projects.find((project) => project.id === '@deps/app');
 
   assert.ok(app);
 
   const byName = used.get(app) ?? new Map<string, string[]>();
-  const toRelative = ([name, files]: [string, string[]]): [
-    string,
-    string[]
-  ] => {
+  const toRelative = ([name, files]: [string, string[]]): [string, string[]] => {
     const paths = files.map((file) => relative(workspace.directory, file));
 
     return [name, paths];

@@ -6,10 +6,7 @@ const field = (record: JsonObject, key: string): unknown => {
 };
 
 /** A non-empty string field, else `undefined`. */
-export const stringField = (
-  record: JsonObject,
-  key: string
-): string | undefined => {
+export const stringField = (record: JsonObject, key: string): string | undefined => {
   const value = field(record, key);
   const isName = typeof value === 'string' && value !== '';
 

@@ -1,36 +1,14 @@
-import {
-  ASTWithSource,
-  TmplAstRecursiveVisitor,
-  parseTemplate,
-  tmplAstVisitAll
-} from '@angular/compiler';
-import type {
-  AST,
-  TmplAstBoundAttribute,
-  TmplAstElement,
-  TmplAstTemplate
-} from '@angular/compiler';
+import { ASTWithSource, TmplAstRecursiveVisitor, parseTemplate, tmplAstVisitAll } from '@angular/compiler';
+import type { AST, TmplAstBoundAttribute, TmplAstElement, TmplAstTemplate } from '@angular/compiler';
 
-import type {
-  ClassAttributeHost,
-  ClassMatcher
-} from '@lint-suite/rule-internals/common/class-usage.type.ts';
-import {
-  createFileCache,
-  readCached
-} from '@lint-suite/rule-internals/file-cache.ts';
+import type { ClassAttributeHost, ClassMatcher } from '@lint-suite/rule-internals/common/class-usage.type.ts';
+import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
 import { classMatcher } from '@lint-suite/rule-internals/selector-classes.ts';
 import { classExpressionUsage } from '@lint-suite/rule-internals/utils/class-expression-literals.util.ts';
-import {
-  isClassExpression,
-  templateClasses
-} from '@lint-suite/rule-internals/utils/template-classes.util.ts';
+import { isClassExpression, templateClasses } from '@lint-suite/rule-internals/utils/template-classes.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 
-import type {
-  TemplateSource,
-  TemplateUsage
-} from '../common/no-unused-classes.type.ts';
+import type { TemplateSource, TemplateUsage } from '../common/no-unused-classes.type.ts';
 
 type UsageEntry = {
   readonly names: string[];

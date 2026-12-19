@@ -8,10 +8,7 @@ import type {
   Target
 } from './common/modular-boundaries.type.ts';
 import { findConstraintViolation } from './utils/edge-constraints.util.ts';
-import {
-  bannedExternalReport,
-  undeclaredDependencyReport
-} from './utils/external-imports.util.ts';
+import { bannedExternalReport, undeclaredDependencyReport } from './utils/external-imports.util.ts';
 
 type CheckEdgeInput = {
   source: Project;
@@ -23,19 +20,13 @@ type CheckEdgeInput = {
   cyclePath?: () => string[];
 };
 
-const undeclaredReport = (
-  input: CheckEdgeInput,
-  name: string
-): EdgeReport | undefined => {
+const undeclaredReport = (input: CheckEdgeInput, name: string): EdgeReport | undefined => {
   if (input.options.checkUndeclaredDependencies === false) return undefined;
 
   return undeclaredDependencyReport(input.source, name);
 };
 
-const checkNpmEdge = (
-  input: CheckEdgeInput,
-  target: NpmTarget
-): EdgeReport | undefined => {
+const checkNpmEdge = (input: CheckEdgeInput, target: NpmTarget): EdgeReport | undefined => {
   const { source, constraints, specifier } = input;
   const matched = constraints.sourceMatches.get(source) ?? [];
   const { patterns } = constraints;
@@ -46,10 +37,7 @@ const checkNpmEdge = (
   return undeclaredReport(input, target.name);
 };
 
-const circularReport = (
-  input: CheckEdgeInput,
-  target: Project
-): EdgeReport | undefined => {
+const circularReport = (input: CheckEdgeInput, target: Project): EdgeReport | undefined => {
   const { source, options, reachesSource, cyclePath } = input;
   const isDisabled = options.checkCircularDependencies === false;
 
@@ -66,23 +54,16 @@ const circularReport = (
   return report;
 };
 
-const packageImportReport = (
-  input: CheckEdgeInput,
-  target: ProjectTarget
-): EdgeReport | undefined => {
+const packageImportReport = (input: CheckEdgeInput, target: ProjectTarget): EdgeReport | undefined => {
   const { packageName } = target.project;
-  const isPackageImport =
-    target.via === 'package' && input.source.hasOwnPackageJson;
+  const isPackageImport = target.via === 'package' && input.source.hasOwnPackageJson;
 
   if (!isPackageImport || packageName === undefined) return undefined;
 
   return undeclaredReport(input, packageName);
 };
 
-const crossProjectReport = (
-  input: CheckEdgeInput,
-  target: ProjectTarget
-): EdgeReport | undefined => {
+const crossProjectReport = (input: CheckEdgeInput, target: ProjectTarget): EdgeReport | undefined => {
   const { source, constraints } = input;
   const project = target.project;
   const undeclared = packageImportReport(input, target);
@@ -108,10 +89,7 @@ const crossProjectReport = (
   return report;
 };
 
-const checkProjectEdge = (
-  input: CheckEdgeInput,
-  target: ProjectTarget
-): EdgeReport | undefined => {
+const checkProjectEdge = (input: CheckEdgeInput, target: ProjectTarget): EdgeReport | undefined => {
   const { source, specifier } = input;
   const isRelative = target.via === 'relative';
   const isSelf = target.project === source;

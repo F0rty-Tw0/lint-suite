@@ -6,16 +6,8 @@ import { afterAll, describe, it } from 'vitest';
 
 import plugin from '../index.ts';
 import { DEFAULT_IGNORED_FILES } from './common/dependency-checks.const.ts';
-import {
-  jsonRuleTester,
-  lintWithDependencyChecks,
-  packageCase,
-  rule
-} from './test/utils/dependency-checks-under-test.spec.util.ts';
-import {
-  copyFixtureWorkspace,
-  writeTempWorkspace
-} from './test/utils/fixture-workspace.spec.util.ts';
+import { jsonRuleTester, lintWithDependencyChecks, packageCase, rule } from './test/utils/dependency-checks-under-test.spec.util.ts';
+import { copyFixtureWorkspace, writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 
 const pnpm = copyFixtureWorkspace('deps-pnpm');
 const npm = copyFixtureWorkspace('deps-npm');
@@ -33,28 +25,18 @@ afterAll((): void => {
   loose.dispose();
 });
 
-const unusedRootDependency =
-  '{ "name": "root", "dependencies": { "unused-thing": "^1.0.0" } }';
+const unusedRootDependency = '{ "name": "root", "dependencies": { "unused-thing": "^1.0.0" } }';
 const arrayDependencies = '{ "name": "@deps/app", "dependencies": [] }';
 const pnpmNumberSpec =
   '{ "dependencies": { "@deps/lib": "workspace:*", "left-pad": "catalog:", "@scope/pkg": "^1.0.0", "lodash": "^4.0.0" }, "devDependencies": { "x": 1 } }';
-const npmNumberSpec =
-  '{ "dependencies": { "@deps/lib": "*", "left-pad": "^1.3.0" }, "devDependencies": { "x": 1 } }';
+const npmNumberSpec = '{ "dependencies": { "@deps/lib": "*", "left-pad": "^1.3.0" }, "devDependencies": { "x": 1 } }';
 const unusedLeftPad = '{ "dependencies": { "left-pad": "^1.3.0" } }';
 const appPath = 'packages/app/package.json';
 const libPath = 'packages/lib/package.json';
 const elsewhere = { workspaceRoot: npm.directory };
 const valid: RuleTester.ValidTestCase[] = [
-  packageCase(
-    'GIVEN unused left-pad in the workspace root package.json THEN it is skipped',
-    pnpm.file('package.json'),
-    unusedLeftPad
-  ),
-  packageCase(
-    'GIVEN unused left-pad outside any workspace THEN it is skipped',
-    loose.file('tool/package.json'),
-    unusedLeftPad
-  ),
+  packageCase('GIVEN unused left-pad in the workspace root package.json THEN it is skipped', pnpm.file('package.json'), unusedLeftPad),
+  packageCase('GIVEN unused left-pad outside any workspace THEN it is skipped', loose.file('tool/package.json'), unusedLeftPad),
   packageCase(
     'GIVEN unused left-pad with workspaceRoot pointing elsewhere THEN it is skipped',
     pnpm.file(libPath),
@@ -66,48 +48,25 @@ const valid: RuleTester.ValidTestCase[] = [
     pnpm.file('packages/tool/package.json'),
     unusedLeftPad
   ),
-  packageCase(
-    'GIVEN the pnpm workspace root package.json THEN it is skipped',
-    pnpm.file('package.json'),
-    unusedRootDependency
-  ),
-  packageCase(
-    'GIVEN the npm workspace root package.json THEN it is skipped',
-    npm.file('package.json'),
-    unusedRootDependency
-  ),
+  packageCase('GIVEN the pnpm workspace root package.json THEN it is skipped', pnpm.file('package.json'), unusedRootDependency),
+  packageCase('GIVEN the npm workspace root package.json THEN it is skipped', npm.file('package.json'), unusedRootDependency),
   packageCase(
     'GIVEN a workspace root that is itself a project THEN its package.json is skipped',
     rootProject.file('package.json'),
     unusedRootDependency
   ),
-  packageCase(
-    'GIVEN a package.json outside any workspace THEN it is skipped',
-    loose.file('tool/package.json'),
-    unusedRootDependency
-  ),
+  packageCase('GIVEN a package.json outside any workspace THEN it is skipped', loose.file('tool/package.json'), unusedRootDependency),
   packageCase(
     'GIVEN a project JSON file not named package.json THEN it is skipped',
     pnpm.file('packages/app/tsconfig.json'),
     unusedRootDependency
   ),
-  packageCase(
-    'GIVEN a pnpm project with a non-string spec THEN nothing crashes',
-    pnpm.file(appPath),
-    pnpmNumberSpec
-  ),
-  packageCase(
-    'GIVEN an npm project with a non-string spec THEN nothing crashes',
-    npm.file(appPath),
-    npmNumberSpec
-  )
+  packageCase('GIVEN a pnpm project with a non-string spec THEN nothing crashes', pnpm.file(appPath), pnpmNumberSpec),
+  packageCase('GIVEN an npm project with a non-string spec THEN nothing crashes', npm.file(appPath), npmNumberSpec)
 ];
 const INDEX = 'packages/app/src/index.ts';
 const SUB = 'packages/app/src/sub.ts';
-const missingError = ([name, file]: [
-  string,
-  string
-]): RuleTester.TestCaseError => {
+const missingError = ([name, file]: [string, string]): RuleTester.TestCaseError => {
   const data = { name, file };
   const error: RuleTester.TestCaseError = {
     messageId: 'missingDependency',
@@ -190,8 +149,7 @@ describe('FEATURE: dependency-checks target selection', (): void => {
   describe('GIVEN an unknown option', (): void => {
     it('WHEN the rule is configured THEN configuration throws', (): void => {
       const file = pnpm.file(appPath);
-      const lint = (): unknown =>
-        lintWithDependencyChecks(pnpm.directory, file, '{}', { foo: 1 });
+      const lint = (): unknown => lintWithDependencyChecks(pnpm.directory, file, '{}', { foo: 1 });
 
       assert.throws(lint, /should NOT have additional properties/u);
     });

@@ -4,10 +4,7 @@ import { readFileSync } from 'node:fs';
 import type { Linter } from 'eslint';
 import { afterAll, onTestFinished, test, vi } from 'vitest';
 
-import {
-  IMPORT_DATA,
-  ONLY_UI_OPTIONS
-} from './test/common/modular-boundaries.const.ts';
+import { IMPORT_DATA, ONLY_UI_OPTIONS } from './test/common/modular-boundaries.const.ts';
 import { copyFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 import { lintWithRule } from './test/utils/rule-under-test.spec.util.ts';
 
@@ -17,12 +14,8 @@ afterAll((): void => {
   broken.dispose();
 });
 
-const configErrorsOf = (
-  messages: Linter.LintMessage[]
-): Linter.LintMessage[] => {
-  return messages.filter(
-    (message) => message.messageId === 'workspaceConfigError'
-  );
+const configErrorsOf = (messages: Linter.LintMessage[]): Linter.LintMessage[] => {
+  return messages.filter((message) => message.messageId === 'workspaceConfigError');
 };
 
 test('reports each workspace config error once on line 1 of a file with three imports', (): void => {
@@ -31,9 +24,7 @@ test('reports each workspace config error once on line 1 of a file with three im
   const messages = lintWithRule(broken.directory, okFile, code);
   const configErrors = configErrorsOf(messages);
   const lines = messages.map((message) => message.line);
-  const malformed = messages.find((message) =>
-    message.message.includes('packages/bad/package.json:')
-  );
+  const malformed = messages.find((message) => message.message.includes('packages/bad/package.json:'));
 
   assert.equal(messages.length, 2);
   assert.equal(configErrors.length, 2);
@@ -44,12 +35,7 @@ test('reports each workspace config error once on line 1 of a file with three im
 test('reports only config errors for a file outside every project', (): void => {
   const looseFile = broken.file('scripts/loose.ts');
   const code = readFileSync(looseFile, 'utf8');
-  const messages = lintWithRule(
-    broken.directory,
-    looseFile,
-    code,
-    ONLY_UI_OPTIONS
-  );
+  const messages = lintWithRule(broken.directory, looseFile, code, ONLY_UI_OPTIONS);
   const configErrors = configErrorsOf(messages);
 
   assert.equal(messages.length, 2);
@@ -64,12 +50,7 @@ test('ignores a non-absolute filename', (): void => {
 
   onTestFinished(() => cwd.mockRestore());
 
-  const messages = lintWithRule(
-    broken.directory,
-    'packages/ok/src/a.ts',
-    IMPORT_DATA,
-    options
-  );
+  const messages = lintWithRule(broken.directory, 'packages/ok/src/a.ts', IMPORT_DATA, options);
 
   assert.deepEqual(messages, []);
 });

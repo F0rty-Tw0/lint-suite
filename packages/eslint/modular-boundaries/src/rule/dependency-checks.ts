@@ -17,15 +17,13 @@ import type {
   DocumentNode,
   VersionToggles
 } from './common/dependency-checks.type.ts';
-import type {
-  Project,
-  WorkspaceModel
-} from './common/modular-boundaries.type.ts';
+import type { Project, WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { declaredEntries } from './declared-entries.ts';
 import { reportMissing } from './dependency-checks-missing.ts';
 import { reportUnused } from './dependency-checks-unused.ts';
 import { reportVersions } from './dependency-checks-versions.ts';
 import { usedPackagesFor } from './used-packages.ts';
+import { bundledPackages } from './utils/bundled-packages.util.ts';
 import { ignoredDependencyMatcher } from './utils/dependency-filters.util.ts';
 import { workspaceModelFor } from './workspace-model.ts';
 
@@ -36,10 +34,7 @@ type Target = { readonly model: WorkspaceModel; readonly project: Project };
 const PACKAGE_JSON = 'package.json';
 
 /** The workspace project whose own package.json is `filename`, with its model; the workspace root manifest is not one. */
-const targetOf = (
-  filename: string,
-  workspaceRoot?: string
-): Target | undefined => {
+const targetOf = (filename: string, workspaceRoot?: string): Target | undefined => {
   const name = basename(filename);
 
   if (name !== PACKAGE_JSON) return undefined;
@@ -62,10 +57,7 @@ const targetOf = (
 };
 
 /** Runs the enabled checks on the linted package.json `document`. */
-const checkDocument = (
-  context: DependencyChecksContext,
-  document: DocumentNode
-): void => {
+const checkDocument = (context: DependencyChecksContext, document: DocumentNode): void => {
   const [options] = context.options;
   const target = targetOf(context.filename, options.workspaceRoot);
   const root = document.body;
@@ -76,6 +68,7 @@ const checkDocument = (
   const ignoredFiles = options.ignoredFiles ?? DEFAULT_IGNORED_FILES;
   const usedByProject = usedPackagesFor(model, ignoredFiles);
   const used = usedByProject.get(project) ?? new Map<string, string[]>();
+  const bundled = bundledPackages(model, project, usedByProject);
   const isIgnored = ignoredDependencyMatcher(options.ignoredDependencies ?? []);
   const entries = declaredEntries(root);
   const check: DependencyCheck = {
@@ -85,6 +78,7 @@ const checkDocument = (
     root,
     entries,
     used,
+    bundled,
     isIgnored
   };
   const toggles: VersionToggles = {
@@ -100,8 +94,7 @@ const checkDocument = (
 };
 
 const docs: DependencyChecksMeta['docs'] = {
-  description:
-    "Keep a workspace project's package.json dependencies in step with its imports, installs and catalogs",
+  description: "Keep a workspace project's package.json dependencies in step with its imports, installs and catalogs",
   url: 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/modular-boundaries#readme'
 };
 
@@ -138,7 +131,4 @@ const ruleShell: Rule.RuleModule = {
 
 // ESLint's Rule.RuleContext is the JS one, so the JSON-typed rule is merged onto a Rule.RuleModule shell:
 // the published types then name only `eslint`, never `@eslint/json`.
-export const dependencyChecksRule: Rule.RuleModule = Object.assign(
-  ruleShell,
-  dependencyChecks
-);
+export const dependencyChecksRule: Rule.RuleModule = Object.assign(ruleShell, dependencyChecks);

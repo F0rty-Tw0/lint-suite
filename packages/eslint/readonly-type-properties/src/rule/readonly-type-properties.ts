@@ -1,10 +1,7 @@
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  MessageIds,
-  Options
-} from './common/readonly-type-properties.type.ts';
+import type { MessageIds, Options } from './common/readonly-type-properties.type.ts';
 import { readonlyArrayListeners } from './readonly-array.ts';
 
 const docs: TSESLint.RuleMetaDataDocs = {
@@ -14,10 +11,8 @@ const docs: TSESLint.RuleMetaDataDocs = {
 
 const messages: Record<MessageIds, string> = {
   addReadonly: "Add readonly to '{{ name }}'.",
-  missingReadonly:
-    "Type property '{{ name }}' should be readonly. Disable this rule on the line if mutation is required.",
-  readonlyArray:
-    'Write a readonly array type as T[]. Disable this rule on the line if a readonly value is assigned to it.',
+  missingReadonly: "Type property '{{ name }}' should be readonly. Disable this rule on the line if mutation is required.",
+  readonlyArray: 'Write a readonly array type as T[]. Disable this rule on the line if a readonly value is assigned to it.',
   useMutableArray: "Replace with '{{ replacement }}'."
 };
 
@@ -30,17 +25,11 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/readonly-type-properties#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/readonly-type-properties#readme'
 );
 
-const propertyName = (
-  node: TSESTree.TSPropertySignature,
-  sourceCode: TSESLint.SourceCode
-): string => {
-  if (node.key.type === TSESTree.AST_NODE_TYPES.Identifier) {
-    return node.key.name;
-  }
+const propertyName = (node: TSESTree.TSPropertySignature, sourceCode: TSESLint.SourceCode): string => {
+  if (node.key.type === TSESTree.AST_NODE_TYPES.Identifier) return node.key.name;
 
   return sourceCode.getText(node.key);
 };
@@ -60,27 +49,16 @@ const isPrimitive = (type: TSESTree.TypeNode): boolean => {
 
   if (isPrimitiveKeyword) return true;
 
-  if (
-    type.type === TSESTree.AST_NODE_TYPES.TSLiteralType ||
-    type.type === TSESTree.AST_NODE_TYPES.TSTemplateLiteralType
-  ) {
-    return true;
-  }
+  if (type.type === TSESTree.AST_NODE_TYPES.TSLiteralType || type.type === TSESTree.AST_NODE_TYPES.TSTemplateLiteralType) return true;
 
-  if (
-    type.type === TSESTree.AST_NODE_TYPES.TSUnionType ||
-    type.type === TSESTree.AST_NODE_TYPES.TSIntersectionType
-  ) {
+  if (type.type === TSESTree.AST_NODE_TYPES.TSUnionType || type.type === TSESTree.AST_NODE_TYPES.TSIntersectionType) {
     return type.types.every(isPrimitive);
   }
 
   return false;
 };
 
-const readonlyFix = (
-  node: TSESTree.TSPropertySignature,
-  sourceCode: TSESLint.SourceCode
-): TSESLint.ReportFixFunction => {
+const readonlyFix = (node: TSESTree.TSPropertySignature, sourceCode: TSESLint.SourceCode): TSESLint.ReportFixFunction => {
   return (fixer) => {
     const firstToken = sourceCode.getFirstToken(node);
 
@@ -93,7 +71,6 @@ const readonlyFix = (
 export default createRule<Options, MessageIds>({
   name: 'readonly-type-properties',
   meta,
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
     const arrayListeners = readonlyArrayListeners(context);

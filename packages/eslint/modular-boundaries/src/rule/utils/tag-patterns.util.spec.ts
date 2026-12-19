@@ -3,14 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { constraintStub } from '../test/utils/check-edge.spec.util.ts';
-import {
-  compiledPatterns,
-  globRegExpIn,
-  importMatcher,
-  mapGlobToRegExp,
-  tagMatcher,
-  tagMatcherIn
-} from './tag-patterns.util.ts';
+import { compiledPatterns, globRegExpIn, importMatcher, mapGlobToRegExp, tagMatcher, tagMatcherIn } from './tag-patterns.util.ts';
 
 const hasTag = (tags: string[], pattern: string): boolean => {
   const matches = tagMatcher(pattern);
@@ -84,12 +77,7 @@ test('hasTag: * glob like scope:* matches by prefix', (): void => {
 });
 
 test('importMatcher accepts this repo allow regex', (): void => {
-  assert.ok(
-    matchImport(
-      '^.*/eslint\\.config(\\.base)?\\.[cm]?[jt]s$',
-      '../../eslint.config.base.ts'
-    )
-  );
+  assert.ok(matchImport('^.*/eslint\\.config(\\.base)?\\.[cm]?[jt]s$', '../../eslint.config.base.ts'));
 });
 
 test('importMatcher /* allows one more segment only', (): void => {

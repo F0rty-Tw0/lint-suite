@@ -30,11 +30,8 @@ const CASES: [string, SpecKind][] = [
 
 describe('FEATURE: dependency spec kinds', (): void => {
   describe('GIVEN a package.json dependency spec', (): void => {
-    it.each(CASES)(
-      'WHEN %s is read THEN its kind is %s',
-      (spec: string, kind: SpecKind): void => {
-        assert.equal(specKindOf(spec), kind);
-      }
-    );
+    it.each(CASES)('WHEN %s is read THEN its kind is %s', (spec: string, kind: SpecKind): void => {
+      assert.equal(specKindOf(spec), kind);
+    });
   });
 });

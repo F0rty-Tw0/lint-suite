@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import {
-  fixtureCase,
-  fixtureDirectory,
-  fixtureFile
-} from '../test/utils/fixture-template.spec.util.ts';
+import { fixtureCase, fixtureDirectory, fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
 import { templateStylesheets } from './template-stylesheets.ts';
 
 const globalDirectory = fixtureDirectory('global');
@@ -22,9 +18,7 @@ test('knows the classes of the component stylesheet', () => {
 });
 
 test('merges global stylesheets resolved against the working directory', () => {
-  const lookup = templateStylesheets(appTemplate, '', globalDirectory, [
-    './styles.scss'
-  ]);
+  const lookup = templateStylesheets(appTemplate, '', globalDirectory, ['./styles.scss']);
   const classes = lookup();
 
   assert.equal(classes.has('local'), true);
@@ -32,9 +26,7 @@ test('merges global stylesheets resolved against the working directory', () => {
 });
 
 test('ignores a global stylesheet that does not exist', () => {
-  const lookup = templateStylesheets(appTemplate, '', globalDirectory, [
-    './absent.scss'
-  ]);
+  const lookup = templateStylesheets(appTemplate, '', globalDirectory, ['./absent.scss']);
   const classes = lookup();
 
   assert.equal(classes.has('local'), true);

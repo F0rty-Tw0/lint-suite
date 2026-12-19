@@ -23,7 +23,8 @@ import { defineConfig } from 'eslint/config';
  * - `@smarttools/rxjs/no-subscribe-handlers` (warn): no handlers passed to `subscribe`; put side effects in operators.
  *
  * Turned off:
- * - `@smarttools/rxjs/no-async-subscribe`: async functions passed to `subscribe` are allowed.
+ * - `@smarttools/rxjs/no-async-subscribe`: in TypeScript files, `@typescript-eslint/no-misused-promises` from the
+ *   `typescript` config already warns about async functions passed to `subscribe`.
  *
  * Turned off in `*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`:
  * - `@smarttools/rxjs/no-ignored-subscription`: tests may subscribe without keeping the subscription.
@@ -31,16 +32,7 @@ import { defineConfig } from 'eslint/config';
  */
 export const rxjs = defineConfig([
   {
-    files: [
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts'
-    ],
+    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     languageOptions: {
       parserOptions: {
         projectService: true
@@ -49,16 +41,7 @@ export const rxjs = defineConfig([
     extends: [rxjsEslint.configs.recommended]
   },
   {
-    files: [
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts'
-    ],
+    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     rules: {
       '@smarttools/rxjs/prefer-observer': 'error',
       '@smarttools/rxjs/finnish': 'warn',

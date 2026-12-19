@@ -1,10 +1,6 @@
 import type { RuleTester } from 'eslint';
 
-import type {
-  Accessibility,
-  FixAccessibility,
-  MemberCase
-} from '../../common/explicit-accessibility.type.ts';
+import type { Accessibility, FixAccessibility, MemberCase } from '../../common/explicit-accessibility.type.ts';
 
 type Render = (modifier: string) => string;
 type MemberOptions = { readonly defaultAccessibility: FixAccessibility };
@@ -17,10 +13,7 @@ export const inClass = (render: Render, abstract = false): Render => {
   return (modifier) => `${keyword} A { ${render(modifier)} }`;
 };
 
-export const suggestion = (
-  accessibility: Accessibility,
-  output: string
-): RuleTester.SuggestionOutput => {
+export const suggestion = (accessibility: Accessibility, output: string): RuleTester.SuggestionOutput => {
   const data = { accessibility };
   const setAccessibility: RuleTester.SuggestionOutput = {
     messageId: 'setAccessibility',
@@ -31,10 +24,7 @@ export const suggestion = (
   return setAccessibility;
 };
 
-export const accessibilityError = (
-  name: string,
-  suggestions: RuleTester.SuggestionOutput[]
-): RuleTester.TestCaseError => {
+export const accessibilityError = (name: string, suggestions: RuleTester.SuggestionOutput[]): RuleTester.TestCaseError => {
   const data = { name };
   const error: RuleTester.TestCaseError = {
     messageId: 'missingAccessibility',
@@ -51,17 +41,12 @@ const ruleOptionsOf = (options?: MemberOptions): MemberOptions[] => {
   return [options];
 };
 
-const otherSuggestions = (
-  render: Render,
-  fixAccessibility: FixAccessibility
-): RuleTester.SuggestionOutput[] => {
+const otherSuggestions = (render: Render, fixAccessibility: FixAccessibility): RuleTester.SuggestionOutput[] => {
   const isOther = (accessibility: Accessibility): boolean => {
     return accessibility !== fixAccessibility;
   };
 
-  const suggestionOf = (
-    accessibility: Accessibility
-  ): RuleTester.SuggestionOutput => {
+  const suggestionOf = (accessibility: Accessibility): RuleTester.SuggestionOutput => {
     const output = render(`${accessibility} `);
 
     return suggestion(accessibility, output);

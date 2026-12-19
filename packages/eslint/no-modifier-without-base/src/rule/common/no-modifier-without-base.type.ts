@@ -1,9 +1,6 @@
 import type { ParseSourceSpan } from '@angular/compiler';
 
-import type {
-  ClassMatcher,
-  TemplateClass
-} from '@lint-suite/rule-internals/common/class-usage.type.ts';
+import type { ClassMatcher, TemplateClass } from '@lint-suite/rule-internals/common/class-usage.type.ts';
 import type { TSESTree } from '@typescript-eslint/utils';
 
 export type RuleOptions = {
@@ -18,7 +15,5 @@ export type ElementClasses = {
 };
 
 export type TemplateParserServices = {
-  readonly convertNodeSourceSpanToLoc: (
-    span: ParseSourceSpan
-  ) => TSESTree.SourceLocation;
+  readonly convertNodeSourceSpanToLoc: (span: ParseSourceSpan) => TSESTree.SourceLocation;
 };

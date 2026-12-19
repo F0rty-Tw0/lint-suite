@@ -1,17 +1,5 @@
-import {
-  CombinedRecursiveAstVisitor,
-  ImplicitReceiver,
-  KeyedRead,
-  SafeKeyedRead,
-  ThisReceiver
-} from '@angular/compiler';
-import type {
-  Binary,
-  BoundTarget,
-  DirectiveMeta,
-  PropertyRead,
-  SafePropertyRead
-} from '@angular/compiler';
+import { CombinedRecursiveAstVisitor, ImplicitReceiver, KeyedRead, SafeKeyedRead, ThisReceiver } from '@angular/compiler';
+import type { Binary, BoundTarget, DirectiveMeta, PropertyRead, SafePropertyRead } from '@angular/compiler';
 
 import { isReadTarget } from '../../utils/angular-read-target.util.ts';
 
@@ -22,10 +10,7 @@ class ReadCollector extends CombinedRecursiveAstVisitor {
   private readonly boundTarget: BoundTarget<DirectiveMeta> | undefined;
   private readonly action: boolean;
 
-  public constructor(
-    boundTarget: BoundTarget<DirectiveMeta> | undefined,
-    action: boolean
-  ) {
+  public constructor(boundTarget: BoundTarget<DirectiveMeta> | undefined, action: boolean) {
     super();
     this.boundTarget = boundTarget;
     this.action = action;
@@ -67,19 +52,13 @@ class ReadCollector extends CombinedRecursiveAstVisitor {
     return undefined;
   }
 
-  public override visitPropertyRead(
-    node: PropertyRead,
-    context: unknown
-  ): unknown {
+  public override visitPropertyRead(node: PropertyRead, context: unknown): unknown {
     this.record(node);
 
     return super.visitPropertyRead(node, context);
   }
 
-  public override visitSafePropertyRead(
-    node: SafePropertyRead,
-    context: unknown
-  ): unknown {
+  public override visitSafePropertyRead(node: SafePropertyRead, context: unknown): unknown {
     this.record(node);
 
     return super.visitSafePropertyRead(node, context);

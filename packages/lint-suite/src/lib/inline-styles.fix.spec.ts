@@ -6,10 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { inlineStylesSyntax } from './inline-styles.ts';
 import type { LintRules } from './test/common/inline-styles.type.ts';
-import {
-  componentSource,
-  inlineStylesOptions
-} from './test/utils/lint-inline-styles.spec.util.ts';
+import { componentSource, inlineStylesOptions } from './test/utils/lint-inline-styles.spec.util.ts';
 
 const BYTE_ORDER_MARK = '\uFEFF';
 const HEX_LENGTH = { 'color-hex-length': 'short' };
@@ -17,20 +14,14 @@ const KEYWORD_CASE = { 'value-keyword-case': 'lower' };
 const URL_QUOTES = { 'function-url-quotes': 'always' };
 const RULE_EMPTY_LINE = { 'rule-empty-line-before': 'always' };
 
-const fixedCode = async (
-  code: string,
-  rules: LintRules
-): Promise<string | undefined> => {
+const fixedCode = async (code: string, rules: LintRules): Promise<string | undefined> => {
   const options = inlineStylesOptions(code, rules);
   const result = await stylelintApi.lint({ ...options, fix: true });
 
   return result.code;
 };
 
-const quickFixedCode = async (
-  code: string,
-  rules: LintRules
-): Promise<string> => {
+const quickFixedCode = async (code: string, rules: LintRules): Promise<string> => {
   const options = inlineStylesOptions(code, rules);
   const { results } = await stylelintApi.lint({
     ...options,
@@ -48,31 +39,26 @@ const quickFixedCode = async (
 describe('FEATURE: inline styles written back', () => {
   describe('GIVEN a fixable problem', () => {
     it('WHEN it is in a template literal THEN only that value changes', async () => {
-      const code = componentSource(
-        '`\n    .a {\n      color: #ffffff;\n    }\n  `'
-      );
+      const code = componentSource('`\n    .a {\n      color: #ffffff;\n    }\n  `');
 
       const fixed = await fixedCode(code, HEX_LENGTH);
 
       expect(fixed).toBe(code.replace('#ffffff', '#fff'));
     });
 
-    it.each([
-      String.raw`content: '\\201C';`,
-      "content: '\\`';",
-      "content: '\\${x}';"
-    ])('WHEN the literal holds %s THEN the escape stays', async (content) => {
-      const code = componentSource(`\`.a { ${content} color: #ffffff; }\``);
+    it.each([String.raw`content: '\\201C';`, "content: '\\`';", "content: '\\${x}';"])(
+      'WHEN the literal holds %s THEN the escape stays',
+      async (content) => {
+        const code = componentSource(`\`.a { ${content} color: #ffffff; }\``);
 
-      const fixed = await fixedCode(code, HEX_LENGTH);
+        const fixed = await fixedCode(code, HEX_LENGTH);
 
-      expect(fixed).toBe(code.replace('#ffffff', '#fff'));
-    });
+        expect(fixed).toBe(code.replace('#ffffff', '#fff'));
+      }
+    );
 
     it('WHEN it is in the second array element THEN the first is unchanged', async () => {
-      const code = componentSource(
-        "['.a  { color: red }', '.b { color: #ffffff; }']"
-      );
+      const code = componentSource("['.a  { color: red }', '.b { color: #ffffff; }']");
 
       const fixed = await fixedCode(code, HEX_LENGTH);
 
@@ -90,9 +76,7 @@ describe('FEATURE: inline styles written back', () => {
     });
 
     it('WHEN the file uses CRLF THEN the line endings stay', async () => {
-      const code = componentSource(
-        '`\n    .a {\n      color: #ffffff;\n    }\n  `'
-      );
+      const code = componentSource('`\n    .a {\n      color: #ffffff;\n    }\n  `');
       const crlfCode = code.replaceAll('\n', '\r\n');
 
       const fixed = await fixedCode(crlfCode, HEX_LENGTH);
@@ -152,7 +136,7 @@ describe('FEATURE: inline styles written back', () => {
       const warnings = results[0]?.warnings ?? [];
       const rules = warnings.map(({ rule }) => rule);
 
-      expect(rules).toEqual(['function-url-quotes']);
+      expect(rules).toStrictEqual(['function-url-quotes']);
     });
 
     it('WHEN it adds a line break to a quoted string THEN the text is unchanged', async () => {

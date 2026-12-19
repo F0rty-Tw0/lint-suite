@@ -82,9 +82,7 @@ const isDynamicAst = (ast: AST): boolean => {
     return isTrueDynamic || isFalseDynamic;
   }
 
-  if (ast instanceof ParenthesizedExpression) {
-    return isDynamicAst(ast.expression);
-  }
+  if (ast instanceof ParenthesizedExpression) return isDynamicAst(ast.expression);
 
   if (ast instanceof Binary) {
     const operands = classOperands(ast);

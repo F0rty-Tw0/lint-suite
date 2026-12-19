@@ -1,28 +1,15 @@
-import type {
-  ESLintUtils,
-  JSONSchema,
-  TSESLint
-} from '@typescript-eslint/utils';
+import type { ESLintUtils, JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  Accessibility,
-  MessageIds,
-  Options
-} from './explicit-accessibility.type.ts';
+import type { Accessibility, MessageIds, Options } from './explicit-accessibility.type.ts';
 
-export const accessibilities: Accessibility[] = [
-  'public',
-  'private',
-  'protected'
-];
+export const accessibilities: Accessibility[] = ['public', 'private', 'protected'];
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description: 'Require explicit accessibility modifiers on class members'
 };
 
 const messages: Record<MessageIds, string> = {
-  missingAccessibility:
-    "Class member '{{ name }}' is missing an explicit accessibility modifier (public/private/protected).",
+  missingAccessibility: "Class member '{{ name }}' is missing an explicit accessibility modifier (public/private/protected).",
   setAccessibility: "Add the '{{ accessibility }}' modifier."
 };
 
@@ -45,17 +32,14 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
-export const meta: ESLintUtils.NamedCreateRuleMeta<
-  MessageIds,
-  unknown,
-  Options
-> = {
+const defaultOptions: Options = [{ defaultAccessibility: 'public' }];
+
+export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
   fixable: 'code',
   hasSuggestions: true,
   schema,
+  defaultOptions,
   messages
 };
-
-export const defaultOptions: Options = [{ defaultAccessibility: 'public' }];

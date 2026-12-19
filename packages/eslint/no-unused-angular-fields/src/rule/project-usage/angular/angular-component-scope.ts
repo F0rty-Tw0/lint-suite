@@ -1,16 +1,5 @@
-import {
-  SyntaxKind,
-  isArrayLiteralExpression,
-  isClassLike,
-  isIdentifier,
-  isPropertyAccessExpression
-} from 'typescript';
-import type {
-  ClassLikeDeclaration,
-  Expression,
-  ObjectLiteralExpression,
-  Symbol
-} from 'typescript';
+import { SyntaxKind, isArrayLiteralExpression, isClassLike, isIdentifier, isPropertyAccessExpression } from 'typescript';
+import type { ClassLikeDeclaration, Expression, ObjectLiteralExpression, Symbol } from 'typescript';
 
 import type { Discovery } from '../common/project-usage.type.ts';
 import { classDecoratorKind, resolveAlias } from './angular-decorator-kind.ts';
@@ -26,20 +15,14 @@ const booleanValue = (node: Expression | undefined): boolean | undefined => {
   return undefined;
 };
 
-const classesOf = (
-  symbol: Symbol,
-  discovery: Discovery
-): ClassLikeDeclaration[] => {
+const classesOf = (symbol: Symbol, discovery: Discovery): ClassLikeDeclaration[] => {
   const resolved = resolveAlias(symbol, discovery);
   const declarations = resolved.declarations ?? [];
 
   return declarations.filter(isClassLike);
 };
 
-const scopedClasses = (
-  classes: ClassLikeDeclaration[],
-  discovery: Discovery
-): ClassLikeDeclaration[] | null => {
+const scopedClasses = (classes: ClassLikeDeclaration[], discovery: Discovery): ClassLikeDeclaration[] | null => {
   const scoped: ClassLikeDeclaration[] = [];
 
   for (const declaration of classes) {
@@ -57,10 +40,7 @@ const scopedClasses = (
   return scoped;
 };
 
-const importedClasses = (
-  element: Expression,
-  discovery: Discovery
-): ClassLikeDeclaration[] | null => {
+const importedClasses = (element: Expression, discovery: Discovery): ClassLikeDeclaration[] | null => {
   const isIdentifierElement = isIdentifier(element);
   const isPropertyAccessElement = isPropertyAccessExpression(element);
 
@@ -83,10 +63,7 @@ const importedClasses = (
  * classes and pipes are skipped; anything that cannot be classified (an
  * NgModule, a spread, a `forwardRef`) makes the scope unknown.
  */
-export const scopeOf = (
-  metadata: ObjectLiteralExpression,
-  discovery: Discovery
-): ClassLikeDeclaration[] | null => {
+export const scopeOf = (metadata: ObjectLiteralExpression, discovery: Discovery): ClassLikeDeclaration[] | null => {
   const standalone = booleanValue(metadataProperty(metadata, 'standalone'));
   const imports = metadataProperty(metadata, 'imports');
   const isModuleDeclared = standalone === undefined && !imports;

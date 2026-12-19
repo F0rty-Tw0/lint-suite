@@ -1,21 +1,10 @@
-import type {
-  OwnedRule,
-  PageEntry,
-  PageRules,
-  RuleExample,
-  RuleExamples,
-  RulePage
-} from '../common/rule-docs.type.ts';
+import type { OwnedRule, PageEntry, PageRules, RuleExample, RuleExamples, RulePage } from '../common/rule-docs.type.ts';
 import { PAGES } from '../pages/pages.const.ts';
 import { readPageRules } from '../rules/page-rules.ts';
 import { renderEntry, renderShortEntry } from './entry.ts';
 import { renderIndex, renderPage } from './page.ts';
 
-const renderText = (
-  { active, owner }: OwnedRule,
-  page: RulePage,
-  example: RuleExample | undefined
-): string | null => {
+const renderText = ({ active, owner }: OwnedRule, page: RulePage, example: RuleExample | undefined): string | null => {
   if (owner !== page) return renderShortEntry(active, owner, page);
 
   if (!example) return null;
@@ -23,10 +12,7 @@ const renderText = (
   return renderEntry(active, example, page);
 };
 
-const entriesOf = (
-  { page, rules }: PageRules,
-  examples: RuleExamples
-): PageEntry[] => {
+const entriesOf = ({ page, rules }: PageRules, examples: RuleExamples): PageEntry[] => {
   const pageExamples = examples[page.preset.linter];
 
   return rules.flatMap((owned): PageEntry[] => {
@@ -41,9 +27,7 @@ const entriesOf = (
 };
 
 /** File name to content, for every page and the index. */
-export const renderRuleDocs = async (
-  examples: RuleExamples
-): Promise<ReadonlyMap<string, string>> => {
+export const renderRuleDocs = async (examples: RuleExamples): Promise<ReadonlyMap<string, string>> => {
   const pages = await readPageRules();
   const docs = new Map<string, string>();
 

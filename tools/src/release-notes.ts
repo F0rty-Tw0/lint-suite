@@ -2,10 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import { ReleaseClient } from 'nx/release';
 
-import type {
-  ChangelogConfiguration,
-  ProjectChangelogConfiguration
-} from './common/release.type.ts';
+import type { ChangelogConfiguration, ProjectChangelogConfiguration } from './common/release.type.ts';
 import { readReleaseProjects } from './release-projects.ts';
 
 type ChangelogVersion = {
@@ -14,10 +11,7 @@ type ChangelogVersion = {
   readonly dependentProjects: [];
 };
 
-export const publishReleaseNotes = async (
-  projects: string[],
-  dryRun = false
-): Promise<void> => {
+export const publishReleaseNotes = async (projects: string[], dryRun = false): Promise<void> => {
   const releases = await readReleaseProjects(projects);
   const versionData: Record<string, ChangelogVersion> = {};
 
@@ -29,11 +23,7 @@ export const publishReleaseNotes = async (
     };
   }
 
-  const tag = execFileSync(
-    'git',
-    ['tag', '--list', 'release/success', '--format=%(objectname)'],
-    { encoding: 'utf8' }
-  );
+  const tag = execFileSync('git', ['tag', '--list', 'release/success', '--format=%(objectname)'], { encoding: 'utf8' });
   let from = tag.trim();
 
   if (!from) {

@@ -10,9 +10,7 @@ type ParsedCondition = {
   readonly scope: TSESLint.Scope.Scope;
 };
 
-const isScopeManager = (
-  value: unknown
-): value is TSESLint.Scope.ScopeManager => {
+const isScopeManager = (value: unknown): value is TSESLint.Scope.ScopeManager => {
   const isObject = typeof value === 'object' && value !== null;
 
   if (!isObject) return false;

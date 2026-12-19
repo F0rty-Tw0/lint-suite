@@ -1,11 +1,4 @@
-import {
-  Binary,
-  Lexer,
-  ParseLocation,
-  ParseSourceFile,
-  ParseSourceSpan,
-  Parser
-} from '@angular/compiler';
+import { Binary, Lexer, ParseLocation, ParseSourceFile, ParseSourceSpan, Parser } from '@angular/compiler';
 import type { AST } from '@angular/compiler';
 
 import assert from 'node:assert/strict';
@@ -42,14 +35,11 @@ test('takes only the right operand of &&', () => {
   assert.deepEqual(classOperands(ast), [ast.right]);
 });
 
-test.each(["'a' || 'b'", "'a' ?? 'b'"])(
-  'takes both operands of %s',
-  (source) => {
-    const ast = binaryOf(source);
+test.each(["'a' || 'b'", "'a' ?? 'b'"])('takes both operands of %s', (source) => {
+  const ast = binaryOf(source);
 
-    assert.deepEqual(classOperands(ast), [ast.left, ast.right]);
-  }
-);
+  assert.deepEqual(classOperands(ast), [ast.left, ast.right]);
+});
 
 test('takes no operand of a concatenation', () => {
   const ast = binaryOf("'a' + 'b'");

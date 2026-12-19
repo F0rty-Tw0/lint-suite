@@ -19,17 +19,13 @@ const isTypeOnly = (node: ModuleSourceNode): boolean => {
   }
 };
 
-const externalSource = (
-  reference: ModuleReference
-): TSESTree.Expression | null => {
+const externalSource = (reference: ModuleReference): TSESTree.Expression | null => {
   if (reference.type !== AST_NODE_TYPES.TSExternalModuleReference) return null;
 
   return reference.expression;
 };
 
-const sourceExpression = (
-  node: ModuleSourceNode
-): TSESTree.Expression | null => {
+const sourceExpression = (node: ModuleSourceNode): TSESTree.Expression | null => {
   switch (node.type) {
     case AST_NODE_TYPES.TSImportEqualsDeclaration:
       return externalSource(node.moduleReference);
@@ -41,9 +37,7 @@ const sourceExpression = (
   }
 };
 
-const stringLiteralValue = (
-  node: TSESTree.Expression | null
-): string | undefined => {
+const stringLiteralValue = (node: TSESTree.Expression | null): string | undefined => {
   if (node?.type !== AST_NODE_TYPES.Literal) return undefined;
 
   if (typeof node.value !== 'string') return undefined;
@@ -51,9 +45,7 @@ const stringLiteralValue = (
   return node.value;
 };
 
-export const runtimeModuleSource = (
-  node: ModuleSourceNode
-): string | undefined => {
+export const runtimeModuleSource = (node: ModuleSourceNode): string | undefined => {
   const typeOnly = isTypeOnly(node);
 
   if (typeOnly) return undefined;

@@ -7,12 +7,7 @@ import type {
   InstanceMethod,
   MemberCandidate
 } from '../common/no-unused-angular-fields.type.ts';
-import {
-  isAngularComponentRefField,
-  isCandidateDecoratedField,
-  isInputField,
-  isManagedField
-} from './angular-managed-fields.ts';
+import { isAngularComponentRefField, isCandidateDecoratedField, isInputField, isManagedField } from './angular-managed-fields.ts';
 
 const lifecycleHooks: ReadonlySet<string> = new Set([
   'ngOnChanges',
@@ -27,35 +22,23 @@ const lifecycleHooks: ReadonlySet<string> = new Set([
 
 const formsInterfaceMethods: Readonly<Record<string, string[]>> = {
   AsyncValidator: ['validate', 'registerOnValidatorChange'],
-  ControlValueAccessor: [
-    'writeValue',
-    'registerOnChange',
-    'registerOnTouched',
-    'setDisabledState'
-  ],
+  ControlValueAccessor: ['writeValue', 'registerOnChange', 'registerOnTouched', 'setDisabledState'],
   Validator: ['validate', 'registerOnValidatorChange']
 };
 
-const isInstanceField = (
-  node: TSESTree.ClassElement
-): node is InstanceField => {
+const isInstanceField = (node: TSESTree.ClassElement): node is InstanceField => {
   if (node.type !== TSESTree.AST_NODE_TYPES.PropertyDefinition) return false;
 
   return node.key.type === TSESTree.AST_NODE_TYPES.Identifier;
 };
 
-const isInstanceMethod = (
-  node: TSESTree.ClassElement
-): node is InstanceMethod => {
+const isInstanceMethod = (node: TSESTree.ClassElement): node is InstanceMethod => {
   if (node.type !== TSESTree.AST_NODE_TYPES.MethodDefinition) return false;
 
   return node.key.type === TSESTree.AST_NODE_TYPES.Identifier;
 };
 
-const isExcludedField = (
-  node: InstanceField,
-  options: FieldCandidateOptions
-): boolean => {
+const isExcludedField = (node: InstanceField, options: FieldCandidateOptions): boolean => {
   const isModified = node.static || node.declare || node.override;
 
   if (isModified) return true;
@@ -80,11 +63,7 @@ const isExcludedField = (
   return options.localPrivateOnly && isNonPrivate;
 };
 
-const isExcludedMethod = (
-  node: InstanceMethod,
-  localPrivateOnly: boolean,
-  implementedMethods: Set<string>
-): boolean => {
+const isExcludedMethod = (node: InstanceMethod, localPrivateOnly: boolean, implementedMethods: Set<string>): boolean => {
   const isModified = node.static || node.override || node.computed;
   const isDecorated = node.decorators.length > 0;
   const isPlainMethod = node.kind === 'method';
@@ -105,15 +84,11 @@ const isExcludedMethod = (
   return localPrivateOnly && isNonPrivate;
 };
 
-export const implementedFormsMethods = (
-  node: AngularClassNode
-): Set<string> => {
+export const implementedFormsMethods = (node: AngularClassNode): Set<string> => {
   const methods = new Set<string>();
 
   for (const heritage of node.implements) {
-    if (heritage.expression.type !== TSESTree.AST_NODE_TYPES.Identifier) {
-      continue;
-    }
+    if (heritage.expression.type !== TSESTree.AST_NODE_TYPES.Identifier) continue;
 
     for (const name of formsInterfaceMethods[heritage.expression.name] ?? []) {
       methods.add(name);
@@ -131,10 +106,7 @@ export const declaresNgOnChanges = (node: AngularClassNode): boolean => {
   return node.body.body.some(isNgOnChanges);
 };
 
-export const fieldCandidate = (
-  node: TSESTree.ClassElement,
-  options: FieldCandidateOptions
-): MemberCandidate | null => {
+export const fieldCandidate = (node: TSESTree.ClassElement, options: FieldCandidateOptions): MemberCandidate | null => {
   const isField = isInstanceField(node);
 
   if (!isField) return null;
@@ -165,11 +137,7 @@ export const methodCandidate = (
 
   if (!isMethod) return null;
 
-  const isExcluded = isExcludedMethod(
-    node,
-    localPrivateOnly,
-    implementedMethods
-  );
+  const isExcluded = isExcludedMethod(node, localPrivateOnly, implementedMethods);
 
   if (isExcluded) return null;
 

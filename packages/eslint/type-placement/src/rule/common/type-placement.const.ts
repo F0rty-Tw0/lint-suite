@@ -1,8 +1,4 @@
-import type {
-  ESLintUtils,
-  JSONSchema,
-  TSESLint
-} from '@typescript-eslint/utils';
+import type { ESLintUtils, JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
 import type { MessageIds, Options } from './type-placement.type.ts';
 
@@ -14,14 +10,10 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  typeOutsideTypeFile:
-    "Exported type '{{ name }}' belongs in a common/*.type.ts or test/common/*.type.ts file, not here.",
-  valueInTypeFile:
-    'A *.type.ts file may only export type aliases and interfaces.',
-  nonConstInConstFile:
-    'A *.const.ts file may only export const variable declarations.',
-  typeImportNotFromTypeFile:
-    "Type-only import from '{{ source }}' must come from a *.type.ts or *.schema.ts file, or a common barrel."
+  typeOutsideTypeFile: "Exported type '{{ name }}' belongs in a common/*.type.ts or test/common/*.type.ts file, not here.",
+  valueInTypeFile: 'A *.type.ts file may only export type aliases and interfaces.',
+  nonConstInConstFile: 'A *.const.ts file may only export const variable declarations.',
+  typeImportNotFromTypeFile: "Type-only import from '{{ source }}' must come from a *.type.ts or *.schema.ts file, or a common barrel."
 };
 
 const stringItems: JSONSchema.JSONSchema4 = { type: 'string' };
@@ -45,17 +37,12 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
-export const meta: ESLintUtils.NamedCreateRuleMeta<
-  MessageIds,
-  unknown,
-  Options
-> = {
+const defaultOptions: Options = [{ internalPatterns: DEFAULT_INTERNAL_PATTERNS }];
+
+export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'problem',
   docs,
   schema,
+  defaultOptions,
   messages
 };
-
-export const defaultOptions: Options = [
-  { internalPatterns: DEFAULT_INTERNAL_PATTERNS }
-];

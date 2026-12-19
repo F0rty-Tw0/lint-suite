@@ -2,16 +2,9 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { ESLint } from 'eslint';
-import type { Linter, Rule } from 'eslint';
-import { builtinRules } from 'eslint/use-at-your-own-risk';
+import type { Linter } from 'eslint';
 
-import type {
-  PresetReading,
-  RuleDetails,
-  RuleSetting,
-  SampleFile,
-  SampleRules
-} from '../common/rule-docs.type.ts';
+import type { PresetReading, RuleDetails, RuleSetting, SampleFile, SampleRules } from '../common/rule-docs.type.ts';
 import { markerOf } from './config-marker.ts';
 
 type NormalizedRule = [Linter.Severity, ...unknown[]];
@@ -20,20 +13,18 @@ const OFF = 0;
 const WARN = 1;
 const SAMPLE_FOLDER = import.meta.dirname;
 
-const resolveSamples = async (
-  config: Linter.Config[],
-  samples: SampleFile[]
-): Promise<(ESLint.CalculatedConfig | undefined)[]> => {
-  const eslint = new ESLint({
+const eslintWith = (config: Linter.Config[]): ESLint => {
+  return new ESLint({
     cwd: SAMPLE_FOLDER,
     overrideConfigFile: true,
     overrideConfig: config
   });
-  const paths = samples.map(({ name }) => join(SAMPLE_FOLDER, name));
+};
 
-  return Promise.all(
-    paths.map(async (path) => eslint.calculateConfigForFile(path))
-  );
+const pathOf = ({ name }: SampleFile): string => join(SAMPLE_FOLDER, name);
+
+const resolveSamples = async (eslint: ESLint, samples: SampleFile[]): Promise<(ESLint.CalculatedConfig | undefined)[]> => {
+  return Promise.all(samples.map(async (sample) => eslint.calculateConfigForFile(pathOf(sample))));
 };
 
 const settingOf = (entry: NormalizedRule): RuleSetting | null => {
@@ -47,25 +38,31 @@ const settingOf = (entry: NormalizedRule): RuleSetting | null => {
   return setting;
 };
 
-const moduleOf = (
-  rule: string,
-  plugins: ReadonlyMap<string, ESLint.Plugin>
-): Rule.RuleModule | undefined => {
-  const separator = rule.lastIndexOf('/');
+/** A lint result with one message per enabled rule: ESLint only gives rule metadata for the rules in a result. */
+const resultNamingRules = (sample: SampleFile, { settings }: SampleRules): ESLint.LintResult => {
+  const entries = [...settings];
+  const enabled = entries.filter(([, setting]) => setting !== null);
+  const messages = enabled.map(([ruleId]): Linter.LintMessage => {
+    const message: Linter.LintMessage = { ruleId, message: '', severity: 2, line: 1, column: 1 };
 
-  if (separator === -1) return builtinRules.get(rule);
+    return message;
+  });
+  const result: ESLint.LintResult = {
+    filePath: pathOf(sample),
+    messages,
+    suppressedMessages: [],
+    errorCount: messages.length,
+    fatalErrorCount: 0,
+    warningCount: 0,
+    fixableErrorCount: 0,
+    fixableWarningCount: 0,
+    usedDeprecatedRules: []
+  };
 
-  const pluginName = rule.slice(0, separator);
-  const ruleName = rule.slice(separator + 1);
-  const plugin = plugins.get(pluginName);
-
-  return plugin?.rules?.[ruleName];
+  return result;
 };
 
-const sampleRulesOf = (
-  label: string,
-  config: ESLint.CalculatedConfig | undefined
-): SampleRules => {
+const sampleRulesOf = (label: string, config: ESLint.CalculatedConfig | undefined): SampleRules => {
   const settings = new Map<string, RuleSetting | null>();
   const entries = Object.entries(config?.rules ?? {});
 
@@ -76,36 +73,32 @@ const sampleRulesOf = (
   return sampleRules;
 };
 
-export const readEslintPreset = async (
-  config: Linter.Config[],
-  samples: SampleFile[]
-): Promise<PresetReading> => {
-  const resolved = await resolveSamples(config, samples);
-  const pluginEntries = resolved.flatMap((calculated) =>
-    Object.entries(calculated?.plugins ?? {})
-  );
-  const plugins = new Map(pluginEntries);
+export const readEslintPreset = async (config: Linter.Config[], samples: SampleFile[]): Promise<PresetReading> => {
+  const eslint = eslintWith(config);
+  const resolved = await resolveSamples(eslint, samples);
+  const readings = samples.map((sample, index) => {
+    const rules = sampleRulesOf(sample.label, resolved[index]);
+    const reading = { rules, result: resultNamingRules(sample, rules) };
+
+    return reading;
+  });
+  const metas = eslint.getRulesMetaForResults(readings.map(({ result }) => result));
 
   const detailsOf = (rule: string, setting: RuleSetting): RuleDetails => {
-    const meta = moduleOf(rule, plugins)?.meta;
+    const meta = metas[rule];
     const url = meta?.docs?.url;
 
     if (!url) throw new Error(`${rule} has no documentation URL`);
 
     const description = meta.docs?.description ?? null;
     const { defaultOptions } = meta;
-    const hasDefaultOptions = isDeepStrictEqual(
-      defaultOptions,
-      setting.options
-    );
+    const hasDefaultOptions = isDeepStrictEqual(defaultOptions, setting.options);
     const details: RuleDetails = { hasDefaultOptions, description, url };
 
     return details;
   };
 
-  const sampleRules = samples.map(({ label }, index) =>
-    sampleRulesOf(label, resolved[index])
-  );
+  const sampleRules = readings.map(({ rules }) => rules);
   const reading: PresetReading = { samples: sampleRules, detailsOf };
 
   return reading;
@@ -121,19 +114,12 @@ const withMarker = (config: Linter.Config, index: number): Linter.Config => {
 };
 
 /** Rules of the config objects that match no sample. */
-export const uncoveredEslintRules = async (
-  config: Linter.Config[],
-  samples: SampleFile[]
-): Promise<string[]> => {
+export const uncoveredEslintRules = async (config: Linter.Config[], samples: SampleFile[]): Promise<string[]> => {
   const marked = config.map(withMarker);
-  const resolved = await resolveSamples(marked, samples);
-  const markers = resolved.flatMap((calculated) =>
-    Object.keys(calculated?.settings ?? {})
-  );
+  const resolved = await resolveSamples(eslintWith(marked), samples);
+  const markers = resolved.flatMap((calculated) => Object.keys(calculated?.settings ?? {}));
   const matched = new Set(markers);
-  const uncovered = config.filter(
-    (_config, index) => !matched.has(markerOf(index))
-  );
+  const uncovered = config.filter((_config, index) => !matched.has(markerOf(index)));
 
   return uncovered.flatMap(({ rules }) => Object.keys(rules ?? {}));
 };

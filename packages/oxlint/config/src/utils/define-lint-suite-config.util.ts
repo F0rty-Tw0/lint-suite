@@ -10,10 +10,7 @@ const collectIgnorePatterns = (config: OxlintConfig): string[] => {
   return [...inherited, ...own];
 };
 
-const collectRecord = <Value>(
-  config: OxlintConfig,
-  pick: RootRecordPicker<Value>
-): Record<string, Value> => {
+const collectRecord = <Value>(config: OxlintConfig, pick: RootRecordPicker<Value>): Record<string, Value> => {
   const extended = config.extends ?? [];
   const merged: Record<string, Value> = {};
 
@@ -47,9 +44,7 @@ const nonEmpty = (record: Readonly<Record<string, unknown>>): boolean => {
  * });
  * ```
  */
-export const defineLintSuiteConfig = (
-  ...configs: OxlintConfig[]
-): OxlintConfig => {
+export const defineLintSuiteConfig = (...configs: OxlintConfig[]): OxlintConfig => {
   const tree: OxlintConfig = { extends: [...configs] };
   const settings = collectRecord(tree, (config) => config.settings);
   const globals = collectRecord(tree, (config) => config.globals);

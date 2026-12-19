@@ -27,10 +27,7 @@ const userWithOverrides: OxlintConfig = {
   overrides: [theirs]
 };
 const presetWithOverrides: OxlintConfig = { overrides: [ours] };
-const composedWithOverrides = defineLintSuiteConfig(
-  presetWithOverrides,
-  userWithOverrides
-);
+const composedWithOverrides = defineLintSuiteConfig(presetWithOverrides, userWithOverrides);
 const composedWithUser = defineLintSuiteConfig(nestedMiddle, userConfig);
 
 describe('FEATURE: define lint suite config', () => {
@@ -38,25 +35,25 @@ describe('FEATURE: define lint suite config', () => {
     it('WHEN a config nested two levels deep sets settings THEN they are hoisted to the root', () => {
       const result = defineLintSuiteConfig(nestedMiddle);
 
-      expect(result.settings).toEqual(leafSettings);
+      expect(result.settings).toStrictEqual(leafSettings);
     });
 
     it('WHEN the last config sets the same setting THEN it wins', () => {
       const settings = composedWithUser.settings;
 
-      expect(settings).toEqual(userSettings);
+      expect(settings).toStrictEqual(userSettings);
     });
 
     it('WHEN the last config sets globals THEN they are hoisted', () => {
       const globals = composedWithUser.globals;
 
-      expect(globals).toEqual({ foo: 'readonly' });
+      expect(globals).toStrictEqual({ foo: 'readonly' });
     });
 
     it('WHEN the last config sets env THEN it is hoisted', () => {
       const env = composedWithUser.env;
 
-      expect(env).toEqual({ browser: true });
+      expect(env).toStrictEqual({ browser: true });
     });
 
     it('WHEN a config extends another THEN the extended settings merge before its own keys', () => {
@@ -67,7 +64,7 @@ describe('FEATURE: define lint suite config', () => {
 
       const result = defineLintSuiteConfig(config);
 
-      expect(result.settings).toEqual({ a: 1, b: 2 });
+      expect(result.settings).toStrictEqual({ a: 1, b: 2 });
     });
 
     it('WHEN configs set ignorePatterns THEN they are concatenated in order', () => {
@@ -77,7 +74,7 @@ describe('FEATURE: define lint suite config', () => {
 
       const result = defineLintSuiteConfig(first, second);
 
-      expect(result.ignorePatterns).toEqual(['a', 'b', 'c']);
+      expect(result.ignorePatterns).toStrictEqual(['a', 'b', 'c']);
     });
 
     it('WHEN no config sets root-only fields THEN only extends is returned', () => {
@@ -86,25 +83,25 @@ describe('FEATURE: define lint suite config', () => {
       const result = defineLintSuiteConfig(rulesOnly);
       const keys = Object.keys(result);
 
-      expect(keys).toEqual(['extends']);
+      expect(keys).toStrictEqual(['extends']);
     });
 
     it('WHEN a user config has its own extends and overrides THEN its settings are hoisted', () => {
       const settings = composedWithOverrides.settings;
 
-      expect(settings).toEqual({ [ELEMENTS]: [1] });
+      expect(settings).toStrictEqual({ [ELEMENTS]: [1] });
     });
 
     it('WHEN a user config has its own extends and overrides THEN the root extends the preset then the user config', () => {
       const parts = composedWithOverrides.extends;
 
-      expect(parts).toEqual([presetWithOverrides, userWithOverrides]);
+      expect(parts).toStrictEqual([presetWithOverrides, userWithOverrides]);
     });
 
     it('WHEN a user config has its own extends and overrides THEN its overrides stay after ours', () => {
       const overrides = orderedOverrides(composedWithOverrides);
 
-      expect(overrides).toEqual([ours, theirs]);
+      expect(overrides).toStrictEqual([ours, theirs]);
     });
   });
 });

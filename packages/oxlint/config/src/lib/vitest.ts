@@ -64,10 +64,7 @@ export const vitest: OxlintConfig = {
         'vitest/no-import-node-test': 'error',
         'vitest/no-interpolation-in-snapshots': 'error',
         'vitest/no-mocks-import': 'error',
-        'vitest/no-standalone-expect': [
-          'error',
-          { additionalTestBlockFunctions: [] }
-        ],
+        'vitest/no-standalone-expect': ['error', { additionalTestBlockFunctions: [] }],
         'vitest/no-unneeded-async-expect-function': 'error',
         'vitest/prefer-called-exactly-once-with': 'error',
         'vitest/require-local-test-context-for-concurrent-snapshots': 'error',

@@ -5,10 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, it } from 'vitest';
 
-import {
-  entryNamesFromExports,
-  packageAssets
-} from './build-package-context.ts';
+import { entryNamesFromExports, packageAssets } from './build-package-context.ts';
 
 describe('FEATURE: build package entries and assets', (): void => {
   describe('GIVEN package exports', (): void => {
@@ -66,12 +63,7 @@ describe('FEATURE: build package entries and assets', (): void => {
 
       const assets = packageAssets(packageRoot);
 
-      assert.deepEqual(assets, [
-        'README.md',
-        'LICENSE',
-        'CHANGELOG.md',
-        'MISSING.md'
-      ]);
+      assert.deepEqual(assets, ['README.md', 'LICENSE', 'CHANGELOG.md', 'MISSING.md']);
     });
 
     it('WHEN MISSING.md is absent THEN only the standard assets are published', (): void => {

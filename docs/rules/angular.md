@@ -15,16 +15,6 @@ Delete fields and methods of a component or directive that nothing reads, or use
 
 **Error**
 
-**Options**
-
-```json
-[
-  {
-    "analysis": "project"
-  }
-]
-```
-
 **Wrong**
 
 ```ts

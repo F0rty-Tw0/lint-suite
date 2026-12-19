@@ -55,8 +55,7 @@ const userOverridePass: ParityPass = {
 };
 
 const scopedUserPass: ParityPass = {
-  title:
-    'user: recommended + ignorePatterns + aliased rule keys turned off for scripts',
+  title: 'user: recommended + ignorePatterns + aliased rule keys turned off for scripts',
   eslint: eslintRecommended,
   oxlint: defineLintSuiteConfig(recommended, scopedUserConfig),
   typeAware: false
@@ -70,12 +69,7 @@ const reincludedMinifiedPass: ParityPass = {
 };
 
 const parityPassList = parityPasses();
-const KEPT_PASSES: ParityPass[] = [
-  ...parityPassList,
-  userOverridePass,
-  scopedUserPass,
-  reincludedMinifiedPass
-];
+const KEPT_PASSES: ParityPass[] = [...parityPassList, userOverridePass, scopedUserPass, reincludedMinifiedPass];
 
 const ANGULAR_PASS_TITLE = 'pass 3: recommended + angular';
 
@@ -101,77 +95,62 @@ const scriptsOnlyMaxLines: OxlintConfig = {
   overrides: [scriptsMaxLines]
 };
 
-const scriptsMaxLinesOxlint = defineLintSuiteConfig(
-  recommended,
-  angular,
-  scriptsOnlyMaxLines
-);
+const scriptsMaxLinesOxlint = defineLintSuiteConfig(recommended, angular, scriptsOnlyMaxLines);
 
 describe('FEATURE: oxlintOverlap over the composed lint-suite configs', () => {
   describe('GIVEN each composed lint-suite config', () => {
-    for (const pass of parityPassList) {
-      describe(pass.title, () => {
-        it('WHEN it is overlapped THEN the rules turned off are exactly the ESLint names of the enabled oxlint rules', () => {
-          const expected = resolvedEnabledNames(pass.oxlint, OVERLAP_SAMPLES);
+    describe.each(parityPassList)('$title', (pass) => {
+      it('WHEN it is overlapped THEN the rules turned off are exactly the ESLint names of the enabled oxlint rules', () => {
+        const expected = resolvedEnabledNames(pass.oxlint, OVERLAP_SAMPLES);
 
-          const actual = overlapOffNames(pass.oxlint);
+        const actual = overlapOffNames(pass.oxlint);
 
-          expect(actual).toEqual(expected);
-        });
-
-        it('WHEN nothing is appended THEN src/a.ts has rules enabled in both tools', async () => {
-          const eslint = pass.eslint;
-          const oxlint = pass.oxlint;
-
-          const both = await enabledInBoth(eslint, oxlint, 'src/a.ts');
-
-          expect(both.length).toBeGreaterThan(0);
-        });
-
-        it.each(OVERLAP_SAMPLES)(
-          'WHEN the overlap is appended THEN %s has no rule enabled in both tools',
-          async (sample) => {
-            const eslint = pass.eslint;
-            const oxlint = pass.oxlint;
-
-            const both = await enabledAfterOverlap(eslint, oxlint, sample);
-
-            expect(both).toEqual([]);
-          }
-        );
+        expect(actual).toStrictEqual(expected);
       });
-    }
+
+      it('WHEN nothing is appended THEN src/a.ts has rules enabled in both tools', async () => {
+        const eslint = pass.eslint;
+        const oxlint = pass.oxlint;
+
+        const both = await enabledInBoth(eslint, oxlint, 'src/a.ts');
+
+        expect(both.length).toBeGreaterThan(0);
+      });
+
+      it.each(OVERLAP_SAMPLES)('WHEN the overlap is appended THEN %s has no rule enabled in both tools', async (sample) => {
+        const eslint = pass.eslint;
+        const oxlint = pass.oxlint;
+
+        const both = await enabledAfterOverlap(eslint, oxlint, sample);
+
+        expect(both).toStrictEqual([]);
+      });
+    });
   });
 
   describe('GIVEN each composed config and a user override that turns a rule off', () => {
-    for (const pass of KEPT_PASSES) {
-      describe(pass.title, () => {
-        it.each(KEPT_SAMPLES)(
-          'WHEN the overlap is appended THEN every rule ESLint enables on %s still runs in ESLint or oxlint',
-          async (sample) => {
-            const eslint = pass.eslint;
-            const oxlint = pass.oxlint;
+    describe.each(KEPT_PASSES)('$title', (pass) => {
+      it.each(KEPT_SAMPLES)(
+        'WHEN the overlap is appended THEN every rule ESLint enables on %s still runs in ESLint or oxlint',
+        async (sample) => {
+          const eslint = pass.eslint;
+          const oxlint = pass.oxlint;
 
-            const lost = await lostAfterOverlap(eslint, oxlint, sample);
+          const lost = await lostAfterOverlap(eslint, oxlint, sample);
 
-            expect(lost).toEqual([]);
-          }
-        );
-      });
-    }
+          expect(lost).toStrictEqual([]);
+        }
+      );
+    });
   });
 
   describe('GIVEN the angular preset and a user override that enables max-lines only under scripts/**', () => {
     it('WHEN the overlap is appended THEN every rule ESLint enables on scripts/a.html still runs in ESLint or oxlint', async () => {
       const oxlint = scriptsMaxLinesOxlint;
 
-      const lost = await lostAfterOverlap(
-        angularEslint,
-        oxlint,
-        'scripts/a.html'
-      );
+      const lost = await lostAfterOverlap(angularEslint, oxlint, 'scripts/a.html');
 
-      expect(lost).toEqual([]);
+      expect(lost).toStrictEqual([]);
     });
 
     it('WHEN the overlap is appended THEN ESLint turns max-lines off on scripts/a.ts', async () => {

@@ -3,10 +3,7 @@ import { join } from 'node:path';
 
 import { test } from 'vitest';
 
-import {
-  fixtureFile,
-  useFixtureWorkingDirectory
-} from '../test/utils/fixture-stylesheet.spec.util.ts';
+import { fixtureFile, useFixtureWorkingDirectory } from '../test/utils/fixture-stylesheet.spec.util.ts';
 import { linkedTemplates, templateLinks } from './linked-templates.ts';
 
 useFixtureWorkingDirectory();
@@ -19,10 +16,7 @@ test('reads the relative stylesheet links of a template', () => {
 });
 
 test('reads no links from a template that cannot be opened', () => {
-  assert.deepEqual(
-    templateLinks(fixtureFile('linked-elsewhere', 'absent.html')),
-    []
-  );
+  assert.deepEqual(templateLinks(fixtureFile('linked-elsewhere', 'absent.html')), []);
 });
 
 test('finds every template under the working directory that links a stylesheet', () => {

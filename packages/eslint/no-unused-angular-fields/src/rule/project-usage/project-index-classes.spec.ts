@@ -3,17 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { reconcileClasses } from './project-index-classes.ts';
-import {
-  currentSourceFiles,
-  indexableSourceFiles
-} from './project-index-staleness.ts';
+import { currentSourceFiles, indexableSourceFiles } from './project-index-staleness.ts';
 import { fixtureProgram } from './test/utils/fixture-program.spec.util.ts';
 import { emptyProjectIndex } from './test/utils/project-index.spec.util.ts';
 
-const { program, checker, sourceFile } = fixtureProgram(
-  'project-discovery',
-  'chain.directive.ts'
-);
+const { program, checker, sourceFile } = fixtureProgram('project-discovery', 'chain.directive.ts');
 const indexable = indexableSourceFiles(program);
 const current = currentSourceFiles(program);
 const lazyChecker = (): typeof checker => checker;
@@ -51,12 +45,7 @@ test('re-indexes a file whose source object was replaced', () => {
   const index = emptyProjectIndex();
   const replaced = fixtureProgram('project-discovery', 'chain.directive.ts');
 
-  reconcileClasses(
-    index,
-    indexableSourceFiles(replaced.program),
-    currentSourceFiles(replaced.program),
-    () => replaced.checker
-  );
+  reconcileClasses(index, indexableSourceFiles(replaced.program), currentSourceFiles(replaced.program), () => replaced.checker);
 
   const before = index.classes.get(sourceFile.fileName);
   const directives = index.directiveState.directives;

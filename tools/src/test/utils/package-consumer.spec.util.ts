@@ -7,15 +7,8 @@ import { join } from 'node:path';
 import { stringify } from 'yaml';
 
 import type { PackageConsumer } from '../common/package-consumer.type.ts';
-import {
-  allowedBuilds,
-  copyConsumerFixtures
-} from './package-consumer-fixture.spec.util.ts';
-import {
-  consumerDependencies,
-  packedPublicPackages,
-  runPnpm
-} from './package-consumer-packing.spec.util.ts';
+import { allowedBuilds, copyConsumerFixtures } from './package-consumer-fixture.spec.util.ts';
+import { consumerDependencies, packedPublicPackages, runPnpm } from './package-consumer-packing.spec.util.ts';
 
 const CACHE_ENV = 'LINT_SUITE_CACHE';
 
@@ -33,9 +26,7 @@ type ConsumerWorkspace = {
 };
 
 export const createPackageConsumer = async (): Promise<PackageConsumer> => {
-  const temporary = await mkdtemp(
-    join(tmpdir(), 'lint-suite-package-consumer-')
-  );
+  const temporary = await mkdtemp(join(tmpdir(), 'lint-suite-package-consumer-'));
   const packs = join(temporary, 'packs');
   const directory = join(temporary, 'consumer');
 
@@ -63,22 +54,14 @@ export const createPackageConsumer = async (): Promise<PackageConsumer> => {
     overrides
   };
 
-  await writeFile(
-    join(directory, 'package.json'),
-    `${JSON.stringify(manifest, null, 2)}\n`
-  );
+  await writeFile(join(directory, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(join(directory, 'pnpm-workspace.yaml'), stringify(workspace));
   await copyConsumerFixtures(directory);
-  runPnpm(directory, [
-    'install',
-    '--no-frozen-lockfile',
-    '--strict-peer-dependencies'
-  ]);
+  runPnpm(directory, ['install', '--no-frozen-lockfile', '--strict-peer-dependencies']);
 
   const consumer: PackageConsumer = {
     directory,
-    dispose: async (): Promise<void> =>
-      rm(temporary, { force: true, recursive: true })
+    dispose: async (): Promise<void> => rm(temporary, { force: true, recursive: true })
   };
 
   return consumer;
@@ -106,16 +89,7 @@ export const typecheckPackageConsumer = (consumer: PackageConsumer): void => {
 
   execFileSync(
     process.execPath,
-    [
-      compiler,
-      'consumer.ts',
-      '--noEmit',
-      '--strict',
-      '--module',
-      'nodenext',
-      '--target',
-      'es2024'
-    ],
+    [compiler, 'consumer.ts', '--noEmit', '--strict', '--module', 'nodenext', '--target', 'es2024'],
     options
   );
 };

@@ -1,41 +1,14 @@
-import {
-  canHaveDecorators,
-  forEachChild,
-  getDecorators,
-  isCallExpression,
-  isClassLike,
-  isObjectLiteralExpression
-} from 'typescript';
-import type {
-  CallExpression,
-  ClassLikeDeclaration,
-  Node,
-  ObjectLiteralExpression,
-  SourceFile,
-  TypeChecker
-} from 'typescript';
+import { canHaveDecorators, forEachChild, getDecorators, isCallExpression, isClassLike, isObjectLiteralExpression } from 'typescript';
+import type { CallExpression, ClassLikeDeclaration, Node, ObjectLiteralExpression, SourceFile, TypeChecker } from 'typescript';
 
-import type {
-  AngularClass,
-  DiscoveredClasses,
-  Discovery
-} from '../common/project-usage.type.ts';
+import type { AngularClass, DiscoveredClasses, Discovery } from '../common/project-usage.type.ts';
 import { scopeOf } from './angular-component-scope.ts';
 import { angularDecoratorKind } from './angular-decorator-kind.ts';
-import {
-  exportAsOf,
-  metadataProperty,
-  stringValue,
-  templateOf
-} from './angular-metadata-values.ts';
+import { exportAsOf, metadataProperty, stringValue, templateOf } from './angular-metadata-values.ts';
 
 type UndecidedClass = Omit<AngularClass, 'valid'>;
 
-const describedClass = (
-  base: UndecidedClass,
-  metadata: ObjectLiteralExpression,
-  discovery: Discovery
-): AngularClass => {
+const describedClass = (base: UndecidedClass, metadata: ObjectLiteralExpression, discovery: Discovery): AngularClass => {
   const selector = metadataProperty(metadata, 'selector');
   const described = {
     ...base,
@@ -62,11 +35,7 @@ const describedClass = (
   return componentDiscovery;
 };
 
-const decoratedClass = (
-  declaration: ClassLikeDeclaration,
-  call: CallExpression,
-  discovery: Discovery
-): AngularClass | null => {
+const decoratedClass = (declaration: ClassLikeDeclaration, call: CallExpression, discovery: Discovery): AngularClass | null => {
   const kind = angularDecoratorKind(call.expression, discovery);
 
   if (kind !== 'Component' && kind !== 'Directive') return null;
@@ -101,10 +70,7 @@ const decoratedClass = (
   return describedClass(base, metadata, discovery);
 };
 
-const angularClass = (
-  declaration: ClassLikeDeclaration,
-  discovery: Discovery
-): AngularClass | null => {
+const angularClass = (declaration: ClassLikeDeclaration, discovery: Discovery): AngularClass | null => {
   const hasDecorators = canHaveDecorators(declaration);
 
   if (!hasDecorators) return null;
@@ -123,10 +89,7 @@ const angularClass = (
 };
 
 /** Angular components and directives declared in one source file. */
-export const angularClasses = (
-  sourceFile: SourceFile,
-  checker: TypeChecker
-): DiscoveredClasses => {
+export const angularClasses = (sourceFile: SourceFile, checker: TypeChecker): DiscoveredClasses => {
   const classes: AngularClass[] = [];
   const discovery: Discovery = { checker, dependencies: new Set() };
 

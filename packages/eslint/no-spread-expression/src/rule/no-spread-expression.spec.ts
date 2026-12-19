@@ -58,9 +58,7 @@ const callSpreadArraySuggestion: RuleTester.SuggestionOutput = {
   messageId: 'spreadExpression',
   output: `const spread = getItems();\nconst a = [...spread];`
 };
-const callSpreadArrayErrors: RuleTester.TestCaseError[] = [
-  { ...spreadExpressionError, suggestions: [callSpreadArraySuggestion] }
-];
+const callSpreadArrayErrors: RuleTester.TestCaseError[] = [{ ...spreadExpressionError, suggestions: [callSpreadArraySuggestion] }];
 
 const objectLiteralSpreadSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'spreadExpression',
@@ -74,17 +72,13 @@ const enclosingIndentSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'spreadExpression',
   output: `function f() {\n  const spread = getItems();\n  return [...spread];\n}`
 };
-const enclosingIndentErrors: RuleTester.TestCaseError[] = [
-  { ...spreadExpressionError, suggestions: [enclosingIndentSuggestion] }
-];
+const enclosingIndentErrors: RuleTester.TestCaseError[] = [{ ...spreadExpressionError, suggestions: [enclosingIndentSuggestion] }];
 
 const crlfSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'spreadExpression',
   output: `x();\r\nconst spread = getArgs();\r\nf(...spread);`
 };
-const crlfErrors: RuleTester.TestCaseError[] = [
-  { ...spreadExpressionError, suggestions: [crlfSuggestion] }
-];
+const crlfErrors: RuleTester.TestCaseError[] = [{ ...spreadExpressionError, suggestions: [crlfSuggestion] }];
 
 const invalid: RuleTester.InvalidTestCase[] = [
   {

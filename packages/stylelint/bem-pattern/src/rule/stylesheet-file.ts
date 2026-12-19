@@ -28,11 +28,7 @@ const hasSibling = (file: string, name: string): boolean => {
   return SIBLING_EXTENSIONS.some(exists);
 };
 
-export const isCheckedFile = (
-  file: string,
-  include: string[],
-  exclude: string[]
-): boolean => {
+export const isCheckedFile = (file: string, include: string[], exclude: string[]): boolean => {
   const isExcluded = matchesGlobs(file, exclude);
 
   if (isExcluded) return false;

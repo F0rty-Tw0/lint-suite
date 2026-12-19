@@ -37,13 +37,13 @@ describe('FEATURE: baseRecommended', () => {
     it('WHEN its plugins are read THEN import is native', () => {
       const plugins = baseRecommended.plugins;
 
-      expect(plugins).toEqual(['import']);
+      expect(plugins).toStrictEqual(['import']);
     });
 
     it('WHEN its JS plugin specifiers are read THEN @stylistic is a file URL', () => {
       const flags = fileUrlFlags(baseRecommended);
 
-      expect(flags).toEqual([true]);
+      expect(flags).toStrictEqual([true]);
     });
   });
 });

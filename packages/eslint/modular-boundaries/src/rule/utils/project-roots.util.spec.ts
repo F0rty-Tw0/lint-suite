@@ -2,15 +2,9 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
-import type {
-  ConfigError,
-  DiscoveredRoot
-} from '../common/modular-boundaries.type.ts';
+import type { ConfigError, DiscoveredRoot } from '../common/modular-boundaries.type.ts';
 import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
-import {
-  copyFixtureWorkspace,
-  writeTempWorkspace
-} from '../test/utils/fixture-workspace.spec.util.ts';
+import { copyFixtureWorkspace, writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { listWorkspaceFiles } from '../workspace-listing.ts';
 import { discoverProjectRoots } from './project-roots.util.ts';
 
@@ -25,11 +19,7 @@ const discover = (workspace: FixtureWorkspace): DiscoveredWorkspace => {
 
   const readSet = new Map<string, unknown>();
   const listing = listWorkspaceFiles(workspace.directory, readSet);
-  const { roots, errors } = discoverProjectRoots(
-    workspace.directory,
-    listing,
-    readSet
-  );
+  const { roots, errors } = discoverProjectRoots(workspace.directory, listing, readSet);
   const result: DiscoveredWorkspace = { file: workspace.file, roots, errors };
 
   return result;
@@ -53,11 +43,7 @@ const rootPaths = (roots: DiscoveredRoot[]): string[] => {
 
 test('pnpm globs with a negated entry exclude that package', (): void => {
   const { file, roots, errors } = discoverFixture('pnpm-plain');
-  const expected = [
-    file('packages/data'),
-    file('packages/feature'),
-    file('packages/ui')
-  ];
+  const expected = [file('packages/data'), file('packages/feature'), file('packages/ui')];
 
   assert.deepEqual(rootPaths(roots), expected);
   assert.deepEqual(errors, []);

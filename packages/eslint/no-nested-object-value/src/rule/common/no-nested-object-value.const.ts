@@ -1,16 +1,8 @@
-import type {
-  ESLintUtils,
-  JSONSchema,
-  TSESLint
-} from '@typescript-eslint/utils';
+import type { ESLintUtils, JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
 import type { MessageIds, Options } from './no-nested-object-value.type.ts';
 
-const DEFAULT_CONFIG_FILES: string[] = [
-  '**/*.config.{ts,js,mjs,cjs}',
-  '**/eslint.config.*',
-  '**/*.schema.ts'
-];
+const DEFAULT_CONFIG_FILES: string[] = ['**/*.config.{ts,js,mjs,cjs}', '**/eslint.config.*', '**/*.schema.ts'];
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description:
@@ -18,8 +10,7 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  nestedValue:
-    "Property '{{ key }}' holds a nested value inline; name it as a constant first."
+  nestedValue: "Property '{{ key }}' holds a nested value inline; name it as a constant first."
 };
 
 const configFilesItemsSchema: JSONSchema.JSONSchema4 = { type: 'string' };
@@ -41,16 +32,13 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
-export const meta: ESLintUtils.NamedCreateRuleMeta<
-  MessageIds,
-  unknown,
-  Options
-> = {
+const defaultOptions: Options = [{ configFiles: DEFAULT_CONFIG_FILES }];
+
+export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'suggestion',
   docs,
   hasSuggestions: true,
   schema,
+  defaultOptions,
   messages
 };
-
-export const defaultOptions: Options = [{ configFiles: DEFAULT_CONFIG_FILES }];

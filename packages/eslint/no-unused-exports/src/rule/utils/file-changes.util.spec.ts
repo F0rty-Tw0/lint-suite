@@ -3,10 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import type { ReExportEdge } from '../common/no-unused-exports.type.ts';
-import {
-  byFileStub,
-  fileEdgesStub
-} from '../test/utils/file-edges.spec.util.ts';
+import { byFileStub, fileEdgesStub } from '../test/utils/file-edges.spec.util.ts';
 import { fileChanges, isIncremental } from './file-changes.util.ts';
 
 const NO_STARS = new Map<string, number>();
@@ -27,10 +24,7 @@ test('reports nothing when every file keeps its edges object', () => {
 });
 
 test('reports a replaced, an added and a removed file', () => {
-  const before = byFileStub([
-    fileEdgesStub({ fileName: 'a.ts' }),
-    fileEdgesStub({ fileName: 'gone.ts' })
-  ]);
+  const before = byFileStub([fileEdgesStub({ fileName: 'a.ts' }), fileEdgesStub({ fileName: 'gone.ts' })]);
   const replaced = fileEdgesStub({ fileName: 'a.ts', exports: ['x'] });
   const added = fileEdgesStub({ fileName: 'new.ts' });
   const after = byFileStub([replaced, added]);
@@ -45,9 +39,7 @@ test('reports a replaced, an added and a removed file', () => {
 
 test('allows a patch when the changed file is a plain importer', () => {
   const before = byFileStub([fileEdgesStub({ fileName: 'a.ts' })]);
-  const after = byFileStub([
-    fileEdgesStub({ fileName: 'a.ts', exports: ['x'] })
-  ]);
+  const after = byFileStub([fileEdgesStub({ fileName: 'a.ts', exports: ['x'] })]);
 
   const changes = fileChanges(before, after);
 
@@ -56,9 +48,7 @@ test('allows a patch when the changed file is a plain importer', () => {
 
 test('refuses a patch when a re-export edge appears', () => {
   const before = byFileStub([fileEdgesStub({ fileName: 'barrel.ts' })]);
-  const after = byFileStub([
-    fileEdgesStub({ fileName: 'barrel.ts', reExports: [edge] })
-  ]);
+  const after = byFileStub([fileEdgesStub({ fileName: 'barrel.ts', reExports: [edge] })]);
 
   const changes = fileChanges(before, after);
 
@@ -66,9 +56,7 @@ test('refuses a patch when a re-export edge appears', () => {
 });
 
 test('refuses a patch when a star export edge disappears', () => {
-  const before = byFileStub([
-    fileEdgesStub({ fileName: 'barrel.ts', starTargets: ['origin.ts'] })
-  ]);
+  const before = byFileStub([fileEdgesStub({ fileName: 'barrel.ts', starTargets: ['origin.ts'] })]);
   const after = byFileStub([fileEdgesStub({ fileName: 'barrel.ts' })]);
 
   const changes = fileChanges(before, after);
@@ -78,12 +66,8 @@ test('refuses a patch when a star export edge disappears', () => {
 
 test('refuses a patch when a star imported file changes its exports', () => {
   const starTouched = new Map([['origin.ts', 1]]);
-  const before = byFileStub([
-    fileEdgesStub({ fileName: 'origin.ts', exports: ['a'] })
-  ]);
-  const after = byFileStub([
-    fileEdgesStub({ fileName: 'origin.ts', exports: ['a', 'b'] })
-  ]);
+  const before = byFileStub([fileEdgesStub({ fileName: 'origin.ts', exports: ['a'] })]);
+  const after = byFileStub([fileEdgesStub({ fileName: 'origin.ts', exports: ['a', 'b'] })]);
 
   const changes = fileChanges(before, after);
 
@@ -92,12 +76,8 @@ test('refuses a patch when a star imported file changes its exports', () => {
 
 test('allows a patch when a star imported file keeps its exports', () => {
   const starTouched = new Map([['origin.ts', 1]]);
-  const before = byFileStub([
-    fileEdgesStub({ fileName: 'origin.ts', exports: ['a'] })
-  ]);
-  const after = byFileStub([
-    fileEdgesStub({ fileName: 'origin.ts', exports: ['a'], skipped: true })
-  ]);
+  const before = byFileStub([fileEdgesStub({ fileName: 'origin.ts', exports: ['a'] })]);
+  const after = byFileStub([fileEdgesStub({ fileName: 'origin.ts', exports: ['a'], skipped: true })]);
 
   const changes = fileChanges(before, after);
 

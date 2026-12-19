@@ -2,14 +2,14 @@ declare module 'eslint-plugin-import-x' {
   import type { Linter, Rule } from 'eslint';
 
   type ImportXFlatConfigs = {
-    recommended: Linter.FlatConfig;
-    errors: Linter.FlatConfig;
-    warnings: Linter.FlatConfig;
-    react: Linter.FlatConfig;
-    'react-native': Linter.FlatConfig;
-    electron: Linter.FlatConfig;
-    typescript: Linter.FlatConfig;
-    [key: string]: Linter.FlatConfig;
+    recommended: Linter.Config;
+    errors: Linter.Config;
+    warnings: Linter.Config;
+    react: Linter.Config;
+    'react-native': Linter.Config;
+    electron: Linter.Config;
+    typescript: Linter.Config;
+    [key: string]: Linter.Config;
   };
 
   export const flatConfigs: ImportXFlatConfigs;

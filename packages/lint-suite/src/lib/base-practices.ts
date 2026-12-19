@@ -4,16 +4,7 @@ import { MAX_LINE_LENGTH } from './line-length.const.ts';
 
 export const basePractices = defineConfig([
   {
-    files: [
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts'
-    ],
+    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     rules: {
       'no-param-reassign': 'error',
       'no-alert': 'error',
@@ -36,29 +27,17 @@ export const basePractices = defineConfig([
       yoda: 'error', // Disallow yoda conditions (`if ("red" === color)`)
       complexity: ['warn', 10], // Warn if function complexity is high
       'max-depth': ['warn', 4], // Warn on deeply nested blocks
-      'max-lines-per-function': [
-        'warn',
-        { max: 50, skipBlankLines: true, skipComments: true }
-      ], // Warn on long functions
+      'max-lines-per-function': ['warn', { max: 50, skipBlankLines: true, skipComments: true }], // Warn on long functions
       'max-params': ['warn', 4], // Warn on functions with many parameters
       'no-lonely-if': 'error', // Disallow if statements as the only statement in an else block
       'grouped-accessor-pairs': ['error', 'getBeforeSet'], // Enforce consistency for getters/setters
       'class-methods-use-this': 'error',
       'no-underscore-dangle': 'error',
-      'max-len': [
+      '@stylistic/max-len': [
         'error',
         {
           code: MAX_LINE_LENGTH,
           ignoreComments: true
-        }
-      ],
-      'spaced-comment': [
-        2,
-        'always',
-        {
-          block: {
-            exceptions: ['*']
-          }
         }
       ],
       '@stylistic/padding-line-between-statements': [
@@ -81,16 +60,7 @@ export const basePractices = defineConfig([
         {
           blankLine: 'always',
           prev: '*',
-          next: [
-            'for',
-            'if',
-            'return',
-            'throw',
-            'switch',
-            'try',
-            'class',
-            'function'
-          ]
+          next: ['for', 'if', 'return', 'throw', 'switch', 'try', 'class', 'function']
         }
       ],
       '@stylistic/comma-dangle': ['error', 'never'],
@@ -100,10 +70,7 @@ export const basePractices = defineConfig([
         {
           offsetTernaryExpressions: true,
           SwitchCase: 1,
-          ignoredNodes: [
-            'TSTypeParameterInstantiation',
-            'FunctionExpression > .params > :matches(Decorator, :not(:first-child))'
-          ]
+          ignoredNodes: ['TSTypeParameterInstantiation', 'FunctionExpression > .params > :matches(Decorator, :not(:first-child))']
         }
       ],
       'sort-imports': [

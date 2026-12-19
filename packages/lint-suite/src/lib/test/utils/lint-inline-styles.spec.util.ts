@@ -14,20 +14,14 @@ export const componentSource = (styles: string, name = 'Table'): string => {
   return `@Component({\n${metadata}})\nexport class ${name} {}\n`;
 };
 
-export const inlineStylesOptions = (
-  code: string,
-  rules: LintRules
-): LinterOptions => {
+export const inlineStylesOptions = (code: string, rules: LintRules): LinterOptions => {
   const config: Config = { customSyntax: inlineStylesSyntax, rules };
   const options: LinterOptions = { code, codeFilename: CODE_FILENAME, config };
 
   return options;
 };
 
-export const positionsOf = async (
-  code: string,
-  rules: LintRules
-): Promise<string[]> => {
+export const positionsOf = async (code: string, rules: LintRules): Promise<string[]> => {
   const options = inlineStylesOptions(code, rules);
   const { results } = await stylelintApi.lint(options);
   const [first] = results;

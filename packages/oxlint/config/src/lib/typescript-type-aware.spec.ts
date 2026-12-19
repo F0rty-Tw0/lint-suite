@@ -8,13 +8,13 @@ describe('FEATURE: typescriptTypeAware', () => {
     it('WHEN its options are read THEN type-aware mode is on', () => {
       const options = typescriptTypeAware.options;
 
-      expect(options).toEqual({ typeAware: true });
+      expect(options).toStrictEqual({ typeAware: true });
     });
 
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = typescriptTypeAware.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
   });
 
@@ -23,7 +23,7 @@ describe('FEATURE: typescriptTypeAware', () => {
       const rule = 'typescript/no-floating-promises';
       const entry = ruleAt(typescriptTypeAware, 'src/a.ts', rule);
 
-      expect(entry).toEqual(['error', { ignoreVoid: true }]);
+      expect(entry).toStrictEqual(['error', { ignoreVoid: true }]);
     });
 
     it('WHEN typescript/no-misused-promises is read THEN it is a warning', () => {
@@ -37,14 +37,14 @@ describe('FEATURE: typescriptTypeAware', () => {
       const rule = 'typescript/return-await';
       const entry = ruleAt(typescriptTypeAware, 'src/a.ts', rule);
 
-      expect(entry).toEqual(['error', 'in-try-catch']);
+      expect(entry).toStrictEqual(['error', 'in-try-catch']);
     });
 
     it('WHEN typescript/unbound-method is read THEN it ignores static methods', () => {
       const rule = 'typescript/unbound-method';
       const entry = ruleAt(typescriptTypeAware, 'src/a.ts', rule);
 
-      expect(entry).toEqual(['error', { ignoreStatic: true }]);
+      expect(entry).toStrictEqual(['error', { ignoreStatic: true }]);
     });
   });
 

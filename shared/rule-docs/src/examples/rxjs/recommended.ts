@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const RXJS_RECOMMENDED_EXAMPLES: RuleExample[] = [
   {
     rule: '@smarttools/rxjs/no-create',
-    summary:
-      'Use `new Observable()` instead of `Observable.create()`, which is deprecated and has no types.',
+    summary: 'Use `new Observable()` instead of `Observable.create()`, which is deprecated and has no types.',
     wrong: `import { Observable, type Subscriber } from 'rxjs';
 
 export const online$ = Observable.create((subscriber: Subscriber<boolean>) => {
@@ -55,8 +54,7 @@ export const messages$ = new ReplaySubject<string>(1);
   },
   {
     rule: '@smarttools/rxjs/no-ignored-takewhile-value',
-    summary:
-      'Use the value that `takeWhile` passes to your function, so the stream ends because of its own values.',
+    summary: 'Use the value that `takeWhile` passes to your function, so the stream ends because of its own values.',
     wrong: `import { interval, takeWhile } from 'rxjs';
 
 const end = Date.now() + 10_000;
@@ -108,8 +106,7 @@ export const seconds$ = interval(1000);
   },
   {
     rule: '@smarttools/rxjs/no-internal',
-    summary:
-      'Import from `rxjs`, not from `rxjs/internal`. Any release may move or remove internal files.',
+    summary: 'Import from `rxjs`, not from `rxjs/internal`. Any release may move or remove internal files.',
     wrong: `import { interval } from 'rxjs/internal/observable/interval';
 
 export const seconds$ = interval(1000);
@@ -236,8 +233,7 @@ export class Prices {
   },
   {
     rule: '@smarttools/rxjs/no-unsafe-subject-next',
-    summary:
-      'Pass a value to `next()`, unless the type of the subject is `void`. Without one, subscribers get `undefined`.',
+    summary: 'Pass a value to `next()`, unless the type of the subject is `void`. Without one, subscribers get `undefined`.',
     wrong: `import { Subject } from 'rxjs';
 
 const quantity$ = new Subject<number>();
@@ -257,8 +253,7 @@ export const reset = (): void => {
   },
   {
     rule: '@smarttools/rxjs/no-unsafe-takeuntil',
-    summary:
-      'Put `takeUntil` last in `pipe`. Streams that a later operator such as `switchMap` starts keep running after the stop.',
+    summary: 'Put `takeUntil` last in `pipe`. Streams that a later operator such as `switchMap` starts keep running after the stop.',
     wrong: `import { interval, type Observable, switchMap, takeUntil } from 'rxjs';
 
 declare const stop$: Observable<void>;

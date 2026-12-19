@@ -34,10 +34,7 @@ export const overlapOffNames = (config: OxlintConfig): string[] => {
   return unique.sort();
 };
 
-export const resolvedEnabledNames = (
-  config: OxlintConfig,
-  samples: string[]
-): string[] => {
+export const resolvedEnabledNames = (config: OxlintConfig, samples: string[]): string[] => {
   const namesFor = (sample: string): string[] => {
     return oxlintEnabledNames(config, sample);
   };
@@ -47,11 +44,7 @@ export const resolvedEnabledNames = (
   return unique.sort();
 };
 
-export const enabledInBoth = async (
-  eslint: CompatibleConfigArray,
-  oxlint: OxlintConfig,
-  sample: string
-): Promise<string[]> => {
+export const enabledInBoth = async (eslint: CompatibleConfigArray, oxlint: OxlintConfig, sample: string): Promise<string[]> => {
   const sampleConfig = await eslintConfigFor(eslint, sample);
   const eslintOn = enabledEslintNames(sampleConfig.rules);
   const oxlintOn = oxlintEnabledNames(oxlint, sample);
@@ -59,11 +52,7 @@ export const enabledInBoth = async (
   return eslintOn.filter((name) => oxlintOn.includes(name));
 };
 
-export const enabledAfterOverlap = async (
-  eslint: CompatibleConfigArray,
-  oxlint: OxlintConfig,
-  sample: string
-): Promise<string[]> => {
+export const enabledAfterOverlap = async (eslint: CompatibleConfigArray, oxlint: OxlintConfig, sample: string): Promise<string[]> => {
   const overlay = oxlintOverlap(oxlint);
   const combined: CompatibleConfigArray = [...eslint, ...overlay];
 
@@ -91,11 +80,7 @@ export const lostAgainstPlain = async (
   return plainOn.filter(isLost);
 };
 
-export const lostAfterOverlap = async (
-  eslint: CompatibleConfigArray,
-  oxlint: OxlintConfig,
-  sample: string
-): Promise<string[]> => {
+export const lostAfterOverlap = async (eslint: CompatibleConfigArray, oxlint: OxlintConfig, sample: string): Promise<string[]> => {
   const overlay = oxlintOverlap(oxlint);
   const combined: CompatibleConfigArray = [...eslint, ...overlay];
 
@@ -103,10 +88,7 @@ export const lostAfterOverlap = async (
 };
 
 /** The no-console severity ESLint gives `sample` once `config` is overlapped onto a no-console block. */
-export const consoleSeverity = async (
-  config: OxlintConfig,
-  sample: string
-): Promise<string> => {
+export const consoleSeverity = async (config: OxlintConfig, sample: string): Promise<string> => {
   const overlay = oxlintOverlap(config);
   const combined = [CONSOLE_ON, ...overlay];
   const sampleConfig = await eslintConfigFor(combined, sample);

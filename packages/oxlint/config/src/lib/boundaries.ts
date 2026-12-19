@@ -1,10 +1,7 @@
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 
 import { BOUNDARIES_FILES, STORIES_FILES } from '../common/file-globs.const.ts';
-import {
-  BOUNDARIES_PLUGIN,
-  MODULAR_BOUNDARIES_PLUGIN
-} from '../common/js-plugin.const.ts';
+import { BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN } from '../common/js-plugin.const.ts';
 
 const elements = [
   { type: 'feature', pattern: '**/feature/**' },
@@ -30,8 +27,7 @@ const rules: DummyRuleMap = {
     'error',
     {
       default: 'disallow',
-      message:
-        '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
+      message: '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
       policies: [
         {
           from: { element: { type: 'feature' } },
@@ -62,18 +58,11 @@ const rules: DummyRuleMap = {
         },
         {
           from: { element: { type: 'ui' } },
-          allow: [
-            { to: { element: { type: 'ui' } } },
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
+          allow: [{ to: { element: { type: 'ui' } } }, { to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
         },
         {
           from: { element: { type: 'utils' } },
-          allow: [
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
+          allow: [{ to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
         },
         {
           from: { element: { type: 'common' } },

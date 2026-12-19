@@ -9,11 +9,7 @@ import type { StylesheetSource } from '../common/no-unstyled-classes.type.ts';
 const SIBLING_EXTENSIONS = ['.scss', '.css'];
 const HTML_EXTENSION = /\.html$/iu;
 
-const matchesTemplate = (
-  metadata: ComponentDescriptor,
-  directory: string,
-  templateFilename: string
-): boolean => {
+const matchesTemplate = (metadata: ComponentDescriptor, directory: string, templateFilename: string): boolean => {
   const { templateUrl } = metadata;
 
   if (templateUrl === null) return false;
@@ -24,10 +20,7 @@ const matchesTemplate = (
   return declared === linted;
 };
 
-const templateMetadata = (
-  componentPath: string,
-  templateFilename: string
-): ComponentDescriptor | null => {
+const templateMetadata = (componentPath: string, templateFilename: string): ComponentDescriptor | null => {
   const components = componentMetadata(componentPath);
   const directory = dirname(componentPath);
   const matches = (metadata: ComponentDescriptor): boolean => {
@@ -46,10 +39,7 @@ const templateMetadata = (
   return only ?? null;
 };
 
-export const stylesheetFiles = (
-  paths: string[],
-  directory: string
-): StylesheetSource[] => {
+export const stylesheetFiles = (paths: string[], directory: string): StylesheetSource[] => {
   const sources: StylesheetSource[] = [];
 
   for (const path of paths) {
@@ -66,10 +56,7 @@ export const stylesheetFiles = (
   return sources;
 };
 
-const inlineSources = (
-  styles: string[],
-  componentPath: string
-): StylesheetSource[] => {
+const inlineSources = (styles: string[], componentPath: string): StylesheetSource[] => {
   const sourceOf = (style: string): StylesheetSource => {
     const source: StylesheetSource = {
       kind: 'inline',
@@ -83,10 +70,7 @@ const inlineSources = (
   return styles.map(sourceOf);
 };
 
-const metadataSources = (
-  componentPath: string,
-  templateFilename: string
-): StylesheetSource[] => {
+const metadataSources = (componentPath: string, templateFilename: string): StylesheetSource[] => {
   const metadata = templateMetadata(componentPath, templateFilename);
 
   if (metadata === null) return [];
@@ -106,9 +90,7 @@ const siblingSources = (templateFilename: string): StylesheetSource[] => {
   return stylesheetFiles(candidates, dirname(templateFilename));
 };
 
-export const componentStylesheets = (
-  templateFilename: string
-): StylesheetSource[] => {
+export const componentStylesheets = (templateFilename: string): StylesheetSource[] => {
   const componentPath = templateFilename.replace(HTML_EXTENSION, '.ts');
   const sources = metadataSources(componentPath, templateFilename);
 

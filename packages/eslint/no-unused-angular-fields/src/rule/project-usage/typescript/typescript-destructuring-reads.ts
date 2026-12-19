@@ -8,22 +8,10 @@ import {
 } from 'typescript';
 import type { Node, Type, TypeChecker } from 'typescript';
 
-import type {
-  CandidateNames,
-  DestructuringPattern,
-  PatternElementRead,
-  ReadSink
-} from '../common/project-usage.type.ts';
+import type { CandidateNames, DestructuringPattern, PatternElementRead, ReadSink } from '../common/project-usage.type.ts';
 import { assignmentPatternElements } from './typescript-assignment-pattern-elements.ts';
-import {
-  bindingPatternElements,
-  isBindingPattern
-} from './typescript-binding-pattern-elements.ts';
-import {
-  addNamedProperties,
-  addSymbolDeclarations,
-  allPropertySymbols
-} from './typescript-symbol-reads.ts';
+import { bindingPatternElements, isBindingPattern } from './typescript-binding-pattern-elements.ts';
+import { addNamedProperties, addSymbolDeclarations, allPropertySymbols } from './typescript-symbol-reads.ts';
 
 type LazyType = () => Type;
 
@@ -39,10 +27,7 @@ const lazyType = (compute: () => Type): LazyType => {
   return () => (type ??= compute());
 };
 
-const isSkippable = (
-  read: PatternElementRead,
-  candidateNames: CandidateNames
-): boolean => {
+const isSkippable = (read: PatternElementRead, candidateNames: CandidateNames): boolean => {
   if (read.nested !== null) return false;
 
   if (read.names === null) return false;
@@ -52,10 +37,7 @@ const isSkippable = (
   return !hasCandidateName;
 };
 
-const patternElements = (
-  pattern: DestructuringPattern,
-  checker: TypeChecker
-): PatternElementRead[] => {
+const patternElements = (pattern: DestructuringPattern, checker: TypeChecker): PatternElementRead[] => {
   const isBinding = isBindingPattern(pattern);
 
   if (isBinding) return bindingPatternElements(pattern, checker);
@@ -63,11 +45,7 @@ const patternElements = (
   return assignmentPatternElements(pattern, checker);
 };
 
-const addRestReads = (
-  type: Type,
-  consumed: Set<string>,
-  context: PatternReadContext
-): void => {
+const addRestReads = (type: Type, consumed: Set<string>, context: PatternReadContext): void => {
   context.sink.addType(type);
 
   for (const symbol of allPropertySymbols(context.checker, type)) {
@@ -79,11 +57,7 @@ const addRestReads = (
   }
 };
 
-const collectPatternReads = (
-  pattern: DestructuringPattern,
-  type: LazyType,
-  context: PatternReadContext
-): void => {
+const collectPatternReads = (pattern: DestructuringPattern, type: LazyType, context: PatternReadContext): void => {
   const { checker, sink, candidateNames } = context;
   const consumed = new Set<string>();
   const reads = patternElements(pattern, checker);
@@ -109,8 +83,7 @@ const collectPatternReads = (
     if (nested === null) continue;
 
     for (const symbol of symbols) {
-      const nestedTypeOf = (): Type =>
-        checker.getTypeOfSymbolAtLocation(symbol, read.location);
+      const nestedTypeOf = (): Type => checker.getTypeOfSymbolAtLocation(symbol, read.location);
       const nestedType = lazyType(nestedTypeOf);
 
       collectPatternReads(nested, nestedType, context);
@@ -124,28 +97,21 @@ const collectBindingReads = (node: Node, context: PatternReadContext): void => {
   if (!isBinding) return;
 
   const isBindingElementParent = isBindingElement(node.parent);
-  const isNestedBindingName =
-    isBindingElementParent && node.parent.name === node;
+  const isNestedBindingName = isBindingElementParent && node.parent.name === node;
 
   if (isNestedBindingName) return;
 
   const declaration = node.parent;
   const isDeclaration = isVariableDeclaration(declaration);
-  const isInitializedDeclaration =
-    isDeclaration && declaration.initializer !== undefined;
-  const source = isInitializedDeclaration
-    ? declaration.initializer
-    : declaration;
+  const isInitializedDeclaration = isDeclaration && declaration.initializer !== undefined;
+  const source = isInitializedDeclaration ? declaration.initializer : declaration;
   const sourceTypeOf = (): Type => context.checker.getTypeAtLocation(source);
   const sourceType = lazyType(sourceTypeOf);
 
   collectPatternReads(node, sourceType, context);
 };
 
-const collectAssignmentReads = (
-  node: Node,
-  context: PatternReadContext
-): void => {
+const collectAssignmentReads = (node: Node, context: PatternReadContext): void => {
   const isBinary = isBinaryExpression(node);
 
   if (!isBinary) return;
@@ -166,12 +132,7 @@ const collectAssignmentReads = (
   collectPatternReads(node.left, sourceType, context);
 };
 
-export const collectDestructuringReads = (
-  node: Node,
-  checker: TypeChecker,
-  sink: ReadSink,
-  candidateNames: CandidateNames
-): void => {
+export const collectDestructuringReads = (node: Node, checker: TypeChecker, sink: ReadSink, candidateNames: CandidateNames): void => {
   const context: PatternReadContext = { checker, sink, candidateNames };
 
   collectBindingReads(node, context);

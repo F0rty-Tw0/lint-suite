@@ -11,12 +11,7 @@ import {
   isPropertyAssignment,
   isStringLiteralLike
 } from 'typescript';
-import type {
-  Decorator,
-  Expression,
-  Node,
-  ObjectLiteralExpression
-} from 'typescript';
+import type { Decorator, Expression, Node, ObjectLiteralExpression } from 'typescript';
 
 import type { ComponentDescriptor } from './common/class-usage.type.ts';
 import { createFileCache, readCached } from './file-cache.ts';
@@ -25,9 +20,7 @@ const COMPONENT_MARKER = '@Component';
 
 const cache = createFileCache<ComponentDescriptor[]>('component-metadata');
 
-const componentArgument = (
-  decorator: Decorator
-): ObjectLiteralExpression | null => {
+const componentArgument = (decorator: Decorator): ObjectLiteralExpression | null => {
   const { expression } = decorator;
 
   if (!isCallExpression(expression)) return null;
@@ -47,9 +40,7 @@ const componentArgument = (
   return argument;
 };
 
-export const decoratedMetadata = (
-  node: Node
-): ObjectLiteralExpression | null => {
+export const decoratedMetadata = (node: Node): ObjectLiteralExpression | null => {
   if (!canHaveDecorators(node)) return null;
 
   const decorators = getDecorators(node) ?? [];
@@ -87,10 +78,7 @@ const literalTexts = (node: Expression): string[] => {
   return texts;
 };
 
-export const metadataValue = (
-  metadata: ObjectLiteralExpression,
-  name: string
-): Expression | null => {
+export const metadataValue = (metadata: ObjectLiteralExpression, name: string): Expression | null => {
   for (const property of metadata.properties) {
     if (!isPropertyAssignment(property)) continue;
 
@@ -104,10 +92,7 @@ export const metadataValue = (
   return null;
 };
 
-const metadataTexts = (
-  metadata: ObjectLiteralExpression,
-  name: string
-): string[] => {
+const metadataTexts = (metadata: ObjectLiteralExpression, name: string): string[] => {
   const value = metadataValue(metadata, name);
 
   if (value === null) return [];
@@ -115,9 +100,7 @@ const metadataTexts = (
   return literalTexts(value);
 };
 
-const toDescriptor = (
-  metadata: ObjectLiteralExpression
-): ComponentDescriptor => {
+const toDescriptor = (metadata: ObjectLiteralExpression): ComponentDescriptor => {
   const [templateUrl] = metadataTexts(metadata, 'templateUrl');
   const [template] = metadataTexts(metadata, 'template');
   const styleUrl = metadataTexts(metadata, 'styleUrl');
@@ -134,10 +117,7 @@ const toDescriptor = (
   return descriptor;
 };
 
-const parseComponentMetadata = (
-  text: string,
-  path: string
-): ComponentDescriptor[] => {
+const parseComponentMetadata = (text: string, path: string): ComponentDescriptor[] => {
   const found: ComponentDescriptor[] = [];
   const hasComponent = text.includes(COMPONENT_MARKER);
 

@@ -1,10 +1,7 @@
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  MessageIds,
-  Options
-} from './common/readonly-type-properties.type.ts';
+import type { MessageIds, Options } from './common/readonly-type-properties.type.ts';
 
 type RuleContext = Readonly<TSESLint.RuleContext<MessageIds, Options>>;
 
@@ -18,10 +15,7 @@ const NEEDS_PARENS = new Set([
   TSESTree.AST_NODE_TYPES.TSTypeOperator
 ]);
 
-const arrayTypeText = (
-  argument: TSESTree.TypeNode,
-  sourceCode: TSESLint.SourceCode
-): string => {
+const arrayTypeText = (argument: TSESTree.TypeNode, sourceCode: TSESLint.SourceCode): string => {
   const argumentText = sourceCode.getText(argument);
   const needsParens = NEEDS_PARENS.has(argument.type);
 
@@ -30,13 +24,9 @@ const arrayTypeText = (
   return `${argumentText}[]`;
 };
 
-const readonlyArrayReport = (
-  node: TSESTree.Node,
-  replacement: string
-): TSESLint.ReportDescriptor<MessageIds> => {
+const readonlyArrayReport = (node: TSESTree.Node, replacement: string): TSESLint.ReportDescriptor<MessageIds> => {
   const data = { replacement };
-  const fix: TSESLint.ReportFixFunction = (fixer) =>
-    fixer.replaceText(node, replacement);
+  const fix: TSESLint.ReportFixFunction = (fixer) => fixer.replaceText(node, replacement);
   const useMutableArray: TSESLint.SuggestionReportDescriptor<MessageIds> = {
     messageId: 'useMutableArray',
     data,
@@ -51,17 +41,14 @@ const readonlyArrayReport = (
   return report;
 };
 
-export const readonlyArrayListeners = (
-  context: RuleContext
-): TSESLint.RuleListener => {
+export const readonlyArrayListeners = (context: RuleContext): TSESLint.RuleListener => {
   const { sourceCode } = context;
 
   const listeners: TSESLint.RuleListener = {
     TSTypeOperator(node): void {
       if (node.operator !== 'readonly' || !node.typeAnnotation) return;
 
-      const isArray =
-        node.typeAnnotation.type === TSESTree.AST_NODE_TYPES.TSArrayType;
+      const isArray = node.typeAnnotation.type === TSESTree.AST_NODE_TYPES.TSArrayType;
 
       if (!isArray) return;
 

@@ -13,19 +13,13 @@ type FixtureProgram = {
 };
 
 /** A real Program over one fixture file, with its checker and source file. */
-export const fixtureProgram = (
-  fixtureName: string,
-  fileName: string
-): FixtureProgram => {
+export const fixtureProgram = (fixtureName: string, fileName: string): FixtureProgram => {
   const filePath = join(fixtureDirectory(fixtureName), fileName);
   const program = createProgram([filePath], { noLib: true });
   const checker = program.getTypeChecker();
   const sourceFile = program.getSourceFile(filePath);
 
-  assert.ok(
-    sourceFile,
-    `${fixtureName}/${fileName} must be part of the program`
-  );
+  assert.ok(sourceFile, `${fixtureName}/${fileName} must be part of the program`);
 
   const fixture: FixtureProgram = { program, checker, sourceFile };
 

@@ -3,19 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { checkEdge } from './check-edge.ts';
-import type {
-  ConstraintSet,
-  EdgeReport,
-  Project,
-  RuleOptions,
-  Target
-} from './common/modular-boundaries.type.ts';
-import {
-  constraintSetStub,
-  constraintStub,
-  projectStub,
-  sourceConstraintSetStub
-} from './test/utils/check-edge.spec.util.ts';
+import type { ConstraintSet, EdgeReport, Project, RuleOptions, Target } from './common/modular-boundaries.type.ts';
+import { constraintSetStub, constraintStub, projectStub, sourceConstraintSetStub } from './test/utils/check-edge.spec.util.ts';
 
 type EdgeOverrides = {
   source?: Project;
@@ -97,10 +86,7 @@ test('relative import inside own project reports nothing', (): void => {
 
 test('banned external matches the full specifier', (): void => {
   const source = projectStub('app', { declaredDependencies: ['lodash'] });
-  const constraints = sourceConstraintSetStub(
-    { bannedExternal: ['@nestjs/*'] },
-    source
-  );
+  const constraints = sourceConstraintSetStub({ bannedExternal: ['@nestjs/*'] }, source);
   const target = npm('@nestjs/common', '@nestjs/common/testing');
   const data = {
     specifier: '@nestjs/common/testing',
@@ -113,18 +99,12 @@ test('banned external matches the full specifier', (): void => {
   };
 
   assert.deepEqual(check({ source, target, constraints }), expected);
-  assert.equal(
-    check({ source, target: npm('lodash'), constraints }),
-    undefined
-  );
+  assert.equal(check({ source, target: npm('lodash'), constraints }), undefined);
 });
 
 test('banned external matches the specifier, not the package name', (): void => {
   const source = projectStub('app', { declaredDependencies: ['lodash'] });
-  const constraints = sourceConstraintSetStub(
-    { bannedExternal: ['lodash/fp'] },
-    source
-  );
+  const constraints = sourceConstraintSetStub({ bannedExternal: ['lodash/fp'] }, source);
   const subpath = check({
     source,
     target: npm('lodash', 'lodash/fp'),
@@ -207,10 +187,7 @@ test('checkCircularDependencies false skips the circular check', (): void => {
   const options = { checkCircularDependencies: false };
   const target = viaPackage(lib);
 
-  assert.equal(
-    check({ target, options, reachesSource: () => true }),
-    undefined
-  );
+  assert.equal(check({ target, options, reachesSource: () => true }), undefined);
 });
 
 test('untagged: only ESLint-origin constraints count', (): void => {

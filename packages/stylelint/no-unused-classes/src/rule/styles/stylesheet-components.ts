@@ -34,19 +34,13 @@ const directoryListing = (directory: string): string[] => {
   return files;
 };
 
-const declaredStylesheets = (
-  descriptor: ComponentDescriptor,
-  directory: string
-): string[] => {
+const declaredStylesheets = (descriptor: ComponentDescriptor, directory: string): string[] => {
   const resolveUrl = (url: string): string => resolve(directory, url);
 
   return descriptor.styleUrls.map(resolveUrl);
 };
 
-const fileTemplate = (
-  descriptor: ComponentDescriptor,
-  directory: string
-): TemplateSource | null => {
+const fileTemplate = (descriptor: ComponentDescriptor, directory: string): TemplateSource | null => {
   if (descriptor.templateUrl === null) return null;
 
   const path = resolve(directory, descriptor.templateUrl);
@@ -59,10 +53,7 @@ const fileTemplate = (
   return source;
 };
 
-const inlineTemplate = (
-  descriptor: ComponentDescriptor,
-  componentPath: string
-): TemplateSource | null => {
+const inlineTemplate = (descriptor: ComponentDescriptor, componentPath: string): TemplateSource | null => {
   if (descriptor.template === null) return null;
 
   const source: TemplateSource = {
@@ -74,10 +65,7 @@ const inlineTemplate = (
   return source;
 };
 
-const componentTemplate = (
-  descriptor: ComponentDescriptor,
-  componentPath: string
-): TemplateSource => {
+const componentTemplate = (descriptor: ComponentDescriptor, componentPath: string): TemplateSource => {
   const directory = dirname(componentPath);
   const file = fileTemplate(descriptor, directory);
 
@@ -88,10 +76,7 @@ const componentTemplate = (
   return inline ?? UNKNOWN_TEMPLATE;
 };
 
-const matchedTemplates = (
-  componentPath: string,
-  stylesheetPath: string
-): TemplateSource[] => {
+const matchedTemplates = (componentPath: string, stylesheetPath: string): TemplateSource[] => {
   const directory = dirname(componentPath);
   const sources: TemplateSource[] = [];
 
@@ -136,9 +121,7 @@ const fallbackTemplates = (stylesheetPath: string): TemplateSource[] => {
   return pathList.map(toSource);
 };
 
-export const stylesheetTemplates = (
-  stylesheetPath: string
-): TemplateSource[] => {
+export const stylesheetTemplates = (stylesheetPath: string): TemplateSource[] => {
   const resolved = resolve(stylesheetPath);
   const directory = dirname(resolved);
   const sources: TemplateSource[] = [];

@@ -6,13 +6,11 @@ type MessageIds = 'ternaryBranch';
 type Branch = 'alternate' | 'consequent';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Require ternary branches to hold only names, literals, or plain member access'
+  description: 'Require ternary branches to hold only names, literals, or plain member access'
 };
 
 const messages: Record<MessageIds, string> = {
-  ternaryBranch:
-    'Ternary {{ branch }} must be a name, literal, or plain member access; name the expression first.'
+  ternaryBranch: 'Ternary {{ branch }} must be a name, literal, or plain member access; name the expression first.'
 };
 
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
@@ -23,8 +21,7 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/ternary-branch-shape#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/ternary-branch-shape#readme'
 );
 
 const isPlainMemberAccess = (node: TSESTree.MemberExpression): boolean => {
@@ -44,13 +41,9 @@ const isAllowedBranch = (node: TSESTree.Expression): boolean => {
 
   if (node.type === TSESTree.AST_NODE_TYPES.TemplateLiteral) return true;
 
-  if (node.type === TSESTree.AST_NODE_TYPES.UnaryExpression) {
-    return node.argument.type === TSESTree.AST_NODE_TYPES.Literal;
-  }
+  if (node.type === TSESTree.AST_NODE_TYPES.UnaryExpression) return node.argument.type === TSESTree.AST_NODE_TYPES.Literal;
 
-  if (node.type === TSESTree.AST_NODE_TYPES.MemberExpression) {
-    return isPlainMemberAccess(node);
-  }
+  if (node.type === TSESTree.AST_NODE_TYPES.MemberExpression) return isPlainMemberAccess(node);
 
   return false;
 };
@@ -58,7 +51,6 @@ const isAllowedBranch = (node: TSESTree.Expression): boolean => {
 export default createRule<Options, MessageIds>({
   name: 'ternary-branch-shape',
   meta,
-  defaultOptions: [],
   create(context) {
     const check = (node: TSESTree.Expression, branch: Branch): void => {
       const isAllowed = isAllowedBranch(node);

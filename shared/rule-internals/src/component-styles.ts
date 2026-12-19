@@ -1,10 +1,4 @@
-import {
-  ScriptTarget,
-  createSourceFile,
-  forEachChild,
-  isArrayLiteralExpression,
-  isStringLiteralLike
-} from 'typescript';
+import { ScriptTarget, createSourceFile, forEachChild, isArrayLiteralExpression, isStringLiteralLike } from 'typescript';
 import type { Expression, Node } from 'typescript';
 
 import type { StyleLiteral } from './common/component-styles.type.ts';
@@ -42,10 +36,7 @@ const styleLiterals = (node: Node): StyleLiteral[] => {
 };
 
 /** Finds every string literal in the `styles` of each `@Component` of a source text, in file order. */
-export const componentStyleLiterals = (
-  text: string,
-  path: string
-): StyleLiteral[] => {
+export const componentStyleLiterals = (text: string, path: string): StyleLiteral[] => {
   const found: StyleLiteral[] = [];
   const hasComponent = text.includes(COMPONENT_MARKER);
 

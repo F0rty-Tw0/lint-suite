@@ -10,6 +10,44 @@ This preset checks JavaScript and TypeScript files: `.js`, `.jsx`, `.cjs`, `.mjs
 
 ## Rules added by lint-suite
 
+### `@stylistic/max-len`
+
+Keep a line at 135 characters or fewer. Split a longer one over several lines.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "code": 135,
+    "tabWidth": 4,
+    "ignoreComments": true
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export const isShippingFree = (total: number, country: string): boolean => total > 100 && (country === 'Germany' || country === 'Austria' || country === 'Switzerland' || country === 'Luxembourg');
+```
+
+**Right**
+
+```ts
+const FREE_COUNTRIES = ['Germany', 'Austria', 'Switzerland', 'Luxembourg'];
+
+export const isShippingFree = (total: number, country: string): boolean => {
+  return total > 100 && FREE_COUNTRIES.includes(country);
+};
+```
+
+Lines with comments may be longer.
+
+[Rule documentation](https://eslint.style/rules/max-len)
+
 ### `@stylistic/padding-line-between-statements`
 
 Put a blank line after a group of variable declarations, between exports, and before `if`, `for`, `return`, `throw`, `switch`, `try`, `class` and `function`.
@@ -315,43 +353,6 @@ export const unpaidIds = (regions: Region[]): string[] => {
 ```
 
 [Rule documentation](https://eslint.org/docs/latest/rules/max-depth)
-
-### `max-len`
-
-Keep a line at 135 characters or fewer. Split a longer one over several lines.
-
-**Error**
-
-**Options**
-
-```json
-[
-  {
-    "code": 135,
-    "ignoreComments": true
-  }
-]
-```
-
-**Wrong**
-
-```ts
-export const isShippingFree = (total: number, country: string): boolean => total > 100 && (country === 'Germany' || country === 'Austria' || country === 'Switzerland' || country === 'Luxembourg');
-```
-
-**Right**
-
-```ts
-const FREE_COUNTRIES = ['Germany', 'Austria', 'Switzerland', 'Luxembourg'];
-
-export const isShippingFree = (total: number, country: string): boolean => {
-  return total > 100 && FREE_COUNTRIES.includes(country);
-};
-```
-
-Lines with comments may be longer.
-
-[Rule documentation](https://eslint.org/docs/latest/rules/max-len)
 
 ### `max-lines`
 
@@ -1099,44 +1100,6 @@ import { Subject, filter, map } from 'rxjs';
 This rule does not check the order of the import lines themselves.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/sort-imports)
-
-### `spaced-comment`
-
-Put a space after `//` and `/*`.
-
-**Error**
-
-**Options**
-
-```json
-[
-  "always",
-  {
-    "block": {
-      "exceptions": [
-        "*"
-      ],
-      "balanced": false
-    }
-  }
-]
-```
-
-**Wrong**
-
-```ts
-//Price without tax
-export const price = 20;
-```
-
-**Right**
-
-```ts
-// Price without tax
-export const price = 20;
-```
-
-[Rule documentation](https://eslint.org/docs/latest/rules/spaced-comment)
 
 ### `yoda`
 

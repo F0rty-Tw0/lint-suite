@@ -10,10 +10,7 @@ import { projectUsage, projectUsageIsCurrent } from './project-usage.ts';
 
 const CONFIG_FILE_PATH = 'project-usage.spec.tsconfig.json';
 
-const fixtureFile = join(
-  fixtureDirectory('project-discovery'),
-  'chain.directive.ts'
-);
+const fixtureFile = join(fixtureDirectory('project-discovery'), 'chain.directive.ts');
 
 const programAt = (configFilePath: string): Program => {
   return createProgram([fixtureFile], { configFilePath, noLib: true });

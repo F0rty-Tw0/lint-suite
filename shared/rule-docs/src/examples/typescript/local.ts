@@ -14,8 +14,7 @@ document.title = formatPrice(20);
 export const TYPESCRIPT_LOCAL_EXAMPLES: RuleExample[] = [
   {
     rule: 'local/arrow-fits-line',
-    summary:
-      'Keep the body of an arrow function without braces on one line. If it needs more lines, add braces and a `return`.',
+    summary: 'Keep the body of an arrow function without braces on one line. If it needs more lines, add braces and a `return`.',
     wrong: `type Cart = { readonly itemCount: number; readonly hasAddress: boolean };
 
 const canCheckOut = (cart: Cart): boolean =>
@@ -32,8 +31,7 @@ const canCheckOut = (cart: Cart): boolean => {
   },
   {
     rule: 'local/chain-fits-line',
-    summary:
-      'Keep two or more chained calls on one line. If they do not fit, give the result of the first calls a name.',
+    summary: 'Keep two or more chained calls on one line. If they do not fit, give the result of the first calls a name.',
     wrong: `type User = { readonly name: string; readonly isActive: boolean };
 
 declare const users: User[];
@@ -52,8 +50,7 @@ const names = activeUsers.map((user) => user.name);
   },
   {
     rule: 'local/chain-receiver-name',
-    summary:
-      'Give an expression in parentheses, an array or an object a name before you read a property or call a method on it.',
+    summary: 'Give an expression in parentheses, an array or an object a name before you read a property or call a method on it.',
     wrong: `type User = { readonly name: string; readonly nickname?: string };
 
 const labelOf = (user: User): string => {
@@ -71,8 +68,7 @@ const labelOf = (user: User): string => {
   },
   {
     rule: 'local/explicit-accessibility',
-    summary:
-      'Write `public`, `private` or `protected` in front of every class member, also the constructor.',
+    summary: 'Write `public`, `private` or `protected` in front of every class member, also the constructor.',
     wrong: `class Cart {
   readonly items: string[] = [];
 
@@ -93,8 +89,7 @@ const labelOf = (user: User): string => {
   },
   {
     rule: 'local/max-condition-operands',
-    summary:
-      'Join at most 3 parts with `&&` or `||` in an `if`. Give some of them a name first.',
+    summary: 'Join at most 3 parts with `&&` or `||` in an `if`. Give some of them a name first.',
     wrong: `type User = { readonly isActive: boolean; readonly isVerified: boolean };
 type Cart = { readonly itemCount: number; readonly isLocked: boolean };
 
@@ -119,8 +114,7 @@ const errorOf = (user: User, cart: Cart): string | null => {
   },
   {
     rule: 'local/no-call-in-condition',
-    summary:
-      'Do not call a function inside an `if` condition. Store the result in a `const` with a clear name and check that.',
+    summary: 'Do not call a function inside an `if` condition. Store the result in a `const` with a clear name and check that.',
     wrong: `const errorOf = (email: string): string | null => {
   if (!email.includes('@')) return 'Enter a full email address';
 
@@ -139,8 +133,7 @@ const errorOf = (user: User, cart: Cart): string | null => {
   },
   {
     rule: 'local/no-grouped-condition',
-    summary:
-      'Do not mix `&&` and `||` in one condition. Give the part in parentheses a name.',
+    summary: 'Do not mix `&&` and `||` in one condition. Give the part in parentheses a name.',
     wrong: `type User = { readonly isActive: boolean; readonly isAdmin: boolean; readonly isOwner: boolean };
 
 const canEdit = (user: User): boolean => {
@@ -177,8 +170,7 @@ const labelOf = (order: Order): string => {
   },
   {
     rule: 'local/no-inline-return-object',
-    summary:
-      'Store an object in a `const` with a clear name before you return it.',
+    summary: 'Store an object in a `const` with a clear name before you return it.',
     wrong: `type Size = { readonly width: number; readonly height: number };
 
 const doubled = (size: Size): Size => {
@@ -196,8 +188,7 @@ const doubled = (size: Size): Size => {
   },
   {
     rule: 'local/no-nested-object-value',
-    summary:
-      'Keep the values in an object simple. Give a nested object, a list of objects, a `? :` or a chain of calls a name first.',
+    summary: 'Keep the values in an object simple. Give a nested object, a list of objects, a `? :` or a chain of calls a name first.',
     wrong: `const order = {
   id: 'A-17',
   customer: { name: 'Ada', city: 'London' }
@@ -210,8 +201,7 @@ const order = { id: 'A-17', customer };
   },
   {
     rule: 'local/no-spread-expression',
-    summary:
-      'Write only a name or a property after `...`. Store the result of a call or a calculation in a `const` first.',
+    summary: 'Write only a name or a property after `...`. Store the result of a call or a calculation in a `const` first.',
     wrong: `const withItem = (item: string, saved?: string[]): string[] => {
   return [...(saved ?? []), item];
 };
@@ -225,8 +215,7 @@ const order = { id: 'A-17', customer };
   },
   {
     rule: 'local/no-unused-exports',
-    summary:
-      'Remove `export` from code that no other file imports. Delete the code if its own file does not use it either.',
+    summary: 'Remove `export` from code that no other file imports. Delete the code if its own file does not use it either.',
     wrong: {
       'price.ts': `export const CURRENCY = 'EUR';
 

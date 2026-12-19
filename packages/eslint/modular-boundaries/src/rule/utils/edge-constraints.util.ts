@@ -1,20 +1,9 @@
-import type {
-  CompiledPatterns,
-  Constraint,
-  ConstraintSet,
-  EdgeReport,
-  Project
-} from '../common/modular-boundaries.type.ts';
+import type { CompiledPatterns, Constraint, ConstraintSet, EdgeReport, Project } from '../common/modular-boundaries.type.ts';
 import { tagMatcherIn } from './tag-patterns.util.ts';
 
 type Edge = { source: Project; target: Project };
 
-const carriesAnyTag = (
-  project: Project,
-  patterns: string[],
-  matchesPackageName: boolean,
-  compiled: CompiledPatterns
-): boolean => {
+const carriesAnyTag = (project: Project, patterns: string[], matchesPackageName: boolean, compiled: CompiledPatterns): boolean => {
   const matchesPattern = (pattern: string): boolean => {
     const isPackageName = matchesPackageName && pattern === project.packageName;
 
@@ -56,10 +45,7 @@ const tagReport = (
   return report;
 };
 
-const emptyOnlyTagsReport = (
-  constraint: Constraint,
-  edge: Edge
-): EdgeReport => {
+const emptyOnlyTagsReport = (constraint: Constraint, edge: Edge): EdgeReport => {
   const data = {
     source: edge.source.id,
     target: edge.target.id,
@@ -73,12 +59,7 @@ const emptyOnlyTagsReport = (
   return report;
 };
 
-const onlyTagsViolation = (
-  constraint: Constraint,
-  edge: Edge,
-  other: Project,
-  compiled: CompiledPatterns
-): EdgeReport | undefined => {
+const onlyTagsViolation = (constraint: Constraint, edge: Edge, other: Project, compiled: CompiledPatterns): EdgeReport | undefined => {
   const { onlyTags, matchesPackageName } = constraint;
 
   if (onlyTags === undefined) return undefined;
@@ -99,11 +80,7 @@ const onlyTagsViolation = (
   return tagReport('onlyTagsConstraintViolation', constraint, edge, onlyTags);
 };
 
-const violationOf = (
-  constraint: Constraint,
-  edge: Edge,
-  compiled: CompiledPatterns
-): EdgeReport | undefined => {
+const violationOf = (constraint: Constraint, edge: Edge, compiled: CompiledPatterns): EdgeReport | undefined => {
   const { notTags, matchesPackageName } = constraint;
   const other = constraint.side === 'source' ? edge.target : edge.source;
   const onlyTagsReport = onlyTagsViolation(constraint, edge, other, compiled);
@@ -120,16 +97,12 @@ const violationOf = (
 };
 
 /** README § Checks, step 7: first failing matched constraint, in merge order. */
-export const findConstraintViolation = (
-  constraints: ConstraintSet,
-  edge: Edge
-): EdgeReport | undefined => {
+export const findConstraintViolation = (constraints: ConstraintSet, edge: Edge): EdgeReport | undefined => {
   const sourceMatched = constraints.sourceMatches.get(edge.source) ?? [];
   const targetMatched = constraints.targetMatches.get(edge.target) ?? [];
 
   for (const constraint of constraints.constraints) {
-    const matched =
-      constraint.side === 'source' ? sourceMatched : targetMatched;
+    const matched = constraint.side === 'source' ? sourceMatched : targetMatched;
     const applies = matched.includes(constraint);
 
     if (!applies) continue;

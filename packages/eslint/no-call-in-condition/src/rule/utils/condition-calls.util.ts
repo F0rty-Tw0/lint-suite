@@ -1,10 +1,7 @@
 import { ASTUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  ConditionParts,
-  ConstFeed
-} from '../common/no-call-in-condition.type.ts';
+import type { ConditionParts, ConstFeed } from '../common/no-call-in-condition.type.ts';
 
 const collectParts = (node: TSESTree.Node, parts: ConditionParts): void => {
   if (node.type === TSESTree.AST_NODE_TYPES.CallExpression) {
@@ -45,9 +42,7 @@ export const conditionParts = (node: TSESTree.Node): ConditionParts => {
 export const calleeName = (callee: TSESTree.Node): string | undefined => {
   if (callee.type === TSESTree.AST_NODE_TYPES.Identifier) return callee.name;
 
-  if (callee.type !== TSESTree.AST_NODE_TYPES.MemberExpression) {
-    return undefined;
-  }
+  if (callee.type !== TSESTree.AST_NODE_TYPES.MemberExpression) return undefined;
 
   const { property } = callee;
 
@@ -78,9 +73,7 @@ const isFedDeclarator = (declarator: TSESTree.VariableDeclarator): boolean => {
   return calls.length > 0;
 };
 
-export const isFedConst = (
-  declaration: TSESTree.VariableDeclaration
-): boolean => {
+export const isFedConst = (declaration: TSESTree.VariableDeclaration): boolean => {
   if (declaration.kind !== 'const') return false;
 
   const { declarations } = declaration;
@@ -89,10 +82,7 @@ export const isFedConst = (
   return isFed;
 };
 
-export const constFeed = (
-  identifier: TSESTree.Identifier,
-  scope: TSESLint.Scope.Scope
-): ConstFeed | undefined => {
+export const constFeed = (identifier: TSESTree.Identifier, scope: TSESLint.Scope.Scope): ConstFeed | undefined => {
   const variable = ASTUtils.findVariable(scope, identifier);
 
   if (variable?.defs.length !== 1) return undefined;
@@ -103,17 +93,13 @@ export const constFeed = (
 
   const declaration = definition.parent;
 
-  if (declaration?.type !== TSESTree.AST_NODE_TYPES.VariableDeclaration) {
-    return undefined;
-  }
+  if (declaration?.type !== TSESTree.AST_NODE_TYPES.VariableDeclaration) return undefined;
 
   if (declaration.kind !== 'const') return undefined;
 
   const { node } = definition;
 
-  if (node.type !== TSESTree.AST_NODE_TYPES.VariableDeclarator) {
-    return undefined;
-  }
+  if (node.type !== TSESTree.AST_NODE_TYPES.VariableDeclarator) return undefined;
 
   const { init } = node;
 

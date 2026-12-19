@@ -1,11 +1,6 @@
 import type { RuleTester } from 'eslint';
 
-import {
-  missingBaseError,
-  rule,
-  ruleName,
-  ruleTester
-} from './test/utils/rule-under-test.spec.util.ts';
+import { missingBaseError, rule, ruleName, ruleTester } from './test/utils/rule-under-test.spec.util.ts';
 
 const tableError = missingBaseError('table--big', 'table');
 

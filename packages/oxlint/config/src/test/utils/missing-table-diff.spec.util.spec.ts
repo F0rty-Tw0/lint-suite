@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { MissingTable } from '../common/missing.type.ts';
 import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
-import {
-  deviationCauseDiff,
-  duplicateCauseDiff,
-  staleRowDiff
-} from './missing-table-diff.spec.util.ts';
+import { deviationCauseDiff, duplicateCauseDiff, staleRowDiff } from './missing-table-diff.spec.util.ts';
 
 const duplicated: MissingTable = {
   ...MISSING_TABLE_STUB,
@@ -35,7 +31,7 @@ describe('FEATURE: MISSING.md table diffs', () => {
     it('WHEN duplicates are diffed THEN both causes are reported', () => {
       const diffs = duplicateCauseDiff(duplicated);
 
-      expect(diffs).toEqual(['[MISSING.md] r: duplicate cause (A; B)']);
+      expect(diffs).toStrictEqual(['[MISSING.md] r: duplicate cause (A; B)']);
     });
   });
 
@@ -43,7 +39,7 @@ describe('FEATURE: MISSING.md table diffs', () => {
     it('WHEN duplicates are diffed THEN nothing is reported', () => {
       const diffs = duplicateCauseDiff(MISSING_TABLE_STUB);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 
@@ -51,15 +47,13 @@ describe('FEATURE: MISSING.md table diffs', () => {
     it('WHEN it is also under a cause THEN the cause is reported', () => {
       const diffs = deviationCauseDiff(deviationWithCause);
 
-      expect(diffs).toEqual([
-        '[MISSING.md] r: duplicate cause (option deviation also under "A")'
-      ]);
+      expect(diffs).toStrictEqual(['[MISSING.md] r: duplicate cause (option deviation also under "A")']);
     });
 
     it('WHEN it is under no cause THEN nothing is reported', () => {
       const diffs = deviationCauseDiff(deviationOnly);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 
@@ -69,7 +63,7 @@ describe('FEATURE: MISSING.md table diffs', () => {
 
       const diffs = staleRowDiff(listedRows, enabled);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[MISSING.md] r: stale (ESLint never enables it)',
         '[MISSING.md] d: stale (ESLint never enables it)'
       ]);
@@ -80,7 +74,7 @@ describe('FEATURE: MISSING.md table diffs', () => {
 
       const diffs = staleRowDiff(listedRows, enabled);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 });

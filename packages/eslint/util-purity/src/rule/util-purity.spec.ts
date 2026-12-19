@@ -1,11 +1,7 @@
 import type { RuleTester } from 'eslint';
 
 import { UTIL_FILE } from './test/common/util-purity.const.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from './test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from './test/utils/rule-under-test.spec.util.ts';
 
 const SPEC_UTIL_FILE = '/p/feature/test/utils/parse-line.spec.util.ts';
 const UNPLACED_SPEC_UTIL_FILE = '/p/feature/utils/parse-line.spec.util.ts';

@@ -4,10 +4,7 @@ import { JS_PLUGINS } from '../../common/js-plugin.const.ts';
 import type { JsPluginEntry } from '../../common/oxlint-config.type.ts';
 import { DEFAULT_PLUGINS } from '../../common/oxlint-plugins.const.ts';
 import type { Severity } from '../../common/rule-name.type.ts';
-import {
-  resolveOxlintConfig,
-  topLevelRules
-} from '../../utils/resolve-oxlint-config.util.ts';
+import { resolveOxlintConfig, topLevelRules } from '../../utils/resolve-oxlint-config.util.ts';
 import { isEnabled, normalizeSeverity } from '../../utils/rule-name.util.ts';
 import type { PrintedConfig } from '../common/smoke.type.ts';
 import { isRecord } from './record.spec.util.ts';
@@ -34,9 +31,7 @@ const bareName = (ruleName: string): string => {
   return ruleName.slice(ESLINT_PREFIX.length);
 };
 
-const enabledNativeRules = (
-  rules: Readonly<Record<string, unknown>>
-): Map<string, Severity> => {
+const enabledNativeRules = (rules: Readonly<Record<string, unknown>>): Map<string, Severity> => {
   const enabled = new Map<string, Severity>();
 
   for (const [ruleName, entry] of Object.entries(rules)) {
@@ -54,10 +49,7 @@ const enabledNativeRules = (
   return enabled;
 };
 
-const rulesDiff = (
-  printed: Map<string, Severity>,
-  expected: Map<string, Severity>
-): string[] => {
+const rulesDiff = (printed: Map<string, Severity>, expected: Map<string, Severity>): string[] => {
   const printedNames = printed.keys();
   const expectedNames = expected.keys();
   const names = new Set([...printedNames, ...expectedNames]);
@@ -108,10 +100,7 @@ export const parsePrintedConfig = (stdout: string): PrintedConfig => {
   return parsed;
 };
 
-export const printedConfigDiff = (
-  printed: PrintedConfig,
-  config: OxlintConfig
-): string[] => {
+export const printedConfigDiff = (printed: PrintedConfig, config: OxlintConfig): string[] => {
   const resolved = resolveOxlintConfig(config, PROBE_FILE);
   const declared = [...resolved.plugins, ...DEFAULT_PLUGINS];
   const uniqueDeclared = new Set(declared);

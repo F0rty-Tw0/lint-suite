@@ -11,25 +11,12 @@ import {
   SMOKE_WORKSPACE,
   SUPPRESSED_GUARD_FILE
 } from './test/common/smoke.const.ts';
-import type {
-  OxlintDiagnostic,
-  OxlintRun,
-  SmokeTrigger
-} from './test/common/smoke.type.ts';
+import type { OxlintDiagnostic, OxlintRun, SmokeTrigger } from './test/common/smoke.type.ts';
 import fixtureConfig from './test/fixtures/workspace/oxlint.config.ts';
 import { fixtureDirectory } from './test/utils/fixture-directory.spec.util.ts';
-import {
-  isReported,
-  parseDiagnostics
-} from './test/utils/oxlint-report.spec.util.ts';
-import {
-  parseRunOutput,
-  runOxlint
-} from './test/utils/oxlint-run.spec.util.ts';
-import {
-  parsePrintedConfig,
-  printedConfigDiff
-} from './test/utils/print-config.spec.util.ts';
+import { isReported, parseDiagnostics } from './test/utils/oxlint-report.spec.util.ts';
+import { parseRunOutput, runOxlint } from './test/utils/oxlint-run.spec.util.ts';
+import { parsePrintedConfig, printedConfigDiff } from './test/utils/print-config.spec.util.ts';
 
 describe('FEATURE: oxlint smoke run over the fixture workspace', () => {
   const workspace = fixtureDirectory(SMOKE_WORKSPACE);
@@ -53,17 +40,14 @@ describe('FEATURE: oxlint smoke run over the fixture workspace', () => {
       };
       const crashes = diagnostics.filter(isCrash);
 
-      expect(crashes).toEqual([]);
+      expect(crashes).toStrictEqual([]);
     });
 
-    it.each(SMOKE_TRIGGERS)(
-      'WHEN $file is linted THEN $rule is reported',
-      (trigger: SmokeTrigger) => {
-        const reported = isReported(diagnostics, trigger);
+    it.each(SMOKE_TRIGGERS)('WHEN $file is linted THEN $rule is reported', (trigger: SmokeTrigger) => {
+      const reported = isReported(diagnostics, trigger);
 
-        expect(reported).toBe(true);
-      }
-    );
+      expect(reported).toBe(true);
+    });
 
     it('WHEN the same violation follows eslint-disable-next-line THEN local/one-line-guard does not report it', () => {
       const trigger: SmokeTrigger = {
@@ -95,7 +79,7 @@ describe('FEATURE: oxlint smoke run over the fixture workspace', () => {
 
       const diffs = printedConfigDiff(printed, fixtureConfig);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 

@@ -1,36 +1,16 @@
 import type { SourceFile } from 'typescript';
 
 import { angularClasses } from './angular/angular-component-discovery.ts';
-import {
-  buildDirectiveIndex,
-  directiveShape,
-  replaceDeclarations
-} from './angular/angular-directive-index.ts';
-import type {
-  CurrentSourceFiles,
-  FileClasses,
-  LazyChecker,
-  ProjectIndex
-} from './common/project-index.type.ts';
-import {
-  dropEntries,
-  isReplaced,
-  removeEntry
-} from './project-index-staleness.ts';
+import { buildDirectiveIndex, directiveShape, replaceDeclarations } from './angular/angular-directive-index.ts';
+import type { CurrentSourceFiles, FileClasses, LazyChecker, ProjectIndex } from './common/project-index.type.ts';
+import { dropEntries, isReplaced, removeEntry } from './project-index-staleness.ts';
 import { collectCandidateNames } from './typescript/typescript-candidate-names.ts';
 
-const dropReplacedClasses = (
-  index: ProjectIndex,
-  current: CurrentSourceFiles
-): FileClasses[] => {
+const dropReplacedClasses = (index: ProjectIndex, current: CurrentSourceFiles): FileClasses[] => {
   const dropped: FileClasses[] = [];
 
   for (const [fileName, fileClasses] of index.classes) {
-    const replaced = isReplaced(
-      fileClasses.sourceFile,
-      fileClasses.dependencies,
-      current
-    );
+    const replaced = isReplaced(fileClasses.sourceFile, fileClasses.dependencies, current);
 
     if (!replaced) continue;
 
@@ -41,11 +21,7 @@ const dropReplacedClasses = (
   return dropped;
 };
 
-const addCandidateNames = (
-  index: ProjectIndex,
-  candidateNames: ReadonlySet<string>,
-  newNames: Set<string>
-): void => {
+const addCandidateNames = (index: ProjectIndex, candidateNames: ReadonlySet<string>, newNames: Set<string>): void => {
   for (const name of candidateNames) {
     const isKnownName = index.candidateNames.has(name);
 
@@ -56,12 +32,7 @@ const addCandidateNames = (
   }
 };
 
-const indexFileClasses = (
-  index: ProjectIndex,
-  sourceFile: SourceFile,
-  checker: LazyChecker,
-  newNames: Set<string>
-): FileClasses => {
+const indexFileClasses = (index: ProjectIndex, sourceFile: SourceFile, checker: LazyChecker, newNames: Set<string>): FileClasses => {
   const candidateNames = collectCandidateNames(sourceFile);
 
   addCandidateNames(index, candidateNames, newNames);
@@ -82,12 +53,7 @@ const indexFileClasses = (
   return fileClasses;
 };
 
-const indexNewClasses = (
-  index: ProjectIndex,
-  current: SourceFile[],
-  checker: LazyChecker,
-  newNames: Set<string>
-): FileClasses[] => {
+const indexNewClasses = (index: ProjectIndex, current: SourceFile[], checker: LazyChecker, newNames: Set<string>): FileClasses[] => {
   const added: FileClasses[] = [];
 
   for (const sourceFile of current) {
@@ -122,11 +88,7 @@ const shapesOf = (files: FileClasses[]): string => {
   return shapes.sort().join('\n');
 };
 
-const repointDirectives = (
-  index: ProjectIndex,
-  dropped: FileClasses[],
-  added: FileClasses[]
-): void => {
+const repointDirectives = (index: ProjectIndex, dropped: FileClasses[], added: FileClasses[]): void => {
   const previous = dropped.flatMap((file) => file.classes);
   const next = added.flatMap((file) => file.classes);
 

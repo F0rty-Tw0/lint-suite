@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { oxlintOverlap } from './eslint.ts';
 import { CONSOLE_ON } from './test/common/overlap.const.ts';
-import {
-  MINIFIED_GLOBS,
-  OXLINT_GLOBS
-} from './test/common/oxlint-globs.const.ts';
+import { MINIFIED_GLOBS, OXLINT_GLOBS } from './test/common/oxlint-globs.const.ts';
 import { eslintConfigFor } from './test/utils/eslint-sample-config.spec.util.ts';
 import { consoleSeverity } from './test/utils/overlap.spec.util.ts';
 import { normalizeSeverity } from './utils/rule-name.util.ts';
@@ -61,20 +58,17 @@ describe('FEATURE: oxlintOverlap override order', () => {
 
       const blocks = oxlintOverlap(config);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
 
     it.each([
       ['scripts/a.ts', 'error'],
       ['scripts/keep/a.ts', 'off']
-    ])(
-      'WHEN ESLint evaluates %s THEN no-console is %s',
-      async (sample, severity) => {
-        const actual = await consoleSeverity(config, sample);
+    ])('WHEN ESLint evaluates %s THEN no-console is %s', async (sample, severity) => {
+      const actual = await consoleSeverity(config, sample);
 
-        expect(actual).toBe(severity);
-      }
-    );
+      expect(actual).toBe(severity);
+    });
   });
 
   describe('GIVEN an override rule that a later override turns off', () => {
@@ -97,7 +91,7 @@ describe('FEATURE: oxlintOverlap override order', () => {
 
       const blocks = oxlintOverlap(config);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
   });
 
@@ -139,7 +133,7 @@ describe('FEATURE: oxlintOverlap override order', () => {
 
       const blocks = oxlintOverlap(child);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
   });
 
@@ -168,13 +162,13 @@ describe('FEATURE: oxlintOverlap override order', () => {
     it('WHEN a pattern has no slash THEN the ESLint files match it at any depth', () => {
       const [scoped] = oxlintOverlap(BARE_GLOB_CONFIG);
 
-      expect(scoped?.files).toEqual(['**/*.ts']);
+      expect(scoped?.files).toStrictEqual(['**/*.ts']);
     });
 
     it('WHEN a pattern has a slash THEN it is copied unchanged', () => {
       const [scoped] = oxlintOverlap(slashed);
 
-      expect(scoped?.files).toEqual(['src/*.ts', 'src/**/*.js']);
+      expect(scoped?.files).toStrictEqual(['src/*.ts', 'src/**/*.js']);
     });
 
     it.each(['a.ts', 'src/b.ts', 'src/x/c.ts'])(

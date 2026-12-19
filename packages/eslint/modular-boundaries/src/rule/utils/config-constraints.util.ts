@@ -1,17 +1,7 @@
 import { join } from 'node:path';
 
-import type {
-  ConfigError,
-  Constraint,
-  RuleOptions,
-  ShapeReader,
-  WorkspaceModel
-} from '../common/modular-boundaries.type.ts';
-import {
-  optionalRecord,
-  optionalTags,
-  tagConstraint
-} from './config-shape.util.ts';
+import type { ConfigError, Constraint, RuleOptions, ShapeReader, WorkspaceModel } from '../common/modular-boundaries.type.ts';
+import { optionalRecord, optionalTags, tagConstraint } from './config-shape.util.ts';
 import { isRecord } from './guards.util.ts';
 
 type TurboRules = {
@@ -26,12 +16,7 @@ const TURBO_RULES: TurboRules[] = [
   { key: 'dependents', side: 'target' }
 ];
 
-const turboRuleConstraints = (
-  reader: ShapeReader,
-  tag: string,
-  entry: Record<string, unknown>,
-  rules: TurboRules
-): Constraint[] => {
+const turboRuleConstraints = (reader: ShapeReader, tag: string, entry: Record<string, unknown>, rules: TurboRules): Constraint[] => {
   const path = `boundaries.tags.${tag}.${rules.key}`;
   const lists = optionalRecord(reader, entry[rules.key], path);
 
@@ -59,11 +44,7 @@ const turboRuleConstraints = (
 };
 
 /** Root `turbo.json` `boundaries.tags`, in key order. */
-export const turboConstraints = (
-  data: unknown,
-  file: string,
-  errors: ConfigError[]
-): Constraint[] => {
+export const turboConstraints = (data: unknown, file: string, errors: ConfigError[]): Constraint[] => {
   const reader: ShapeReader = { file, errors };
   const turbo = isRecord(data) ? data : undefined;
   const boundariesValue = turbo?.['boundaries'];
@@ -88,11 +69,7 @@ export const turboConstraints = (
 };
 
 /** `.moon/workspace.yml` `constraints.tagRelationships`, in key order. */
-export const moonConstraints = (
-  data: unknown,
-  file: string,
-  errors: ConfigError[]
-): Constraint[] => {
+export const moonConstraints = (data: unknown, file: string, errors: ConfigError[]): Constraint[] => {
   const reader: ShapeReader = { file, errors };
   const workspace = isRecord(data) ? data : undefined;
   const sectionValue = workspace?.['constraints'];
@@ -120,11 +97,7 @@ export const moonConstraints = (
 };
 
 /** Root `turbo.json`, then `.moon/workspace.yml`; each source is on unless set to `false`. */
-export const configConstraints = (
-  model: WorkspaceModel,
-  options: RuleOptions,
-  errors: ConfigError[]
-): Constraint[] => {
+export const configConstraints = (model: WorkspaceModel, options: RuleOptions, errors: ConfigError[]): Constraint[] => {
   const sources = options.configSources ?? {};
   const constraints: Constraint[] = [];
 
