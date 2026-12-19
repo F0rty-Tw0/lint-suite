@@ -88,7 +88,6 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/no-empty-object-type': 'error',
       '@typescript-eslint/no-generated-empty-object-type': 'error', // v8.70: type operations resolving to {}
       '@typescript-eslint/no-unsafe-enum-assignment': 'error', // v8.71: non-enum value where an enum is expected
-      '@typescript-eslint/no-unsafe-class-instance-assignment': 'error', // v8.73: plain object where a class instance is expected
       '@typescript-eslint/no-unsafe-function-type': 'error',
       '@typescript-eslint/no-wrapper-object-types': 'error',
       '@typescript-eslint/explicit-module-boundary-types': 'error',
@@ -159,10 +158,10 @@ export const typescriptSafety = defineConfig([
     }
   },
   {
-    files: ['**/*.stub.ts', '**/*.mock.ts', '**/*.spec.util.ts'],
+    files: ['**/*.state.ts'],
     rules: {
-      // A stub or mock of a class is a plain object.
-      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off'
+      // NGXS handlers destructure the context: `({ patchState }: StateContext<T>)`.
+      '@typescript-eslint/unbound-method': 'off'
     }
   }
 ]);

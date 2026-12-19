@@ -62,7 +62,6 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/no-empty-object-type`: no accidental `{}` "empty object" type.
  * - `@typescript-eslint/no-generated-empty-object-type`: no type operations that resolve to the `{}` type.
  * - `@typescript-eslint/no-unsafe-enum-assignment`: no assigning a non-enum value where an enum is expected.
- * - `@typescript-eslint/no-unsafe-class-instance-assignment`: no plain object where an instance of a class is expected.
  * - `@typescript-eslint/no-unsafe-function-type`: no built-in `Function` type.
  * - `@typescript-eslint/no-wrapper-object-types`: no `String`, `Number`, `Boolean` and other wrapper object types.
  * - `@typescript-eslint/explicit-module-boundary-types`: exported functions and public methods declare argument and
@@ -167,12 +166,12 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Turned off in `*.stub.ts`:
  * - `@typescript-eslint/no-inferrable-types`: `local/test-file-shape` requires `STUB: Type` annotations.
  *
- * Turned off in `*.stub.ts`, `*.mock.ts` and `*.spec.util.ts`:
- * - `@typescript-eslint/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
+ * Turned off in `*.state.ts`:
+ * - `@typescript-eslint/unbound-method`: NGXS handlers destructure the methods of their context, as in
+ *   `add({ patchState }: StateContext<Todos>)`.
  *
  * Turned off in test files (`*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`, `*.e2e.ts`, `*.e2e.js`):
  * - `no-empty-function`, `@typescript-eslint/no-empty-function`: stubs and mocks may be empty functions.
- * - `@typescript-eslint/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  * - `@typescript-eslint/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
  * - `@typescript-eslint/consistent-type-assertions`: tests may use `as`.
  *

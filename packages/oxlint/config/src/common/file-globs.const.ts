@@ -12,8 +12,6 @@ export const STATE_FILES: string[] = ['**/*.state.ts'];
 
 export const STUB_FILES: string[] = ['**/*.stub.ts'];
 
-export const TEST_DOUBLE_FILES: string[] = ['**/*.stub.ts', '**/*.mock.ts', '**/*.spec.util.ts'];
-
 export const STORIES_FILES: string[] = ['**/*.stories.ts'];
 
 export const STORYBOOK_STORIES_FILES: string[] = ['**/*.stories.{ts,tsx,js,jsx,mjs,cjs}', '**/*.story.{ts,tsx,js,jsx,mjs,cjs}'];

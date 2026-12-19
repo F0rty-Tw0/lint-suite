@@ -192,8 +192,9 @@ get new errors. With them, the preset enables every rule of typescript-eslint's
 - `@typescript-eslint/prefer-promise-reject-errors`: a promise rejected with a
   value that is not an `Error`.
 - `@typescript-eslint/unbound-method`: an instance method passed without its
-  object. Static methods, such as `Validators.required` in Angular, are allowed,
-  and the rule is off in `.spec.ts`, `.test.ts` and `.e2e.ts` files.
+  object. Static methods, such as `Validators.required` in Angular, are allowed.
+  The rule is off in `.spec.ts`, `.test.ts` and `.e2e.ts` files, and in
+  `.state.ts` files, where NGXS handlers destructure their context.
 
 Migration: run `eslint --fix`, which fixes `no-duplicate-type-constituents` and
 `no-unnecessary-type-assertion`, and change the other places by hand. The
@@ -211,7 +212,7 @@ has an example for each rule. To turn one off, add this after the preset:
 
 ### More upstream rules
 
-The presets now enable 16 more rules from ESLint and its plugins, all at `error`.
+The presets now enable 15 more rules from ESLint and its plugins, all at `error`.
 This is breaking: existing code may get new errors.
 
 `base`, and so `recommended`:
@@ -225,9 +226,6 @@ This is breaking: existing code may get new errors.
 
 `typescript`, and so `recommended`:
 
-- `@typescript-eslint/no-unsafe-class-instance-assignment`: a plain object where
-  an instance of a class is expected. It is off in `.spec.ts`, `.test.ts`,
-  `.e2e.ts`, `.stub.ts`, `.mock.ts` and `.spec.util.ts` files.
 - `@typescript-eslint/no-misused-spread`: a class instance, text or another value
   that spread breaks.
 - `@typescript-eslint/related-getter-setter-pairs`: a getter that returns a type

@@ -195,24 +195,6 @@ export const strategy: ChangeDetectionStrategy = ChangeDetectionStrategy.OnPush;
     note: 'This is for enums from packages. The preset does not allow enums in your own code.'
   },
   {
-    rule: '@typescript-eslint/no-unsafe-class-instance-assignment',
-    summary:
-      'Where an instance of a class is expected, create one with `new`. An object with the same fields is not an instance: `instanceof` is false and the constructor never ran.',
-    wrong: `class User {
-  public constructor(public readonly name: string) {}
-}
-
-export const user: User = { name: 'Ada' };
-`,
-    right: `class User {
-  public constructor(public readonly name: string) {}
-}
-
-export const user: User = new User('Ada');
-`,
-    note: 'Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts`, `.mock.ts` and `.spec.util.ts` files may use plain objects.'
-  },
-  {
     rule: '@typescript-eslint/explicit-module-boundary-types',
     summary:
       'Write the parameter types and the return type of every exported function and public method, and do not use `any` for a parameter.',
@@ -888,7 +870,7 @@ const cart = new Cart();
   cart.add(price);
 });
 `,
-    note: 'Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method.'
+    note: 'Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method, and so may `.state.ts` files, because NGXS handlers destructure their context: `add({ patchState }: StateContext<Todos>)`.'
   },
   {
     rule: '@typescript-eslint/consistent-type-assertions',

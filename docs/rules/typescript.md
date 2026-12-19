@@ -1563,38 +1563,6 @@ trackEvent('checkout');
 
 [Rule documentation](https://typescript-eslint.io/rules/no-unsafe-call/)
 
-### `@typescript-eslint/no-unsafe-class-instance-assignment`
-
-Where an instance of a class is expected, create one with `new`. An object with the same fields is not an instance: `instanceof` is false and the constructor never ran.
-
-**Error**
-
-Off in `*.spec.ts`, `*.stub.ts`, `*.e2e.ts`
-
-**Wrong**
-
-```ts
-class User {
-  public constructor(public readonly name: string) {}
-}
-
-export const user: User = { name: 'Ada' };
-```
-
-**Right**
-
-```ts
-class User {
-  public constructor(public readonly name: string) {}
-}
-
-export const user: User = new User('Ada');
-```
-
-Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts`, `.mock.ts` and `.spec.util.ts` files may use plain objects.
-
-[Rule documentation](https://typescript-eslint.io/rules/no-unsafe-class-instance-assignment/)
-
 ### `@typescript-eslint/no-unsafe-enum-assignment`
 
 Where an enum is expected, use a member of that enum, not its number or text.
@@ -2324,7 +2292,7 @@ Do not pass a method without its object, because `this` is then missing when the
 
 **Error**
 
-Off in `*.spec.ts`, `*.e2e.ts`
+Off in `*.spec.ts`, `*.state.ts`, `*.e2e.ts`
 
 **Options**
 
@@ -2370,7 +2338,7 @@ const cart = new Cart();
 });
 ```
 
-Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method.
+Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method, and so may `.state.ts` files, because NGXS handlers destructure their context: `add({ patchState }: StateContext<Todos>)`.
 
 [Rule documentation](https://typescript-eslint.io/rules/unbound-method/)
 
