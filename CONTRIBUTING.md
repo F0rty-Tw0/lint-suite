@@ -73,10 +73,9 @@ See the [Nx target defaults reference](https://nx.dev/docs/reference/nx-json#tar
 - Document new rules or configurations
 - Include appropriate tests for new features
 
-Rule packages, lint-suite and tools lint with the house preset through
-`baseConfig` in `eslint.config.base.ts`; shared packages use
-`sharedPackageConfig` from the same file. Each package composes its own config
-with `defineConfig`; only ESLint entrypoints use default exports. Lint runs with
+Every package lints with the house preset through `baseConfig` in
+`eslint.config.base.ts`. Each package composes its own config with
+`defineConfig`; only ESLint entrypoints use default exports. Lint runs with
 `node --conditions=development` so the presets load rule sources (the nx `lint`
 target and `eslint.execArgv` in `.vscode/settings.json` pass it). The
 `boundaries` preset checks imports between projects.

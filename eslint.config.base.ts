@@ -3,7 +3,7 @@ import { createTypeScriptImportResolver, defaultConditionNames } from 'eslint-im
 
 import { recommended, vitest } from './packages/lint-suite/src/eslint.ts';
 
-const packageEntryPoints = [
+export const packageEntryPoints = [
   '**/src/*.ts',
   '**/index.ts',
   '**/*.config.ts',
@@ -52,12 +52,3 @@ export const baseConfig = defineConfig(
     }
   }
 );
-
-export const sharedPackageConfig = defineConfig(baseConfig, {
-  name: 'base/shared-package',
-  files: ['**/*.ts'],
-  rules: {
-    // Every module is public through the package.json exports wildcard, and its importers live in other packages' programs.
-    'local/no-unused-exports': 'off'
-  }
-});
