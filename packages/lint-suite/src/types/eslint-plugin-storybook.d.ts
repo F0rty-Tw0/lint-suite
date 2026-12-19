@@ -2,7 +2,7 @@ declare module 'eslint-plugin-storybook' {
   import type { Linter, Rule } from 'eslint';
 
   type StorybookConfigs = {
-    'flat/recommended': Linter.FlatConfig[];
+    'flat/recommended': Linter.Config[];
   };
 
   export const configs: StorybookConfigs;

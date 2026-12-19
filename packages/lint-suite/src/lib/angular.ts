@@ -1,11 +1,7 @@
 import noUnusedAngularInstanceFieldPlugin from '@lint-suite/eslint-no-unused-angular-fields';
-import { configs, processInlineTemplates } from 'angular-eslint';
+import { configs, createProcessor } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
-
-const inlineTemplates = processInlineTemplates && {
-  processor: processInlineTemplates
-};
 
 /**
  * Angular rules for components, directives and services in `.ts` files. Also makes inline templates
@@ -63,7 +59,7 @@ export const angular = defineConfig([
         projectService: true
       }
     },
-    ...inlineTemplates,
+    processor: createProcessor(),
     rules: {
       // Component and directive members nothing reads (class, template, host)
       // are dead.
