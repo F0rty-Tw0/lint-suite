@@ -934,7 +934,7 @@ export const prices: Observable<number> = of(10, 20);
   {
     rule: '@typescript-eslint/naming-convention',
     summary:
-      'Write variables, functions and parameters in `camelCase` and types in `PascalCase`. Constants may also be in `UPPER_CASE`, and properties in `PascalCase` or `snake_case`.',
+      'Write variables, functions and parameters in `camelCase` and types in `PascalCase`. Constants may also be in `UPPER_CASE`, and properties in `PascalCase` or `snake_case`. In types and object literals, properties may also be in `UPPER_CASE` or start with two underscores, such as `__typename`.',
     wrong: `type order_line = { readonly price: number };
 
 export const Line_total = (line: order_line): number => line.price;

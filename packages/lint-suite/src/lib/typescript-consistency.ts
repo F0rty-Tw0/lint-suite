@@ -20,7 +20,18 @@ export const typescriptConsistency = defineConfig([
         },
         {
           selector: 'objectLiteralProperty',
-          format: ['camelCase', 'snake_case', 'PascalCase']
+          format: ['camelCase', 'snake_case', 'PascalCase', 'UPPER_CASE'],
+          leadingUnderscore: 'allowDouble'
+        },
+        {
+          selector: 'typeProperty',
+          modifiers: ['requiresQuotes'],
+          format: null
+        },
+        {
+          selector: 'typeProperty',
+          format: ['camelCase', 'snake_case', 'PascalCase', 'UPPER_CASE'],
+          leadingUnderscore: 'allowDouble'
         },
         {
           selector: 'parameter',

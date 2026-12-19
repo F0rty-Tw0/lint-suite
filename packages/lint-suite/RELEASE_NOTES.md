@@ -57,6 +57,9 @@ lists the matchers.
   declares its return type. It adds `const status: Status = { … };`, named after
   the type, and returns it.
   For an `if` without braces, it adds the braces.
+- `@typescript-eslint/naming-convention` now allows `UPPER_CASE` names and names
+  with a double leading underscore, such as `__typename`, for properties in types
+  and object literals. You can remove disable comments for those.
 
 ### BEM selector rule
 

@@ -130,7 +130,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/consistent-type-definitions`: object types use `type`, not `interface`.
  * - `@typescript-eslint/consistent-type-imports`: type-only imports use a separate `import type` statement.
  * - `@typescript-eslint/naming-convention`: camelCase by default; variables may be UPPER_CASE, types PascalCase;
- *   properties may be camelCase, PascalCase or snake_case; keys that need quotes are free.
+ *   properties may be camelCase, PascalCase or snake_case, and in types and object literals also UPPER_CASE or with a
+ *   double leading underscore (`__typename`); keys that need quotes are free.
  *
  * Imports:
  * - `import-x/order`: imports grouped builtin (`@angular` and `@nestjs` first), external, internal, parent and sibling,

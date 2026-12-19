@@ -834,7 +834,7 @@ export const priceLabel = (price: number): string => `${price} EUR`;
 
 ### `@typescript-eslint/naming-convention`
 
-Write variables, functions and parameters in `camelCase` and types in `PascalCase`. Constants may also be in `UPPER_CASE`, and properties in `PascalCase` or `snake_case`.
+Write variables, functions and parameters in `camelCase` and types in `PascalCase`. Constants may also be in `UPPER_CASE`, and properties in `PascalCase` or `snake_case`. In types and object literals, properties may also be in `UPPER_CASE` or start with two underscores, such as `__typename`.
 
 **Error**
 
