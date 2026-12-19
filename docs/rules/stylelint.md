@@ -4,7 +4,114 @@
 
 This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components.
 
+- [Rules added by lint-suite](#rules-added-by-lint-suite)
 - [From stylelint-config-standard](#from-stylelint-config-standard)
+- [From stylelint-config-standard-scss](#from-stylelint-config-standard-scss)
+- [From stylelint-config-recess-order](#from-stylelint-config-recess-order)
+
+## Rules added by lint-suite
+
+### `lint-suite/bem-pattern`
+
+Start every class and custom property in the styles of a component with the BEM block named after the file. In `card.component.scss` these are classes such as `.card`, `.card__title` and `.card--wide`, and custom properties such as `--card-gap`.
+
+**Error**
+
+**Wrong**
+
+`card.component.scss`
+
+```scss
+.card {
+  --gap: 8px;
+
+  padding: var(--gap);
+}
+
+.title {
+  font-weight: bold;
+}
+```
+
+**Right**
+
+`card.component.scss`
+
+```scss
+.card {
+  --card-gap: 8px;
+
+  padding: var(--card-gap);
+}
+
+.card__title {
+  font-weight: bold;
+}
+```
+
+Change the class in the template too. Classes that start with `is-`, `has-`, `js-` or `qa-` are allowed, and so are custom properties that start with `--mdc` or `--sys`.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/bem-pattern#readme)
+
+### `lint-suite/no-unused-classes`
+
+Delete styles for a class that no template of the stylesheet uses, or use the class in a template.
+
+**Error**
+
+Off in `*.ts`
+
+**Wrong**
+
+`card.component.scss`
+
+```scss
+.card {
+  padding: 8px;
+}
+
+.card__title {
+  font-weight: bold;
+}
+
+.card__price {
+  color: green;
+}
+```
+
+`card.component.html`
+
+```html
+<article class="card">
+  <h2 class="card__title">Coffee</h2>
+</article>
+```
+
+**Right**
+
+`card.component.scss`
+
+```scss
+.card {
+  padding: 8px;
+}
+
+.card__title {
+  font-weight: bold;
+}
+```
+
+`card.component.html`
+
+```html
+<article class="card">
+  <h2 class="card__title">Coffee</h2>
+</article>
+```
+
+Nothing is reported when a template builds its class names in a way the rule cannot read, such as `[ngClass]="classes"`.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/no-unused-classes#readme)
 
 ## From stylelint-config-standard
 
@@ -2367,3 +2474,1335 @@ Write values without a vendor prefix. Current browsers support the standard valu
 ```
 
 [Rule documentation](https://stylelint.io/user-guide/rules/value-no-vendor-prefix/)
+
+## From stylelint-config-standard-scss
+
+### `color-no-invalid-hex`
+
+Write hex colors with 3, 4, 6 or 8 digits from `0` to `9` and `a` to `f`. Browsers ignore a declaration with any other hex color.
+
+**Error**
+
+**Wrong**
+
+```scss
+.card {
+  color: #1a2b3;
+}
+```
+
+**Right**
+
+```scss
+.card {
+  color: #1a2b3c;
+}
+```
+
+In a `.scss` file Sass also stops at some of these colors with an error. In a `.css` file the browser ignores the color without an error.
+
+[Rule documentation](https://stylelint.io/user-guide/rules/color-no-invalid-hex/)
+
+### `function-linear-gradient-no-nonstandard-direction`
+
+Write the direction of a gradient as `to` and a side, or as an angle with a unit. Browsers ignore the old form without `to`.
+
+**Error**
+
+**Wrong**
+
+```scss
+.banner {
+  background: linear-gradient(top, white, gray);
+}
+```
+
+**Right**
+
+```scss
+.banner {
+  background: linear-gradient(to bottom, white, gray);
+}
+```
+
+In the old form, `top` was the side where the gradient starts. With `to bottom` you name the side where it ends.
+
+[Rule documentation](https://stylelint.io/user-guide/rules/function-linear-gradient-no-nonstandard-direction/)
+
+### `scss/at-else-closing-brace-newline-after`
+
+Keep the next `@else` on the same line as the `}` of an `@else if` block. After the last block of the chain, start a new line.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always-last-in-chain"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  } @else if $size == medium {
+    padding: 4px;
+  }
+  @else {
+    padding: 8px;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  } @else if $size == medium {
+    padding: 4px;
+  } @else {
+    padding: 8px;
+  }
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-else-closing-brace-newline-after)
+
+### `scss/at-else-closing-brace-space-after`
+
+Put one space between the `}` of an `@else if` block and the next `@else`.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always-intermediate"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  } @else if $size == medium {
+    padding: 4px;
+  }@else {
+    padding: 8px;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  } @else if $size == medium {
+    padding: 4px;
+  } @else {
+    padding: 8px;
+  }
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-else-closing-brace-space-after)
+
+### `scss/at-else-empty-line-before`
+
+Do not put an empty line before `@else`. It belongs to the `@if` above it.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "never"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  }
+
+  @else {
+    padding: 4px;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  } @else {
+    padding: 4px;
+  }
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-else-empty-line-before)
+
+### `scss/at-else-if-parentheses-space-before`
+
+Put one space between `@else if` and an opening parenthesis.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin panel($size, $is-open) {
+  @if $size == small {
+    padding: 4px;
+  } @else if($size == medium or $size == large) and $is-open {
+    padding: 8px;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin panel($size, $is-open) {
+  @if $size == small {
+    padding: 4px;
+  } @else if ($size == medium or $size == large) and $is-open {
+    padding: 8px;
+  }
+}
+```
+
+Parentheses around the whole condition are not needed, and `scss/at-rule-conditional-no-parentheses` reports them.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-else-if-parentheses-space-before)
+
+### `scss/at-extend-no-missing-placeholder`
+
+Extend a placeholder such as `%button`, not a class or an element. Extending a class also copies every other selector that contains it, which can add a lot of CSS you did not expect.
+
+**Error**
+
+**Wrong**
+
+```scss
+.button {
+  padding: 8px;
+}
+
+.button-primary {
+  @extend .button;
+
+  color: blue;
+}
+```
+
+**Right**
+
+```scss
+%button {
+  padding: 8px;
+}
+
+.button {
+  @extend %button;
+}
+
+.button-primary {
+  @extend %button;
+
+  color: blue;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-extend-no-missing-placeholder)
+
+### `scss/at-function-parentheses-space-before`
+
+Do not put a space between the name of a function and its parentheses.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "never"
+]
+```
+
+**Wrong**
+
+```scss
+@function grid-gap ($count) {
+  @return $count * 8px;
+}
+```
+
+**Right**
+
+```scss
+@function grid-gap($count) {
+  @return $count * 8px;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-function-parentheses-space-before)
+
+### `scss/at-function-pattern`
+
+Write the names of Sass functions in kebab-case: lowercase words joined with hyphens.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "^(-?[a-z][a-z0-9]*)(-[a-z0-9]+)*$"
+]
+```
+
+**Wrong**
+
+```scss
+@function gridGap($count) {
+  @return $count * 8px;
+}
+
+.grid {
+  gap: gridGap(2);
+}
+```
+
+**Right**
+
+```scss
+@function grid-gap($count) {
+  @return $count * 8px;
+}
+
+.grid {
+  gap: grid-gap(2);
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-function-pattern)
+
+### `scss/at-if-closing-brace-newline-after`
+
+Keep `@else` on the same line as the `}` of the `@if` block. If no `@else` follows, start a new line after the `}`.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always-last-in-chain"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  }
+  @else {
+    padding: 4px;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  } @else {
+    padding: 4px;
+  }
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-if-closing-brace-newline-after)
+
+### `scss/at-if-closing-brace-space-after`
+
+Put one space between the `}` of an `@if` block and the `@else` that follows.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always-intermediate"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  }@else {
+    padding: 4px;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin badge($size) {
+  @if $size == small {
+    padding: 2px;
+  } @else {
+    padding: 4px;
+  }
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-if-closing-brace-space-after)
+
+### `scss/at-if-no-null`
+
+Do not compare with `null` in `@if`. Write `@if $color` instead of `$color != null`, and `@if not $color` instead of `$color == null`.
+
+**Error**
+
+**Wrong**
+
+```scss
+@mixin card($color: null) {
+  @if $color != null {
+    color: $color;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin card($color: null) {
+  @if $color {
+    color: $color;
+  }
+}
+```
+
+After this change `false` gives the same result as `null`. Every other value, also `0` and an empty string, counts as true.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-if-no-null)
+
+### `scss/at-mixin-argumentless-call-parentheses`
+
+Leave out the empty parentheses when you include a mixin without arguments.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "never"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin card-shadow {
+  box-shadow: 0 2px 4px gray;
+}
+
+.card {
+  @include card-shadow();
+}
+```
+
+**Right**
+
+```scss
+@mixin card-shadow {
+  box-shadow: 0 2px 4px gray;
+}
+
+.card {
+  @include card-shadow;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-mixin-argumentless-call-parentheses)
+
+### `scss/at-mixin-parentheses-space-before`
+
+Do not put a space between the name of a mixin and its parentheses.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "never"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin card-padding ($size) {
+  padding: $size;
+}
+```
+
+**Right**
+
+```scss
+@mixin card-padding($size) {
+  padding: $size;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-mixin-parentheses-space-before)
+
+### `scss/at-mixin-pattern`
+
+Write the names of mixins in kebab-case: lowercase words joined with hyphens.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "^(-?[a-z][a-z0-9]*)(-[a-z0-9]+)*$"
+]
+```
+
+**Wrong**
+
+```scss
+@mixin cardShadow {
+  box-shadow: 0 2px 4px gray;
+}
+
+.card {
+  @include cardShadow;
+}
+```
+
+**Right**
+
+```scss
+@mixin card-shadow {
+  box-shadow: 0 2px 4px gray;
+}
+
+.card {
+  @include card-shadow;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-mixin-pattern)
+
+### `scss/at-rule-conditional-no-parentheses`
+
+Leave out the parentheses around the whole condition of `@if`, `@else if` and `@while`. Sass does not need them.
+
+**Error**
+
+**Wrong**
+
+```scss
+@mixin columns($count) {
+  @if ($count > 1) {
+    display: grid;
+  }
+}
+```
+
+**Right**
+
+```scss
+@mixin columns($count) {
+  @if $count > 1 {
+    display: grid;
+  }
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-rule-conditional-no-parentheses)
+
+### `scss/at-rule-no-unknown`
+
+Use only at-rules that CSS or Sass knows. Sass does not stop at a typo: it copies the unknown at-rule into the CSS, where browsers ignore it.
+
+**Error**
+
+**Wrong**
+
+```scss
+@mixin card-shadow {
+  box-shadow: 0 2px 4px gray;
+}
+
+.card {
+  @inculde card-shadow;
+}
+```
+
+**Right**
+
+```scss
+@mixin card-shadow {
+  box-shadow: 0 2px 4px gray;
+}
+
+.card {
+  @include card-shadow;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/at-rule-no-unknown)
+
+### `scss/comment-no-empty`
+
+Delete comments without text, or write the text.
+
+**Error**
+
+**Wrong**
+
+```scss
+// Space between two cards
+//
+$card-gap: 8px;
+```
+
+**Right**
+
+```scss
+// Space between two cards
+$card-gap: 8px;
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/comment-no-empty)
+
+### `scss/declaration-nested-properties-no-divided-groups`
+
+Put all nested properties with the same prefix into one group.
+
+**Error**
+
+**Wrong**
+
+```scss
+.title {
+  font: {
+    family: serif;
+  }
+  font: {
+    size: 24px;
+  }
+}
+```
+
+**Right**
+
+```scss
+.title {
+  font: {
+    family: serif;
+    size: 24px;
+  }
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/declaration-nested-properties-no-divided-groups)
+
+### `scss/dollar-variable-colon-space-after`
+
+Put one space after the colon of a Sass variable.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always-single-line"
+]
+```
+
+**Wrong**
+
+```scss
+$card-gap:8px;
+
+.card {
+  gap: $card-gap;
+}
+```
+
+**Right**
+
+```scss
+$card-gap: 8px;
+
+.card {
+  gap: $card-gap;
+}
+```
+
+A value that spans several lines may start on the line after the colon.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/dollar-variable-colon-space-after)
+
+### `scss/dollar-variable-colon-space-before`
+
+Do not put a space before the colon of a Sass variable.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "never"
+]
+```
+
+**Wrong**
+
+```scss
+$card-gap : 8px;
+
+.card {
+  gap: $card-gap;
+}
+```
+
+**Right**
+
+```scss
+$card-gap: 8px;
+
+.card {
+  gap: $card-gap;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/dollar-variable-colon-space-before)
+
+### `scss/dollar-variable-empty-line-before`
+
+Put an empty line before a Sass variable, so that a group of variables stands apart. Do not put one between two variables or before a variable that comes first in a block.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always",
+  {
+    "except": [
+      "after-dollar-variable",
+      "first-nested"
+    ],
+    "ignore": [
+      "after-comment",
+      "inside-single-line-block"
+    ]
+  }
+]
+```
+
+**Wrong**
+
+```scss
+@use 'sass:math';
+$page-width: 960px;
+$column-width: math.div($page-width, 3);
+```
+
+**Right**
+
+```scss
+@use 'sass:math';
+
+$page-width: 960px;
+$column-width: math.div($page-width, 3);
+```
+
+A variable directly after a comment can have an empty line before it or not.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/dollar-variable-empty-line-before)
+
+### `scss/dollar-variable-no-missing-interpolation`
+
+Write `#{$name}` when you use a Sass variable in a custom property or in a name, such as the name in `@keyframes`. Sass does not replace a plain `$name` there, so the text `$name` ends up in the CSS.
+
+**Error**
+
+**Wrong**
+
+```scss
+$brand-color: green;
+
+:root {
+  --brand-color: $brand-color;
+}
+```
+
+**Right**
+
+```scss
+$brand-color: green;
+
+:root {
+  --brand-color: #{$brand-color};
+}
+```
+
+The rule also reports a variable with quoted text in properties such as `animation-name`. There Sass fills in the value but keeps the quotes, and `#{$name}` removes them.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/dollar-variable-no-missing-interpolation)
+
+### `scss/dollar-variable-pattern`
+
+Write the names of Sass variables in kebab-case: lowercase words joined with hyphens.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "^(-?[a-z][a-z0-9]*)(-[a-z0-9]+)*$"
+]
+```
+
+**Wrong**
+
+```scss
+$cardGap: 8px;
+
+.card {
+  gap: $cardGap;
+}
+```
+
+**Right**
+
+```scss
+$card-gap: 8px;
+
+.card {
+  gap: $card-gap;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/dollar-variable-pattern)
+
+### `scss/double-slash-comment-empty-line-before`
+
+Put an empty line before a `//` comment, so that it is clear which code it belongs to.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always",
+  {
+    "except": [
+      "first-nested"
+    ],
+    "ignore": [
+      "between-comments",
+      "stylelint-commands"
+    ]
+  }
+]
+```
+
+**Wrong**
+
+```scss
+.menu {
+  position: absolute;
+  // Keeps the menu above the page header
+  z-index: 10;
+}
+```
+
+**Right**
+
+```scss
+.menu {
+  position: absolute;
+
+  // Keeps the menu above the page header
+  z-index: 10;
+}
+```
+
+No empty line is needed between two comments or for a comment at the end of a line of code. A comment that comes first in a block must not have one.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/double-slash-comment-empty-line-before)
+
+### `scss/double-slash-comment-whitespace-inside`
+
+Put a space after the slashes of a `//` comment.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always"
+]
+```
+
+**Wrong**
+
+```scss
+//Space between two cards
+$card-gap: 8px;
+```
+
+**Right**
+
+```scss
+// Space between two cards
+$card-gap: 8px;
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/double-slash-comment-whitespace-inside)
+
+### `scss/function-quote-no-quoted-strings-inside`
+
+Do not call `quote()` on text that already has quotes. The call changes nothing.
+
+**Error**
+
+**Wrong**
+
+```scss
+$heading-font: quote('Open Sans');
+
+.title {
+  font-family: $heading-font, sans-serif;
+}
+```
+
+**Right**
+
+```scss
+$heading-font: 'Open Sans';
+
+.title {
+  font-family: $heading-font, sans-serif;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/function-quote-no-quoted-strings-inside)
+
+### `scss/function-unquote-no-unquoted-strings-inside`
+
+Do not call `unquote()` on text that has no quotes. The call changes nothing.
+
+**Error**
+
+**Wrong**
+
+```scss
+$title-align: unquote(center);
+
+.title {
+  text-align: $title-align;
+}
+```
+
+**Right**
+
+```scss
+$title-align: center;
+
+.title {
+  text-align: $title-align;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/function-unquote-no-unquoted-strings-inside)
+
+### `scss/load-no-partial-leading-underscore`
+
+Leave out the underscore at the start of the file name when you load a Sass file. Sass finds `_theme.scss` when you write `theme`.
+
+**Error**
+
+**Wrong**
+
+```scss
+@use '_theme';
+
+.card {
+  color: theme.$text-color;
+}
+```
+
+**Right**
+
+```scss
+@use 'theme';
+
+.card {
+  color: theme.$text-color;
+}
+```
+
+The file itself keeps its name `_theme.scss`.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/load-no-partial-leading-underscore)
+
+### `scss/load-partial-extension`
+
+Leave out `.scss` when you load a Sass file. Sass finds the file without it.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "never"
+]
+```
+
+**Wrong**
+
+```scss
+@use 'theme.scss';
+
+.card {
+  color: theme.$text-color;
+}
+```
+
+**Right**
+
+```scss
+@use 'theme';
+
+.card {
+  color: theme.$text-color;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/load-partial-extension)
+
+### `scss/no-duplicate-mixins`
+
+Give each mixin in a file its own name. With two mixins of the same name, the second one replaces the first without an error.
+
+**Error**
+
+**Wrong**
+
+```scss
+@mixin card {
+  padding: 8px;
+}
+
+@mixin card {
+  padding: 16px;
+}
+```
+
+**Right**
+
+```scss
+@mixin card {
+  padding: 8px;
+}
+
+@mixin card-wide {
+  padding: 16px;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/no-duplicate-mixins)
+
+### `scss/no-global-function-names`
+
+Load the Sass module and call its function, such as `map.get()` instead of `map-get()`. The global functions are deprecated and will be removed in Dart Sass 3.
+
+**Error**
+
+**Wrong**
+
+```scss
+$sizes: (
+  small: 4px,
+  large: 8px
+);
+
+.card {
+  padding: map-get($sizes, large);
+}
+```
+
+**Right**
+
+```scss
+@use 'sass:map';
+
+$sizes: (
+  small: 4px,
+  large: 8px
+);
+
+.card {
+  padding: map.get($sizes, large);
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/no-global-function-names)
+
+### `scss/operator-no-newline-after`
+
+Do not break the line after an operator such as `+` or `*`.
+
+**Error**
+
+**Wrong**
+
+```scss
+$menu-width: 200px;
+$menu-gap: 16px;
+
+.page {
+  margin-left: $menu-width +
+    $menu-gap;
+}
+```
+
+**Right**
+
+```scss
+$menu-width: 200px;
+$menu-gap: 16px;
+
+.page {
+  margin-left: $menu-width + $menu-gap;
+}
+```
+
+Because of `scss/operator-no-newline-before`, the line cannot break on the other side of the operator either. Store parts of a long calculation in variables.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/operator-no-newline-after)
+
+### `scss/operator-no-newline-before`
+
+Do not break the line before an operator such as `+` or `*`.
+
+**Error**
+
+**Wrong**
+
+```scss
+$menu-width: 200px;
+$menu-gap: 16px;
+
+.page {
+  margin-left: $menu-width
+    + $menu-gap;
+}
+```
+
+**Right**
+
+```scss
+$menu-width: 200px;
+$menu-gap: 16px;
+
+.page {
+  margin-left: $menu-width + $menu-gap;
+}
+```
+
+Because of `scss/operator-no-newline-after`, the line cannot break on the other side of the operator either. Store parts of a long calculation in variables.
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/operator-no-newline-before)
+
+### `scss/operator-no-unspaced`
+
+Put one space before and after an operator such as `+` or `*`.
+
+**Error**
+
+**Wrong**
+
+```scss
+$menu-width: 200px;
+$menu-gap: 16px;
+
+.page {
+  margin-left: $menu-width+$menu-gap;
+}
+```
+
+**Right**
+
+```scss
+$menu-width: 200px;
+$menu-gap: 16px;
+
+.page {
+  margin-left: $menu-width + $menu-gap;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/operator-no-unspaced)
+
+### `scss/percent-placeholder-pattern`
+
+Write the names of placeholders in kebab-case: lowercase words joined with hyphens.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "^(-?[a-z][a-z0-9]*)(-[a-z0-9]+)*$"
+]
+```
+
+**Wrong**
+
+```scss
+%boxPadding {
+  padding: 8px;
+}
+
+.card {
+  @extend %boxPadding;
+}
+```
+
+**Right**
+
+```scss
+%box-padding {
+  padding: 8px;
+}
+
+.card {
+  @extend %box-padding;
+}
+```
+
+[Rule documentation](https://github.com/stylelint-scss/stylelint-scss/blob/master/src/rules/percent-placeholder-pattern)
+
+### `unit-no-unknown`
+
+Use only units that exist in CSS. An unknown unit is usually a typo, and browsers ignore the whole declaration.
+
+**Error**
+
+**Wrong**
+
+```scss
+.card {
+  padding: 16xp;
+}
+```
+
+**Right**
+
+```scss
+.card {
+  padding: 16px;
+}
+```
+
+[Rule documentation](https://stylelint.io/user-guide/rules/unit-no-unknown/)
+
+## From stylelint-config-recess-order
+
+### `order/properties-order`
+
+Write the properties of a rule in a fixed order: first position, then layout and size, then fonts and text, then backgrounds and borders.
+
+**Error**
+
+**Options**
+
+See [`packages/lint-suite/src/stylelint.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/stylelint.ts)
+
+**Wrong**
+
+```scss
+.badge {
+  color: white;
+  font-size: 12px;
+  padding: 4px;
+  display: flex;
+  top: 0;
+  position: absolute;
+}
+```
+
+**Right**
+
+```scss
+.badge {
+  position: absolute;
+  top: 0;
+  display: flex;
+  padding: 4px;
+  font-size: 12px;
+  color: white;
+}
+```
+
+You do not have to learn the order: `stylelint --fix` sorts the properties.
+
+[Rule documentation](https://github.com/hudochenkov/stylelint-order/blob/master/rules/properties-order/README.md)
