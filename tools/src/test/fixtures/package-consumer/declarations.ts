@@ -1,3 +1,6 @@
+import bemClassPlugin, {
+  bemClassPatternRule
+} from '@lint-suite/eslint-bem-class-pattern';
 import modifierPlugin, {
   noModifierWithoutBaseRule
 } from '@lint-suite/eslint-no-modifier-without-base';
@@ -19,6 +22,8 @@ import { stylelint } from 'lint-suite/stylelint';
 
 void template;
 void noUnstyledClassesRule;
+void bemClassPlugin;
+void bemClassPatternRule;
 void modifierPlugin;
 void noModifierWithoutBaseRule;
 void bemPlugin;
