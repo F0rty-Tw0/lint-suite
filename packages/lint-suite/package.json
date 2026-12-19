@@ -47,6 +47,7 @@
     "@lint-suite/eslint-no-unused-angular-fields": "workspace:*",
     "@lint-suite/eslint-no-unstyled-classes": "workspace:*",
     "@lint-suite/eslint-no-modifier-without-base": "workspace:*",
+    "@lint-suite/eslint-bem-class-pattern": "workspace:*",
     "@lint-suite/stylelint-bem-pattern": "workspace:*",
     "@lint-suite/stylelint-no-unused-classes": "workspace:*",
     "@eslint/js": "catalog:javascript",
