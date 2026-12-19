@@ -12,6 +12,7 @@ import type {
   SampleFile,
   SampleRules
 } from '../common/rule-docs.type.ts';
+import { markerOf } from './config-marker.ts';
 
 type NormalizedRule = [Linter.Severity, ...unknown[]];
 
@@ -109,8 +110,6 @@ export const readEslintPreset = async (
 
   return reading;
 };
-
-const markerOf = (index: number): string => `rule-docs/config-${index}`;
 
 const withMarker = (config: Linter.Config, index: number): Linter.Config => {
   if (!config.rules) return config;

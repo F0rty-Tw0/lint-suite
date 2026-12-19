@@ -103,7 +103,7 @@ export const activeRulesOf = async (page: RulePage): Promise<ActiveRule[]> => {
 };
 
 /** Rule names of the config objects that no sample of the page matches. */
-export const uncoveredConfigsOf = async (page: RulePage): Promise<string[]> => {
+export const uncoveredRulesOf = async (page: RulePage): Promise<string[]> => {
   const { preset, samples } = page;
 
   if (preset.linter === 'eslint') {

@@ -11,6 +11,7 @@ import type {
   SampleFile,
   SampleRules
 } from '../common/rule-docs.type.ts';
+import { markerOf } from './config-marker.ts';
 
 type ConfigOverride = NonNullable<Config['overrides']>[number];
 
@@ -109,8 +110,6 @@ export const readStylelintPreset = async (
 
   return reading;
 };
-
-const markerOf = (index: number): string => `rule-docs/config-${index}`;
 
 const withMarker = (
   override: ConfigOverride,

@@ -7,7 +7,7 @@ import type {
   SampleSetting
 } from '../common/rule-docs.type.ts';
 import { PAGES } from '../pages/pages.const.ts';
-import { activeRulesOf, uncoveredConfigsOf } from './active-rules.ts';
+import { activeRulesOf, uncoveredRulesOf } from './active-rules.ts';
 
 const pageOf = (id: PageId): RulePage => {
   const page = PAGES.find((candidate) => candidate.id === id);
@@ -62,7 +62,7 @@ describe('FEATURE: active rules', () => {
     it.each(PAGES)(
       'WHEN the $id samples are checked THEN they match every config object',
       async (page) => {
-        const uncovered = await uncoveredConfigsOf(page);
+        const uncovered = await uncoveredRulesOf(page);
 
         expect(uncovered).toEqual([]);
       }
@@ -79,7 +79,7 @@ describe('FEATURE: active rules', () => {
         const page = pageOf(id);
         const samples = page.samples.slice(0, 1);
 
-        const uncovered = await uncoveredConfigsOf({ ...page, samples });
+        const uncovered = await uncoveredRulesOf({ ...page, samples });
 
         expect(uncovered).toContain(rule);
       }
