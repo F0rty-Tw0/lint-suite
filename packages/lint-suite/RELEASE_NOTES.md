@@ -152,6 +152,12 @@ when a published package needs it only through a private workspace package
 (`"private": true`) that it imports by name. If you listed such a package in
 `ignoredDependencies`, you can remove it.
 
+### Unused exports
+
+- `local/no-unused-exports` now treats the source files that the `exports` field
+  of the nearest `package.json` points to as entry points. You can remove them
+  from `entryPoints`.
+
 ### Type of `recommended`
 
 `recommended` now has the type `Config[]` from `eslint/config`, like the presets

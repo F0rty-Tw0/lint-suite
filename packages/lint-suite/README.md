@@ -721,7 +721,8 @@ imports, and a module that exports names but is never imported at all.
   `**/main.*.ts`, `**/public-api.ts`, `**/index.ts`, `**/*.config.ts`,
   `**/*.config.mts`, `**/*.config.cts`, `**/*.spec.ts`, `**/*.spec.util.ts`,
   `**/*.stub.ts`, `**/*.mock.ts`, `**/*.d.ts`, `**/*.stories.ts`,
-  `**/environment*.ts`).
+  `**/environment*.ts`). Neither are the files that the `exports` field of the
+  nearest `package.json` lists, such as `"./utils/*.ts": "./src/utils/*.ts"`.
   Files with `export =` or a `declare module` block are skipped.
 - Names an entry point re-exports (`export { x } from`, `export * from`)
   are public API and never reported: an Nx library's `index.ts` protects

@@ -5,6 +5,7 @@ import type { ParserServicesWithTypeInformation, TSESLint } from '@typescript-es
 
 import { defaultOptions, meta } from './common/no-unused-exports.const.ts';
 import type { MessageIds, Options, RuleContext } from './common/no-unused-exports.type.ts';
+import { isPackageEntryPoint } from './package-entry-points.ts';
 import { reportUnusedExports } from './report-unused-exports.ts';
 
 const createRule = ESLintUtils.RuleCreator(
@@ -30,7 +31,8 @@ const entryPointMatcher = (entryPoints: string[]): GlobMatcher => {
 
   if (cached) return cached;
 
-  const matcher = compileGlobs(entryPoints);
+  const isConfigured = compileGlobs(entryPoints);
+  const matcher: GlobMatcher = (file) => isConfigured(file) || isPackageEntryPoint(file);
 
   ENTRY_POINT_MATCHERS.set(entryPoints, matcher);
 
