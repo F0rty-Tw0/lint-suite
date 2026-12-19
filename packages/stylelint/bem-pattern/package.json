@@ -1,0 +1,53 @@
+{
+  "name": "@lint-suite/stylelint-bem-pattern",
+  "version": "1.0.0",
+  "description": "Require BEM class names and custom properties in component stylesheets",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/F0rty-Tw0/lint-suite.git",
+    "directory": "packages/stylelint/bem-pattern"
+  },
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "rule/**/*.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "postcss": "catalog:styles",
+    "postcss-selector-parser": "catalog:styles"
+  },
+  "peerDependencies": {
+    "stylelint": "catalog:stylelint-compatibility"
+  },
+  "devDependencies": {
+    "eslint": "catalog:dev",
+    "vitest": "catalog:dev",
+    "@lint-suite/rule-internals": "workspace:*",
+    "postcss-scss": "catalog:styles",
+    "stylelint": "catalog:stylelint"
+  },
+  "nx": {
+    "name": "stylelint-bem-pattern",
+    "sourceRoot": "packages/stylelint/bem-pattern/src",
+    "projectType": "library",
+    "targets": {
+      "typecheck": {}
+    }
+  }
+}
