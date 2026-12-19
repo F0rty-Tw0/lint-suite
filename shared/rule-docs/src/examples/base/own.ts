@@ -40,14 +40,15 @@ console.log('Server started');
   },
   {
     rule: '@eslint-community/eslint-comments/require-description',
-    summary: 'Write the reason for an `eslint-disable` comment after `--`.',
+    summary:
+      'Write the reason for an `eslint-disable` comment after `--`. A comment such as `/* eslint no-console: off */` needs one too.',
     wrong: `// eslint-disable-next-line no-console
 console.log('Server started');
 `,
     right: `// eslint-disable-next-line no-console -- the command line tool prints its result
 console.log('Server started');
 `,
-    note: 'An `eslint-enable` comment needs no reason.'
+    note: 'The comments `eslint-enable`, `global`, `globals` and `exported` need no reason.'
   },
   {
     rule: 'no-param-reassign',

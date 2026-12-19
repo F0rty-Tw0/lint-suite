@@ -14,7 +14,7 @@ describe('basePractices', () => {
     const config = (await eslint.calculateConfigForFile(file)) as ESLint.CalculatedConfig;
 
     expect(config.rules?.[NO_UNLIMITED_DISABLE]).toStrictEqual([2]);
-    expect(config.rules?.[REQUIRE_DESCRIPTION]).toStrictEqual([2, { ignore: ['eslint-enable'] }]);
+    expect(config.rules?.[REQUIRE_DESCRIPTION]).toStrictEqual([2, { ignore: ['eslint-enable', 'exported', 'global', 'globals'] }]);
   });
 
   it('reports a blanket disable comment that hides every rule', async () => {
@@ -29,6 +29,18 @@ describe('basePractices', () => {
 
     expect(ruleIds).toContain(REQUIRE_DESCRIPTION);
     expect(ruleIds).not.toContain(NO_UNLIMITED_DISABLE);
+  });
+
+  it('reports a comment that turns a rule off without a reason', async () => {
+    const ruleIds = await reportedRuleIds(eslint, '/* eslint no-alert: "off" */\nalert(1);\n', 'x.js');
+
+    expect(ruleIds).toContain(REQUIRE_DESCRIPTION);
+  });
+
+  it.each(['/* global FOO */', '/* globals FOO */', '/* exported FOO */'])('allows %s without a reason', async (comment) => {
+    const ruleIds = await reportedRuleIds(eslint, `${comment}\n`, 'x.js');
+
+    expect(ruleIds).not.toContain(REQUIRE_DESCRIPTION);
   });
 
   it('allows a disable comment with a rule and a reason, and an enable comment without a reason', async () => {

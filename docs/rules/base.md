@@ -34,7 +34,7 @@ console.log('Server started');
 
 ### `@eslint-community/eslint-comments/require-description`
 
-Write the reason for an `eslint-disable` comment after `--`.
+Write the reason for an `eslint-disable` comment after `--`. A comment such as `/* eslint no-console: off */` needs one too.
 
 **Error**
 
@@ -44,7 +44,10 @@ Write the reason for an `eslint-disable` comment after `--`.
 [
   {
     "ignore": [
-      "eslint-enable"
+      "eslint-enable",
+      "exported",
+      "global",
+      "globals"
     ]
   }
 ]
@@ -64,7 +67,7 @@ console.log('Server started');
 console.log('Server started');
 ```
 
-An `eslint-enable` comment needs no reason.
+The comments `eslint-enable`, `global`, `globals` and `exported` need no reason.
 
 [Rule documentation](https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/require-description.html)
 

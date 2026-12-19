@@ -12,8 +12,13 @@ In `base`, and so in `recommended`:
 - `@eslint-community/eslint-comments/no-unlimited-disable`: an `eslint-disable`
   comment without rule names.
 - `@eslint-community/eslint-comments/require-description`: an `eslint-disable`
-  comment without a reason. Migration: write the reason after `--`, as in
+  comment without a reason, or one that sets a rule, such as
+  `/* eslint no-console: off */`. Migration: write the reason after `--`, as in
   `// eslint-disable-next-line no-console -- the CLI prints its result`.
+
+`base` now registers the plugin `@eslint-community/eslint-comments`. If your
+config registers it too, remove yours, or ESLint stops with
+`Cannot redefine plugin`.
 
 In `typescript`, and in `typescriptTypeAware` of `@lint-suite/oxlint-config`:
 

@@ -15,7 +15,8 @@ import { baseRecommended } from './base-recommended.ts';
  *
  * Practices:
  * - `@eslint-community/eslint-comments/no-unlimited-disable`: an `eslint-disable` comment names the rules it turns off.
- * - `@eslint-community/eslint-comments/require-description`: an `eslint-disable` comment gives its reason after `--`.
+ * - `@eslint-community/eslint-comments/require-description`: a comment that disables or
+ *   sets a rule gives its reason after `--`.
  * - `no-param-reassign`: no reassigning function parameters.
  * - `no-alert`: no `alert()`, `confirm()` or `prompt()`.
  * - `no-console` (warn): no `console` calls except `console.warn` and `console.error`.

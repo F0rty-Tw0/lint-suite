@@ -10,7 +10,10 @@ export const basePractices = defineConfig([
     rules: {
       // Bad: eslint-disable   Good: eslint-disable no-console -- the CLI prints its result
       '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
-      '@eslint-community/eslint-comments/require-description': ['error', { ignore: ['eslint-enable'] }],
+      '@eslint-community/eslint-comments/require-description': [
+        'error',
+        { ignore: ['eslint-enable', 'exported', 'global', 'globals'] }
+      ],
       'no-param-reassign': 'error',
       'no-alert': 'error',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
