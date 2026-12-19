@@ -38,6 +38,7 @@
     "@lint-suite/eslint-no-nested-object-value": "workspace:*",
     "@lint-suite/eslint-no-spread-expression": "workspace:*",
     "@lint-suite/eslint-no-unused-exports": "workspace:*",
+    "@lint-suite/eslint-no-weak-optional-expect": "workspace:*",
     "@lint-suite/eslint-one-line-guard": "workspace:*",
     "@lint-suite/eslint-readonly-type-properties": "workspace:*",
     "@lint-suite/eslint-ternary-branch-shape": "workspace:*",

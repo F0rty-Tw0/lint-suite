@@ -9,6 +9,7 @@ import { noInlineObjectTypesRule } from '@lint-suite/eslint-no-inline-object-typ
 import { noInlineReturnObjectRule } from '@lint-suite/eslint-no-inline-return-object';
 import { noNestedObjectValueRule } from '@lint-suite/eslint-no-nested-object-value';
 import { noSpreadExpressionRule } from '@lint-suite/eslint-no-spread-expression';
+import { noWeakOptionalExpectRule } from '@lint-suite/eslint-no-weak-optional-expect';
 import { oneLineGuardRule } from '@lint-suite/eslint-one-line-guard';
 import { readonlyTypePropertiesRule } from '@lint-suite/eslint-readonly-type-properties';
 import { ternaryBranchShapeRule } from '@lint-suite/eslint-ternary-branch-shape';
@@ -30,6 +31,7 @@ const rules = {
   'no-inline-return-object': noInlineReturnObjectRule,
   'no-nested-object-value': noNestedObjectValueRule,
   'no-spread-expression': noSpreadExpressionRule,
+  'no-weak-optional-expect': noWeakOptionalExpectRule,
   'one-line-guard': oneLineGuardRule,
   'readonly-type-properties': readonlyTypePropertiesRule,
   'ternary-branch-shape': ternaryBranchShapeRule,
@@ -39,7 +41,7 @@ const rules = {
 };
 /**
  * The `local` JS plugin: lint-suite's own code-shape rules bundled into one plugin for oxlint's `jsPlugins`. The
- * `typescript` preset loads it and sets its rules as `local/<rule>`.
+ * `typescript` and `vitest` presets load it and set its rules as `local/<rule>`.
  *
  * Rules it provides:
  * - `arrow-fits-line`: an expression-bodied arrow's body must fit on one line; otherwise use a block with `return`.
@@ -55,6 +57,7 @@ const rules = {
  * - `no-nested-object-value`: name nested objects, arrays of objects, ternaries and call chains before using them as
  *   object property values.
  * - `no-spread-expression`: spread only a name or a member access, not an inline expression.
+ * - `no-weak-optional-expect`: no `expect(a?.b)` with a matcher that also passes when `a` is missing.
  * - `one-line-guard`: a braced `if` with one `return`, `throw`, `continue` or `break` becomes a one-line guard when it
  *   fits.
  * - `readonly-type-properties`: primitive-valued type and interface properties must be `readonly`; arrays are written

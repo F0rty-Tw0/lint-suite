@@ -1036,6 +1036,9 @@ importers:
       '@lint-suite/eslint-no-unused-exports':
         specifier: workspace:*
         version: link:../eslint/no-unused-exports
+      '@lint-suite/eslint-no-weak-optional-expect':
+        specifier: workspace:*
+        version: link:../eslint/no-weak-optional-expect
       '@lint-suite/eslint-one-line-guard':
         specifier: workspace:*
         version: link:../eslint/one-line-guard
@@ -1178,6 +1181,9 @@ importers:
       '@lint-suite/eslint-no-unused-angular-fields':
         specifier: workspace:*
         version: link:../../eslint/no-unused-angular-fields
+      '@lint-suite/eslint-no-weak-optional-expect':
+        specifier: workspace:*
+        version: link:../../eslint/no-weak-optional-expect
       '@lint-suite/eslint-one-line-guard':
         specifier: workspace:*
         version: link:../../eslint/one-line-guard

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { vitest } from './vitest.ts';
 
@@ -17,10 +18,10 @@ describe('FEATURE: vitest', () => {
       expect(plugins).toStrictEqual(['vitest']);
     });
 
-    it('WHEN its top-level jsPlugins are read THEN none are set', () => {
+    it('WHEN its top-level jsPlugins are read THEN only the local plugin is set', () => {
       const jsPlugins = vitest.jsPlugins;
 
-      expect(jsPlugins).toBeUndefined();
+      expect(jsPlugins).toStrictEqual([LOCAL_PLUGIN]);
     });
   });
 
@@ -38,11 +39,14 @@ describe('FEATURE: vitest', () => {
       expect(entry).toBe('warn');
     });
 
-    it.each(['vitest/no-duplicate-hooks', 'vitest/require-to-throw-message'])('WHEN %s is read THEN it is an error', (rule) => {
-      const entry = ruleAt(vitest, 'src/a.spec.ts', rule);
+    it.each(['vitest/no-duplicate-hooks', 'vitest/require-to-throw-message', 'local/no-weak-optional-expect'])(
+      'WHEN %s is read THEN it is an error',
+      (rule) => {
+        const entry = ruleAt(vitest, 'src/a.spec.ts', rule);
 
-      expect(entry).toBe('error');
-    });
+        expect(entry).toBe('error');
+      }
+    );
 
     it('WHEN no-focused-tests is read THEN it carries no options', () => {
       const rule = 'vitest/no-focused-tests';

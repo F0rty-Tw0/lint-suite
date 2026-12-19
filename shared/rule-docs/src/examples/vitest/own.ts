@@ -251,5 +251,24 @@ const saveUser = vi.fn().mockRejectedValue(new Error('Offline'));
   vi.mocked(loadUser).mockResolvedValue('Ada');
 });
 `
+  },
+  {
+    rule: 'local/no-weak-optional-expect',
+    summary: 'Do not use `?.` in `expect()` when the check also passes on a missing value. Check the value with `assert()` first.',
+    wrong: `it('saves without an error', () => {
+  const result = saveOrder(1);
+
+  expect(result?.error).toBeUndefined();
+});
+`,
+    right: `it('saves without an error', () => {
+  const result = saveOrder(1);
+
+  assert(result, 'saveOrder() returned nothing');
+
+  expect(result.error).toBeUndefined();
+});
+`,
+    note: "`expect(result?.error).toBe('timeout')` is fine, because it fails when `result` is missing."
   }
 ];

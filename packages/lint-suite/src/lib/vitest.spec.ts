@@ -14,7 +14,8 @@ describe('vitest', () => {
     'vitest/no-conditional-in-test',
     'vitest/no-duplicate-hooks',
     'vitest/require-to-throw-message',
-    'vitest/prefer-vi-mocked'
+    'vitest/prefer-vi-mocked',
+    'local/no-weak-optional-expect'
   ])('errors on %s in test files', async (rule) => {
     const spec = (await eslint.calculateConfigForFile('x.spec.ts')) as ESLint.CalculatedConfig;
     const test = (await eslint.calculateConfigForFile('x.test.js')) as ESLint.CalculatedConfig;

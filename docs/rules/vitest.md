@@ -9,6 +9,38 @@ This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.te
 
 ## Rules added by lint-suite
 
+### `local/no-weak-optional-expect`
+
+Do not use `?.` in `expect()` when the check also passes on a missing value. Check the value with `assert()` first.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('saves without an error', () => {
+  const result = saveOrder(1);
+
+  expect(result?.error).toBeUndefined();
+});
+```
+
+**Right**
+
+```ts
+it('saves without an error', () => {
+  const result = saveOrder(1);
+
+  assert(result, 'saveOrder() returned nothing');
+
+  expect(result.error).toBeUndefined();
+});
+```
+
+`expect(result?.error).toBe('timeout')` is fine, because it fails when `result` is missing.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-weak-optional-expect#readme)
+
 ### `vitest/max-nested-describe`
 
 Nest `describe` blocks at most 3 deep. Join two levels into one, or move a group into its own file.

@@ -41,6 +41,16 @@ In `vitest`:
 Oxlint does not run the two comment rules, `vitest/no-conditional-in-test` and
 `vitest/prefer-vi-mocked`.
 
+### Optional chains in `expect()`
+
+The `vitest` preset now enables `local/no-weak-optional-expect` from
+`@lint-suite/eslint-no-weak-optional-expect`. It reports an `expect()` that also
+passes when the value is missing, such as
+`expect(result?.error).toBeUndefined()`. This is breaking. Migration: add
+`assert(result, 'reason')` and drop the `?.`. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-weak-optional-expect/README.md)
+lists the matchers.
+
 ### BEM selector rule
 
 The `stylelint` preset now checks BEM selectors with its own rule,

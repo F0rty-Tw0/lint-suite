@@ -1,11 +1,12 @@
 import type { OxlintConfig } from 'oxlint';
 
 import { VITEST_FILES } from '../common/file-globs.const.ts';
+import { LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
 
 /**
  * Vitest rules from oxlint's native `vitest` plugin for `.spec` and `.test` files (`.ts` and `.js`).
  *
- * Categories: `correctness` off. Enables oxlint's native `vitest` plugin.
+ * Categories: `correctness` off. Enables oxlint's native `vitest` plugin and the `local` JS plugin.
  *
  * Examples: [rules of the `vitest` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md).
  *
@@ -44,10 +45,12 @@ import { VITEST_FILES } from '../common/file-globs.const.ts';
  * - `vitest/require-awaited-expect-poll`: `expect.poll()` and `expect.element()` are awaited.
  * - `vitest/no-duplicate-hooks`: at most one hook of each kind in a `describe` block.
  * - `vitest/require-to-throw-message`: `toThrow()` states which error it expects.
+ * - `local/no-weak-optional-expect`: no `expect(a?.b)` with a matcher that also passes when `a` is missing.
  */
 export const vitest: OxlintConfig = {
   categories: { correctness: 'off' },
   plugins: ['vitest'],
+  jsPlugins: [LOCAL_PLUGIN],
   overrides: [
     {
       files: VITEST_FILES,
@@ -103,7 +106,8 @@ export const vitest: OxlintConfig = {
         'vitest/prefer-mock-promise-shorthand': 'error',
         'vitest/require-awaited-expect-poll': 'error',
         'vitest/no-duplicate-hooks': 'error',
-        'vitest/require-to-throw-message': 'error'
+        'vitest/require-to-throw-message': 'error',
+        'local/no-weak-optional-expect': 'error'
       }
     }
   ]
