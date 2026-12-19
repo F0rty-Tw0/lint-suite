@@ -50,6 +50,11 @@ const otherCases = [
     `const f = (x: any): A => {\n  const result: A = { // eslint-disable-line no-undef\n  a: x\n};\n\n  return result;\n};`
   ),
   suggested(
+    'does not fix an arrow with a directive between the arrow and the object',
+    `const f = (): A =>\n  // @ts-expect-error\n  ({ a: b });`,
+    `const f = (): A =>\n  // @ts-expect-error\n  {\n  const result: A = { a: b };\n\n  return result;\n};`
+  ),
+  suggested(
     'does not fix a return below a directive',
     `function f(): A {\n  // @ts-expect-error\n  return { a: b };\n}`,
     `function f(): A {\n  // @ts-expect-error\n  const result: A = { a: b };\n\n  return result;\n}`
