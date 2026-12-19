@@ -85,6 +85,34 @@ export const priceOf = (net: number, isTaxFree: boolean): number => {
 
 [Rule documentation](https://eslint.style/rules/padding-line-between-statements)
 
+### `array-callback-return`
+
+Return a value on every path of a callback for `map()`, `filter()` and similar methods. A path without `return` gives `undefined`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const priceLabels = (prices: number[]): (string | undefined)[] =>
+  prices.map((price) => {
+    if (price > 100) return 'high';
+  });
+```
+
+**Right**
+
+```ts
+export const priceLabels = (prices: number[]): string[] =>
+  prices.map((price) => {
+    if (price > 100) return 'high';
+
+    return 'normal';
+  });
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/array-callback-return)
+
 ### `class-methods-use-this`
 
 Move a method that does not use `this` out of the class and make it a function.
@@ -612,6 +640,36 @@ If users or operators need the message, write it with `console.warn` or `console
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-console)
 
+### `no-constructor-return`
+
+Do not return a value from a constructor. `new` then gives that value instead of the new object.
+
+**Error**
+
+**Wrong**
+
+```ts
+const defaultCart = { total: 0 };
+
+export class Cart {
+  total = 10;
+
+  constructor() {
+    return defaultCart;
+  }
+}
+```
+
+**Right**
+
+```ts
+export class Cart {
+  total = 10;
+}
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-constructor-return)
+
 ### `no-debugger`
 
 Remove `debugger` statements before you commit. They stop the program when the developer tools are open.
@@ -679,6 +737,26 @@ export const shippingOf = (total: number): number => {
 ```
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-else-return)
+
+### `no-eval`
+
+Do not run text as code with `eval()`. Text from a user could then run anything.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const totalOf = (formula: string): unknown => eval(formula);
+```
+
+**Right**
+
+```ts
+export const totalOf = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-eval)
 
 ### `no-lonely-if`
 
@@ -815,6 +893,26 @@ export const greet = (name: string): string => {
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-param-reassign)
 
+### `no-self-compare`
+
+Do not compare a value with itself. It is usually a typing mistake. To find `NaN`, use `Number.isNaN()`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const isSameOrder = (id: number, otherId: number): boolean => id === id;
+```
+
+**Right**
+
+```ts
+export const isSameOrder = (id: number, otherId: number): boolean => id === otherId;
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-self-compare)
+
 ### `no-underscore-dangle`
 
 Do not start or end a name with `_`. Mark a class member as `private` instead.
@@ -848,6 +946,40 @@ export class Counter {
 For a class member the report is on the line that uses it, here `this._count`, not on its declaration.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-underscore-dangle)
+
+### `no-unreachable-loop`
+
+Do not write a loop that always stops in its first round. Check each item, or take the first one without a loop.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const hasPaidOrder = (states: string[]): boolean => {
+  for (const state of states) {
+    return state === 'paid';
+  }
+
+  return false;
+};
+```
+
+**Right**
+
+```ts
+export const hasPaidOrder = (states: string[]): boolean => {
+  for (const state of states) {
+    if (state === 'paid') return true;
+  }
+
+  return false;
+};
+```
+
+Wrong looks only at the first order.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-unreachable-loop)
 
 ### `no-useless-assignment`
 

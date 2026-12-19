@@ -33,6 +33,11 @@ export const basePractices = defineConfig([
       'grouped-accessor-pairs': ['error', 'getBeforeSet'], // Enforce consistency for getters/setters
       'class-methods-use-this': 'error',
       'no-underscore-dangle': 'error',
+      'array-callback-return': 'error', // Require a return value in callbacks of map(), filter() and similar
+      'no-constructor-return': 'error',
+      'no-eval': 'error',
+      'no-self-compare': 'error',
+      'no-unreachable-loop': 'error', // Disallow loops that can only run once
       '@stylistic/max-len': [
         'error',
         {

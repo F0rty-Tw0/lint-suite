@@ -494,6 +494,78 @@ export class Cart {
     note: 'For a class member the report is on the line that uses it, here `this._count`, not on its declaration.'
   },
   {
+    rule: 'array-callback-return',
+    summary:
+      'Return a value on every path of a callback for `map()`, `filter()` and similar methods. A path without `return` gives `undefined`.',
+    wrong: `export const priceLabels = (prices: number[]): (string | undefined)[] =>
+  prices.map((price) => {
+    if (price > 100) return 'high';
+  });
+`,
+    right: `export const priceLabels = (prices: number[]): string[] =>
+  prices.map((price) => {
+    if (price > 100) return 'high';
+
+    return 'normal';
+  });
+`
+  },
+  {
+    rule: 'no-constructor-return',
+    summary: 'Do not return a value from a constructor. `new` then gives that value instead of the new object.',
+    wrong: `const defaultCart = { total: 0 };
+
+export class Cart {
+  total = 10;
+
+  constructor() {
+    return defaultCart;
+  }
+}
+`,
+    right: `export class Cart {
+  total = 10;
+}
+`
+  },
+  {
+    rule: 'no-eval',
+    summary: 'Do not run text as code with `eval()`. Text from a user could then run anything.',
+    wrong: `export const totalOf = (formula: string): unknown => eval(formula);
+`,
+    right: `export const totalOf = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+`
+  },
+  {
+    rule: 'no-self-compare',
+    summary: 'Do not compare a value with itself. It is usually a typing mistake. To find `NaN`, use `Number.isNaN()`.',
+    wrong: `export const isSameOrder = (id: number, otherId: number): boolean => id === id;
+`,
+    right: `export const isSameOrder = (id: number, otherId: number): boolean => id === otherId;
+`
+  },
+  {
+    rule: 'no-unreachable-loop',
+    summary: 'Do not write a loop that always stops in its first round. Check each item, or take the first one without a loop.',
+    wrong: `export const hasPaidOrder = (states: string[]): boolean => {
+  for (const state of states) {
+    return state === 'paid';
+  }
+
+  return false;
+};
+`,
+    right: `export const hasPaidOrder = (states: string[]): boolean => {
+  for (const state of states) {
+    if (state === 'paid') return true;
+  }
+
+  return false;
+};
+`,
+    note: 'Wrong looks only at the first order.'
+  },
+  {
     rule: '@stylistic/max-len',
     summary: 'Keep a line at 135 characters or fewer. Split a longer one over several lines.',
     wrong: `export const isShippingFree = (total: number, country: string): boolean => ${LONG_CONDITION};

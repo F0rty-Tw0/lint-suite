@@ -32,21 +32,26 @@ import { baseRecommended } from './base-recommended.ts';
  * Practices (all files):
  * - `@stylistic/padding-line-between-statements`: a blank line between an `export` and a following `export` or `const`,
  *   after variable declarations, and before `for`, `if`, `return`, `throw`, `switch`, `try`, `class` and `function`.
+ * - `eslint/array-callback-return`: callbacks of `map()`, `filter()` and similar array methods return a value on every path.
  * - `eslint/eqeqeq`: use `===` and `!==`; `== null` is allowed.
  * - `eslint/grouped-accessor-pairs`: a property's getter and setter sit together, getter first.
  * - `eslint/max-depth` (warn): blocks nest at most 4 deep.
  * - `eslint/max-params` (warn): at most 4 parameters per function.
  * - `eslint/no-alert`: no `alert`, `confirm` or `prompt`.
  * - `eslint/no-console` (warn): no `console` calls except `console.warn` and `console.error`.
+ * - `eslint/no-constructor-return`: a constructor returns no value.
  * - `eslint/no-debugger`: no `debugger` statements.
  * - `eslint/no-else-return`: no `else` or `else if` after an `if` block that returns.
+ * - `eslint/no-eval`: no `eval()`.
  * - `eslint/no-lonely-if`: no `if` as the only statement of an `else` block; use `else if`.
  * - `eslint/no-multi-assign`: no chained assignments such as `a = b = c`.
  * - `eslint/no-nested-ternary`: no nested ternary expressions.
  * - `eslint/no-object-constructor`: no `Object()` call without an argument; use `{}`.
  * - `eslint/no-param-reassign`: do not reassign function parameters.
+ * - `eslint/no-self-compare`: no comparing a value with itself.
  * - `eslint/no-underscore-dangle`: no leading or trailing `_` in identifiers, `this._x` and `obj._x` included; declaring
  *   a parameter, destructured name, object key, class, class member or type with one is not reported.
+ * - `eslint/no-unreachable-loop`: no loop whose body can only run once.
  * - `eslint/no-useless-assignment`: no assignments whose value is never read.
  * - `eslint/no-useless-concat`: no concatenation of two literals.
  * - `eslint/no-var`: use `let` or `const`, not `var`.

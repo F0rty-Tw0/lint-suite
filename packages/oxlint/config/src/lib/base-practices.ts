@@ -20,19 +20,23 @@ export const basePractices: OxlintConfig = {
         next: ['for', 'if', 'return', 'throw', 'switch', 'try', 'class', 'function']
       }
     ],
+    'eslint/array-callback-return': ['error', { allowImplicit: false, allowVoid: false, checkForEach: false }],
     'eslint/eqeqeq': ['error', 'always', { null: 'ignore' }],
     'eslint/grouped-accessor-pairs': ['error', 'getBeforeSet', { enforceForTSTypes: false }],
     'eslint/max-depth': ['warn', 4],
     'eslint/max-params': ['warn', 4],
     'eslint/no-alert': 'error',
     'eslint/no-console': ['warn', { allow: ['warn', 'error'] }],
+    'eslint/no-constructor-return': 'error',
     'eslint/no-debugger': 'error',
     'eslint/no-else-return': ['error', { allowElseIf: false }],
+    'eslint/no-eval': ['error', { allowIndirect: false }],
     'eslint/no-lonely-if': 'error',
     'eslint/no-multi-assign': ['error', { ignoreNonDeclaration: false }],
     'eslint/no-nested-ternary': 'error',
     'eslint/no-object-constructor': 'error',
     'eslint/no-param-reassign': 'error',
+    'eslint/no-self-compare': 'error',
     'eslint/no-underscore-dangle': [
       'error',
       {
@@ -47,6 +51,7 @@ export const basePractices: OxlintConfig = {
         enforceInMethodNames: false
       }
     ],
+    'eslint/no-unreachable-loop': ['error', { ignore: [] }],
     'eslint/no-useless-assignment': 'error',
     'eslint/no-useless-concat': 'error',
     'eslint/no-var': 'error',
