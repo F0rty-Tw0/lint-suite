@@ -41,7 +41,7 @@ import { VITEST_FILES } from '../common/file-globs.const.ts';
  * - `vitest/no-test-return-statement`: tests do not return values.
  * - `vitest/prefer-mock-promise-shorthand`: use `mockResolvedValue` and `mockRejectedValue` instead of returning a
  *   promise from a mock.
- * - `vitest/require-awaited-expect-poll`: `expect.poll()` is awaited or returned.
+ * - `vitest/require-awaited-expect-poll`: `expect.poll()` and `expect.element()` are awaited.
  */
 export const vitest: OxlintConfig = {
   categories: { correctness: 'off' },

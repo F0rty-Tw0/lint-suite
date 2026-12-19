@@ -180,6 +180,7 @@ const saveUser = vi.fn().mockRejectedValue(new Error('Offline'));
     right: `it('counts the orders', async () => {
   await expect.poll(() => orders.length).toBe(2);
 });
-`
+`,
+    note: '`expect.element()` needs `await` too. A check inside `await Promise.all([...])` is still reported, so await each one.'
   }
 ];

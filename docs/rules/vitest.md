@@ -339,6 +339,8 @@ it('counts the orders', async () => {
 });
 ```
 
+`expect.element()` needs `await` too. A check inside `await Promise.all([...])` is still reported, so await each one.
+
 [Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/require-awaited-expect-poll.md)
 
 ## From @vitest/eslint-plugin `recommended`

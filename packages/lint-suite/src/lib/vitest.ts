@@ -28,7 +28,7 @@ const vitestPlugin = {
  * - `vitest/no-test-return-statement`: tests must not return a value.
  * - `vitest/prefer-mock-promise-shorthand`: use `mockResolvedValue()` and `mockRejectedValue()` instead of returning a
  *   promise from a mock.
- * - `vitest/require-awaited-expect-poll`: `expect.poll()` is awaited or returned.
+ * - `vitest/require-awaited-expect-poll`: `expect.poll()` and `expect.element()` are awaited.
  */
 export const vitest = defineConfig([
   {

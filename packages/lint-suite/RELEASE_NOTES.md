@@ -192,7 +192,8 @@ This is breaking: existing code may get new errors.
 
 `vitest`:
 
-- `vitest/require-awaited-expect-poll`: `expect.poll()` without `await`.
+- `vitest/require-awaited-expect-poll`: `expect.poll()` or `expect.element()`
+  without `await`.
 
 `eslint --fix` does not fix any of them. The
 [rule pages](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md)
