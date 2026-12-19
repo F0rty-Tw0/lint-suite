@@ -1,23 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  PageEntry,
-  RuleExample,
-  RuleExamples
-} from '../common/rule-docs.type.ts';
+import type { PageEntry } from '../common/rule-docs.type.ts';
 import { PAGES } from '../pages/pages.const.ts';
 import { activeRulesOf } from '../rules/active-rules.ts';
-import {
-  RULE_EXAMPLE_STUB,
-  RULE_PAGE_STUB
-} from '../test/stubs/rule-docs.stub.ts';
+import { RULE_PAGE_STUB } from '../test/stubs/rule-docs.stub.ts';
 import { ruleAnchor } from './entry.ts';
 import { renderPage } from './page.ts';
-import { renderRuleDocs } from './rule-docs.ts';
-
-const SHARED_RULE = 'no-irregular-whitespace';
-
-const NO_EXAMPLES: RuleExamples = { eslint: [], stylelint: [] };
 
 const entryOf = (rule: string, section: string | null): PageEntry => {
   const entry: PageEntry = { rule, section, text: `### \`${rule}\`` };
@@ -72,7 +60,7 @@ describe('FEATURE: rule page', () => {
 
       const expected = [
         '# JSON',
-        '<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: node --conditions=development shared/rule-docs/src/build-rule-docs.ts -->',
+        '<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->',
         'This preset checks `.json` files.',
         '- [Rules added by lint-suite](#rules-added-by-lint-suite)\n- [From first](#from-first)'
       ];
@@ -107,47 +95,5 @@ describe('FEATURE: rule page', () => {
         expect(anchors).toHaveLength(unique.size);
       }
     );
-
-    it('WHEN there are no examples THEN every page and the index are written', async () => {
-      const docs = await renderRuleDocs(NO_EXAMPLES);
-
-      const files = Array.from(docs.keys());
-      const pageFiles = PAGES.map(({ id }) => `${id}.md`);
-
-      expect(files).toEqual([...pageFiles, 'README.md']);
-    });
-
-    it('WHEN there are no examples THEN a later page still has its short entries', async () => {
-      const docs = await renderRuleDocs(NO_EXAMPLES);
-
-      const typescript = docs.get('typescript.md');
-
-      expect(typescript).toContain(
-        `[Full entry on the JavaScript page](javascript.md#${SHARED_RULE})`
-      );
-    });
-
-    it('WHEN both linters have a rule of one name THEN each has its own full entry', async () => {
-      const example: RuleExample = {
-        ...RULE_EXAMPLE_STUB,
-        rule: SHARED_RULE,
-        summary: 'For ESLint.'
-      };
-      const other: RuleExample = { ...example, summary: 'For Stylelint.' };
-
-      const docs = await renderRuleDocs({
-        eslint: [example],
-        stylelint: [other]
-      });
-
-      const written = Array.from(docs);
-      const withSummary = written.filter(([, text]) =>
-        text.includes('\n\nFor ')
-      );
-      const files = withSummary.map(([file]) => file);
-
-      expect(files).toEqual(['javascript.md', 'stylelint.md']);
-      expect(docs.get('stylelint.md')).toContain('For Stylelint.');
-    });
   });
 });

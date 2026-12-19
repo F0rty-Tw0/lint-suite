@@ -1,6 +1,6 @@
 # Stylelint
 
-<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: node --conditions=development shared/rule-docs/src/build-rule-docs.ts -->
+<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
 This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components.
 

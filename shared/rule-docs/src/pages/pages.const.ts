@@ -60,7 +60,7 @@ export const PAGES: RulePage[] = [
     id: 'angular',
     title: 'Angular',
     intro:
-      'This preset checks Angular code in `.ts` files, inline templates included.',
+      'This preset checks Angular code in `.ts` files. It also makes inline templates available to the `angularTemplate` preset.',
     preset: { linter: 'eslint', config: angular },
     longOptionSources: {},
     samples: PAGE_SAMPLES.angular,

@@ -1,8 +1,8 @@
 # Angular
 
-<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: node --conditions=development shared/rule-docs/src/build-rule-docs.ts -->
+<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
-This preset checks Angular code in `.ts` files, inline templates included.
+This preset checks Angular code in `.ts` files. It also makes inline templates available to the `angularTemplate` preset.
 
 - [Rules added by lint-suite](#rules-added-by-lint-suite)
 - [From angular-eslint `tsRecommended`](#from-angular-eslint-tsrecommended)

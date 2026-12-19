@@ -1,6 +1,6 @@
 # Rules
 
-<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: node --conditions=development shared/rule-docs/src/build-rule-docs.ts -->
+<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
 Each page lists the rules that one lint-suite preset turns on.
 

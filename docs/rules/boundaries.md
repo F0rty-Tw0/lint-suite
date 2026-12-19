@@ -1,6 +1,6 @@
 # Boundaries
 
-<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: node --conditions=development shared/rule-docs/src/build-rule-docs.ts -->
+<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
 This preset checks imports in JavaScript and TypeScript files, and each `package.json`.
 

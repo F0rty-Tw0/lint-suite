@@ -1,6 +1,6 @@
 # RxJS
 
-<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: node --conditions=development shared/rule-docs/src/build-rule-docs.ts -->
+<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
 This preset checks RxJS code in JavaScript and TypeScript files.
 
@@ -476,7 +476,7 @@ export const online$ = new Observable<boolean>((subscriber) => {
 
 ### `@smarttools/rxjs/no-ignored-notifier`
 
-In `retryWhen` and `repeatWhen`, build the stream you return from the parameter of your function. Another stream knows nothing about later errors: with `timer(1000)`, there is only one new try.
+In `retryWhen` and `repeatWhen`, build the stream you return from the parameter of your function. Another stream knows nothing about later errors: with `timer(1000)`, there is one new try, and the result ends as soon as that try starts, often without a value or an error.
 
 **Error**
 
