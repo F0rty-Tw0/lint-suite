@@ -1,10 +1,12 @@
 import {
+  Binary,
   Conditional,
   Interpolation,
   Lexer,
   LiteralArray,
   LiteralMap,
   LiteralPrimitive,
+  ParenthesizedExpression,
   ParseLocation,
   ParseSourceFile,
   ParseSourceSpan,
@@ -14,6 +16,10 @@ import type { AST, ASTWithSource, LiteralMapKey } from '@angular/compiler';
 
 import type { ClassExpressionUsage } from '../common/class-usage.type.ts';
 import { classNamePattern } from '../selector-classes.ts';
+import {
+  classOperands,
+  collectClassNames
+} from './class-expression-names.util.ts';
 
 const WHITESPACE = /\s+/u;
 const EXPRESSION_FILE = 'class-expression';
@@ -52,57 +58,6 @@ const parseClassExpression = (source: string): AST | null => {
   }
 };
 
-const addNames = (value: string, names: string[]): void => {
-  for (const token of value.split(WHITESPACE)) {
-    if (token) names.push(token);
-  }
-};
-
-const addPrimitive = (ast: LiteralPrimitive, names: string[]): void => {
-  if (typeof ast.value === 'string') addNames(ast.value, names);
-};
-
-const addMapKeys = (ast: LiteralMap, names: string[]): void => {
-  for (const key of ast.keys) {
-    if (key.kind !== 'spread') addNames(key.key, names);
-  }
-};
-
-const addInterpolation = (ast: Interpolation, names: string[]): void => {
-  for (const text of ast.strings) addNames(text, names);
-};
-
-const collect = (ast: AST, names: string[]): void => {
-  if (ast instanceof LiteralPrimitive) {
-    addPrimitive(ast, names);
-
-    return;
-  }
-
-  if (ast instanceof LiteralMap) {
-    addMapKeys(ast, names);
-
-    return;
-  }
-
-  if (ast instanceof Interpolation) {
-    addInterpolation(ast, names);
-
-    return;
-  }
-
-  if (ast instanceof LiteralArray) {
-    for (const expression of ast.expressions) collect(expression, names);
-
-    return;
-  }
-
-  if (ast instanceof Conditional) {
-    collect(ast.trueExp, names);
-    collect(ast.falseExp, names);
-  }
-};
-
 export const classExpressionLiterals = (source: string): string[] => {
   const ast = parseClassExpression(source);
 
@@ -110,7 +65,7 @@ export const classExpressionLiterals = (source: string): string[] => {
 
   const names: string[] = [];
 
-  collect(ast, names);
+  collectClassNames(ast, names);
 
   const uniqueNames = new Set(names);
 
@@ -131,6 +86,16 @@ const isDynamicAst = (ast: AST): boolean => {
     const isFalseDynamic = isDynamicAst(ast.falseExp);
 
     return isTrueDynamic || isFalseDynamic;
+  }
+
+  if (ast instanceof ParenthesizedExpression) {
+    return isDynamicAst(ast.expression);
+  }
+
+  if (ast instanceof Binary) {
+    const operands = classOperands(ast);
+
+    return operands.length === 0 || operands.some(isDynamicAst);
   }
 
   return true;
@@ -176,7 +141,7 @@ export const classExpressionUsage = (source: string): ClassExpressionUsage => {
 
   const names: string[] = [];
 
-  collect(ast, names);
+  collectClassNames(ast, names);
 
   const isDynamic = isDynamicAst(ast);
   const uniqueNames = new Set(names);
