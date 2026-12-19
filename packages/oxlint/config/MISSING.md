@@ -48,21 +48,30 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@typescript-eslint/await-thenable`                 | —       |
 | `@typescript-eslint/dot-notation`                   | —       |
 | `@typescript-eslint/no-array-delete`                | —       |
+| `@typescript-eslint/no-base-to-string`              | —       |
 | `@typescript-eslint/no-confusing-void-expression`   | —       |
+| `@typescript-eslint/no-duplicate-type-constituents` | —       |
 | `@typescript-eslint/no-floating-promises`           | —       |
+| `@typescript-eslint/no-for-in-array`                | —       |
 | `@typescript-eslint/no-generated-empty-object-type` | —       |
+| `@typescript-eslint/no-implied-eval`                | —       |
 | `@typescript-eslint/no-misused-promises`            | —       |
+| `@typescript-eslint/no-redundant-type-constituents` | —       |
 | `@typescript-eslint/no-unnecessary-condition`       | —       |
+| `@typescript-eslint/no-unnecessary-type-assertion`  | —       |
 | `@typescript-eslint/no-unsafe-argument`             | —       |
 | `@typescript-eslint/no-unsafe-assignment`           | —       |
 | `@typescript-eslint/no-unsafe-call`                 | —       |
+| `@typescript-eslint/no-unsafe-enum-comparison`      | —       |
 | `@typescript-eslint/no-unsafe-member-access`        | —       |
 | `@typescript-eslint/no-unsafe-return`               | —       |
+| `@typescript-eslint/no-unsafe-unary-minus`          | —       |
 | `@typescript-eslint/only-throw-error`               | —       |
 | `@typescript-eslint/prefer-find`                    | —       |
 | `@typescript-eslint/prefer-includes`                | —       |
 | `@typescript-eslint/prefer-nullish-coalescing`      | —       |
 | `@typescript-eslint/prefer-optional-chain`          | —       |
+| `@typescript-eslint/prefer-promise-reject-errors`   | —       |
 | `@typescript-eslint/prefer-readonly`                | —       |
 | `@typescript-eslint/prefer-regexp-exec`             | —       |
 | `@typescript-eslint/prefer-string-starts-ends-with` | —       |
@@ -72,6 +81,7 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@typescript-eslint/restrict-template-expressions`  | —       |
 | `@typescript-eslint/return-await`                   | —       |
 | `@typescript-eslint/switch-exhaustiveness-check`    | —       |
+| `@typescript-eslint/unbound-method`                 | —       |
 
 ## Angular templates
 

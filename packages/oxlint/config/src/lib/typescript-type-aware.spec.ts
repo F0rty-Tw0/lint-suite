@@ -39,6 +39,32 @@ describe('FEATURE: typescriptTypeAware', () => {
 
       expect(entry).toEqual(['error', 'in-try-catch']);
     });
+
+    it('WHEN typescript/unbound-method is read THEN it ignores static methods', () => {
+      const rule = 'typescript/unbound-method';
+      const entry = ruleAt(typescriptTypeAware, 'src/a.ts', rule);
+
+      expect(entry).toEqual(['error', { ignoreStatic: true }]);
+    });
+  });
+
+  describe('GIVEN a test file', () => {
+    it.each(['src/a.spec.ts', 'src/a.test.ts', 'src/a.e2e.ts'])(
+      'WHEN typescript/unbound-method is read for %s THEN it is off',
+      (file) => {
+        const rule = 'typescript/unbound-method';
+        const entry = ruleAt(typescriptTypeAware, file, rule);
+
+        expect(entry).toBe('off');
+      }
+    );
+
+    it('WHEN typescript/no-base-to-string is read THEN it stays an error', () => {
+      const rule = 'typescript/no-base-to-string';
+      const entry = ruleAt(typescriptTypeAware, 'src/a.spec.ts', rule);
+
+      expect(entry).toBe('error');
+    });
   });
 
   describe('GIVEN a JavaScript file', () => {

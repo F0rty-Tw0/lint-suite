@@ -54,7 +54,7 @@ Every subpath export carries a `development` condition pointing at its `src/*.ts
   - User chose this helper over a `rootOptions` spread object (2026-10-15).
 - `.oxlintrc.json` is not supported, because its `extends` only takes file paths. README says so.
 - `recommended` is `{ extends: [base, javascript, typescript, boundaries] }`.
-- `typescriptTypeAware` is a layer, not a superset: it holds `options.typeAware: true` and one override with the 27 typed `typescript/*` rules, using the ESLint TS globs (`**/*.ts`, `**/*.tsx`, `**/*.cts`, `**/*.mts`). The 27 are set the same way on every TS sample, so no spec or e2e off-overrides are needed (confirmed). Users add it next to `recommended`.
+- `typescriptTypeAware` is a layer, not a superset: it holds `options.typeAware: true` and two overrides. The first has the 37 typed `typescript/*` rules, using the ESLint TS globs (`**/*.ts`, `**/*.tsx`, `**/*.cts`, `**/*.mts`). The second turns `typescript/unbound-method` off in spec, test and e2e files, as ESLint does; the other 36 are set the same way on every TS sample. It has to be in this layer, because the layer comes after `recommended` and its `error` would win. Users add it next to `recommended`.
 - Framework exports (`angular`, `rxjs`, `vitest`, `playwright`, `storybook`) are opt-in and meant to be added next to `recommended`, as in ESLint.
 - Confirmed with oxlint 1.88: `categories`, `options.typeAware` and `plugins` set inside an extended config are honored, and `plugins` lists from several extends are unioned.
 
@@ -126,7 +126,7 @@ Config shape follows from this: a rule ESLint enables for every JS and TS sample
   - `@typescript-eslint/naming-convention`, `@typescript-eslint/no-unsafe-enum-assignment` (typed, and tsgolint does not implement them)
   - `local/no-unused-exports`
   - `local/no-call-in-condition` and `lint-suite-angular/no-unused-angular-fields` (2026-10-25). They run without type info but report differently from ESLint: the predicate exemption falls back to name patterns, and local analysis misses cross-file reads. So ESLint keeps them. Their plugins stay registered, so a consumer config that names either rule still loads.
-- ESLint `recommended` enables 29 typed `@typescript-eslint` rules for `.ts`. `naming-convention` and `no-unsafe-enum-assignment` go in `MISSING.md`. The other 27 are implemented by tsgolint (all `type_aware` in `oxlint --rules`, confirmed) and live only in `typescriptTypeAware`. They are listed in `MISSING.md` under "Type-aware only".
+- ESLint `recommended` enables 39 typed `@typescript-eslint` rules for `.ts`. `naming-convention` and `no-unsafe-enum-assignment` go in `MISSING.md`. The other 37 are implemented by tsgolint (all `type_aware` in `oxlint --rules`, confirmed) and live only in `typescriptTypeAware`. They are listed in `MISSING.md` under "Type-aware only".
 - `rxjs` holds the 5 type-free rules from the ESLint rxjs preset: `@smarttools/rxjs/no-ignored-replay-buffer`, `no-ignored-takewhile-value`, `no-index`, `no-internal`, `no-sharereplay`. The preset enables 26 rxjs rules in all: those 5 plus the 21 above.
 - `angular` loads the `lint-suite-angular` JS plugin but enables none of its rules (see the 2026-10-25 entry above).
 - `typescriptTypeAware` needs `oxlint-tsgolint` (optional peer). It bundles a typescript-go (TS 7) binary, so consumers don't need TS 7 installed; it ran by hand on this TS 6 repo, not in CI. Parity checks its contents as config. README says so.
