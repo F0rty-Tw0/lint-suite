@@ -42,7 +42,7 @@ export const classOperands = (ast: Binary): AST[] => {
   return [ast.left, ast.right];
 };
 
-export const collectClassNames = (ast: AST, names: string[]): void => {
+const collectClassNames = (ast: AST, names: string[]): void => {
   if (ast instanceof LiteralPrimitive) {
     addPrimitive(ast, names);
 
@@ -85,4 +85,13 @@ export const collectClassNames = (ast: AST, names: string[]): void => {
   if (ast instanceof Binary) {
     for (const operand of classOperands(ast)) collectClassNames(operand, names);
   }
+};
+
+/** The class names in source order, repeated names included. */
+export const classNamesOf = (ast: AST): string[] => {
+  const names: string[] = [];
+
+  collectClassNames(ast, names);
+
+  return names;
 };

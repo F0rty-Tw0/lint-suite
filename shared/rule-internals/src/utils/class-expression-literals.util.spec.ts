@@ -146,6 +146,7 @@ test.each([
   ["'a' ?? 'b'", ['a', 'b'], false],
   ["('a')", ['a'], false],
   ["(c ? 'a' : 'b')", ['a', 'b'], false],
+  ['(classes())', [], true],
   ['active && classes()', [], true],
   ["kind === 'big' && 'a'", ['a'], false],
   ["c ? (x && 'a') : 'b'", ['a', 'b'], false],

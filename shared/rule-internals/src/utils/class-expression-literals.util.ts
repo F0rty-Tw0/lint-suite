@@ -16,10 +16,7 @@ import type { AST, ASTWithSource, LiteralMapKey } from '@angular/compiler';
 
 import type { ClassExpressionUsage } from '../common/class-usage.type.ts';
 import { classNamePattern } from '../selector-classes.ts';
-import {
-  classOperands,
-  collectClassNames
-} from './class-expression-names.util.ts';
+import { classNamesOf, classOperands } from './class-expression-names.util.ts';
 
 const WHITESPACE = /\s+/u;
 const EXPRESSION_FILE = 'class-expression';
@@ -63,10 +60,7 @@ export const classExpressionLiterals = (source: string): string[] => {
 
   if (ast === null) return [];
 
-  const names: string[] = [];
-
-  collectClassNames(ast, names);
-
+  const names = classNamesOf(ast);
   const uniqueNames = new Set(names);
 
   return [...uniqueNames];
@@ -139,10 +133,7 @@ export const classExpressionUsage = (source: string): ClassExpressionUsage => {
 
   if (ast instanceof Interpolation) return interpolationUsage(ast);
 
-  const names: string[] = [];
-
-  collectClassNames(ast, names);
-
+  const names = classNamesOf(ast);
   const isDynamic = isDynamicAst(ast);
   const uniqueNames = new Set(names);
   const usage: ClassExpressionUsage = {
