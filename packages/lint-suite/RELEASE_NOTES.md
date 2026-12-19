@@ -20,6 +20,8 @@ The `stylelint` preset now checks BEM selectors with its own rule,
 - Classes and element names after `:host` or another pseudo-class are now
   checked, so `:host .card`, `:host tr` and `.table:hover .card` are reported in
   `table.component.scss`.
+- Custom properties declared outside a style rule, such as in a `@mixin`, in
+  `@keyframes` or directly in `@media`, are now checked too.
 - A component stylesheet whose name is not made of hyphen-separated words, such
   as `foo_bar.component.scss`, gets one file name problem and no other BEM
   checks.
