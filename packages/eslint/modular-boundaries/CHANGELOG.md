@@ -1,3 +1,13 @@
+# 2.0.0 (2026-12-19)
+
+### 🚀 Features
+
+- **eslint-modular-boundaries:** ✨ count the imports of bundled private packages as used ([fd566b7](https://github.com/F0rty-Tw0/lint-suite/commit/fd566b7))
+
+### ❤️ Thank You
+
+- F0rty-Tw0
+
 ## 1.0.4 (2026-12-15)
 
 This was a version bump only for eslint-modular-boundaries to align it with other projects, there were no code changes.

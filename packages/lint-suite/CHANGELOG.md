@@ -1,3 +1,93 @@
+# 4.0.0 (2026-12-19)
+
+### 🚀 Features
+
+- **lint-suite:** ✨ allow UPPER_CASE and __typename as property names ([d0ec44a](https://github.com/F0rty-Tw0/lint-suite/commit/d0ec44a))
+- **no-inline-return-object:** ✨ fix functions that declare their return type ([f997d66](https://github.com/F0rty-Tw0/lint-suite/commit/f997d66))
+- ⚠️  **lint-suite:** 💥 enable no-weak-optional-expect in the vitest presets ([dca2076](https://github.com/F0rty-Tw0/lint-suite/commit/dca2076))
+- **no-weak-optional-expect:** ✨ add a rule for expect(a?.b) that also passes when a is missing ([488dc2a](https://github.com/F0rty-Tw0/lint-suite/commit/488dc2a))
+- ⚠️  **lint-suite:** 💥 report vague disable comments and weak test checks ([14fc364](https://github.com/F0rty-Tw0/lint-suite/commit/14fc364))
+- ⚠️  **lint-suite:** 💥 require expect.poll() to be awaited ([6ecf934](https://github.com/F0rty-Tw0/lint-suite/commit/6ecf934))
+- ⚠️  **lint-suite:** 💥 enable three more rules in angularTemplate ([9a609c5](https://github.com/F0rty-Tw0/lint-suite/commit/9a609c5))
+- ⚠️  **lint-suite:** 💥 report the global document in Angular classes ([85a6ef4](https://github.com/F0rty-Tw0/lint-suite/commit/85a6ef4))
+- ⚠️  **lint-suite:** 💥 enable five more typed rules and no-self-package-import in typescript ([ad0612f](https://github.com/F0rty-Tw0/lint-suite/commit/ad0612f))
+- ⚠️  **lint-suite:** 💥 enable five more ESLint core rules in base ([7b1917b](https://github.com/F0rty-Tw0/lint-suite/commit/7b1917b))
+- **lint-suite:** ✨ warn about the use of deprecated APIs ([d431a36](https://github.com/F0rty-Tw0/lint-suite/commit/d431a36))
+- ⚠️  **lint-suite:** 💥 replace the core max-len and spaced-comment rules with the Stylistic ones ([244db18](https://github.com/F0rty-Tw0/lint-suite/commit/244db18))
+- **lint-suite:** ✨ turn import-x/no-unresolved off for TypeScript files ([ea3844d](https://github.com/F0rty-Tw0/lint-suite/commit/ea3844d))
+- **eslint-no-unused-exports:** ✨ treat the files in package.json exports as entry points ([ee3195f](https://github.com/F0rty-Tw0/lint-suite/commit/ee3195f))
+- **eslint-modular-boundaries:** ✨ count the imports of bundled private packages as used ([fd566b7](https://github.com/F0rty-Tw0/lint-suite/commit/fd566b7))
+- ⚠️  **lint-suite:** 💥 enable the other ten recommendedTypeChecked rules ([ef36292](https://github.com/F0rty-Tw0/lint-suite/commit/ef36292))
+- **lint-suite:** ✨ enable bem-class-pattern for Angular templates ([dd2f493](https://github.com/F0rty-Tw0/lint-suite/commit/dd2f493))
+- **lint-suite:** ✨ enable no-modifier-without-base for Angular templates ([5f4589d](https://github.com/F0rty-Tw0/lint-suite/commit/5f4589d))
+- **lint-suite:** ✨ check inline component styles in the stylelint preset ([12dde91](https://github.com/F0rty-Tw0/lint-suite/commit/12dde91))
+- **lint-suite:** ✨ read inline component styles as SCSS ([d3d5d8b](https://github.com/F0rty-Tw0/lint-suite/commit/d3d5d8b))
+- ⚠️  **lint-suite:** 💥 check BEM selectors with lint-suite/bem-pattern ([e3e7e7e](https://github.com/F0rty-Tw0/lint-suite/commit/e3e7e7e))
+
+### 🩹 Fixes
+
+- **lint-suite:** 🐛 stop two type-aware rules from reporting correct code ([37b626f](https://github.com/F0rty-Tw0/lint-suite/commit/37b626f))
+- **lint-suite:** 🐛 allow global and exported comments without a reason ([e9fcad3](https://github.com/F0rty-Tw0/lint-suite/commit/e9fcad3))
+- **lint-suite:** 🐛 allow plain object mocks of a class in mock and spec utility files ([991de01](https://github.com/F0rty-Tw0/lint-suite/commit/991de01))
+- **lint-suite:** 🏷️ type recommended as Config[] so defineConfig accepts it ([55a6292](https://github.com/F0rty-Tw0/lint-suite/commit/55a6292))
+- **lint-suite:** 🐛 ignore source map comments in .ts files ([77dbb89](https://github.com/F0rty-Tw0/lint-suite/commit/77dbb89))
+
+### ⚠️  Breaking Changes
+
+- **lint-suite:** 💥 enable no-weak-optional-expect in the vitest presets  ([dca2076](https://github.com/F0rty-Tw0/lint-suite/commit/dca2076))
+  existing tests may get new errors.
+- **lint-suite:** 💥 report vague disable comments and weak test checks  ([14fc364](https://github.com/F0rty-Tw0/lint-suite/commit/14fc364))
+  existing code may get new errors.
+- **lint-suite:** 💥 require expect.poll() to be awaited  ([6ecf934](https://github.com/F0rty-Tw0/lint-suite/commit/6ecf934))
+  existing code may get new errors.
+- **lint-suite:** 💥 enable three more rules in angularTemplate  ([9a609c5](https://github.com/F0rty-Tw0/lint-suite/commit/9a609c5))
+  existing code may get new errors.
+- **lint-suite:** 💥 report the global document in Angular classes  ([85a6ef4](https://github.com/F0rty-Tw0/lint-suite/commit/85a6ef4))
+  existing code may get new errors.
+- **lint-suite:** 💥 enable five more typed rules and no-self-package-import in typescript  ([ad0612f](https://github.com/F0rty-Tw0/lint-suite/commit/ad0612f))
+  existing code may get new errors.
+- **lint-suite:** 💥 enable five more ESLint core rules in base  ([7b1917b](https://github.com/F0rty-Tw0/lint-suite/commit/7b1917b))
+  existing code may get new errors.
+- **lint-suite:** 💥 replace the core max-len and spaced-comment rules with the Stylistic ones  ([244db18](https://github.com/F0rty-Tw0/lint-suite/commit/244db18))
+  rename max-len to @stylistic/max-len and spaced-comment to @stylistic/spaced-comment in overrides and eslint-disable comments.
+- **lint-suite:** 💥 enable the other ten recommendedTypeChecked rules  ([ef36292](https://github.com/F0rty-Tw0/lint-suite/commit/ef36292))
+  existing code may get new errors.
+- **lint-suite:** 💥 check BEM selectors with lint-suite/bem-pattern  ([e3e7e7e](https://github.com/F0rty-Tw0/lint-suite/commit/e3e7e7e))
+  plugin/selector-bem-pattern is replaced by lint-suite/bem-pattern, which has other options and checks more files and selectors.
+
+### 🧱 Updated Dependencies
+
+- Updated eslint-arrow-fits-line to 2.0.0
+- Updated eslint-chain-fits-line to 2.0.0
+- Updated eslint-chain-receiver-name to 2.0.0
+- Updated eslint-explicit-accessibility to 2.0.0
+- Updated eslint-max-condition-operands to 2.0.0
+- Updated eslint-modular-boundaries to 2.0.0
+- Updated eslint-no-call-in-condition to 2.0.0
+- Updated eslint-no-grouped-condition to 2.0.0
+- Updated eslint-no-inline-object-types to 2.0.0
+- Updated eslint-no-inline-return-object to 2.0.0
+- Updated eslint-no-nested-object-value to 2.0.0
+- Updated eslint-no-spread-expression to 2.0.0
+- Updated eslint-no-unused-exports to 2.0.0
+- Updated eslint-no-weak-optional-expect to 1.0.0
+- Updated eslint-one-line-guard to 2.0.0
+- Updated eslint-readonly-type-properties to 2.0.0
+- Updated eslint-ternary-branch-shape to 2.0.0
+- Updated eslint-test-file-shape to 2.0.0
+- Updated eslint-type-placement to 2.0.0
+- Updated eslint-util-purity to 2.0.0
+- Updated eslint-no-unused-angular-fields to 2.0.0
+- Updated eslint-no-unstyled-classes to 2.0.0
+- Updated eslint-no-modifier-without-base to 1.0.0
+- Updated eslint-bem-class-pattern to 1.0.0
+- Updated stylelint-bem-pattern to 1.0.0
+- Updated stylelint-no-unused-classes to 3.0.0
+
+### ❤️ Thank You
+
+- F0rty-Tw0
+
 ## 3.0.4 (2026-12-15)
 
 ### 🩹 Fixes

@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-no-unused-exports",
-  "version": "1.0.4",
+  "version": "2.0.0",
   "description": "Disallow exports that no other file in the TypeScript program imports",
   "type": "module",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-no-inline-return-object",
-  "version": "1.0.4",
+  "version": "2.0.0",
   "description": "Require returned object literals to be named first",
   "type": "module",
   "license": "MIT",

@@ -1,3 +1,18 @@
+# 3.0.0 (2026-12-19)
+
+### 🚀 Features
+
+- ⚠️  **rule-internals:** ✨ read class names behind operators in [class] ([72f78ff](https://github.com/F0rty-Tw0/lint-suite/commit/72f78ff))
+
+### ⚠️  Breaking Changes
+
+- **rule-internals:** ✨ read class names behind operators in [class]  ([72f78ff](https://github.com/F0rty-Tw0/lint-suite/commit/72f78ff))
+  bem-class-pattern, no-unstyled-classes, no-modifier-without-base and no-unused-classes can report classes they skipped before.
+
+### ❤️ Thank You
+
+- F0rty-Tw0
+
 ## 2.0.4 (2026-12-15)
 
 This was a version bump only for stylelint-no-unused-classes to align it with other projects, there were no code changes.

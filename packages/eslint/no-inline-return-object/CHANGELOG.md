@@ -1,3 +1,13 @@
+# 2.0.0 (2026-12-19)
+
+### 🚀 Features
+
+- **no-inline-return-object:** ✨ fix functions that declare their return type ([f997d66](https://github.com/F0rty-Tw0/lint-suite/commit/f997d66))
+
+### ❤️ Thank You
+
+- F0rty-Tw0
+
 ## 1.0.4 (2026-12-15)
 
 This was a version bump only for eslint-no-inline-return-object to align it with other projects, there were no code changes.
