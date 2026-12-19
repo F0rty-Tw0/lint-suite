@@ -10,6 +10,594 @@ This preset checks TypeScript files: `.ts`, `.tsx`, `.cts` and `.mts`.
 
 ## Rules added by lint-suite
 
+### `local/arrow-fits-line`
+
+Keep the body of an arrow function without braces on one line. If it needs more lines, add braces and a `return`.
+
+**Error**
+
+**Wrong**
+
+```ts
+type Cart = { readonly itemCount: number; readonly hasAddress: boolean };
+
+const canCheckOut = (cart: Cart): boolean =>
+  cart.itemCount > 0 &&
+  cart.hasAddress;
+```
+
+**Right**
+
+```ts
+type Cart = { readonly itemCount: number; readonly hasAddress: boolean };
+
+const canCheckOut = (cart: Cart): boolean => {
+  return cart.itemCount > 0 && cart.hasAddress;
+};
+```
+
+An object in parentheses, `() => ({ … })`, may use several lines.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/arrow-fits-line)
+
+### `local/chain-fits-line`
+
+Keep two or more chained calls on one line. If they do not fit, give the result of the first calls a name.
+
+**Error**
+
+**Wrong**
+
+```ts
+type User = { readonly name: string; readonly isActive: boolean };
+
+declare const users: User[];
+
+const names = users
+  .filter((user) => user.isActive)
+  .map((user) => user.name);
+```
+
+**Right**
+
+```ts
+type User = { readonly name: string; readonly isActive: boolean };
+
+declare const users: User[];
+
+const activeUsers = users.filter((user) => user.isActive);
+const names = activeUsers.map((user) => user.name);
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/chain-fits-line#readme)
+
+### `local/chain-receiver-name`
+
+Give an expression in parentheses, an array or an object a name before you read a property or call a method on it.
+
+**Error**
+
+**Wrong**
+
+```ts
+type User = { readonly name: string; readonly nickname?: string };
+
+const labelOf = (user: User): string => {
+  return (user.nickname ?? user.name).toUpperCase();
+};
+```
+
+**Right**
+
+```ts
+type User = { readonly name: string; readonly nickname?: string };
+
+const labelOf = (user: User): string => {
+  const displayName = user.nickname ?? user.name;
+
+  return displayName.toUpperCase();
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/chain-receiver-name#readme)
+
+### `local/explicit-accessibility`
+
+Write `public`, `private` or `protected` in front of every class member, also the constructor.
+
+**Error**
+
+**Wrong**
+
+```ts
+class Cart {
+  readonly items: string[] = [];
+
+  add(item: string): void {
+    this.items.push(item);
+  }
+}
+```
+
+**Right**
+
+```ts
+class Cart {
+  private readonly items: string[] = [];
+
+  public add(item: string): void {
+    this.items.push(item);
+  }
+}
+```
+
+The automatic fix always writes `public`. Change it to `private` where nothing outside the class uses the member.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/explicit-accessibility#readme)
+
+### `local/max-condition-operands`
+
+Join at most 3 parts with `&&` or `||` in an `if`. Give some of them a name first.
+
+**Error**
+
+**Wrong**
+
+```ts
+type User = { readonly isActive: boolean; readonly isVerified: boolean };
+type Cart = { readonly itemCount: number; readonly isLocked: boolean };
+
+const errorOf = (user: User, cart: Cart): string | null => {
+  if (user.isActive && user.isVerified && cart.itemCount > 0 && !cart.isLocked) return null;
+
+  return 'You cannot check out yet';
+};
+```
+
+**Right**
+
+```ts
+type User = { readonly isActive: boolean; readonly isVerified: boolean };
+type Cart = { readonly itemCount: number; readonly isLocked: boolean };
+
+const errorOf = (user: User, cart: Cart): string | null => {
+  const isUserReady = user.isActive && user.isVerified;
+  const isCartReady = cart.itemCount > 0 && !cart.isLocked;
+
+  if (isUserReady && isCartReady) return null;
+
+  return 'You cannot check out yet';
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/max-condition-operands#readme)
+
+### `local/no-call-in-condition`
+
+Do not call a function inside an `if` condition. Store the result in a `const` with a clear name and check that.
+
+**Error**
+
+**Wrong**
+
+```ts
+const errorOf = (email: string): string | null => {
+  if (!email.includes('@')) return 'Enter a full email address';
+
+  return null;
+};
+```
+
+**Right**
+
+```ts
+const errorOf = (email: string): string | null => {
+  const hasAtSign = email.includes('@');
+
+  if (!hasAtSign) return 'Enter a full email address';
+
+  return null;
+};
+```
+
+Calls of type guards (`value is User`) and calls without arguments on `this`, such as `this.isOpen()`, are allowed.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-call-in-condition#readme)
+
+### `local/no-grouped-condition`
+
+Do not mix `&&` and `||` in one condition. Give the part in parentheses a name.
+
+**Error**
+
+**Wrong**
+
+```ts
+type User = { readonly isActive: boolean; readonly isAdmin: boolean; readonly isOwner: boolean };
+
+const canEdit = (user: User): boolean => {
+  if (user.isActive && (user.isAdmin || user.isOwner)) return true;
+
+  return false;
+};
+```
+
+**Right**
+
+```ts
+type User = { readonly isActive: boolean; readonly isAdmin: boolean; readonly isOwner: boolean };
+
+const canEdit = (user: User): boolean => {
+  const hasEditRole = user.isAdmin || user.isOwner;
+
+  if (user.isActive && hasEditRole) return true;
+
+  return false;
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-grouped-condition#readme)
+
+### `local/no-inline-object-types`
+
+Give every object type a name with `type`. Do not write its properties directly in a parameter, a property or a generic.
+
+**Error**
+
+**Wrong**
+
+```ts
+const labelOf = (order: { readonly id: string; readonly total: number }): string => {
+  return `${order.id}: ${order.total}`;
+};
+```
+
+**Right**
+
+```ts
+type Order = { readonly id: string; readonly total: number };
+
+const labelOf = (order: Order): string => {
+  return `${order.id}: ${order.total}`;
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-object-types#readme)
+
+### `local/no-inline-return-object`
+
+Store an object in a `const` with a clear name before you return it.
+
+**Error**
+
+**Wrong**
+
+```ts
+type Size = { readonly width: number; readonly height: number };
+
+const doubled = (size: Size): Size => {
+  return { width: size.width * 2, height: size.height * 2 };
+};
+```
+
+**Right**
+
+```ts
+type Size = { readonly width: number; readonly height: number };
+
+const doubled = (size: Size): Size => {
+  const doubledSize: Size = { width: size.width * 2, height: size.height * 2 };
+
+  return doubledSize;
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme)
+
+### `local/no-nested-object-value`
+
+Keep the values in an object simple. Give a nested object, a list of objects, a `? :` or a chain of calls a name first.
+
+**Error**
+
+**Wrong**
+
+```ts
+const order = {
+  id: 'A-17',
+  customer: { name: 'Ada', city: 'London' }
+};
+```
+
+**Right**
+
+```ts
+const customer = { name: 'Ada', city: 'London' };
+const order = { id: 'A-17', customer };
+```
+
+Files such as `vite.config.ts` and `order.schema.ts`, and objects passed to a decorator, are not checked.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-nested-object-value#readme)
+
+### `local/no-spread-expression`
+
+Write only a name or a property after `...`. Store the result of a call or a calculation in a `const` first.
+
+**Error**
+
+**Wrong**
+
+```ts
+const withItem = (item: string, saved?: string[]): string[] => {
+  return [...(saved ?? []), item];
+};
+```
+
+**Right**
+
+```ts
+const withItem = (item: string, saved?: string[]): string[] => {
+  const savedItems = saved ?? [];
+
+  return [...savedItems, item];
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-spread-expression#readme)
+
+### `local/no-unused-exports`
+
+Remove `export` from code that no other file imports. Delete the code if its own file does not use it either.
+
+**Error**
+
+**Wrong**
+
+`price.ts`
+
+```ts
+export const CURRENCY = 'EUR';
+
+export const formatPrice = (price: number): string => `${price} ${CURRENCY}`;
+```
+
+`main.ts`
+
+```ts
+import { formatPrice } from './price';
+
+document.title = formatPrice(20);
+```
+
+**Right**
+
+`price.ts`
+
+```ts
+const CURRENCY = 'EUR';
+
+export const formatPrice = (price: number): string => `${price} ${CURRENCY}`;
+```
+
+`main.ts`
+
+```ts
+import { formatPrice } from './price';
+
+document.title = formatPrice(20);
+```
+
+Files that are read from outside, such as `main.ts`, `index.ts`, `public-api.ts`, specs and stories, are not checked.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unused-exports#readme)
+
+### `local/one-line-guard`
+
+Write an `if` that only returns, throws, continues or breaks on one line without braces, when it fits in 135 characters.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "maxLineLength": 135
+  }
+]
+```
+
+**Wrong**
+
+```ts
+const initialOf = (name: string): string => {
+  if (name === '') {
+    return '?';
+  }
+
+  return name.charAt(0);
+};
+```
+
+**Right**
+
+```ts
+const initialOf = (name: string): string => {
+  if (name === '') return '?';
+
+  return name.charAt(0);
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/one-line-guard#readme)
+
+### `local/readonly-type-properties`
+
+Write `readonly` in front of properties with a simple type, such as `string`, `number` or `boolean`. Write arrays as `string[]`, without `readonly`.
+
+**Error**
+
+**Wrong**
+
+```ts
+type Order = {
+  id: string;
+  total: number;
+  items: readonly string[];
+};
+```
+
+**Right**
+
+```ts
+type Order = {
+  readonly id: string;
+  readonly total: number;
+  items: string[];
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/readonly-type-properties#readme)
+
+### `local/ternary-branch-shape`
+
+Use only names, fixed values and properties as the two results of `? :`. Store calls and calculations in a `const` first.
+
+**Error**
+
+**Wrong**
+
+```ts
+const priceOf = (price: number, isMember: boolean): number => {
+  return isMember ? price * 0.9 : price;
+};
+```
+
+**Right**
+
+```ts
+const priceOf = (price: number, isMember: boolean): number => {
+  const memberPrice = price * 0.9;
+
+  return isMember ? memberPrice : price;
+};
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/ternary-branch-shape#readme)
+
+### `local/test-file-shape`
+
+Keep test data in the folders below `test/`. Name a stub in capitals with `_STUB` at the end and give it a type. Name a mock with `Mock` at the end.
+
+**Error**
+
+**Wrong**
+
+`orders/test/stubs/order.stub.ts`
+
+```ts
+export const order = { id: 'A-17', total: 20 };
+```
+
+`orders/common/order.type.ts`
+
+```ts
+export type Order = {
+  readonly id: string;
+  readonly total: number;
+};
+```
+
+**Right**
+
+`orders/test/stubs/order.stub.ts`
+
+```ts
+import type { Order } from '../../common/order.type';
+
+export const ORDER_STUB: Order = { id: 'A-17', total: 20 };
+```
+
+`orders/common/order.type.ts`
+
+```ts
+export type Order = {
+  readonly id: string;
+  readonly total: number;
+};
+```
+
+Stubs belong in `test/stubs/`, mocks in `test/mocks/`, fixtures in `test/fixtures/` and helpers for specs in `test/utils/*.spec.util.ts`.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/test-file-shape#readme)
+
+### `local/type-placement`
+
+Put exported types in a `common/*.type.ts` file and import them from there. Export only constants from a `*.const.ts` file.
+
+**Error**
+
+**Wrong**
+
+`orders/order-label.ts`
+
+```ts
+export type Order = {
+  readonly id: string;
+  readonly total: number;
+};
+
+export const orderLabel = (order: Order): string => `${order.id}: ${order.total}`;
+```
+
+**Right**
+
+`orders/order-label.ts`
+
+```ts
+import type { Order } from './common/order.type';
+
+export const orderLabel = (order: Order): string => `${order.id}: ${order.total}`;
+```
+
+`orders/common/order.type.ts`
+
+```ts
+export type Order = {
+  readonly id: string;
+  readonly total: number;
+};
+```
+
+A type that only its own file uses may stay there, without `export`.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/type-placement#readme)
+
+### `local/util-purity`
+
+Make the result of a function in a `utils/*.util.ts` file depend only on its parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.
+
+**Error**
+
+**Wrong**
+
+`orders/utils/is-overdue.util.ts`
+
+```ts
+export const isOverdue = (dueDate: Date): boolean => dueDate.getTime() < Date.now();
+```
+
+**Right**
+
+`orders/utils/is-overdue.util.ts`
+
+```ts
+export const isOverdue = (dueDate: Date, now: Date): boolean => dueDate < now;
+```
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/util-purity#readme)
+
 ### `@typescript-eslint/adjacent-overload-signatures`
 
 Keep all overloads of one function or method next to each other, so that none of them is overlooked.
@@ -1376,11 +1964,210 @@ export type OrderApi = {
 
 [Rule documentation](https://typescript-eslint.io/rules/unified-signatures/)
 
+### `import-x/consistent-type-specifier-style`
+
+Import types in a separate `import type` statement. Do not write `type` in front of single names.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "prefer-top-level"
+]
+```
+
+**Wrong**
+
+```ts
+import { type Observable, map } from 'rxjs';
+```
+
+**Right**
+
+```ts
+import type { Observable } from 'rxjs';
+import { map } from 'rxjs';
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/consistent-type-specifier-style.md)
+
+### `import-x/first`
+
+Put all imports at the top of the file. They run before the other code anyway, wherever they stand.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { map } from 'rxjs';
+
+const PAGE_SIZE = 20;
+
+import { formatPrice } from './format-price';
+```
+
+**Right**
+
+```ts
+import { map } from 'rxjs';
+
+import { formatPrice } from './format-price';
+
+const PAGE_SIZE = 20;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/first.md)
+
+### `import-x/newline-after-import`
+
+Leave a blank line between the last import and the code.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { of } from 'rxjs';
+const sizes$ = of('S', 'M', 'L');
+```
+
+**Right**
+
+```ts
+import { of } from 'rxjs';
+
+const sizes$ = of('S', 'M', 'L');
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/newline-after-import.md)
+
+### `import-x/no-anonymous-default-export`
+
+Give a default export a name, so that searches and error messages can show it.
+
+**Error**
+
+**Wrong**
+
+```ts
+export default (price: number): string => price.toFixed(2);
+```
+
+**Right**
+
+```ts
+const formatPrice = (price: number): string => price.toFixed(2);
+
+export default formatPrice;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-anonymous-default-export.md)
+
+### `import-x/no-cycle`
+
+Do not let two files import each other, directly or through one more file. Move the code that both need into a file of its own.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "maxDepth": 2,
+    "ignoreExternal": true,
+    "allowUnsafeDynamicCyclicDependency": false,
+    "includeTypes": false
+  }
+]
+```
+
+**Wrong**
+
+`order.ts`
+
+```ts
+import { formatPrice } from './format-price';
+
+export const CURRENCY = 'EUR';
+
+export const orderLabel = (total: number): string => `Total: ${formatPrice(total)}`;
+```
+
+`format-price.ts`
+
+```ts
+import { CURRENCY } from './order';
+
+export const formatPrice = (price: number): string => `${price} ${CURRENCY}`;
+```
+
+**Right**
+
+`order.ts`
+
+```ts
+import { formatPrice } from './format-price';
+
+export const orderLabel = (total: number): string => `Total: ${formatPrice(total)}`;
+```
+
+`format-price.ts`
+
+```ts
+import { CURRENCY } from './currency';
+
+export const formatPrice = (price: number): string => `${price} ${CURRENCY}`;
+```
+
+`currency.ts`
+
+```ts
+export const CURRENCY = 'EUR';
+```
+
+Imports of types only, with `import type`, do not count.
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-cycle.md)
+
 ### `import-x/no-duplicates`
 
 **Error**
 
 [Full entry on the Base page](base.md#import-xno-duplicates)
+
+### `import-x/no-mutable-exports`
+
+Do not export a `let` or `var`: its value can change while other files use it. Export a `const`, or a function that returns the current value.
+
+**Error**
+
+**Wrong**
+
+```ts
+export let taxRate = 0.2;
+
+export const setTaxRate = (rate: number): void => {
+  taxRate = rate;
+};
+```
+
+**Right**
+
+```ts
+let taxRate = 0.2;
+
+export const getTaxRate = (): number => taxRate;
+
+export const setTaxRate = (rate: number): void => {
+  taxRate = rate;
+};
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-mutable-exports.md)
 
 ### `import-x/no-self-import`
 
@@ -1393,6 +2180,131 @@ export type OrderApi = {
 **Error**
 
 [Full entry on the Base page](base.md#import-xno-unresolved)
+
+### `import-x/no-useless-path-segments`
+
+Write the shortest relative path to a file. Do not leave a folder and enter it again.
+
+**Error**
+
+**Wrong**
+
+`orders/receipt.ts`
+
+```ts
+import { formatPrice } from '../orders/format-price';
+
+export const receipt = `Total: ${formatPrice(12.5)}`;
+```
+
+`orders/format-price.ts`
+
+```ts
+export const formatPrice = (price: number): string => price.toFixed(2);
+```
+
+**Right**
+
+`orders/receipt.ts`
+
+```ts
+import { formatPrice } from './format-price';
+
+export const receipt = `Total: ${formatPrice(12.5)}`;
+```
+
+`orders/format-price.ts`
+
+```ts
+export const formatPrice = (price: number): string => price.toFixed(2);
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-useless-path-segments.md)
+
+### `import-x/order`
+
+Sort imports into groups with a blank line between them: Angular, NestJS, Node.js, other packages, your own aliases such as `@shared/…`, then relative files. Inside a group, sort them by path.
+
+**Error**
+
+**Options**
+
+See [`packages/lint-suite/src/lib/typescript-imports.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/typescript-imports.ts)
+
+**Wrong**
+
+```ts
+import { formatPrice } from './format-price';
+import { map } from 'rxjs';
+import { Injectable } from '@angular/core';
+```
+
+**Right**
+
+```ts
+import { Injectable } from '@angular/core';
+
+import { map } from 'rxjs';
+
+import { formatPrice } from './format-price';
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/order.md)
+
+### `no-restricted-syntax`
+
+Do not use `enum` or `namespace`. Node.js runs TypeScript by removing the types, and these two need to be compiled. Use a union of fixed values, or an object with `as const`.
+
+**Error**
+
+Other options in `*.action.ts`, `*.actions.ts`
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  }
+]
+```
+
+**Options**
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
+    "message": "namespace is not erasable syntax; use a module."
+  }
+]
+```
+
+**Wrong**
+
+```ts
+enum OrderStatus {
+  Open = 'open',
+  Paid = 'paid'
+}
+
+const isPaid = (status: OrderStatus): boolean => status === OrderStatus.Paid;
+```
+
+**Right**
+
+```ts
+type OrderStatus = 'open' | 'paid';
+
+const isPaid = (status: OrderStatus): boolean => status === 'paid';
+```
+
+The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-syntax)
 
 ## From @eslint/js `recommended`
 
@@ -1667,6 +2579,528 @@ export type OrderApi = {
 [Full entry on the JavaScript page](javascript.md#valid-typeof)
 
 ## From typescript-eslint `recommended`
+
+### `@typescript-eslint/ban-ts-comment`
+
+Do not hide type errors with `@ts-ignore` or `@ts-nocheck`. If you cannot fix the error, use `@ts-expect-error` and say why: it reports itself once the error is gone.
+
+**Error**
+
+**Wrong**
+
+```ts
+// @ts-ignore
+import { drawChart } from 'old-charts';
+```
+
+**Right**
+
+```ts
+// @ts-expect-error: old-charts has no types
+import { drawChart } from 'old-charts';
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/ban-ts-comment/)
+
+### `@typescript-eslint/no-array-constructor`
+
+Write a list as `[a, b]`, not as `new Array(a, b)`.
+
+**Error**
+
+**Wrong**
+
+```ts
+const sizes = new Array('S', 'M', 'L');
+```
+
+**Right**
+
+```ts
+const sizes = ['S', 'M', 'L'];
+```
+
+`new Array(5)` with a single length, and `new Array<string>()` with a type, are allowed.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-array-constructor/)
+
+### `@typescript-eslint/no-duplicate-enum-values`
+
+Give every member of an `enum` its own value. Two members with the same value cannot be told apart.
+
+**Error**
+
+**Wrong**
+
+```ts
+enum OrderStatus {
+  open = 'open',
+  paid = 'paid',
+  shipped = 'paid'
+}
+```
+
+**Right**
+
+```ts
+enum OrderStatus {
+  open = 'open',
+  paid = 'paid',
+  shipped = 'shipped'
+}
+```
+
+This preset also reports the `enum` itself, with `no-restricted-syntax`.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-duplicate-enum-values/)
+
+### `@typescript-eslint/no-empty-object-type`
+
+Do not use `{}` as a type: it accepts every value except `null` and `undefined`, also a number. Write `object` for any object, or `unknown` for any value.
+
+**Error**
+
+**Wrong**
+
+```ts
+const saveSettings = (settings: {}): void => {
+  localStorage.setItem('settings', JSON.stringify(settings));
+};
+```
+
+**Right**
+
+```ts
+const saveSettings = (settings: object): void => {
+  localStorage.setItem('settings', JSON.stringify(settings));
+};
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-empty-object-type/)
+
+### `@typescript-eslint/no-explicit-any`
+
+Do not use `any`: it turns off type checking for everything the value touches. Use the real type, or `unknown` and check the value before you use it.
+
+**Error**
+
+**Wrong**
+
+```ts
+const isEmail = (value: any): boolean => value.includes('@');
+```
+
+**Right**
+
+```ts
+const isEmail = (value: unknown): boolean => {
+  return typeof value === 'string' && value.includes('@');
+};
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-explicit-any/)
+
+### `@typescript-eslint/no-extra-non-null-assertion`
+
+Do not write `!` twice, or in front of `?.`. The extra `!` does nothing.
+
+**Error**
+
+**Wrong**
+
+```ts
+type Customer = { readonly name: string };
+
+declare const customer: Customer | undefined;
+
+const name = customer!?.name;
+```
+
+**Right**
+
+```ts
+type Customer = { readonly name: string };
+
+declare const customer: Customer | undefined;
+
+const name = customer?.name;
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-extra-non-null-assertion/)
+
+### `@typescript-eslint/no-misused-new`
+
+Write a `class` when you want to create objects with `new`. A `constructor` in a type or interface is only a method with that name.
+
+**Error**
+
+**Wrong**
+
+```ts
+type Cart = {
+  readonly itemCount: number;
+  constructor(itemCount: number): void;
+};
+```
+
+**Right**
+
+```ts
+class Cart {
+  public readonly itemCount: number;
+
+  public constructor(itemCount: number) {
+    this.itemCount = itemCount;
+  }
+}
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-misused-new/)
+
+### `@typescript-eslint/no-namespace`
+
+Do not group code in a `namespace`. A file is already a module: export from it directly.
+
+**Error**
+
+Off in `*.action.ts`, `*.actions.ts`
+
+**Wrong**
+
+```ts
+export namespace Price {
+  export const withTax = (price: number): number => price * 1.2;
+}
+```
+
+**Right**
+
+```ts
+export const priceWithTax = (price: number): number => price * 1.2;
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-namespace/)
+
+### `@typescript-eslint/no-non-null-asserted-optional-chain`
+
+Do not write `!` after a `?.` chain. The chain can give `undefined`, so handle that case.
+
+**Error**
+
+**Wrong**
+
+```ts
+type Customer = { readonly name: string };
+
+declare const customer: Customer | undefined;
+
+const name: string = customer?.name!;
+```
+
+**Right**
+
+```ts
+type Customer = { readonly name: string };
+
+declare const customer: Customer | undefined;
+
+const name: string = customer?.name ?? 'Guest';
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-non-null-asserted-optional-chain/)
+
+### `@typescript-eslint/no-require-imports`
+
+Load modules with `import`, not with `require()`.
+
+**Error**
+
+**Wrong**
+
+```ts
+const { join } = require('node:path');
+
+const configPath = join('config', 'shop.json');
+```
+
+**Right**
+
+```ts
+import { join } from 'node:path';
+
+const configPath = join('config', 'shop.json');
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-require-imports/)
+
+### `@typescript-eslint/no-this-alias`
+
+Do not store `this` in a variable. Use an arrow function, which keeps the `this` of the code around it.
+
+**Error**
+
+**Wrong**
+
+```ts
+class Clock {
+  private seconds = 0;
+
+  public start(): void {
+    const self = this;
+
+    setInterval(function () {
+      self.seconds += 1;
+    }, 1000);
+  }
+}
+```
+
+**Right**
+
+```ts
+class Clock {
+  private seconds = 0;
+
+  public start(): void {
+    setInterval(() => {
+      this.seconds += 1;
+    }, 1000);
+  }
+}
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-this-alias/)
+
+### `@typescript-eslint/no-unnecessary-type-constraint`
+
+Remove `extends unknown` and `extends any` from type parameters. Every type fits them, so they change nothing.
+
+**Error**
+
+**Wrong**
+
+```ts
+const firstOf = <Item extends unknown>(items: Item[]): Item | undefined => items[0];
+```
+
+**Right**
+
+```ts
+const firstOf = <Item>(items: Item[]): Item | undefined => items[0];
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unnecessary-type-constraint/)
+
+### `@typescript-eslint/no-unsafe-declaration-merging`
+
+Do not give a class and an interface the same name. TypeScript merges them and does not check that the class sets the members of the interface.
+
+**Error**
+
+**Wrong**
+
+```ts
+interface Cart {
+  readonly currency: string;
+}
+
+class Cart {
+  public readonly items: string[] = [];
+}
+```
+
+**Right**
+
+```ts
+class Cart {
+  public readonly currency: string = 'EUR';
+  public readonly items: string[] = [];
+}
+```
+
+In Wrong, `new Cart().currency` is `undefined`, but its type says `string`.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unsafe-declaration-merging/)
+
+### `@typescript-eslint/no-unsafe-function-type`
+
+Do not use the type `Function`: it accepts any arguments and returns `any`. Write the parameters and the return type.
+
+**Error**
+
+**Wrong**
+
+```ts
+const onSave = (callback: Function): void => {
+  callback('saved');
+};
+```
+
+**Right**
+
+```ts
+const onSave = (callback: (message: string) => void): void => {
+  callback('saved');
+};
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unsafe-function-type/)
+
+### `@typescript-eslint/no-unused-expressions`
+
+Remove a statement that does nothing, or finish it. Often the `()` of a call or an assignment is missing.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "allowShortCircuit": true,
+    "allowTaggedTemplates": false,
+    "allowTernary": true
+  }
+]
+```
+
+**Wrong**
+
+```ts
+const closeDialog = (dialog: HTMLDialogElement): void => {
+  dialog.close;
+};
+```
+
+**Right**
+
+```ts
+const closeDialog = (dialog: HTMLDialogElement): void => {
+  dialog.close();
+};
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unused-expressions/)
+
+### `@typescript-eslint/no-unused-vars`
+
+Remove variables, imports, types and parameters that nothing uses.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const totalOf = (prices: number[]): number => {
+  const count = prices.length;
+
+  return prices.reduce((sum, price) => sum + price, 0);
+};
+```
+
+**Right**
+
+```ts
+export const totalOf = (prices: number[]): number => {
+  return prices.reduce((sum, price) => sum + price, 0);
+};
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unused-vars/)
+
+### `@typescript-eslint/no-wrapper-object-types`
+
+Write basic types in lowercase: `string`, `number`, `boolean`. `String`, `Number` and `Boolean` are the types of wrapper objects.
+
+**Error**
+
+**Wrong**
+
+```ts
+const greet = (name: String): string => `Hello ${name}`;
+```
+
+**Right**
+
+```ts
+const greet = (name: string): string => `Hello ${name}`;
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-wrapper-object-types/)
+
+### `@typescript-eslint/prefer-as-const`
+
+Write `as const` to keep the exact value as the type, instead of writing the value a second time.
+
+**Error**
+
+**Wrong**
+
+```ts
+const sorting = { field: 'price', direction: 'asc' as 'asc' };
+```
+
+**Right**
+
+```ts
+const sorting = { field: 'price', direction: 'asc' as const };
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/prefer-as-const/)
+
+### `@typescript-eslint/prefer-namespace-keyword`
+
+Declare a global object of a script with `namespace`, not with the old keyword `module`.
+
+**Error**
+
+**Wrong**
+
+`analytics.d.ts`
+
+```ts
+declare module Analytics {
+  function track(event: string): void;
+}
+```
+
+**Right**
+
+`analytics.d.ts`
+
+```ts
+declare namespace Analytics {
+  function track(event: string): void;
+}
+```
+
+`declare module 'old-charts'`, with the name of a package in quotes, is allowed.
+
+[Rule documentation](https://typescript-eslint.io/rules/prefer-namespace-keyword/)
+
+### `@typescript-eslint/triple-slash-reference`
+
+Load other files and types with `import`, not with a `/// <reference>` comment.
+
+**Error**
+
+**Wrong**
+
+```ts
+/// <reference path="./analytics.ts" />
+
+track('checkout');
+```
+
+**Right**
+
+```ts
+import { track } from './analytics';
+
+track('checkout');
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/triple-slash-reference/)
 
 ### `no-var`
 
