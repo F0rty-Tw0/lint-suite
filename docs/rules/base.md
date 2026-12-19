@@ -4,7 +4,1544 @@
 
 This preset checks JavaScript and TypeScript files: `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts` and `.mts`.
 
+- [Rules added by lint-suite](#rules-added-by-lint-suite)
+- [From eslint-plugin-import-x `recommended`](#from-eslint-plugin-import-x-recommended)
 - [From @stylistic `recommended`](#from-stylistic-recommended)
+
+## Rules added by lint-suite
+
+### `@stylistic/padding-line-between-statements`
+
+Put a blank line after a group of variable declarations, between exports, and before `if`, `for`, `return`, `throw`, `switch`, `try`, `class` and `function`.
+
+**Error**
+
+**Options**
+
+See [`packages/lint-suite/src/lib/base-practices.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/base-practices.ts)
+
+**Wrong**
+
+```ts
+export const TAX = 1.2;
+export const priceOf = (net: number, isTaxFree: boolean): number => {
+  const gross = net * TAX;
+  if (isTaxFree) return net;
+  return gross;
+};
+```
+
+**Right**
+
+```ts
+export const TAX = 1.2;
+
+export const priceOf = (net: number, isTaxFree: boolean): number => {
+  const gross = net * TAX;
+
+  if (isTaxFree) return net;
+
+  return gross;
+};
+```
+
+[Rule documentation](https://eslint.style/rules/padding-line-between-statements)
+
+### `class-methods-use-this`
+
+Move a method that does not use `this` out of the class and make it a function.
+
+**Error**
+
+Off in `*.state.ts`
+
+**Wrong**
+
+```ts
+export class Cart {
+  private total = 0;
+
+  add(price: number): void {
+    this.total += this.withTax(price);
+  }
+
+  withTax(price: number): number {
+    return price * 1.2;
+  }
+}
+```
+
+**Right**
+
+```ts
+const withTax = (price: number): number => price * 1.2;
+
+export class Cart {
+  private total = 0;
+
+  add(price: number): void {
+    this.total += withTax(price);
+  }
+}
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/class-methods-use-this)
+
+### `complexity`
+
+Keep the number of paths through a function at 10 or fewer. A function starts with one, and each `if`, `case`, loop, `&&`, `||` and ternary adds one. Use a lookup or split the function.
+
+**Warning**
+
+Other options in `*.spec.ts`
+
+```json
+[
+  {
+    "max": 3
+  }
+]
+```
+
+**Options**
+
+```json
+[
+  10
+]
+```
+
+**Wrong**
+
+```ts
+export const shipsTo = (country: string): boolean => {
+  return (
+    country === 'AT' ||
+    country === 'BE' ||
+    country === 'DE' ||
+    country === 'DK' ||
+    country === 'ES' ||
+    country === 'FI' ||
+    country === 'FR' ||
+    country === 'IT' ||
+    country === 'NL' ||
+    country === 'PT' ||
+    country === 'SE'
+  );
+};
+```
+
+**Right**
+
+```ts
+const COUNTRIES = 'AT BE DE DK ES FI FR IT NL PT SE'.split(' ');
+
+export const shipsTo = (country: string): boolean => {
+  return COUNTRIES.includes(country);
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/complexity)
+
+### `curly`
+
+Put braces around the body of an `if`, `else` or loop when the body is not on the same line.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "multi-line"
+]
+```
+
+**Wrong**
+
+```ts
+export const discountOf = (total: number): number => {
+  if (total > 100)
+    return 10;
+
+  return 0;
+};
+```
+
+**Right**
+
+```ts
+export const discountOf = (total: number): number => {
+  if (total > 100) {
+    return 10;
+  }
+
+  return 0;
+};
+```
+
+A body on the same line needs no braces: `if (total > 100) return 10;`.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/curly)
+
+### `eqeqeq`
+
+Compare with `===` and `!==`. `==` and `!=` convert the values first, so `0 == ""` is true.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always",
+  {
+    "null": "ignore"
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export const isEmpty = (count: number): boolean => count == 0;
+```
+
+**Right**
+
+```ts
+export const isEmpty = (count: number): boolean => count === 0;
+```
+
+`value == null` is allowed, because it checks for `null` and `undefined` together.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/eqeqeq)
+
+### `grouped-accessor-pairs`
+
+Write the getter and the setter of a property next to each other, the getter first.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "getBeforeSet",
+  {
+    "enforceForTSTypes": false
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export class Cart {
+  private items = 0;
+
+  set count(value: number) {
+    this.items = value;
+  }
+
+  get count(): number {
+    return this.items;
+  }
+}
+```
+
+**Right**
+
+```ts
+export class Cart {
+  private items = 0;
+
+  get count(): number {
+    return this.items;
+  }
+
+  set count(value: number) {
+    this.items = value;
+  }
+}
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/grouped-accessor-pairs)
+
+### `max-depth`
+
+Do not nest blocks such as `if` and `for` more than 4 deep. Move the inner part into its own function.
+
+**Warning**
+
+**Wrong**
+
+```ts
+export const unpaidIds = (regions: Region[]): string[] => {
+  const ids: string[] = [];
+
+  for (const region of regions) {
+    for (const shop of region.shops) {
+      if (shop.isOpen) {
+        for (const order of shop.orders) {
+          if (!order.isPaid) {
+            ids.push(order.id);
+          }
+        }
+      }
+    }
+  }
+
+  return ids;
+};
+```
+
+**Right**
+
+```ts
+const unpaidIdsOf = (shop: Shop): string[] => {
+  if (!shop.isOpen) return [];
+
+  const unpaid = shop.orders.filter((order) => !order.isPaid);
+
+  return unpaid.map((order) => order.id);
+};
+
+export const unpaidIds = (regions: Region[]): string[] => {
+  const shops = regions.flatMap((region) => region.shops);
+
+  return shops.flatMap(unpaidIdsOf);
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/max-depth)
+
+### `max-len`
+
+Keep a line at 135 characters or fewer. Split a longer one over several lines.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "code": 135,
+    "ignoreComments": true
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export const isShippingFree = (total: number, country: string): boolean => total > 100 && (country === 'Germany' || country === 'Austria' || country === 'Switzerland' || country === 'Luxembourg');
+```
+
+**Right**
+
+```ts
+const FREE_COUNTRIES = ['Germany', 'Austria', 'Switzerland', 'Luxembourg'];
+
+export const isShippingFree = (total: number, country: string): boolean => {
+  return total > 100 && FREE_COUNTRIES.includes(country);
+};
+```
+
+Lines with comments may be longer.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/max-len)
+
+### `max-lines`
+
+Keep a file at 150 lines or fewer. Split a longer one by topic into several files.
+
+**Error**
+
+Other options in `*.spec.ts`
+
+```json
+[
+  {
+    "max": 300,
+    "skipBlankLines": true,
+    "skipComments": true
+  }
+]
+```
+
+**Options**
+
+```json
+[
+  {
+    "max": 150,
+    "skipBlankLines": true,
+    "skipComments": true
+  }
+]
+```
+
+**Wrong**
+
+`texts.ts`
+
+```ts
+export const CART_TEXTS = {
+  cart1: 'Cart text 1',
+  cart2: 'Cart text 2',
+  cart3: 'Cart text 3',
+  cart4: 'Cart text 4',
+  cart5: 'Cart text 5',
+  cart6: 'Cart text 6',
+  cart7: 'Cart text 7',
+  cart8: 'Cart text 8',
+  cart9: 'Cart text 9',
+```
+
+… and 155 more lines.
+
+**Right**
+
+`cart-texts.ts`
+
+```ts
+export const CART_TEXTS = {
+  cart1: 'Cart text 1',
+  cart2: 'Cart text 2',
+  cart3: 'Cart text 3',
+  cart4: 'Cart text 4',
+  cart5: 'Cart text 5',
+  cart6: 'Cart text 6',
+  cart7: 'Cart text 7',
+  cart8: 'Cart text 8',
+  cart9: 'Cart text 9',
+```
+
+… and 72 more lines.
+
+`order-texts.ts`
+
+```ts
+export const ORDER_TEXTS = {
+  order1: 'Order text 1',
+  order2: 'Order text 2',
+  order3: 'Order text 3',
+  order4: 'Order text 4',
+  order5: 'Order text 5',
+  order6: 'Order text 6',
+  order7: 'Order text 7',
+  order8: 'Order text 8',
+  order9: 'Order text 9',
+```
+
+… and 72 more lines.
+
+Blank lines and comments do not count.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/max-lines)
+
+### `max-lines-per-function`
+
+Keep a function at 50 lines or fewer. Move parts of a longer one into functions with their own names.
+
+**Warning**
+
+Off in `*.spec.ts`
+
+**Options**
+
+```json
+[
+  {
+    "max": 50,
+    "skipBlankLines": true,
+    "skipComments": true
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export function addRoutes(router: Router): void {
+  router.add('/cart/step-1');
+  router.add('/cart/step-2');
+  router.add('/cart/step-3');
+  router.add('/cart/step-4');
+  router.add('/cart/step-5');
+  router.add('/cart/step-6');
+  router.add('/cart/step-7');
+  router.add('/cart/step-8');
+  router.add('/cart/step-9');
+```
+
+… and 52 more lines.
+
+**Right**
+
+```ts
+export function addRoutes(router: Router): void {
+  addCartRoutes(router);
+  addOrderRoutes(router);
+}
+
+function addCartRoutes(router: Router): void {
+  router.add('/cart/step-1');
+  router.add('/cart/step-2');
+  router.add('/cart/step-3');
+  router.add('/cart/step-4');
+```
+
+… and 60 more lines.
+
+Blank lines and comments do not count.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/max-lines-per-function)
+
+### `max-params`
+
+Give a function at most 4 parameters. Pass one object when it needs more values.
+
+**Warning**
+
+**Options**
+
+```json
+[
+  4
+]
+```
+
+**Wrong**
+
+```ts
+export const addressOf = (
+  name: string,
+  street: string,
+  zip: string,
+  city: string,
+  country: string
+): string => [name, street, zip, city, country].join(', ');
+```
+
+**Right**
+
+```ts
+type Address = {
+  readonly name: string;
+  readonly street: string;
+  readonly zip: string;
+  readonly city: string;
+  readonly country: string;
+};
+
+export const addressOf = (address: Address): string => {
+  const { name, street, zip, city, country } = address;
+
+  return [name, street, zip, city, country].join(', ');
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/max-params)
+
+### `no-alert`
+
+Show messages and questions in the page instead of using `alert`, `confirm` or `prompt`, which block the whole page.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const showSaved = (): void => {
+  alert('Order saved');
+};
+```
+
+**Right**
+
+```ts
+export const showSaved = (status: HTMLElement): void => {
+  status.textContent = 'Order saved';
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-alert)
+
+### `no-console`
+
+Remove `console.log` and other debug output before you commit. Only `console.warn` and `console.error` are allowed.
+
+**Warning**
+
+**Options**
+
+```json
+[
+  {
+    "allow": [
+      "warn",
+      "error"
+    ]
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export const parsePrice = (text: string): number => {
+  console.log('price', text);
+
+  return Number(text);
+};
+```
+
+**Right**
+
+```ts
+export const parsePrice = (text: string): number => {
+  return Number(text);
+};
+```
+
+If users or operators need the message, write it with `console.warn` or `console.error`.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-console)
+
+### `no-debugger`
+
+Remove `debugger` statements before you commit. They stop the program when the developer tools are open.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const addTax = (price: number): number => {
+  debugger;
+
+  return price * 1.2;
+};
+```
+
+**Right**
+
+```ts
+export const addTax = (price: number): number => {
+  return price * 1.2;
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-debugger)
+
+### `no-else-return`
+
+Leave out `else` and `else if` after an `if` that returns. The code below runs only when the `if` did not return.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "allowElseIf": false
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export const shippingOf = (total: number): number => {
+  if (total > 100) {
+    return 0;
+  } else {
+    return 5;
+  }
+};
+```
+
+**Right**
+
+```ts
+export const shippingOf = (total: number): number => {
+  if (total > 100) {
+    return 0;
+  }
+
+  return 5;
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-else-return)
+
+### `no-lonely-if`
+
+Write `else if` when an `else` block holds nothing but an `if` statement.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const showStock = (label: HTMLElement, count: number): void => {
+  if (count > 10) {
+    label.textContent = 'In stock';
+  } else {
+    if (count > 0) {
+      label.textContent = 'Almost sold out';
+    }
+  }
+};
+```
+
+**Right**
+
+```ts
+export const showStock = (label: HTMLElement, count: number): void => {
+  if (count > 10) {
+    label.textContent = 'In stock';
+  } else if (count > 0) {
+    label.textContent = 'Almost sold out';
+  }
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-lonely-if)
+
+### `no-multi-assign`
+
+Write one assignment per statement instead of `a = b = c`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const clearForm = (form: HTMLFormElement): void => {
+  form.title = form.name = '';
+};
+```
+
+**Right**
+
+```ts
+export const clearForm = (form: HTMLFormElement): void => {
+  form.title = '';
+  form.name = '';
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-multi-assign)
+
+### `no-nested-ternary`
+
+Do not put a ternary (`a ? b : c`) inside another one. Use `if` statements with an early `return`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const sizeOf = (weight: number): string => {
+  return weight > 20 ? 'large' : weight > 5 ? 'medium' : 'small';
+};
+```
+
+**Right**
+
+```ts
+export const sizeOf = (weight: number): string => {
+  if (weight > 20) return 'large';
+
+  if (weight > 5) return 'medium';
+
+  return 'small';
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-nested-ternary)
+
+### `no-object-constructor`
+
+Create an empty object with `{}` instead of `new Object()`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const filters = new Object();
+```
+
+**Right**
+
+```ts
+export const filters = {};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-object-constructor)
+
+### `no-param-reassign`
+
+Do not assign a new value to a parameter. Put the new value in a constant with its own name.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const greet = (name: string): string => {
+  name = name.trim();
+
+  return `Hello ${name}`;
+};
+```
+
+**Right**
+
+```ts
+export const greet = (name: string): string => {
+  const trimmedName = name.trim();
+
+  return `Hello ${trimmedName}`;
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-param-reassign)
+
+### `no-underscore-dangle`
+
+Do not start or end a name with `_`. Mark a class member as `private` instead.
+
+**Error**
+
+**Wrong**
+
+```ts
+export class Counter {
+  private _count = 0;
+
+  increase(): void {
+    this._count += 1;
+  }
+}
+```
+
+**Right**
+
+```ts
+export class Counter {
+  private count = 0;
+
+  increase(): void {
+    this.count += 1;
+  }
+}
+```
+
+For a class member the report is on the line that uses it, here `this._count`, not on its declaration.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-underscore-dangle)
+
+### `no-useless-assignment`
+
+Do not assign a value that is replaced or dropped before anything reads it.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const labelOf = (isPaid: boolean): string => {
+  let label = '';
+
+  label = isPaid ? 'Paid' : 'Open';
+
+  return label;
+};
+```
+
+**Right**
+
+```ts
+export const labelOf = (isPaid: boolean): string => {
+  const label = isPaid ? 'Paid' : 'Open';
+
+  return label;
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-useless-assignment)
+
+### `no-useless-concat`
+
+Write one text instead of joining two fixed texts with `+`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const message = 'Your order ' + 'is on its way';
+```
+
+**Right**
+
+```ts
+export const message = 'Your order is on its way';
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-useless-concat)
+
+### `no-var`
+
+Use `const` or `let` instead of `var`. A `var` is also visible outside the block it is written in.
+
+**Error**
+
+**Wrong**
+
+```ts
+export var pageSize = 20;
+```
+
+**Right**
+
+```ts
+export const pageSize = 20;
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-var)
+
+### `object-shorthand`
+
+Use the short form in object literals: `name` instead of `name: name`, and `save() {}` instead of `save: function () {}`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const createUser = (name: string): object => {
+  return {
+    name: name,
+    greet: function () {
+      return 'Hello';
+    }
+  };
+};
+```
+
+**Right**
+
+```ts
+export const createUser = (name: string): object => {
+  return {
+    name,
+    greet() {
+      return 'Hello';
+    }
+  };
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/object-shorthand)
+
+### `prefer-arrow-callback`
+
+Pass an arrow function as a callback, not a `function`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const trimAll = (names: string[]): string[] => {
+  return names.map(function (name) {
+    return name.trim();
+  });
+};
+```
+
+**Right**
+
+```ts
+export const trimAll = (names: string[]): string[] => {
+  return names.map((name) => name.trim());
+};
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/prefer-arrow-callback)
+
+### `prefer-const`
+
+Use `const` for a variable that never gets a new value.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "destructuring": "all",
+    "ignoreReadBeforeAssign": false
+  }
+]
+```
+
+**Wrong**
+
+```ts
+export const totalOf = (price: number, count: number): number => {
+  let total = price * count;
+
+  return total;
+};
+```
+
+**Right**
+
+```ts
+export const totalOf = (price: number, count: number): number => {
+  const total = price * count;
+
+  return total;
+};
+```
+
+A destructuring such as `let { price, count } = item` is reported only if none of its variables gets a new value.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/prefer-const)
+
+### `prefer-template`
+
+Build text from variables with a template literal, not with `+`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const greet = (name: string): string => 'Hello ' + name + '!';
+```
+
+**Right**
+
+```ts
+export const greet = (name: string): string => `Hello ${name}!`;
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/prefer-template)
+
+### `radix`
+
+Give `parseInt` the number base as its second argument, usually `10`. Without it, text that starts with `0x` is read as a hexadecimal number.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const pageOf = (text: string): number => parseInt(text);
+```
+
+**Right**
+
+```ts
+export const pageOf = (text: string): number => parseInt(text, 10);
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/radix)
+
+### `sort-imports`
+
+Sort the names inside the braces of an import: names that start with a capital letter first, then the others, each group from A to Z.
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "allowSeparatedGroups": true,
+    "ignoreCase": false,
+    "ignoreDeclarationSort": true,
+    "ignoreMemberSort": false,
+    "memberSyntaxSortOrder": [
+      "none",
+      "all",
+      "multiple",
+      "single"
+    ]
+  }
+]
+```
+
+**Wrong**
+
+```ts
+import { map, filter, Subject } from 'rxjs';
+```
+
+**Right**
+
+```ts
+import { Subject, filter, map } from 'rxjs';
+```
+
+This rule does not check the order of the import lines themselves.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/sort-imports)
+
+### `spaced-comment`
+
+Put a space after `//` and `/*`.
+
+**Error**
+
+**Options**
+
+```json
+[
+  "always",
+  {
+    "block": {
+      "exceptions": [
+        "*"
+      ],
+      "balanced": false
+    }
+  }
+]
+```
+
+**Wrong**
+
+```ts
+//Price without tax
+export const price = 20;
+```
+
+**Right**
+
+```ts
+// Price without tax
+export const price = 20;
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/spaced-comment)
+
+### `yoda`
+
+In a comparison, write the variable first and the fixed value second.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const isPaid = (status: string): boolean => 'paid' === status;
+```
+
+**Right**
+
+```ts
+export const isPaid = (status: string): boolean => status === 'paid';
+```
+
+[Rule documentation](https://eslint.org/docs/latest/rules/yoda)
+
+## From eslint-plugin-import-x `recommended`
+
+### `import-x/default`
+
+Import without braces only from a file that has an `export default`. Put braces around the name of any other export.
+
+**Error**
+
+**Wrong**
+
+`cart.js`
+
+```js
+import formatPrice from './price';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+**Right**
+
+`cart.js`
+
+```js
+import { formatPrice } from './price';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/default.md)
+
+### `import-x/export`
+
+Export each name only once from a file. When two files export the same name, give one of them a new name.
+
+**Error**
+
+**Wrong**
+
+`index.js`
+
+```js
+export * from './cart';
+
+export * from './order';
+```
+
+`cart.js`
+
+```js
+export const total = 20;
+```
+
+`order.js`
+
+```js
+export const total = 35;
+```
+
+**Right**
+
+`index.js`
+
+```js
+export * from './cart';
+
+export * from './order';
+```
+
+`cart.js`
+
+```js
+export const cartTotal = 20;
+```
+
+`order.js`
+
+```js
+export const orderTotal = 35;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/export.md)
+
+### `import-x/named`
+
+Import only names that the other file exports. Check the name for typos, or add the missing export.
+
+**Error**
+
+**Wrong**
+
+`cart.js`
+
+```js
+import { formatPrise } from './price';
+
+export const total = formatPrise(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+**Right**
+
+`cart.js`
+
+```js
+import { formatPrice } from './price';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/named.md)
+
+### `import-x/namespace`
+
+After `import * as name`, use only members that the other file exports.
+
+**Error**
+
+**Wrong**
+
+`cart.js`
+
+```js
+import * as price from './price';
+
+export const total = price.formatPrise(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+**Right**
+
+`cart.js`
+
+```js
+import * as price from './price';
+
+export const total = price.formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/namespace.md)
+
+### `import-x/no-duplicates`
+
+Import everything you need from one file in a single statement.
+
+**Warning**
+
+**Wrong**
+
+`cart.js`
+
+```js
+import { formatPrice } from './price';
+import { TAX } from './price';
+
+export const total = formatPrice(20 * TAX);
+```
+
+`price.js`
+
+```js
+export const TAX = 1.2;
+
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+**Right**
+
+`cart.js`
+
+```js
+import { TAX, formatPrice } from './price';
+
+export const total = formatPrice(20 * TAX);
+```
+
+`price.js`
+
+```js
+export const TAX = 1.2;
+
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-duplicates.md)
+
+### `import-x/no-named-as-default`
+
+Do not give a default import the name of another export of the same file. Add braces to get that export, or choose another name for the default one.
+
+**Warning**
+
+**Wrong**
+
+`cart.js`
+
+```js
+import formatPrice from './price';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+
+const formats = { formatPrice };
+
+export default formats;
+```
+
+**Right**
+
+`cart.js`
+
+```js
+import { formatPrice } from './price';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+
+const formats = { formatPrice };
+
+export default formats;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-named-as-default.md)
+
+### `import-x/no-named-as-default-member`
+
+When a file exports a name directly, import that name with braces instead of reading it from the default export.
+
+**Warning**
+
+**Wrong**
+
+`cart.js`
+
+```js
+import formats from './price';
+
+export const total = formats.formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+
+const formats = { formatPrice };
+
+export default formats;
+```
+
+**Right**
+
+`cart.js`
+
+```js
+import { formatPrice } from './price';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+
+const formats = { formatPrice };
+
+export default formats;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-named-as-default-member.md)
+
+### `import-x/no-self-import`
+
+Do not import a file into itself. Use the name directly, it is already there.
+
+**Warning**
+
+**Wrong**
+
+`price.js`
+
+```js
+import * as prices from './price';
+
+export const TAX = 1.2;
+
+export const withTax = (price) => price * prices.TAX;
+```
+
+**Right**
+
+`price.js`
+
+```js
+export const TAX = 1.2;
+
+export const withTax = (price) => price * TAX;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-self-import.md)
+
+### `import-x/no-unresolved`
+
+Import only files and packages that exist. Check the path for typos, or install the missing package.
+
+**Error**
+
+**Wrong**
+
+`cart.js`
+
+```js
+import { formatPrice } from './prices';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+**Right**
+
+`cart.js`
+
+```js
+import { formatPrice } from './price';
+
+export const total = formatPrice(20);
+```
+
+`price.js`
+
+```js
+export const formatPrice = (price) => `${price} EUR`;
+```
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-unresolved.md)
 
 ## From @stylistic `recommended`
 
