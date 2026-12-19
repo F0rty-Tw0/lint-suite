@@ -18,6 +18,7 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
     { name: 'x.spec.ts', label: '*.spec.ts' },
     { name: 'x.action.ts', label: '*.action.ts' },
     { name: 'x.actions.ts', label: '*.actions.ts' },
+    { name: 'x.state.ts', label: '*.state.ts' },
     { name: 'x.stub.ts', label: '*.stub.ts' },
     { name: 'x.stories.ts', label: '*.stories.ts' },
     { name: 'x.e2e.ts', label: '*.e2e.ts' },

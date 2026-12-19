@@ -46,20 +46,19 @@ describe('typescriptSafety', () => {
     expect(ruleSeverity(test, rule)).toBe(2);
   });
 
-  it('errors on a plain object used as a class instance', async () => {
-    const config = await calculate('x.ts');
+  it('allows a plain object typed as a config class, as in MatSnackBarConfig', async () => {
+    const code = `class SnackBarConfig {
+  public duration?: number;
+}
 
-    expect(ruleSeverity(config, CLASS_INSTANCE)).toBe(2);
+export const config: SnackBarConfig = { duration: 3000 };
+`;
+
+    const ruleIds = await reportedRuleIds(eslint, code, lintedPath);
+
+    expect(ruleIds).not.toContain(CLASS_INSTANCE);
+    expect(ruleIds).not.toContain(null);
   });
-
-  it.each(['x.spec.ts', 'x.test.ts', 'x.e2e.ts', 'x.stub.ts', 'x.mock.ts', 'x.spec.util.ts'])(
-    'allows a plain object as a class instance in %s',
-    async (file) => {
-      const config = await calculate(file);
-
-      expect(ruleSeverity(config, CLASS_INSTANCE)).toBe(0);
-    }
-  );
 
   it('errors on unbound methods and leaves static ones alone', async () => {
     const config = await calculate('x.ts');
@@ -67,8 +66,8 @@ describe('typescriptSafety', () => {
     expect(config.rules?.[UNBOUND_METHOD]).toStrictEqual([2, { ignoreStatic: true }]);
   });
 
-  it('allows unbound methods in test files', async () => {
-    const config = await calculate('x.spec.ts');
+  it.each(['x.spec.ts', 'x.state.ts'])('allows unbound methods in %s', async (file) => {
+    const config = await calculate(file);
 
     expect(ruleSeverity(config, UNBOUND_METHOD)).toBe(0);
   });

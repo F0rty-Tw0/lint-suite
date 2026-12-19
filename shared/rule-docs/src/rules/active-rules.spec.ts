@@ -26,7 +26,7 @@ describe('FEATURE: active rules', () => {
     it.each<[PageId, number]>([
       ['base', 111],
       ['javascript', 71],
-      ['typescript', 163],
+      ['typescript', 162],
       ['angular', 34],
       ['angular-template', 44],
       ['rxjs', 26],
