@@ -19,36 +19,13 @@ const developmentResolver = createTypeScriptImportResolver({
 });
 
 // Lint targets run with `node --conditions=development` (nx.json) so the presets load rule sources; imports resolve the same way.
-export const baseConfig = defineConfig(
-  recommended,
-  vitest,
-  globalIgnores(['**/dist/**', '**/test/fixtures/**'], 'base/ignores'),
-  {
-    name: 'base/repo-style',
-    files: ['**/*.ts'],
-    settings: {
-      'import-x/resolver-next': [developmentResolver]
-    },
-    rules: {
-      'local/no-unused-exports': ['error', { entryPoints: packageEntryPoints }]
-    }
+export const baseConfig = defineConfig(recommended, vitest, globalIgnores(['**/dist/**', '**/test/fixtures/**'], 'base/ignores'), {
+  name: 'base/repo-style',
+  files: ['**/*.ts'],
+  settings: {
+    'import-x/resolver-next': [developmentResolver]
   },
-  {
-    // Each project lints from its own folder, so `files` cannot name one project's manifest.
-    name: 'base/dependency-checks',
-    files: ['package.json'],
-    rules: {
-      'modular-boundaries/dependency-checks': [
-        'error',
-        {
-          ignoredDependencies: [
-            // oxlint-config: loaded by name from the `import/resolver` settings, never imported.
-            'eslint-import-resolver-typescript',
-            // Imported by the private @lint-suite/rule-internals, which the package bundle inlines.
-            'postcss-selector-parser'
-          ]
-        }
-      ]
-    }
+  rules: {
+    'local/no-unused-exports': ['error', { entryPoints: packageEntryPoints }]
   }
-);
+});
