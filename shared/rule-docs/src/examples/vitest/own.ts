@@ -169,5 +169,17 @@ const saveUser = vi.fn().mockReturnValue(Promise.reject(new Error('Offline')));
     right: `const loadUser = vi.fn().mockResolvedValue('Ada');
 const saveUser = vi.fn().mockRejectedValue(new Error('Offline'));
 `
+  },
+  {
+    rule: 'vitest/require-awaited-expect-poll',
+    summary: 'Put `await` in front of `expect.poll()`. Without it, the test can end before the check has run.',
+    wrong: `it('counts the orders', async () => {
+  expect.poll(() => orders.length).toBe(2);
+});
+`,
+    right: `it('counts the orders', async () => {
+  await expect.poll(() => orders.length).toBe(2);
+});
+`
   }
 ];
