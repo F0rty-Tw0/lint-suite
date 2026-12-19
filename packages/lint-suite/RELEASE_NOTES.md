@@ -145,6 +145,12 @@ has an example for each rule. To turn one off, add this after the preset:
 }
 ```
 
+### Type of `recommended`
+
+`recommended` now has the type `Config[]` from `eslint/config`, like the presets
+it combines. Before, it had the type `ConfigArray` from `typescript-eslint`, and
+TypeScript rejected `defineConfig(recommended)` in an `eslint.config.ts`.
+
 ### Oxlint config
 
 `@lint-suite/oxlint-config` now accepts `lint-suite` 3 and 4
