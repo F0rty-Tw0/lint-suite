@@ -50,7 +50,12 @@ const projectLanguageOptions = (
     return localOptions;
   }
 
-  const parserOptions = { projectService: true, tsconfigRootDir: directory };
+  // With CI=true the parser expects one run per file and ignores later edits.
+  const parserOptions = {
+    disallowAutomaticSingleRunInference: true,
+    projectService: true,
+    tsconfigRootDir: directory
+  };
   const projectOptions: Linter.LanguageOptions = { parserOptions };
 
   return projectOptions;
