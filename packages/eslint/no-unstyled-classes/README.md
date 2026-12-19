@@ -43,6 +43,8 @@ The plugin contains only the `no-unstyled-classes` rule. The plugin namespace in
 
 The rule reads static `class` tokens, `[class.name]` bindings, and literal class names from `[class]`, interpolated class attributes, `routerLinkActive`, `animate.enter`, and `animate.leave`. It deliberately does not analyze `[ngClass]`.
 
+`[class]` is read through `? :`, `&&`, `||`, `??` and parentheses. A string built with `+`, a call or a pipe is not read.
+
 For an Angular component template, styles come from `styleUrl`, `styleUrls`, and inline `styles` in the adjacent component metadata. If metadata declares none, a sibling `.scss` or `.css` file is used. Plain HTML files may link relative stylesheets with `<link rel="stylesheet">`. Linked paths are resolved relative to the consumer file, not relative to this installed package.
 
 SCSS nesting, selector lists, interpolated selectors, and `@use`, `@import`, and `@forward` partials are resolved. Absolute and root-relative stylesheet links are ignored. A template with no readable stylesheet is not reported.

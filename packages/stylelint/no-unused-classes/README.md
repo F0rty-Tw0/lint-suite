@@ -40,6 +40,8 @@ For a component stylesheet, the rule reads every adjacent component whose `style
 
 The rule resolves SCSS nesting and selector lists. It ignores selectors beyond `::ng-deep`, `/deep/`, or `>>>`, host pseudo arguments, interpolated class names, and classes reached through `@extend`. If a linked template contains a class source that cannot be determined statically, the stylesheet is not reported rather than guessed at.
 
+`[class]` and `[ngClass]` are read through `? :`, `&&`, `||`, `??` and parentheses. A string built with `+`, a call or a pipe is not read.
+
 ## Options
 
 ```js

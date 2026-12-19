@@ -66,6 +66,8 @@ Only the shape is checked. Any block name is fine, and the base class of a modif
 | A word that is partly interpolated, such as `a__b__{{ c }}`, and literals inside `{{ }}`       | No   |
 | `ngClass`, `[ngClass]`, `[className]`, `[attr.class]`, `[classList]`                           | No   |
 
+`[class]` is read through `? :`, `&&`, `||`, `??` and parentheses. A string built with `+`, a call or a pipe is not read.
+
 A static class is reported at its own position, a binding at the binding. There is no autofix.
 
 ## Which elements are skipped
@@ -124,7 +126,6 @@ All examples use the default options.
 
 - Class names of other libraries that use underscores, such as `swiper_button`, are reported. Add them to `ignoreClassPatterns`.
 - Classes written in `ngClass` or `className` are not read. Use `[class]`.
-- In `[class]`, names behind `&&`, `||` or `??` and names inside parentheses, such as `[class]="active && 'a__b__c'"`, are not read.
 - `@lint-suite/stylelint-bem-pattern` used without the `lint-suite` preset also accepts `table_active` and two modifiers. This rule follows the preset, where `selector-class-pattern` rejects both.
 
 ## License
