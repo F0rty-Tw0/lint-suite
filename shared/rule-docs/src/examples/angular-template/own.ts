@@ -254,6 +254,36 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
     note: '`no-inline-styles` reports both sides. Use a class where you can. For a value that only exists at runtime, put `<!-- eslint-disable-next-line @angular-eslint/template/no-inline-styles -->` above the element.'
   },
   {
+    rule: '@angular-eslint/template/no-multi-token-class-key',
+    summary: 'Write one class name per key in a `[class]` object. Angular ignores a key with a space, so none of its classes are set.',
+    wrong: `<li [class]="{ 'tab--active tab--large': isActive() }" class="tab">Orders</li>
+`,
+    right: `<li [class]="{ 'tab--active': isActive(), 'tab--large': isActive() }" class="tab">Orders</li>
+`,
+    note: '`[ngClass]` allows several names in one key, so split them when you replace it with `[class]`.'
+  },
+  {
+    rule: '@angular-eslint/template/prefer-let-for-async-pipe',
+    summary:
+      'Put the result of an `async` pipe in a `@let` when you need it more than once. Each `async` pipe subscribes again, which can send a request twice.',
+    wrong: `<h2>{{ (user$ | async)?.name }}</h2>
+<p>{{ (user$ | async)?.email }}</p>
+`,
+    right: `@let user = user$ | async;
+<h2>{{ user?.name }}</h2>
+<p>{{ user?.email }}</p>
+`,
+    note: 'Two pipes in different views, such as one inside an `@if` block and one outside, are not reported.'
+  },
+  {
+    rule: '@angular-eslint/template/no-outerhtml',
+    summary: 'Do not bind `outerHTML`. It replaces the element itself, and Angular then fails on the next change.',
+    wrong: `<div [outerHTML]="description()"></div>
+`,
+    right: `<div [innerHTML]="description()"></div>
+`
+  },
+  {
     rule: '@angular-eslint/template/prefer-static-string-properties',
     summary: 'Write a fixed text as a plain attribute, without square brackets. Angular then does not check it for changes.',
     wrong: `<app-badge [label]="'New'" />

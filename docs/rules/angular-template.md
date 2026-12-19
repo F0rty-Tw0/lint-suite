@@ -381,6 +381,28 @@ Bind an attribute with `[name]="value"` instead of `{{ }}`, also when only a par
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/no-interpolation-in-attributes.md)
 
+### `@angular-eslint/template/no-multi-token-class-key`
+
+Write one class name per key in a `[class]` object. Angular ignores a key with a space, so none of its classes are set.
+
+**Error**
+
+**Wrong**
+
+```html
+<li [class]="{ 'tab--active tab--large': isActive() }" class="tab">Orders</li>
+```
+
+**Right**
+
+```html
+<li [class]="{ 'tab--active': isActive(), 'tab--large': isActive() }" class="tab">Orders</li>
+```
+
+`[ngClass]` allows several names in one key, so split them when you replace it with `[class]`.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/no-multi-token-class-key.md)
+
 ### `@angular-eslint/template/no-nested-tags`
 
 Do not put a `<p>` inside a `<p>` or an `<a>` inside an `<a>`. The browser closes the outer tag early, so the page differs from the template.
@@ -426,6 +448,26 @@ Do not use `!` to claim that a value exists. Use `?.`, or check the value with `
 ```
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/no-non-null-assertion.md)
+
+### `@angular-eslint/template/no-outerhtml`
+
+Do not bind `outerHTML`. It replaces the element itself, and Angular then fails on the next change.
+
+**Error**
+
+**Wrong**
+
+```html
+<div [outerHTML]="description()"></div>
+```
+
+**Right**
+
+```html
+<div [innerHTML]="description()"></div>
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/no-outerhtml.md)
 
 ### `@angular-eslint/template/no-positive-tabindex`
 
@@ -574,6 +616,31 @@ Use `$index`, `$first`, `$last`, `$even`, `$odd` and `$count` directly in a `@fo
 ```
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/prefer-contextual-for-variables.md)
+
+### `@angular-eslint/template/prefer-let-for-async-pipe`
+
+Put the result of an `async` pipe in a `@let` when you need it more than once. Each `async` pipe subscribes again, which can send a request twice.
+
+**Error**
+
+**Wrong**
+
+```html
+<h2>{{ (user$ | async)?.name }}</h2>
+<p>{{ (user$ | async)?.email }}</p>
+```
+
+**Right**
+
+```html
+@let user = user$ | async;
+<h2>{{ user?.name }}</h2>
+<p>{{ user?.email }}</p>
+```
+
+Two pipes in different views, such as one inside an `@if` block and one outside, are not reported.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/prefer-let-for-async-pipe.md)
 
 ### `@angular-eslint/template/prefer-ngsrc`
 

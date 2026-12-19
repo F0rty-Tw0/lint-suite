@@ -113,9 +113,11 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@angular-eslint/template/no-empty-control-flow`           | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-inline-styles`                | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-interpolation-in-attributes`  | oxc RFC #21936, PR #24262 |         |
+| `@angular-eslint/template/no-multi-token-class-key`        | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-negated-async`                | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-nested-tags`                  | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-non-null-assertion`           | oxc RFC #21936, PR #24262 |         |
+| `@angular-eslint/template/no-outerhtml`                    | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-positive-tabindex`            | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-at-else`                  | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-at-empty`                 | oxc RFC #21936, PR #24262 |         |
@@ -123,6 +125,7 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@angular-eslint/template/prefer-class-binding`            | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-contextual-for-variables` | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-control-flow`             | oxc RFC #21936, PR #24262 |         |
+| `@angular-eslint/template/prefer-let-for-async-pipe`       | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-ngsrc`                    | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-self-closing-tags`        | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-static-string-properties` | oxc RFC #21936, PR #24262 |         |
