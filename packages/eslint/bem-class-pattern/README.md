@@ -124,6 +124,7 @@ All examples use the default options.
 
 - Class names of other libraries that use underscores, such as `swiper_button`, are reported. Add them to `ignoreClassPatterns`.
 - Classes written in `ngClass` or `className` are not read. Use `[class]`.
+- In `[class]`, names behind `&&`, `||` or `??` and names inside parentheses, such as `[class]="active && 'a__b__c'"`, are not read.
 - `@lint-suite/stylelint-bem-pattern` used without the `lint-suite` preset also accepts `table_active` and two modifiers. This rule follows the preset, where `selector-class-pattern` rejects both.
 
 ## License
