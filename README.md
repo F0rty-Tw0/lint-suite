@@ -54,11 +54,11 @@ export default [
 ```
 
 Each ESLint package exports a default plugin containing exactly one rule and
-a named export for composition. The TypeScript and Angular rules use
-camel-cased rule names ending in `Rule`, such as `arrowFitsLineRule`; the
-template rule `no-unstyled-classes` exports `rule`. Choose your own plugin
-namespace; the rule key below stays fixed and matches the package name without
-the `@lint-suite/eslint-` prefix. Packages do not enable rules or configure
+a named export for composition. The TypeScript, Angular and template rules use
+camel-cased rule names ending in `Rule`, such as `arrowFitsLineRule` and
+`noModifierWithoutBaseRule`. Choose your own plugin namespace; the rule key
+below stays fixed and matches the package name without the
+`@lint-suite/eslint-` prefix. Packages do not enable rules or configure
 parsers automatically. Do not enable a standalone rule alongside its
 equivalent umbrella rule unless you want duplicate reports.
 
@@ -85,13 +85,14 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-util-purity](packages/eslint/util-purity/README.md)                           | `util-purity`                  |
 | [@lint-suite/eslint-no-unused-angular-fields](packages/eslint/no-unused-angular-fields/README.md) | `no-unused-angular-fields`     |
 | [@lint-suite/eslint-no-unstyled-classes](packages/eslint/no-unstyled-classes/README.md)           | `no-unstyled-classes`          |
+| [@lint-suite/eslint-no-modifier-without-base](packages/eslint/no-modifier-without-base/README.md) | `no-modifier-without-base`     |
 | [@lint-suite/stylelint-bem-pattern](packages/stylelint/bem-pattern/README.md)                     | `lint-suite/bem-pattern`       |
 | [@lint-suite/stylelint-no-unused-classes](packages/stylelint/no-unused-classes/README.md)         | `lint-suite/no-unused-classes` |
 
 The unused-exports and Angular instance-field rules need a configured
-TypeScript project for project analysis. The template and Stylelint rules
-resolve linked component/template/style files in your project; their package
-READMEs cover the parser and file requirements.
+TypeScript project for project analysis. `no-unstyled-classes` and the
+Stylelint rules resolve linked component/template/style files in your project;
+their package READMEs cover the parser and file requirements.
 
 ## Umbrella dependencies
 

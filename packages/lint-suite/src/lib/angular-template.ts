@@ -1,6 +1,17 @@
-import lintSuiteAngularTemplatePlugin from '@lint-suite/eslint-no-unstyled-classes';
+import modifierPlugin from '@lint-suite/eslint-no-modifier-without-base';
+import unstyledPlugin from '@lint-suite/eslint-no-unstyled-classes';
 import { configs } from 'angular-eslint';
+import type { ESLint } from 'eslint';
 import { defineConfig } from 'eslint/config';
+
+const rules = { ...modifierPlugin.rules, ...unstyledPlugin.rules };
+const versions = [modifierPlugin.meta?.version, unstyledPlugin.meta?.version];
+// The ESLint cache compares the version, so it must change with either package.
+const meta = {
+  name: 'lint-suite-angular-template',
+  version: versions.join('+')
+};
+const lintSuiteAngularTemplatePlugin: ESLint.Plugin = { meta, rules };
 
 /**
  * Angular template rules for `.html` files: correctness, accessibility and modern template syntax.
@@ -12,6 +23,7 @@ import { defineConfig } from 'eslint/config';
  * Rules:
  * - `max-lines`: a template holds at most 150 lines, blank lines and comments not counted.
  * - `lint-suite-angular-template/no-unstyled-classes`: a template class name that no stylesheet of the component selects.
+ * - `lint-suite-angular-template/no-modifier-without-base`: a BEM modifier class on an element without its base class.
  * - `@angular-eslint/template/prefer-template-literal`: use template literals instead of string concatenation.
  * - `@angular-eslint/template/no-any`: no `$any()`, which switches off template type checking.
  * - `@angular-eslint/template/no-duplicate-attributes`: no duplicate input bindings or output listeners on one element.
@@ -65,6 +77,10 @@ export const angularTemplate = defineConfig([
       // Bad: class="ghost" with no .ghost rule
       // Good: add .ghost, or drop the class
       'lint-suite-angular-template/no-unstyled-classes': 'error',
+      // A BEM modifier without its base class on the same element is reported.
+      // Bad: class="table__row--active"
+      // Good: class="table__row table__row--active"
+      'lint-suite-angular-template/no-modifier-without-base': 'error',
       '@angular-eslint/template/prefer-template-literal': 'error',
       '@angular-eslint/template/no-any': 'error',
       '@angular-eslint/template/no-duplicate-attributes': 'error',

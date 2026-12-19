@@ -34,6 +34,21 @@ These no longer cause a report:
   `prefixes: ['sng']`.
 - Names with interpolation, such as `.table__row-#{$i}`, which are skipped.
 
+### Modifier without its base class
+
+The `angularTemplate` preset now enables
+`lint-suite-angular-template/no-modifier-without-base` from
+`@lint-suite/eslint-no-modifier-without-base`. It reports a BEM modifier class
+such as `table__row--active` on an element that lacks the base class
+`table__row`, so existing templates may get new errors. Migration: add the base
+class to the element. If a directive adds it, list the modifier in the rule's
+[`ignoreClassPatterns`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-modifier-without-base/README.md#options).
+
+If your config registers a plugin under the name `lint-suite-angular-template`
+itself, remove that entry. The preset now registers one plugin with both
+template rules there, and ESLint stops with
+`Cannot redefine plugin "lint-suite-angular-template"` when the two differ.
+
 ### Inline component styles
 
 The `stylelint` preset now checks the inline `styles` of Angular components in
