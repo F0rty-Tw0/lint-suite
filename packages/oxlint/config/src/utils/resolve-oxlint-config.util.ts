@@ -2,6 +2,11 @@ import { basename, extname } from 'node:path';
 
 import type { ExternalPluginEntry, OxlintConfig, OxlintOverride } from 'oxlint';
 
+import type { ResolvedOxlintConfig } from '../common/oxlint-config.type.ts';
+import {
+  MINIFIED_MARKERS,
+  OXLINT_EXTENSIONS
+} from '../common/oxlint-files.const.ts';
 import { isIgnoredPath } from './ignore-patterns.util.ts';
 import { matchesOverride, toPosixPath } from './override-match.util.ts';
 import {
@@ -10,11 +15,6 @@ import {
   runnableRules
 } from './oxlint-plugins.util.ts';
 import { assertPrefixedRuleKeys, canonicalRules } from './rule-key.util.ts';
-import type { ResolvedOxlintConfig } from '../common/oxlint-config.type.ts';
-import {
-  MINIFIED_MARKERS,
-  OXLINT_EXTENSIONS
-} from '../common/oxlint-files.const.ts';
 
 const EMPTY_RESOLVED: ResolvedOxlintConfig = {
   rules: {},

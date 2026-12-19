@@ -7,7 +7,6 @@ import {
 import type {
   AST,
   TmplAstBoundAttribute,
-  TmplAstComponent,
   TmplAstElement,
   TmplAstTemplate
 } from '@angular/compiler';
@@ -82,11 +81,6 @@ class ClassUsageVisitor extends TmplAstRecursiveVisitor {
   public override visitTemplate(template: TmplAstTemplate): void {
     this.collect(template);
     super.visitTemplate(template);
-  }
-
-  public override visitComponent(component: TmplAstComponent): void {
-    this.collect(component);
-    super.visitComponent(component);
   }
 
   private collect(node: ClassAttributeHost): void {

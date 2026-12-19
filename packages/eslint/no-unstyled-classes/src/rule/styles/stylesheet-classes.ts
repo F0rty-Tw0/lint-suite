@@ -8,13 +8,13 @@ import { classMatcher } from '@lint-suite/rule-internals/selector-classes.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { parse } from 'postcss-scss';
 
-import { collectStylesheet } from './stylesheet-collection.ts';
-import { resolveStylesheetImport } from './stylesheet-imports.ts';
 import type {
   StylesheetClasses,
   StylesheetEntry,
   StylesheetSource
 } from '../common/no-unstyled-classes.type.ts';
+import { collectStylesheet } from './stylesheet-collection.ts';
+import { resolveStylesheetImport } from './stylesheet-imports.ts';
 
 type MergedChain = {
   readonly chain: StylesheetEntry[];

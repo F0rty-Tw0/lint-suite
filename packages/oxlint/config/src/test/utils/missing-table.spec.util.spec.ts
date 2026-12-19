@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { readMissing } from './missing-table.spec.util.ts';
 import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
+import { readMissing } from './missing-table.spec.util.ts';
 
 const MARKDOWN_LINES = [
   '# Missing rules',

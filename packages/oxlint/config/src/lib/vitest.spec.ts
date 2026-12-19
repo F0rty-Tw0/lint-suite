@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { vitest } from './vitest.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
+import { vitest } from './vitest.ts';
 
 describe('FEATURE: vitest', () => {
   describe('GIVEN the config', () => {

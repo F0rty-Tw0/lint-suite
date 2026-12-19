@@ -12,12 +12,12 @@ import type {
   TypeChecker
 } from 'typescript';
 
-import { propertyName } from './typescript-symbol-reads.ts';
 import type {
   AssignmentPattern,
   DestructuringPattern,
   PatternElementRead
 } from '../common/project-usage.type.ts';
+import { propertyName } from './typescript-symbol-reads.ts';
 
 const nestedPattern = (expression: Expression): DestructuringPattern | null => {
   const isArrayLiteral = isArrayLiteralExpression(expression);

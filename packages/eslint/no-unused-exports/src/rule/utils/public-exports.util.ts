@@ -1,9 +1,9 @@
-import { markUsage } from './export-usage.util.ts';
 import { STAR_NAME } from '../common/no-unused-exports.const.ts';
 import type {
   PublicExports,
   UsageContext
 } from '../common/no-unused-exports.type.ts';
+import { markUsage } from './export-usage.util.ts';
 
 export const publicExports = (
   context: UsageContext,

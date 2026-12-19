@@ -5,13 +5,13 @@ import { TSESTree } from '@typescript-eslint/utils';
 import tseslint from 'typescript-eslint';
 import { test } from 'vitest';
 
+import { parseCondition } from '../test/utils/parsed-condition.spec.util.ts';
 import {
   calleeName,
   conditionParts,
   constFeed,
   isFedConst
 } from './condition-calls.util.ts';
-import { parseCondition } from '../test/utils/parsed-condition.spec.util.ts';
 
 const calledNames = (code: string): (string | undefined)[] => {
   const { condition } = parseCondition(code);

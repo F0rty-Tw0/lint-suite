@@ -1,10 +1,10 @@
-import { globRegExpIn } from './tag-patterns.util.ts';
 import type {
   CompiledPatterns,
   Constraint,
   EdgeReport,
   Project
 } from '../common/modular-boundaries.type.ts';
+import { globRegExpIn } from './tag-patterns.util.ts';
 
 const matchesExternal = (
   patterns: string[],

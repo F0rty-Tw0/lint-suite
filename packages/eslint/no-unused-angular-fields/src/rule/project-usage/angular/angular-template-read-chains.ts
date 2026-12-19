@@ -1,8 +1,6 @@
 import type {
   AST,
   Binary,
-  TmplAstComponent,
-  TmplAstDirective,
   TmplAstElement,
   TmplAstReference,
   TmplAstTemplate
@@ -117,16 +115,6 @@ export class ReadCollector extends CombinedRecursiveAstVisitor {
   public override visitTemplate(template: TmplAstTemplate): void {
     this.recordReferences(template);
     super.visitTemplate(template);
-  }
-
-  public override visitComponent(component: TmplAstComponent): void {
-    this.recordReferences(component);
-    super.visitComponent(component);
-  }
-
-  public override visitDirective(directive: TmplAstDirective): void {
-    this.recordReferences(directive);
-    super.visitDirective(directive);
   }
 
   public override visitBinary(node: Binary, context: unknown): unknown {

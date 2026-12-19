@@ -36,7 +36,8 @@ export const baseRecommended: OxlintConfig = {
         'import/namespace': 'error',
         'import/no-duplicates': 'warn',
         'import/no-named-as-default': 'warn',
-        'import/no-named-as-default-member': 'warn'
+        'import/no-named-as-default-member': 'warn',
+        'import/no-self-import': 'warn'
       }
     }
   ]

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import type { SourceFile } from 'typescript';
 import { test } from 'vitest';
 
-import { moduleEdges } from './module-edges.util.ts';
 import type {
   FileEdges,
   ImportEdge
@@ -12,6 +11,7 @@ import {
   fixtureProgram,
   fixtureSourceFile
 } from '../test/utils/fixture-program.spec.util.ts';
+import { moduleEdges } from './module-edges.util.ts';
 
 const FIXTURE = 'edge-cases';
 

@@ -1,12 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import {
-  globalsDiff,
-  pluginDiff,
-  settingsDiff
-} from './environment-diff.spec.util.ts';
-import { appliesToSample } from './missing-scope.spec.util.ts';
-import { enabledRules, mismatch } from './parity-message.spec.util.ts';
 import { lintsFile } from '../../utils/resolve-oxlint-config.util.ts';
 import {
   isEnabled,
@@ -16,6 +9,13 @@ import {
 } from '../../utils/rule-name.util.ts';
 import { TYPE_AWARE_ONLY_CAUSE } from '../common/parity.const.ts';
 import type { ParityInput } from '../common/parity.type.ts';
+import {
+  globalsDiff,
+  pluginDiff,
+  settingsDiff
+} from './environment-diff.spec.util.ts';
+import { appliesToSample } from './missing-scope.spec.util.ts';
+import { enabledRules, mismatch } from './parity-message.spec.util.ts';
 
 const optionsOf = (entry: unknown): unknown[] => {
   if (!Array.isArray(entry)) return [];

@@ -1,14 +1,14 @@
 import { join, resolve } from 'node:path';
 
-import { isStringArray } from './guards.util.ts';
-import { recordField, stringField } from './manifest-fields.util.ts';
-import { readTrackedRecord } from './tracked-read.util.ts';
 import type {
   ConfigError,
   JsonObject,
   PathAlias,
   ReadSet
 } from '../common/modular-boundaries.type.ts';
+import { isStringArray } from './guards.util.ts';
+import { recordField, stringField } from './manifest-fields.util.ts';
+import { readTrackedRecord } from './tracked-read.util.ts';
 
 const readRootTsconfig = (
   root: string,

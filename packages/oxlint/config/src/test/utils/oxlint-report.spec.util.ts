@@ -1,5 +1,5 @@
-import { isRecord } from './record.spec.util.ts';
 import type { OxlintDiagnostic, SmokeTrigger } from '../common/smoke.type.ts';
+import { isRecord } from './record.spec.util.ts';
 
 const textOf = (record: Record<string, unknown>, key: string): string => {
   const value = record[key];

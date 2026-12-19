@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
+import { constraintStub } from '../test/utils/check-edge.spec.util.ts';
 import {
   compiledPatterns,
   globRegExpIn,
@@ -10,7 +11,6 @@ import {
   tagMatcher,
   tagMatcherIn
 } from './tag-patterns.util.ts';
-import { constraintStub } from '../test/utils/check-edge.spec.util.ts';
 
 const hasTag = (tags: string[], pattern: string): boolean => {
   const matches = tagMatcher(pattern);

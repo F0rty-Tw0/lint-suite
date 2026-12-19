@@ -184,10 +184,6 @@ The build step is explicit: filtered Nx publication does not run target
 dependencies. Source manifests retain `workspace:*`; the TypeScript package
 builder writes exact dependency versions into the published manifests.
 
-Release commands run through `pnpm exec` and use the pinned npm 11 dependency.
-Nx 23.2 expects npm 11's registry-query JSON shape; npm 12 changes that shape
-and prevents native publication retries from recognizing existing versions.
-
 `release:prepare` changes local files and creates local commits/tags. It does
 not push or publish; use `release:plan` for local previews.
 

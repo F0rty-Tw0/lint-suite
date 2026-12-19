@@ -25,6 +25,7 @@ import { baseRecommended } from './base-recommended.ts';
  * - `import/no-duplicates` (warn): import each module in one statement.
  * - `import/no-named-as-default` (warn): do not name a default import after one of the module's named exports.
  * - `import/no-named-as-default-member` (warn): do not read a named export as a property of the default export.
+ * - `import/no-self-import` (warn): a module must not import itself.
  *
  * Practices (all files):
  * - `@stylistic/padding-line-between-statements`: a blank line between an `export` and a following `export` or `const`,

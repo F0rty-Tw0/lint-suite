@@ -3,11 +3,11 @@ import { join } from 'node:path';
 
 import { test } from 'vitest';
 
-import { linkedTemplates, templateLinks } from './linked-templates.ts';
 import {
   fixtureFile,
   useFixtureWorkingDirectory
 } from '../test/utils/fixture-stylesheet.spec.util.ts';
+import { linkedTemplates, templateLinks } from './linked-templates.ts';
 
 useFixtureWorkingDirectory();
 

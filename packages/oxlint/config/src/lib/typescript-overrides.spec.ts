@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { typescriptOverrides } from './typescript-overrides.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
+import { typescriptOverrides } from './typescript-overrides.ts';
 
 describe('FEATURE: typescriptOverrides', () => {
   describe('GIVEN a spec file', () => {

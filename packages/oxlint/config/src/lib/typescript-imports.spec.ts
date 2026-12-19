@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { typescriptImports } from './typescript-imports.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
+import { typescriptImports } from './typescript-imports.ts';
 
 describe('FEATURE: typescriptImports', () => {
   describe('GIVEN a TypeScript file', () => {

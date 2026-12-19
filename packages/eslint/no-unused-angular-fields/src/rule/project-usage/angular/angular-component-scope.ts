@@ -12,9 +12,9 @@ import type {
   Symbol
 } from 'typescript';
 
+import type { Discovery } from '../common/project-usage.type.ts';
 import { classDecoratorKind, resolveAlias } from './angular-decorator-kind.ts';
 import { metadataProperty } from './angular-metadata-values.ts';
-import type { Discovery } from '../common/project-usage.type.ts';
 
 const booleanValue = (node: Expression | undefined): boolean | undefined => {
   if (!node) return undefined;

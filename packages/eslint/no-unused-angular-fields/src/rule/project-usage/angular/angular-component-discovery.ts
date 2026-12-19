@@ -15,6 +15,11 @@ import type {
   TypeChecker
 } from 'typescript';
 
+import type {
+  AngularClass,
+  DiscoveredClasses,
+  Discovery
+} from '../common/project-usage.type.ts';
 import { scopeOf } from './angular-component-scope.ts';
 import { angularDecoratorKind } from './angular-decorator-kind.ts';
 import {
@@ -23,11 +28,6 @@ import {
   stringValue,
   templateOf
 } from './angular-metadata-values.ts';
-import type {
-  AngularClass,
-  DiscoveredClasses,
-  Discovery
-} from '../common/project-usage.type.ts';
 
 type UndecidedClass = Omit<AngularClass, 'valid'>;
 

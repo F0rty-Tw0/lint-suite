@@ -2,8 +2,8 @@ import { selectorClasses } from '@lint-suite/rule-internals/selector-classes.ts'
 import { walkResolvedRules } from '@lint-suite/rule-internals/utils/resolved-rules.util.ts';
 import type { AtRule, Root, Rule } from 'postcss';
 
-import { importSpecifier } from './stylesheet-imports.ts';
 import type { StylesheetEntry } from '../common/no-unstyled-classes.type.ts';
+import { importSpecifier } from './stylesheet-imports.ts';
 
 const IMPORT_AT_RULES = new Set(['use', 'import', 'forward']);
 

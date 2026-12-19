@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { appliesToSample } from './missing-scope.spec.util.ts';
 import type { MissingTable } from '../common/missing.type.ts';
 import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
+import { appliesToSample } from './missing-scope.spec.util.ts';
 
 const table: MissingTable = {
   ...MISSING_TABLE_STUB,

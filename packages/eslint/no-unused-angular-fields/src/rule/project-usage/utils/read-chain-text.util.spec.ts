@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import { chainText } from './read-chain-text.util.ts';
 import type { ReadSegment } from '../common/project-usage.type.ts';
+import { chainText } from './read-chain-text.util.ts';
 
 const plainSegment: ReadSegment = { called: false, name: 'form' };
 const calledSegment: ReadSegment = { called: true, name: 'control' };

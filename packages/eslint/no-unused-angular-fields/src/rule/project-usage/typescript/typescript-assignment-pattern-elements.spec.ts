@@ -10,9 +10,9 @@ import {
 import type { Node } from 'typescript';
 import { test } from 'vitest';
 
-import { assignmentPatternElements } from './typescript-assignment-pattern-elements.ts';
 import type { AssignmentPattern } from '../common/project-usage.type.ts';
 import { fixtureProgram } from '../test/utils/fixture-program.spec.util.ts';
+import { assignmentPatternElements } from './typescript-assignment-pattern-elements.ts';
 
 const { checker, sourceFile } = fixtureProgram('destructuring', 'sample.ts');
 

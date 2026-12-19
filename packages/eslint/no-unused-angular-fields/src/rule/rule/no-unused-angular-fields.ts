@@ -6,6 +6,12 @@ import type {
   TSESTree
 } from '@typescript-eslint/utils';
 
+import type { ProjectUsageIndex } from '../project-usage/common/project-index.type.ts';
+import {
+  projectUsage,
+  projectUsageIsCurrent
+} from '../project-usage/project-usage.ts';
+import { isSpecFile } from '../project-usage/utils/spec-file.util.ts';
 import { reportUnusedMembers } from './angular/angular-class-fields.ts';
 import { angularClassImports } from './angular/angular-imports.ts';
 import type {
@@ -18,12 +24,6 @@ import type {
   RuleOptions
 } from './common/no-unused-angular-fields.type.ts';
 import { classReadVisitor } from './typescript/typescript-class-read-visitor.ts';
-import type { ProjectUsageIndex } from '../project-usage/common/project-index.type.ts';
-import {
-  projectUsage,
-  projectUsageIsCurrent
-} from '../project-usage/project-usage.ts';
-import { isSpecFile } from '../project-usage/utils/spec-file.util.ts';
 
 type Options = [RuleOptions];
 type Analysis = NonNullable<RuleOptions['analysis']>;

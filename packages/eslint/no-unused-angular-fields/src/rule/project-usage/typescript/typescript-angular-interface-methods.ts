@@ -7,8 +7,8 @@ import type {
   TypeChecker
 } from 'typescript';
 
-import { addSymbolDeclarations } from './typescript-symbol-reads.ts';
 import type { ReadSink } from '../common/project-usage.type.ts';
+import { addSymbolDeclarations } from './typescript-symbol-reads.ts';
 
 const isAngularMethodSignature = (declaration: Declaration): boolean => {
   const isMethod = isMethodSignature(declaration);

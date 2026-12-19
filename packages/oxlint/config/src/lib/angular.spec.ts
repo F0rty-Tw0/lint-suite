@@ -1,9 +1,9 @@
 import type { OxlintConfig } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
-import { angular } from './angular.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
 import { resolveOxlintConfig } from '../utils/resolve-oxlint-config.util.ts';
+import { angular } from './angular.ts';
 
 const UNSET_FIELDS: (keyof OxlintConfig)[] = ['rules', 'globals', 'settings'];
 

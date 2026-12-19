@@ -72,7 +72,10 @@ export const angular: OxlintConfig = {
           'error',
           { allowExplicitOnPush: true }
         ],
-        '@angular-eslint/prefer-standalone': 'error',
+        '@angular-eslint/prefer-standalone': [
+          'error',
+          { allowExplicitStandalone: true }
+        ],
         '@angular-eslint/use-pipe-transform-interface': 'error',
         '@angular-eslint/use-lifecycle-interface': 'warn',
         '@angular-eslint/prefer-signals': [

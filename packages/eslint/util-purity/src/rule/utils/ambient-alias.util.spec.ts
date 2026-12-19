@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 import { describe, test } from 'vitest';
 
-import { ambientAliases } from './ambient-alias.util.ts';
 import { inspectGlobalScope } from '../test/utils/linted-scope.spec.util.ts';
+import { ambientAliases } from './ambient-alias.util.ts';
 
 const NAMES: ReadonlySet<string> = new Set(['process', 'fetch']);
 

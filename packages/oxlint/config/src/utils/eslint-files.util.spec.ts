@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  MINIFIED_GLOBS,
+  OXLINT_GLOBS
+} from '../test/common/oxlint-globs.const.ts';
+import {
   minifiedFileGlobs,
   oxlintFileGlobs,
   toEslintFiles,
   toOxlintScopedFiles
 } from './eslint-files.util.ts';
-import {
-  MINIFIED_GLOBS,
-  OXLINT_GLOBS
-} from '../test/common/oxlint-globs.const.ts';
 
 describe('FEATURE: toEslintFiles', () => {
   describe('GIVEN patterns', () => {

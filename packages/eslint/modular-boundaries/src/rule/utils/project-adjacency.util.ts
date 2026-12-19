@@ -1,5 +1,5 @@
-import { mapGlobToRegExp } from './tag-patterns.util.ts';
 import type { Project } from '../common/modular-boundaries.type.ts';
+import { mapGlobToRegExp } from './tag-patterns.util.ts';
 
 type PatternPair = [RegExp, RegExp];
 

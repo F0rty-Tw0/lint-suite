@@ -1,11 +1,11 @@
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
+import type { PrintedConfig } from '../common/smoke.type.ts';
 import {
   parsePrintedConfig,
   printedConfigDiff
 } from './print-config.spec.util.ts';
-import type { PrintedConfig } from '../common/smoke.type.ts';
 
 const consoleOptions = { allow: ['warn'] };
 const configRules: DummyRuleMap = {

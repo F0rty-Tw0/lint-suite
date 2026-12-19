@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { parse } from 'postcss-scss';
 import { test } from 'vitest';
 
-import { collectStylesheet } from './stylesheet-collection.ts';
 import type { StylesheetEntry } from '../common/no-unstyled-classes.type.ts';
+import { collectStylesheet } from './stylesheet-collection.ts';
 
 const collect = (source: string): StylesheetEntry => {
   return collectStylesheet(parse(source));

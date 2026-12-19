@@ -4,11 +4,11 @@ import { forEachChild, isVariableDeclaration } from 'typescript';
 import type { BindingPattern, Node } from 'typescript';
 import { test } from 'vitest';
 
+import { fixtureProgram } from '../test/utils/fixture-program.spec.util.ts';
 import {
   bindingPatternElements,
   isBindingPattern
 } from './typescript-binding-pattern-elements.ts';
-import { fixtureProgram } from '../test/utils/fixture-program.spec.util.ts';
 
 const { checker, sourceFile } = fixtureProgram('destructuring', 'sample.ts');
 

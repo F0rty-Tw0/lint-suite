@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
-import { readTracked, readTrackedData } from './tracked-read.util.ts';
 import type { ConfigError } from '../common/modular-boundaries.type.ts';
 import { writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
+import { readTracked, readTrackedData } from './tracked-read.util.ts';
 
 test('readTracked parses by file name and records the value', (): void => {
   const workspace = writeTempWorkspace({ 'moon.yml': 'tags: [a]\n' });

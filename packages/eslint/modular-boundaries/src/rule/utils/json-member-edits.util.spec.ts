@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
-import {
-  memberInsertion,
-  memberRemoval,
-  valueReplacement
-} from './json-member-edits.util.ts';
 import type {
   ObjectRanges,
   TextEdit,
   TextRange
 } from '../common/dependency-checks.type.ts';
+import {
+  memberInsertion,
+  memberRemoval,
+  valueReplacement
+} from './json-member-edits.util.ts';
 
 const MULTI_LINE = '{\n    "a": "1",\n    "c": "3"\n}';
 const CRLF = '{\r\n  "a": "1",\r\n  "b": "2",\r\n  "c": "3"\r\n}';

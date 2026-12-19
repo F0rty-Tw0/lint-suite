@@ -8,11 +8,11 @@ import {
 import type { ExportDeclaration } from 'typescript';
 import { test } from 'vitest';
 
-import { addExportFrom, addLocalExport } from './export-edges.util.ts';
 import type {
   EdgeAccumulator,
   ModuleResolver
 } from '../common/no-unused-exports.type.ts';
+import { addExportFrom, addLocalExport } from './export-edges.util.ts';
 
 const exportDeclarationOf = (code: string): ExportDeclaration => {
   const sourceFile = createSourceFile('sample.ts', code, ScriptTarget.Latest);

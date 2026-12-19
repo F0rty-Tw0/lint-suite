@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { test } from 'vitest';
 
-import { dropDuplicateProjects } from './duplicate-projects.util.ts';
 import type { Project } from '../common/modular-boundaries.type.ts';
+import { dropDuplicateProjects } from './duplicate-projects.util.ts';
 
 const root = '/w';
 

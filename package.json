@@ -26,7 +26,7 @@
     "eslint": "catalog:dev",
     "eslint-config-prettier": "catalog:dev",
     "eslint-import-resolver-typescript": "catalog:typescript",
-    "npm": "catalog:dev",
+    "jiti": "catalog:dev",
     "nx": "catalog:dev",
     "prettier": "catalog:dev",
     "tslib": "catalog:dev",

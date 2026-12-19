@@ -1,6 +1,5 @@
 import type { OxlintConfig, OxlintOverride } from 'oxlint';
 
-import { pluginOfRuleKey } from './rule-key.util.ts';
 import {
   ALWAYS_ON_PLUGINS,
   BUILT_IN_PLUGINS,
@@ -8,6 +7,7 @@ import {
   MODULE_GRAPH_PLUGIN,
   MODULE_GRAPH_RULES
 } from '../common/oxlint-plugins.const.ts';
+import { pluginOfRuleKey } from './rule-key.util.ts';
 
 const treePlugins = (config: OxlintConfig): string[] => {
   const extended = config.extends ?? [];

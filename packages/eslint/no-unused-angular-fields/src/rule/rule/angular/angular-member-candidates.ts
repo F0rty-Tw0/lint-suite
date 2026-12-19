@@ -1,11 +1,5 @@
 import { TSESTree } from '@typescript-eslint/utils';
 
-import {
-  isAngularComponentRefField,
-  isCandidateDecoratedField,
-  isInputField,
-  isManagedField
-} from './angular-managed-fields.ts';
 import type {
   AngularClassNode,
   FieldCandidateOptions,
@@ -13,6 +7,12 @@ import type {
   InstanceMethod,
   MemberCandidate
 } from '../common/no-unused-angular-fields.type.ts';
+import {
+  isAngularComponentRefField,
+  isCandidateDecoratedField,
+  isInputField,
+  isManagedField
+} from './angular-managed-fields.ts';
 
 const lifecycleHooks: ReadonlySet<string> = new Set([
   'ngOnChanges',

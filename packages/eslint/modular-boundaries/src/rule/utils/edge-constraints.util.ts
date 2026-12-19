@@ -1,4 +1,3 @@
-import { tagMatcherIn } from './tag-patterns.util.ts';
 import type {
   CompiledPatterns,
   Constraint,
@@ -6,6 +5,7 @@ import type {
   EdgeReport,
   Project
 } from '../common/modular-boundaries.type.ts';
+import { tagMatcherIn } from './tag-patterns.util.ts';
 
 type Edge = { source: Project; target: Project };
 

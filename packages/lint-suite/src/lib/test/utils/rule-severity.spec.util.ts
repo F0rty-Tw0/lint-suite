@@ -1,7 +1,7 @@
-import type { Linter } from 'eslint';
+import type { ESLint } from 'eslint';
 
 export const ruleSeverity = (
-  config: Linter.Config,
+  config: ESLint.CalculatedConfig,
   ruleId: string
 ): unknown => {
   const entry = config.rules?.[ruleId];

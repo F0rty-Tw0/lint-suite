@@ -1,8 +1,8 @@
-import { resolveTarget } from './resolve-target.util.ts';
 import type {
   Project,
   WorkspaceModel
 } from '../common/modular-boundaries.type.ts';
+import { resolveTarget } from './resolve-target.util.ts';
 
 /**
  * The package `specifier` uses from `file` of `owner`: an npm name (sub-path

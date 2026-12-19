@@ -5,8 +5,8 @@ import type {
 } from '@typescript-eslint/utils';
 import type { Signature } from 'typescript';
 
-import { calleeName } from './condition-calls.util.ts';
 import type { CallExemptions } from '../common/no-call-in-condition.type.ts';
+import { calleeName } from './condition-calls.util.ts';
 
 const PREDICATE_HOLDERS = [
   TSESTree.AST_NODE_TYPES.ArrowFunctionExpression,

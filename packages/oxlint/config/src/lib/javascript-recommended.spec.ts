@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { javascriptRecommended } from './javascript-recommended.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
+import { javascriptRecommended } from './javascript-recommended.ts';
 
 describe('FEATURE: javascriptRecommended', () => {
   describe('GIVEN a JavaScript file', () => {

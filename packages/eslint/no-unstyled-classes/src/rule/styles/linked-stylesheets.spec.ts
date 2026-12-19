@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import { linkedStylesheets } from './linked-stylesheets.ts';
 import {
   fixtureCase,
   fixtureFile
 } from '../test/utils/fixture-template.spec.util.ts';
+import { linkedStylesheets } from './linked-stylesheets.ts';
 
 const page = fixtureCase('linked', 'page.html');
 

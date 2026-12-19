@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { stringify } from 'yaml';
 
+import type { PackageConsumer } from '../common/package-consumer.type.ts';
 import {
   allowedBuilds,
   copyConsumerFixtures
@@ -15,7 +16,6 @@ import {
   packedPublicPackages,
   runPnpm
 } from './package-consumer-packing.spec.util.ts';
-import type { PackageConsumer } from '../common/package-consumer.type.ts';
 
 const CACHE_ENV = 'LINT_SUITE_CACHE';
 

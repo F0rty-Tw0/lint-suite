@@ -1,12 +1,12 @@
 import { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
-import { angularName, isImportBinding } from './angular-imports.ts';
 import type {
   AngularImport,
   AngularImports,
   FieldCandidateOptions,
   InstanceField
 } from '../common/no-unused-angular-fields.type.ts';
+import { angularName, isImportBinding } from './angular-imports.ts';
 
 const managedApis: ReadonlySet<string> = new Set(['outputFromObservable']);
 

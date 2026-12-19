@@ -1,14 +1,14 @@
+import type {
+  StylesheetClasses,
+  StylesheetLookup,
+  StylesheetSource
+} from '../common/no-unstyled-classes.type.ts';
 import {
   componentStylesheets,
   stylesheetFiles
 } from './component-stylesheets.ts';
 import { linkedStylesheets } from './linked-stylesheets.ts';
 import { stylesheetClasses } from './stylesheet-classes.ts';
-import type {
-  StylesheetClasses,
-  StylesheetLookup,
-  StylesheetSource
-} from '../common/no-unstyled-classes.type.ts';
 
 export const templateStylesheets = (
   templateFilename: string,

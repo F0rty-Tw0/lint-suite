@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
-import { specKindOf } from './spec-kind.util.ts';
 import type { SpecKind } from '../common/dependency-checks.type.ts';
+import { specKindOf } from './spec-kind.util.ts';
 
 const CASES: [string, SpecKind][] = [
   ['catalog:', 'catalog'],

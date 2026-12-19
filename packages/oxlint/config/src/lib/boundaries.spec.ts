@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { boundaries } from './boundaries.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
 import { resolveOxlintConfig } from '../utils/resolve-oxlint-config.util.ts';
+import { boundaries } from './boundaries.ts';
 
 describe('FEATURE: boundaries', () => {
   describe('GIVEN a TypeScript file', () => {

@@ -1,6 +1,5 @@
 import type { OxlintConfig } from 'oxlint';
 
-import { isRecord } from './record.spec.util.ts';
 import { JS_PLUGINS } from '../../common/js-plugin.const.ts';
 import type { JsPluginEntry } from '../../common/oxlint-config.type.ts';
 import { DEFAULT_PLUGINS } from '../../common/oxlint-plugins.const.ts';
@@ -11,6 +10,7 @@ import {
 } from '../../utils/resolve-oxlint-config.util.ts';
 import { isEnabled, normalizeSeverity } from '../../utils/rule-name.util.ts';
 import type { PrintedConfig } from '../common/smoke.type.ts';
+import { isRecord } from './record.spec.util.ts';
 
 const ESLINT_PREFIX = 'eslint/';
 const PROBE_FILE = 'src/a.ts';

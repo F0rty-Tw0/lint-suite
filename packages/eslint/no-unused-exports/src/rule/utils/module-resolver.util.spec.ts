@@ -4,12 +4,12 @@ import { isImportDeclaration } from 'typescript';
 import type { Expression, SourceFile } from 'typescript';
 import { test } from 'vitest';
 
-import { moduleResolver } from './module-resolver.util.ts';
 import type { ModuleResolution } from '../common/no-unused-exports.type.ts';
 import {
   fixtureProgram,
   fixtureSourceFile
 } from '../test/utils/fixture-program.spec.util.ts';
+import { moduleResolver } from './module-resolver.util.ts';
 
 const FIXTURE = 'edge-cases';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { lostAgainstPlain } from './overlap.spec.util.ts';
 import { CONSOLE_ON, CONSOLE_OXLINT } from '../common/overlap.const.ts';
+import { lostAgainstPlain } from './overlap.spec.util.ts';
 
 describe('FEATURE: lostAgainstPlain', () => {
   describe('GIVEN a plain config that enables no-console on .ts files', () => {

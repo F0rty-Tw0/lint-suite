@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { TSESTree } from '@typescript-eslint/utils';
 import { describe, test } from 'vitest';
 
-import { runtimeModuleSource } from './module-source.util.ts';
 import type { ModuleSourceNode } from '../common/util-purity.type.ts';
 import { parseProgram } from '../test/utils/parsed-program.spec.util.ts';
+import { runtimeModuleSource } from './module-source.util.ts';
 
 const { AST_NODE_TYPES } = TSESTree;
 

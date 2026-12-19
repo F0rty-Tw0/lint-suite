@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { typescriptSafety } from './typescript-safety.ts';
 import {
   ENUM_RESTRICTION,
   NAMESPACE_RESTRICTION
 } from '../common/restricted-syntax.const.ts';
 import { fileUrlFlags, ruleAt } from '../test/utils/preset.spec.util.ts';
+import { typescriptSafety } from './typescript-safety.ts';
 
 const TYPED_RULES: string[] = [
   'local/no-call-in-condition',

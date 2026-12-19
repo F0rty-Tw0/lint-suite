@@ -16,9 +16,6 @@ import type {
   Statement
 } from 'typescript';
 
-import { addExportFrom, addLocalExport } from './export-edges.util.ts';
-import { exportedNames } from './exported-names.util.ts';
-import { moduleResolver } from './module-resolver.util.ts';
 import type {
   EdgeAccumulator,
   FileEdges,
@@ -26,6 +23,9 @@ import type {
   ModuleResolution,
   ModuleResolver
 } from '../common/no-unused-exports.type.ts';
+import { addExportFrom, addLocalExport } from './export-edges.util.ts';
+import { exportedNames } from './exported-names.util.ts';
+import { moduleResolver } from './module-resolver.util.ts';
 
 const importNames = (clause: ImportClause | undefined): string[] => {
   if (!clause) return [];

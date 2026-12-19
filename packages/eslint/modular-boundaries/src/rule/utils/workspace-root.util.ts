@@ -1,12 +1,12 @@
 import { basename, dirname, join, resolve } from 'node:path';
 
-import { isRecord } from './guards.util.ts';
-import { readTracked } from './tracked-read.util.ts';
 import { ROOT_MARKERS } from '../common/modular-boundaries.const.ts';
 import type {
   ParseResult,
   ReadSet
 } from '../common/modular-boundaries.type.ts';
+import { isRecord } from './guards.util.ts';
+import { readTracked } from './tracked-read.util.ts';
 
 const MOON_DIRECTORY = '.moon';
 const MOON_WORKSPACE = 'workspace.yml';

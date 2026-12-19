@@ -5,9 +5,9 @@ import { join } from 'node:path';
 
 import { test } from 'vitest';
 
-import { stylesheetClasses } from './stylesheet-classes.ts';
 import type { StylesheetSource } from '../common/no-unstyled-classes.type.ts';
 import { fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
+import { stylesheetClasses } from './stylesheet-classes.ts';
 
 const listStylesheet: StylesheetSource = {
   kind: 'file',
