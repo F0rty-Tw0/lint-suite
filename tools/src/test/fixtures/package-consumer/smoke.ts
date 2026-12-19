@@ -43,6 +43,24 @@ console.log(
   'PASS: packed Stylelint preset resolves its own ESM dependencies and preserves rule behavior'
 );
 
+writeFileSync(
+  stylesheet,
+  '.card {\n  color: red;\n}\n\n.other {\n  color: blue;\n}\n'
+);
+const outsideBlock = await engine.lint({
+  cwd: process.cwd(),
+  files: [stylesheet],
+  config: stylelint
+});
+const bemReports = outsideBlock.results
+  .flatMap((result) => result.warnings)
+  .filter((warning) => warning.rule === 'lint-suite/bem-pattern');
+assert.equal(bemReports.length, 1);
+assert.match(bemReports[0]?.text ?? '', /"\.other"/);
+console.log(
+  'PASS: packed BEM pattern plugin reports only the class outside the block'
+);
+
 const workspace = join(process.cwd(), 'mb');
 const featureSource = join(workspace, 'packages/feature/src');
 const uiSource = join(workspace, 'packages/ui/src');

@@ -122,12 +122,14 @@ export const consumerDependencies = (
   const eslintPlugin = packages['@lint-suite/eslint-no-unstyled-classes'];
   const boundariesPlugin = packages['@lint-suite/eslint-modular-boundaries'];
   const stylelintPlugin = packages['@lint-suite/stylelint-no-unused-classes'];
+  const bemPlugin = packages['@lint-suite/stylelint-bem-pattern'];
   const oxlintConfig = packages['@lint-suite/oxlint-config'];
   const missingPackage =
     !lintSuite ||
     !eslintPlugin ||
     !boundariesPlugin ||
     !stylelintPlugin ||
+    !bemPlugin ||
     !oxlintConfig;
 
   if (missingPackage) {
@@ -138,6 +140,7 @@ export const consumerDependencies = (
     '@lint-suite/eslint-modular-boundaries': boundariesPlugin.archive,
     '@lint-suite/eslint-no-unstyled-classes': eslintPlugin.archive,
     '@lint-suite/oxlint-config': oxlintConfig.archive,
+    '@lint-suite/stylelint-bem-pattern': bemPlugin.archive,
     '@lint-suite/stylelint-no-unused-classes': stylelintPlugin.archive,
     '@types/node': hostVersion('@types/node'),
     eslint: hostVersion('eslint'),

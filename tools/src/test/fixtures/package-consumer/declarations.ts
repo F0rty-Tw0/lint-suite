@@ -8,6 +8,7 @@ import {
 import { oxlintOverlap } from '@lint-suite/oxlint-config/eslint';
 import { recommended as missingRecommended } from '@lint-suite/oxlint-config/eslint-missing';
 import localPlugin from '@lint-suite/oxlint-config/local-plugin';
+import bemPlugin from '@lint-suite/stylelint-bem-pattern';
 import stylePlugin from '@lint-suite/stylelint-no-unused-classes';
 import { recommended } from 'lint-suite/eslint';
 import { prettier } from 'lint-suite/prettier';
@@ -15,6 +16,7 @@ import { stylelint } from 'lint-suite/stylelint';
 
 void template;
 void noUnstyledClassesRule;
+void bemPlugin;
 void stylePlugin;
 void recommended;
 void oxlintRecommended;
