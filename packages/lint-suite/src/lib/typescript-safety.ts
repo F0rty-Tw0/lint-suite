@@ -155,8 +155,13 @@ export const typescriptSafety = defineConfig([
     rules: {
       // local/test-file-shape requires STUB: Type; a literal stub would trip
       // no-inferrable-types.
-      '@typescript-eslint/no-inferrable-types': 'off',
-      // The required type may be a class; a stub of it is a plain object.
+      '@typescript-eslint/no-inferrable-types': 'off'
+    }
+  },
+  {
+    files: ['**/*.stub.ts', '**/*.mock.ts', '**/*.spec.util.ts'],
+    rules: {
+      // A stub or mock of a class is a plain object.
       '@typescript-eslint/no-unsafe-class-instance-assignment': 'off'
     }
   }

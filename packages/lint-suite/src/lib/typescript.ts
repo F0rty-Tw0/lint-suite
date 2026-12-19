@@ -164,7 +164,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  *
  * Turned off in `*.stub.ts`:
  * - `@typescript-eslint/no-inferrable-types`: `local/test-file-shape` requires `STUB: Type` annotations.
- * - `@typescript-eslint/no-unsafe-class-instance-assignment`: a stub of a class may be a plain object.
+ *
+ * Turned off in `*.stub.ts`, `*.mock.ts` and `*.spec.util.ts`:
+ * - `@typescript-eslint/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  *
  * Turned off in test files (`*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`, `*.e2e.ts`, `*.e2e.js`):
  * - `no-empty-function`, `@typescript-eslint/no-empty-function`: stubs and mocks may be empty functions.

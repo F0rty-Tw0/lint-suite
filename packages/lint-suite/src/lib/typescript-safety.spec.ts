@@ -52,11 +52,14 @@ describe('typescriptSafety', () => {
     expect(ruleSeverity(config, CLASS_INSTANCE)).toBe(2);
   });
 
-  it.each(['x.spec.ts', 'x.test.ts', 'x.e2e.ts', 'x.stub.ts'])('allows a plain object as a class instance in %s', async (file) => {
-    const config = await calculate(file);
+  it.each(['x.spec.ts', 'x.test.ts', 'x.e2e.ts', 'x.stub.ts', 'x.mock.ts', 'x.spec.util.ts'])(
+    'allows a plain object as a class instance in %s',
+    async (file) => {
+      const config = await calculate(file);
 
-    expect(ruleSeverity(config, CLASS_INSTANCE)).toBe(0);
-  });
+      expect(ruleSeverity(config, CLASS_INSTANCE)).toBe(0);
+    }
+  );
 
   it('errors on unbound methods and leaves static ones alone', async () => {
     const config = await calculate('x.ts');

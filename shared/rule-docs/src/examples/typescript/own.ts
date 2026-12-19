@@ -210,7 +210,7 @@ export const user: User = { name: 'Ada' };
 
 export const user: User = new User('Ada');
 `,
-    note: 'Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts` files may use plain objects.'
+    note: 'Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts`, `.mock.ts` and `.spec.util.ts` files may use plain objects.'
   },
   {
     rule: '@typescript-eslint/explicit-module-boundary-types',

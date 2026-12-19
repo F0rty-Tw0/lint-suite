@@ -1589,7 +1589,7 @@ class User {
 export const user: User = new User('Ada');
 ```
 
-Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts` files may use plain objects.
+Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts`, `.mock.ts` and `.spec.util.ts` files may use plain objects.
 
 [Rule documentation](https://typescript-eslint.io/rules/no-unsafe-class-instance-assignment/)
 

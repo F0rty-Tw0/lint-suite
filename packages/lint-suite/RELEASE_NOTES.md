@@ -163,7 +163,7 @@ This is breaking: existing code may get new errors.
 
 - `@typescript-eslint/no-unsafe-class-instance-assignment`: a plain object where
   an instance of a class is expected. It is off in `.spec.ts`, `.test.ts`,
-  `.e2e.ts` and `.stub.ts` files.
+  `.e2e.ts`, `.stub.ts`, `.mock.ts` and `.spec.util.ts` files.
 - `@typescript-eslint/no-misused-spread`: a class instance, text or another value
   that spread breaks.
 - `@typescript-eslint/related-getter-setter-pairs`: a getter that returns a type

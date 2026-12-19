@@ -1,6 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 
-import { SPEC_FILES, STUB_FILES, TS_FILES } from '../common/file-globs.const.ts';
+import { SPEC_FILES, TEST_DOUBLE_FILES, TS_FILES } from '../common/file-globs.const.ts';
 
 /**
  * Type-aware `typescript/*` rules for `.ts`, `.tsx`, `.cts` and `.mts` files. Turns on oxlint's `typeAware` option,
@@ -64,8 +64,8 @@ import { SPEC_FILES, STUB_FILES, TS_FILES } from '../common/file-globs.const.ts'
  * - `typescript/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  * - `typescript/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
  *
- * Turned off in `.stub.ts` files:
- * - `typescript/no-unsafe-class-instance-assignment`: a stub of a class may be a plain object.
+ * Turned off in `.stub.ts`, `.mock.ts` and `.spec.util.ts` files:
+ * - `typescript/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  */
 export const typescriptTypeAware: OxlintConfig = {
   categories: { correctness: 'off' },
@@ -137,7 +137,7 @@ export const typescriptTypeAware: OxlintConfig = {
       }
     },
     {
-      files: STUB_FILES,
+      files: TEST_DOUBLE_FILES,
       rules: {
         'typescript/no-unsafe-class-instance-assignment': 'off'
       }

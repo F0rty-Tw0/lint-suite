@@ -76,11 +76,14 @@ describe('FEATURE: typescriptTypeAware', () => {
       expect(entry).toBe('error');
     });
 
-    it.each(['src/a.spec.ts', 'src/a.test.ts', 'src/a.e2e.ts', 'src/a.stub.ts'])('WHEN it is read for %s THEN it is off', (file) => {
-      const entry = ruleAt(typescriptTypeAware, file, rule);
+    it.each(['src/a.spec.ts', 'src/a.test.ts', 'src/a.e2e.ts', 'src/a.stub.ts', 'src/a.mock.ts', 'src/a.spec.util.ts'])(
+      'WHEN it is read for %s THEN it is off',
+      (file) => {
+        const entry = ruleAt(typescriptTypeAware, file, rule);
 
-      expect(entry).toBe('off');
-    });
+        expect(entry).toBe('off');
+      }
+    );
   });
 
   describe('GIVEN a JavaScript file', () => {
