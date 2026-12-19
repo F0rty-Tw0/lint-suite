@@ -19,7 +19,7 @@ const CLASS_ATTRIBUTES = [
 const CLASS_BINDING_PREFIX = 'class.';
 const TOKEN = /\S+/gu;
 
-const expressionSource = (value: object): string | null => {
+export const expressionSource = (value: object): string | null => {
   if (!('source' in value)) return null;
 
   const { source } = value;
