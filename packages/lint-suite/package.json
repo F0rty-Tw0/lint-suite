@@ -62,6 +62,8 @@
     "eslint-plugin-playwright": "catalog:playwright",
     "eslint-plugin-storybook": "catalog:storybook",
     "globals": "catalog:angular",
+    "postcss": "catalog:styles",
+    "postcss-scss": "catalog:styles",
     "stylelint": "catalog:stylelint",
     "stylelint-config-recess-order": "catalog:stylelint",
     "stylelint-config-standard": "catalog:stylelint",
@@ -102,6 +104,7 @@
     "access": "public"
   },
   "devDependencies": {
+    "@lint-suite/rule-internals": "workspace:*",
     "typescript": "catalog:typescript",
     "vitest": "catalog:dev"
   },
