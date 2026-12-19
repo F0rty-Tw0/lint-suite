@@ -65,6 +65,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     it.each([
       ['.card', '.card'],
       ['.table-row', '.table-row'],
+      ['.table--a--b--c', '.table--a--b--c'],
       ['.-table', '.-table'],
       ['.sng-table', '.sng-table'],
       ['table', 'table'],
