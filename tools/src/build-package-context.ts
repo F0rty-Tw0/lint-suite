@@ -97,8 +97,8 @@ const requestedPackage = async (
   const projectNames = releaseProjectNames(configuration);
   const projectGraph = await createProjectGraphAsync();
   const requestedRoot = resolve(requestedPath);
-  const publicPackages = projectNames.map(
-    (projectName): PublicPackage => publicPackage(projectGraph, projectName)
+  const publicPackages = projectNames.map((projectName): PublicPackage =>
+    publicPackage(projectGraph, projectName)
   );
   const publicPackageRoots: PackageRootsByName = {};
 

@@ -72,7 +72,9 @@ Each fixture is checked by this Stylelint rule alone. The stylesheet filename an
 
 ```scss
 // card.component.scss
-.card { color: red; }
+.card {
+  color: red;
+}
 ```
 
 #### 2. Nested class used by a sibling template
@@ -85,7 +87,9 @@ Each fixture is checked by this Stylelint rule alone. The stylesheet filename an
 ```scss
 // panel.component.scss
 .panel {
-  &__title { color: red; }
+  &__title {
+    color: red;
+  }
 }
 ```
 
@@ -94,13 +98,18 @@ Each fixture is checked by this Stylelint rule alone. The stylesheet filename an
 ```ts
 // banner.component.ts
 import { Component } from '@angular/core';
-@Component({ template: '<div class="banner"></div>', styleUrl: './banner.component.scss' })
+@Component({
+  template: '<div class="banner"></div>',
+  styleUrl: './banner.component.scss'
+})
 export class BannerComponent {}
 ```
 
 ```scss
 // banner.component.scss
-.banner { color: red; }
+.banner {
+  color: red;
+}
 ```
 
 #### 4. Default framework-prefix exemption
@@ -112,14 +121,16 @@ export class BannerComponent {}
 
 ```scss
 // hooks.component.scss
-.mat-button { color: red; }
+.mat-button {
+  color: red;
+}
 ```
 
 #### 5. Class ignored by a configured pattern
 
 ```js
 // Non-default rule option
-{ ignoreClassPatterns: ['^u-'] }
+const options = { ignoreClassPatterns: ['^u-'] };
 ```
 
 ```html
@@ -129,7 +140,9 @@ export class BannerComponent {}
 
 ```scss
 // utility.component.scss
-.u-hidden { display: none; }
+.u-hidden {
+  display: none;
+}
 ```
 
 #### 6. Dynamic template class source
@@ -141,7 +154,9 @@ export class BannerComponent {}
 
 ```scss
 // grid.component.scss
-.possibly-used { display: grid; }
+.possibly-used {
+  display: grid;
+}
 ```
 
 The rule does not report this stylesheet because the template's class source is not statically known.
@@ -157,8 +172,12 @@ The rule does not report this stylesheet because the template's class source is 
 
 ```scss
 // card.component.scss
-.card { color: red; }
-.unused { color: blue; }
+.card {
+  color: red;
+}
+.unused {
+  color: blue;
+}
 ```
 
 `.unused` is reported.
@@ -174,7 +193,9 @@ The rule does not report this stylesheet because the template's class source is 
 // panel.component.scss
 .panel {
   color: red;
-  &__title { color: blue; }
+  &__title {
+    color: blue;
+  }
 }
 ```
 
@@ -185,14 +206,21 @@ The rule does not report this stylesheet because the template's class source is 
 ```ts
 // banner.component.ts
 import { Component } from '@angular/core';
-@Component({ template: '<div class="banner"></div>', styleUrl: './banner.component.scss' })
+@Component({
+  template: '<div class="banner"></div>',
+  styleUrl: './banner.component.scss'
+})
 export class BannerComponent {}
 ```
 
 ```scss
 // banner.component.scss
-.banner { color: red; }
-.unused { color: blue; }
+.banner {
+  color: red;
+}
+.unused {
+  color: blue;
+}
 ```
 
 `.unused` is reported.
@@ -201,14 +229,18 @@ export class BannerComponent {}
 
 ```html
 <!-- page.html -->
-<link rel="stylesheet" href="./theme.css">
+<link rel="stylesheet" href="./theme.css" />
 <main class="theme"></main>
 ```
 
 ```css
 /* theme.css */
-.theme { color: red; }
-.unused { color: blue; }
+.theme {
+  color: red;
+}
+.unused {
+  color: blue;
+}
 ```
 
 `.unused` is reported.
@@ -229,9 +261,15 @@ export class RightComponent {}
 
 ```scss
 // shared.scss
-.left { color: red; }
-.right { color: blue; }
-.unused { color: green; }
+.left {
+  color: red;
+}
+.right {
+  color: blue;
+}
+.unused {
+  color: green;
+}
 ```
 
 `.unused` is reported after usage from both component templates is merged.

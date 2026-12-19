@@ -141,9 +141,7 @@ export class BannerComponent {}
 
 ```js
 // Non-default rule option
-{
-  globalStyles: ['src/styles.scss'];
-}
+const options = { globalStyles: ['src/styles.scss'] };
 ```
 
 ```html
