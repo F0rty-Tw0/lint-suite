@@ -494,7 +494,7 @@ export class Cart {
     note: 'For a class member the report is on the line that uses it, here `this._count`, not on its declaration.'
   },
   {
-    rule: 'max-len',
+    rule: '@stylistic/max-len',
     summary: 'Keep a line at 135 characters or fewer. Split a longer one over several lines.',
     wrong: `export const isShippingFree = (total: number, country: string): boolean => ${LONG_CONDITION};
 `,
@@ -505,16 +505,6 @@ export const isShippingFree = (total: number, country: string): boolean => {
 };
 `,
     note: 'Lines with comments may be longer.'
-  },
-  {
-    rule: 'spaced-comment',
-    summary: 'Put a space after `//` and `/*`.',
-    wrong: `//Price without tax
-export const price = 20;
-`,
-    right: `// Price without tax
-export const price = 20;
-`
   },
   {
     rule: '@stylistic/padding-line-between-statements',

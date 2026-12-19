@@ -1,9 +1,9 @@
 import type { OxlintConfig } from 'oxlint';
 
-import { ESLINT_JS_PLUGIN, STYLISTIC_PLUGIN } from '../common/js-plugin.const.ts';
+import { STYLISTIC_PLUGIN } from '../common/js-plugin.const.ts';
 
 export const basePractices: OxlintConfig = {
-  jsPlugins: [STYLISTIC_PLUGIN, ESLINT_JS_PLUGIN],
+  jsPlugins: [STYLISTIC_PLUGIN],
   rules: {
     '@stylistic/padding-line-between-statements': [
       'error',
@@ -20,7 +20,6 @@ export const basePractices: OxlintConfig = {
         next: ['for', 'if', 'return', 'throw', 'switch', 'try', 'class', 'function']
       }
     ],
-    'eslint-js/spaced-comment': ['error', 'always', { block: { exceptions: ['*'], balanced: false } }],
     'eslint/eqeqeq': ['error', 'always', { null: 'ignore' }],
     'eslint/grouped-accessor-pairs': ['error', 'getBeforeSet', { enforceForTSTypes: false }],
     'eslint/max-depth': ['warn', 4],

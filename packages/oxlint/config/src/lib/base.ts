@@ -32,7 +32,6 @@ import { baseRecommended } from './base-recommended.ts';
  * Practices (all files):
  * - `@stylistic/padding-line-between-statements`: a blank line between an `export` and a following `export` or `const`,
  *   after variable declarations, and before `for`, `if`, `return`, `throw`, `switch`, `try`, `class` and `function`.
- * - `eslint-js/spaced-comment`: a space after `//` and `/*` (ESLint's own rule, run as a JS plugin).
  * - `eslint/eqeqeq`: use `===` and `!==`; `== null` is allowed.
  * - `eslint/grouped-accessor-pairs`: a property's getter and setter sit together, getter first.
  * - `eslint/max-depth` (warn): blocks nest at most 4 deep.

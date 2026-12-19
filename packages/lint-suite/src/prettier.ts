@@ -9,7 +9,7 @@ import { MAX_LINE_LENGTH } from './lib/line-length.const.ts';
  * - `singleQuote: true`: single quotes for strings.
  * - `semi: true`: semicolons at the end of statements.
  * - `tabWidth: 2`: two-space indent.
- * - `printWidth: 135`: wrap lines past 135 characters, the same limit as the ESLint `max-len` rule.
+ * - `printWidth: 135`: wrap lines past 135 characters, the same limit as the ESLint `@stylistic/max-len` rule.
  * - `trailingComma: 'none'`: no trailing commas.
  * - `bracketSpacing: true`: spaces inside object braces, `{ a }`.
  * - `bracketSameLine: true`: the `>` of a multi-line HTML or JSX tag stays on the last attribute's line.

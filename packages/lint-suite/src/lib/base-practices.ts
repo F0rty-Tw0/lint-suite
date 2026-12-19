@@ -33,20 +33,11 @@ export const basePractices = defineConfig([
       'grouped-accessor-pairs': ['error', 'getBeforeSet'], // Enforce consistency for getters/setters
       'class-methods-use-this': 'error',
       'no-underscore-dangle': 'error',
-      'max-len': [
+      '@stylistic/max-len': [
         'error',
         {
           code: MAX_LINE_LENGTH,
           ignoreComments: true
-        }
-      ],
-      'spaced-comment': [
-        2,
-        'always',
-        {
-          block: {
-            exceptions: ['*']
-          }
         }
       ],
       '@stylistic/padding-line-between-statements': [

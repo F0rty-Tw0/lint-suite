@@ -24,7 +24,7 @@ const offIn = (label: string): SampleSetting => {
 describe('FEATURE: active rules', () => {
   describe('GIVEN the pages of the presets', () => {
     it.each<[PageId, number]>([
-      ['base', 105],
+      ['base', 104],
       ['javascript', 71],
       ['typescript', 156],
       ['angular', 33],

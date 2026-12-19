@@ -162,6 +162,20 @@ when a published package needs it only through a private workspace package
   cannot find. JavaScript files keep the rule. Migration: if you lint TypeScript
   without type-checking it, turn the rule on again after the preset.
 
+### Deprecated ESLint rules
+
+ESLint 11 removes its own `max-len` and `spaced-comment` rules, so the `base`
+preset, and so `recommended`, no longer uses them. Breaking changes:
+
+- `max-len` is now `@stylistic/max-len`, with the same options.
+- `spaced-comment` is gone. `@stylistic/spaced-comment` was already on, so most
+  comment problems were reported twice. `/// <reference />`, `/*! ... */` and
+  lines of only slashes are no longer reported.
+- `@lint-suite/oxlint-config` no longer runs `eslint-js/spaced-comment`, for the
+  same reason.
+
+Migration: rename both rules in your overrides and `eslint-disable` comments.
+
 ### Type of `recommended`
 
 `recommended` now has the type `Config[]` from `eslint/config`, like the presets
