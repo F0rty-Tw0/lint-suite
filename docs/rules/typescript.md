@@ -1303,6 +1303,42 @@ A promise in an `if` without `await` is always true, also when it resolves to `f
 
 [Rule documentation](https://typescript-eslint.io/rules/no-misused-promises/)
 
+### `@typescript-eslint/no-misused-spread`
+
+Do not spread a class instance, because the copy loses its methods. Create a new instance, or use a `type` for plain data.
+
+**Error**
+
+**Wrong**
+
+```ts
+class Cart {
+  public total = 0;
+
+  public add(price: number): void {
+    this.total += price;
+  }
+}
+
+const cart = new Cart();
+
+export const copy = { ...cart };
+```
+
+**Right**
+
+```ts
+type Cart = { readonly total: number };
+
+const cart: Cart = { total: 0 };
+
+export const copy = { ...cart };
+```
+
+Spreading a text, as in `[...name]`, is reported too, because it breaks some emojis apart.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-misused-spread/)
+
 ### `@typescript-eslint/no-non-null-asserted-nullish-coalescing`
 
 Remove the `!` before `??`. The `!` says that the value is never missing, and `??` is there for a missing value.
@@ -1524,6 +1560,38 @@ trackEvent('checkout');
 ```
 
 [Rule documentation](https://typescript-eslint.io/rules/no-unsafe-call/)
+
+### `@typescript-eslint/no-unsafe-class-instance-assignment`
+
+Where an instance of a class is expected, create one with `new`. An object with the same fields is not an instance: `instanceof` is false and the constructor never ran.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stub.ts`, `*.e2e.ts`
+
+**Wrong**
+
+```ts
+class User {
+  public constructor(public readonly name: string) {}
+}
+
+export const user: User = { name: 'Ada' };
+```
+
+**Right**
+
+```ts
+class User {
+  public constructor(public readonly name: string) {}
+}
+
+export const user: User = new User('Ada');
+```
+
+Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts` files may use plain objects.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unsafe-class-instance-assignment/)
 
 ### `@typescript-eslint/no-unsafe-enum-assignment`
 
@@ -2018,6 +2086,68 @@ export const loadOrders = async (): Promise<Response> => fetch('/orders');
 
 [Rule documentation](https://typescript-eslint.io/rules/promise-function-async/)
 
+### `@typescript-eslint/related-getter-setter-pairs`
+
+Let a setter accept every value that its getter returns, so that `cart.count = cart.count` is valid.
+
+**Error**
+
+**Wrong**
+
+```ts
+export class Cart {
+  private items = 0;
+
+  public get count(): number | string {
+    return this.items;
+  }
+
+  public set count(value: number) {
+    this.items = value;
+  }
+}
+```
+
+**Right**
+
+```ts
+export class Cart {
+  private items = 0;
+
+  public get count(): number {
+    return this.items;
+  }
+
+  public set count(value: number | string) {
+    this.items = Number(value);
+  }
+}
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/related-getter-setter-pairs/)
+
+### `@typescript-eslint/require-array-sort-compare`
+
+Pass a compare function to `sort()` and `toSorted()`. Without one, numbers are sorted as text.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const prices = [10, 9, 1].toSorted();
+```
+
+**Right**
+
+```ts
+export const prices = [10, 9, 1].toSorted((a, b) => a - b);
+```
+
+Wrong gives `[1, 10, 9]`. Arrays of strings need no compare function.
+
+[Rule documentation](https://typescript-eslint.io/rules/require-array-sort-compare/)
+
 ### `@typescript-eslint/require-await`
 
 Remove `async` from a function that does not use `await`, or add the missing `await`.
@@ -2267,6 +2397,34 @@ export type OrderApi = {
 
 [Rule documentation](https://typescript-eslint.io/rules/unified-signatures/)
 
+### `@typescript-eslint/use-unknown-in-catch-callback-variable`
+
+Give the error in a promise `.catch()` the type `unknown`, and check it before you use it.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const logFailure = async (request: Promise<void>): Promise<void> =>
+  request.catch((error) => {
+    console.error(error);
+  });
+```
+
+**Right**
+
+```ts
+export const logFailure = async (request: Promise<void>): Promise<void> =>
+  request.catch((error: unknown) => {
+    console.error(error);
+  });
+```
+
+RxJS `catchError` and the `error` callback of `subscribe` are not checked.
+
+[Rule documentation](https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable/)
+
 ### `import-x/consistent-type-specifier-style`
 
 Import types in a separate `import type` statement. Do not write `type` in front of single names.
@@ -2477,6 +2635,80 @@ export const setTaxRate = (rate: number): void => {
 **Error**
 
 [Full entry on the Base page](base.md#import-xno-self-import)
+
+### `import-x/no-self-package-import`
+
+Inside a package, import its files by relative path, not by the name of the package.
+
+**Error**
+
+**Wrong**
+
+`dialog.ts`
+
+```ts
+import { buttonLabel } from '@shop/ui';
+
+export const dialogLabel = `${buttonLabel} and close`;
+```
+
+`index.ts`
+
+```ts
+export { buttonLabel } from './button';
+```
+
+`button.ts`
+
+```ts
+export const buttonLabel = 'Save';
+```
+
+`package.json`
+
+```json
+{
+  "name": "@shop/ui",
+  "type": "module",
+  "exports": "./index.ts"
+}
+```
+
+**Right**
+
+`dialog.ts`
+
+```ts
+import { buttonLabel } from './button';
+
+export const dialogLabel = `${buttonLabel} and close`;
+```
+
+`index.ts`
+
+```ts
+export { buttonLabel } from './button';
+```
+
+`button.ts`
+
+```ts
+export const buttonLabel = 'Save';
+```
+
+`package.json`
+
+```json
+{
+  "name": "@shop/ui",
+  "type": "module",
+  "exports": "./index.ts"
+}
+```
+
+The rule needs an `exports` field in the `package.json`. It does not check a name that only exists in the `paths` of a `tsconfig.json`.
+
+[Rule documentation](https://github.com/un-ts/eslint-plugin-import-x/blob/v4.20.3/docs/rules/no-self-package-import.md)
 
 ### `import-x/no-useless-path-segments`
 

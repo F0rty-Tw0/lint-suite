@@ -67,6 +67,22 @@ describe('FEATURE: typescriptTypeAware', () => {
     });
   });
 
+  describe('GIVEN the class instance rule', () => {
+    const rule = 'typescript/no-unsafe-class-instance-assignment';
+
+    it('WHEN it is read for a source file THEN it is an error', () => {
+      const entry = ruleAt(typescriptTypeAware, 'src/a.ts', rule);
+
+      expect(entry).toBe('error');
+    });
+
+    it.each(['src/a.spec.ts', 'src/a.test.ts', 'src/a.e2e.ts', 'src/a.stub.ts'])('WHEN it is read for %s THEN it is off', (file) => {
+      const entry = ruleAt(typescriptTypeAware, file, rule);
+
+      expect(entry).toBe('off');
+    });
+  });
+
   describe('GIVEN a JavaScript file', () => {
     it('WHEN typescript/await-thenable is read THEN it is absent', () => {
       const rule = 'typescript/await-thenable';
