@@ -104,6 +104,17 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/prefer-string-starts-ends-with`: use `startsWith()` and `endsWith()` instead of other substring
  *   checks.
  * - `@typescript-eslint/prefer-regexp-exec`: use `RegExp#exec` instead of `String#match` without the global flag.
+ * - `@typescript-eslint/no-base-to-string`: no turning an object into text when the result is `[object Object]`.
+ * - `@typescript-eslint/no-duplicate-type-constituents`: no type listed twice in a union or intersection. Fixes.
+ * - `@typescript-eslint/no-for-in-array`: no `for-in` loop over an array.
+ * - `@typescript-eslint/no-implied-eval`: no code passed as text to `setTimeout`, `setInterval` or `new Function`.
+ * - `@typescript-eslint/no-redundant-type-constituents`: no union or intersection member that another member makes useless,
+ *   as in `'small' | string`.
+ * - `@typescript-eslint/no-unnecessary-type-assertion`: no type assertion or `!` that does not change the type. Fixes.
+ * - `@typescript-eslint/no-unsafe-enum-comparison`: no comparing an enum value with a number or text.
+ * - `@typescript-eslint/no-unsafe-unary-minus`: no `-` in front of a value that is not a `number` or `bigint`.
+ * - `@typescript-eslint/prefer-promise-reject-errors`: reject a promise only with an `Error`.
+ * - `@typescript-eslint/unbound-method`: no passing an instance method without its object; static methods are allowed.
  *
  * Consistency:
  * - `@typescript-eslint/consistent-type-assertions`: no `as` or `<T>` type assertions, except `as const`.

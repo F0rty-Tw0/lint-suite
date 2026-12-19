@@ -103,6 +103,48 @@ lists the values that are skipped.
 If you override a preset rule for `**/*.scss` and start linting `.ts` files, add
 `**/*.ts` to that override.
 
+### Type-checked rules
+
+The `typescript` preset, and so `recommended`, now enables ten more type-aware
+rules from typescript-eslint, all at `error`. This is breaking: existing code may
+get new errors. With them, the preset enables every rule of typescript-eslint's
+`recommendedTypeChecked`.
+
+- `@typescript-eslint/no-base-to-string`: an object turned into text as
+  `[object Object]`.
+- `@typescript-eslint/no-duplicate-type-constituents`: a type listed twice in a
+  union or intersection.
+- `@typescript-eslint/no-for-in-array`: a `for-in` loop over an array.
+- `@typescript-eslint/no-implied-eval`: code passed as text to `setTimeout`,
+  `setInterval` or `new Function`.
+- `@typescript-eslint/no-redundant-type-constituents`: a type that another type
+  in the union makes useless, as in `'small' | string`.
+- `@typescript-eslint/no-unnecessary-type-assertion`: an `as` or `!` that does
+  not change the type.
+- `@typescript-eslint/no-unsafe-enum-comparison`: an enum value compared with a
+  number or text.
+- `@typescript-eslint/no-unsafe-unary-minus`: a `-` in front of a value that is
+  not a number.
+- `@typescript-eslint/prefer-promise-reject-errors`: a promise rejected with a
+  value that is not an `Error`.
+- `@typescript-eslint/unbound-method`: an instance method passed without its
+  object. Static methods, such as `Validators.required` in Angular, are allowed,
+  and the rule is off in `.spec.ts`, `.test.ts` and `.e2e.ts` files.
+
+Migration: run `eslint --fix`, which fixes `no-duplicate-type-constituents` and
+`no-unnecessary-type-assertion`, and change the other places by hand. The
+[rule page](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md)
+has an example for each rule. To turn one off, add this after the preset:
+
+```ts
+{
+  files: ['**/*.{ts,tsx,cts,mts}'],
+  rules: {
+    '@typescript-eslint/no-base-to-string': 'off'
+  }
+}
+```
+
 ### Oxlint config
 
 `@lint-suite/oxlint-config` now accepts `lint-suite` 3 and 4
@@ -113,6 +155,9 @@ update both packages together. Other changes in this package:
   `oxlint-tsgolint`, it needs 7.1.2000 or newer (was 7.0.2004).
 - `import/no-self-import` now warns in JavaScript files, and
   `storybook/static-csf-properties` is enabled at `error`.
+- `typescriptTypeAware` enables the same ten
+  [type-checked rules](#type-checked-rules) as the ESLint preset (breaking). Its
+  rule names start with `typescript/`, such as `typescript/no-base-to-string`.
 
 ### Dependency updates
 

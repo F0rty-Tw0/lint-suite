@@ -884,6 +884,36 @@ cart.splice(1, 1);
 
 [Rule documentation](https://typescript-eslint.io/rules/no-array-delete/)
 
+### `@typescript-eslint/no-base-to-string`
+
+Do not turn an object into text with `String()`, `toString()` or `join()` when it has no text form of its own. Use one of its properties.
+
+**Error**
+
+**Wrong**
+
+```ts
+type Customer = { readonly name: string };
+
+const customer: Customer = { name: 'Ann' };
+
+export const greeting = 'Hello ' + String(customer);
+```
+
+**Right**
+
+```ts
+type Customer = { readonly name: string };
+
+const customer: Customer = { name: 'Ann' };
+
+export const greeting = 'Hello ' + customer.name;
+```
+
+Wrong gives the text `Hello [object Object]`.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-base-to-string/)
+
 ### `@typescript-eslint/no-confusing-void-expression`
 
 Do not return or store the result of a function that returns nothing. Call it in a line of its own.
@@ -928,6 +958,26 @@ export const submit = (email: string): void => {
 A short arrow function such as `() => console.warn(email)` is allowed.
 
 [Rule documentation](https://typescript-eslint.io/rules/no-confusing-void-expression/)
+
+### `@typescript-eslint/no-duplicate-type-constituents`
+
+List each type in a union or intersection once. A repeated type has no effect, and often another type was meant.
+
+**Error**
+
+**Wrong**
+
+```ts
+export type OrderStatus = 'open' | 'paid' | 'open';
+```
+
+**Right**
+
+```ts
+export type OrderStatus = 'open' | 'paid' | 'sent';
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-duplicate-type-constituents/)
 
 ### `@typescript-eslint/no-dynamic-delete`
 
@@ -1066,6 +1116,36 @@ If you do not want to wait for the promise, write `void saveOrder();`.
 
 [Rule documentation](https://typescript-eslint.io/rules/no-floating-promises/)
 
+### `@typescript-eslint/no-for-in-array`
+
+Do not loop over an array with `for-in`. Use `for-of`, with `entries()` when you need the index.
+
+**Error**
+
+**Wrong**
+
+```ts
+const products = ['apple', 'bread'];
+
+for (const index in products) {
+  console.warn(index + 1, products[index]);
+}
+```
+
+**Right**
+
+```ts
+const products = ['apple', 'bread'];
+
+for (const [index, product] of products.entries()) {
+  console.warn(index + 1, product);
+}
+```
+
+In a `for-in` loop the index is text, so Wrong writes `01` and `11` where Right writes `1` and `2`.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-for-in-array/)
+
 ### `@typescript-eslint/no-generated-empty-object-type`
 
 Do not build a type that has no properties left, for example with `Omit` or `Pick`. The result is `{}`, which accepts almost every value.
@@ -1095,6 +1175,28 @@ export type NewUser = Omit<User, 'id'>;
 ```
 
 [Rule documentation](https://typescript-eslint.io/rules/no-generated-empty-object-type/)
+
+### `@typescript-eslint/no-implied-eval`
+
+Pass a function to `setTimeout` and `setInterval`, not text with code in it. TypeScript does not check that text, and a content security policy can block it.
+
+**Error**
+
+**Wrong**
+
+```ts
+setTimeout('location.reload()', 1000);
+```
+
+**Right**
+
+```ts
+setTimeout(() => {
+  location.reload();
+}, 1000);
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-implied-eval/)
 
 ### `@typescript-eslint/no-inferrable-types`
 
@@ -1220,6 +1322,28 @@ document.querySelector('form')?.reset();
 
 [Rule documentation](https://typescript-eslint.io/rules/no-non-null-assertion/)
 
+### `@typescript-eslint/no-redundant-type-constituents`
+
+Leave out a type that another type in the same union already includes. With `string` in the union, TypeScript no longer checks or suggests the other texts.
+
+**Error**
+
+**Wrong**
+
+```ts
+export type Size = 'small' | 'large' | string;
+```
+
+**Right**
+
+```ts
+export type Size = 'small' | 'large';
+```
+
+A type from an import that TypeScript cannot find counts as `any`, which includes every other type. Fix that import first.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-redundant-type-constituents/)
+
 ### `@typescript-eslint/no-shadow`
 
 Do not give a variable or parameter the name of one from an outer scope. Choose another name, so that it is clear which one is used.
@@ -1271,6 +1395,30 @@ export const nameOf = (user: User): string => user.name;
 ```
 
 [Rule documentation](https://typescript-eslint.io/rules/no-unnecessary-condition/)
+
+### `@typescript-eslint/no-unnecessary-type-assertion`
+
+Remove `as` and `!` where the value already has that type. They can hide a real error when the type changes later.
+
+**Error**
+
+**Wrong**
+
+```ts
+const title = document.title;
+
+export const heading = title!.toUpperCase();
+```
+
+**Right**
+
+```ts
+const title = document.title;
+
+export const heading = title.toUpperCase();
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unnecessary-type-assertion/)
 
 ### `@typescript-eslint/no-unsafe-argument`
 
@@ -1378,6 +1526,36 @@ This is for enums from packages. The preset does not allow enums in your own cod
 
 [Rule documentation](https://typescript-eslint.io/rules/no-unsafe-enum-assignment/)
 
+### `@typescript-eslint/no-unsafe-enum-comparison`
+
+Compare an enum value with a member of that enum, not with its number or text.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { ChangeDetectionStrategy } from '@angular/core';
+
+export const isOnPush = (strategy: ChangeDetectionStrategy): boolean => {
+  return strategy === 0;
+};
+```
+
+**Right**
+
+```ts
+import { ChangeDetectionStrategy } from '@angular/core';
+
+export const isOnPush = (strategy: ChangeDetectionStrategy): boolean => {
+  return strategy === ChangeDetectionStrategy.OnPush;
+};
+```
+
+This is for enums from packages. The preset does not allow enums in your own code.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unsafe-enum-comparison/)
+
 ### `@typescript-eslint/no-unsafe-member-access`
 
 Do not read a property of a value of type `any`, because TypeScript cannot check that the property exists. Use `unknown` and check for the property first.
@@ -1428,6 +1606,26 @@ export const readTheme = (text: string): string => {
 ```
 
 [Rule documentation](https://typescript-eslint.io/rules/no-unsafe-return/)
+
+### `@typescript-eslint/no-unsafe-unary-minus`
+
+Put `-` only in front of a number. TypeScript also allows it in front of text and objects, where the result can be `NaN`.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const refundOf = (price: string): number => -price;
+```
+
+**Right**
+
+```ts
+export const refundOf = (price: number): number => -price;
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-unsafe-unary-minus/)
 
 ### `@typescript-eslint/no-use-before-define`
 
@@ -1672,6 +1870,30 @@ export const isLocal = (address?: Address): boolean => {
 ```
 
 [Rule documentation](https://typescript-eslint.io/rules/prefer-optional-chain/)
+
+### `@typescript-eslint/prefer-promise-reject-errors`
+
+Reject a promise with an `Error` object, not with text or another value. Only an `Error` has a stack trace that shows where it came from.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const loadOrders = async (): Promise<Response> => {
+  return Promise.reject('You are offline');
+};
+```
+
+**Right**
+
+```ts
+export const loadOrders = async (): Promise<Response> => {
+  return Promise.reject(new Error('You are offline'));
+};
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/prefer-promise-reject-errors/)
 
 ### `@typescript-eslint/prefer-readonly`
 
@@ -1938,6 +2160,62 @@ export const logStatus = (status: Status): void => {
 ```
 
 [Rule documentation](https://typescript-eslint.io/rules/switch-exhaustiveness-check/)
+
+### `@typescript-eslint/unbound-method`
+
+Do not pass a method without its object, because `this` is then missing when the method runs. Call it inside an arrow function.
+
+**Error**
+
+Off in `*.spec.ts`, `*.e2e.ts`
+
+**Options**
+
+```json
+[
+  {
+    "ignoreStatic": true
+  }
+]
+```
+
+**Wrong**
+
+```ts
+class Cart {
+  private total = 0;
+
+  public add(price: number): void {
+    this.total += price;
+  }
+}
+
+const cart = new Cart();
+
+[5, 10].forEach(cart.add);
+```
+
+**Right**
+
+```ts
+class Cart {
+  private total = 0;
+
+  public add(price: number): void {
+    this.total += price;
+  }
+}
+
+const cart = new Cart();
+
+[5, 10].forEach((price) => {
+  cart.add(price);
+});
+```
+
+Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method.
+
+[Rule documentation](https://typescript-eslint.io/rules/unbound-method/)
 
 ### `@typescript-eslint/unified-signatures`
 

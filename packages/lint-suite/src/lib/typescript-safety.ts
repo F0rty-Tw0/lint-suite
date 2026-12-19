@@ -145,7 +145,18 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/prefer-for-of': 'error',
       '@typescript-eslint/prefer-includes': 'error',
       '@typescript-eslint/prefer-string-starts-ends-with': 'error',
-      '@typescript-eslint/prefer-regexp-exec': 'error'
+      '@typescript-eslint/prefer-regexp-exec': 'error',
+      '@typescript-eslint/no-base-to-string': 'error',
+      '@typescript-eslint/no-duplicate-type-constituents': 'error',
+      '@typescript-eslint/no-for-in-array': 'error',
+      '@typescript-eslint/no-implied-eval': 'error',
+      '@typescript-eslint/no-redundant-type-constituents': 'error',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+      '@typescript-eslint/no-unsafe-enum-comparison': 'error',
+      '@typescript-eslint/no-unsafe-unary-minus': 'error',
+      '@typescript-eslint/prefer-promise-reject-errors': 'error',
+      // The default also reports Angular's static `Validators.required`.
+      '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }]
     }
   },
   {

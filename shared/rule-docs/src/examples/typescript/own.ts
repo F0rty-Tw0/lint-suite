@@ -657,6 +657,157 @@ export const isAdmin = roles.includes('admin');
     note: '`match()` with the `g` flag is allowed, because it returns all matches.'
   },
   {
+    rule: '@typescript-eslint/no-base-to-string',
+    summary:
+      'Do not turn an object into text with `String()`, `toString()` or `join()` when it has no text form of its own. Use one of its properties.',
+    wrong: `type Customer = { readonly name: string };
+
+const customer: Customer = { name: 'Ann' };
+
+export const greeting = 'Hello ' + String(customer);
+`,
+    right: `type Customer = { readonly name: string };
+
+const customer: Customer = { name: 'Ann' };
+
+export const greeting = 'Hello ' + customer.name;
+`,
+    note: 'Wrong gives the text `Hello [object Object]`.'
+  },
+  {
+    rule: '@typescript-eslint/no-duplicate-type-constituents',
+    summary:
+      'List each type in a union or intersection once. A repeated type has no effect, and often another type was meant.',
+    wrong: `export type OrderStatus = 'open' | 'paid' | 'open';
+`,
+    right: `export type OrderStatus = 'open' | 'paid' | 'sent';
+`
+  },
+  {
+    rule: '@typescript-eslint/no-for-in-array',
+    summary:
+      'Do not loop over an array with `for-in`. Use `for-of`, with `entries()` when you need the index.',
+    wrong: `const products = ['apple', 'bread'];
+
+for (const index in products) {
+  console.warn(index + 1, products[index]);
+}
+`,
+    right: `const products = ['apple', 'bread'];
+
+for (const [index, product] of products.entries()) {
+  console.warn(index + 1, product);
+}
+`,
+    note: 'In a `for-in` loop the index is text, so Wrong writes `01` and `11` where Right writes `1` and `2`.'
+  },
+  {
+    rule: '@typescript-eslint/no-implied-eval',
+    summary:
+      'Pass a function to `setTimeout` and `setInterval`, not text with code in it. TypeScript does not check that text, and a content security policy can block it.',
+    wrong: `setTimeout('location.reload()', 1000);
+`,
+    right: `setTimeout(() => {
+  location.reload();
+}, 1000);
+`
+  },
+  {
+    rule: '@typescript-eslint/no-redundant-type-constituents',
+    summary:
+      'Leave out a type that another type in the same union already includes. With `string` in the union, TypeScript no longer checks or suggests the other texts.',
+    wrong: `export type Size = 'small' | 'large' | string;
+`,
+    right: `export type Size = 'small' | 'large';
+`,
+    note: 'A type from an import that TypeScript cannot find counts as `any`, which includes every other type. Fix that import first.'
+  },
+  {
+    rule: '@typescript-eslint/no-unnecessary-type-assertion',
+    summary:
+      'Remove `as` and `!` where the value already has that type. They can hide a real error when the type changes later.',
+    wrong: `const title = document.title;
+
+export const heading = title!.toUpperCase();
+`,
+    right: `const title = document.title;
+
+export const heading = title.toUpperCase();
+`
+  },
+  {
+    rule: '@typescript-eslint/no-unsafe-enum-comparison',
+    summary:
+      'Compare an enum value with a member of that enum, not with its number or text.',
+    wrong: `import { ChangeDetectionStrategy } from '@angular/core';
+
+export const isOnPush = (strategy: ChangeDetectionStrategy): boolean => {
+  return strategy === 0;
+};
+`,
+    right: `import { ChangeDetectionStrategy } from '@angular/core';
+
+export const isOnPush = (strategy: ChangeDetectionStrategy): boolean => {
+  return strategy === ChangeDetectionStrategy.OnPush;
+};
+`,
+    note: 'This is for enums from packages. The preset does not allow enums in your own code.'
+  },
+  {
+    rule: '@typescript-eslint/no-unsafe-unary-minus',
+    summary:
+      'Put `-` only in front of a number. TypeScript also allows it in front of text and objects, where the result can be `NaN`.',
+    wrong: `export const refundOf = (price: string): number => -price;
+`,
+    right: `export const refundOf = (price: number): number => -price;
+`
+  },
+  {
+    rule: '@typescript-eslint/prefer-promise-reject-errors',
+    summary:
+      'Reject a promise with an `Error` object, not with text or another value. Only an `Error` has a stack trace that shows where it came from.',
+    wrong: `export const loadOrders = async (): Promise<Response> => {
+  return Promise.reject('You are offline');
+};
+`,
+    right: `export const loadOrders = async (): Promise<Response> => {
+  return Promise.reject(new Error('You are offline'));
+};
+`
+  },
+  {
+    rule: '@typescript-eslint/unbound-method',
+    summary:
+      'Do not pass a method without its object, because `this` is then missing when the method runs. Call it inside an arrow function.',
+    wrong: `class Cart {
+  private total = 0;
+
+  public add(price: number): void {
+    this.total += price;
+  }
+}
+
+const cart = new Cart();
+
+[5, 10].forEach(cart.add);
+`,
+    right: `class Cart {
+  private total = 0;
+
+  public add(price: number): void {
+    this.total += price;
+  }
+}
+
+const cart = new Cart();
+
+[5, 10].forEach((price) => {
+  cart.add(price);
+});
+`,
+    note: 'Static methods, such as `Validators.required` in Angular, are allowed. `.spec.ts`, `.test.ts` and `.e2e.ts` files may pass any method.'
+  },
+  {
     rule: '@typescript-eslint/consistent-type-assertions',
     summary:
       'Do not use `as` or `<Type>` to give a value another type, because TypeScript then does not check it. Declare the type of the variable or check the value. `as const` is allowed.',

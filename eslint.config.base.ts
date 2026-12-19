@@ -45,30 +45,6 @@ export const baseConfig = defineConfig(
     }
   },
   {
-    // recommendedTypeChecked rules the house preset leaves unset.
-    name: 'base/type-checked',
-    files: ['**/*.ts'],
-    rules: {
-      '@typescript-eslint/no-base-to-string': 'error',
-      '@typescript-eslint/no-duplicate-type-constituents': 'error',
-      '@typescript-eslint/no-for-in-array': 'error',
-      '@typescript-eslint/no-implied-eval': 'error',
-      '@typescript-eslint/no-redundant-type-constituents': 'error',
-      '@typescript-eslint/no-unnecessary-type-assertion': 'error',
-      '@typescript-eslint/no-unsafe-enum-comparison': 'error',
-      '@typescript-eslint/no-unsafe-unary-minus': 'error',
-      '@typescript-eslint/prefer-promise-reject-errors': 'error'
-    }
-  },
-  {
-    name: 'base/type-checked-source',
-    files: ['**/*.ts'],
-    ignores: ['**/*.spec.ts', '**/*.spec.util.ts', '**/test/**'],
-    rules: {
-      '@typescript-eslint/unbound-method': 'error'
-    }
-  },
-  {
     // Each project lints from its own folder, so `files` cannot name one project's manifest.
     name: 'base/dependency-checks',
     files: ['package.json'],
