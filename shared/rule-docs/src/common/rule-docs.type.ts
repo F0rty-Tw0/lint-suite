@@ -73,6 +73,18 @@ export type ActiveRule = {
   readonly url: string;
 };
 
+export type OwnedRule = {
+  readonly active: ActiveRule;
+  /** The first page that turns the rule on; it has the full entry. */
+  readonly owner: RulePage;
+};
+
+export type PageRules = {
+  readonly page: RulePage;
+  readonly rules: OwnedRule[];
+  readonly extendedTitles: string[];
+};
+
 export type RuleDetails = Pick<
   ActiveRule,
   'hasDefaultOptions' | 'description' | 'url'
