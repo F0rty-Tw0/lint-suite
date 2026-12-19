@@ -184,6 +184,14 @@ marked `@deprecated`. The Oxlint `typescriptTypeAware` preset runs the same rule
 as `typescript/no-deprecated`. A run with `--max-warnings=0` fails on it until
 you replace the old API or turn the rule off.
 
+### Default options of the rules
+
+The rules in the `@lint-suite/eslint-*` packages now declare their defaults in
+`meta.defaultOptions`, because the top-level `defaultOptions` is deprecated.
+Their behavior is the same. Migration: if your code reads `rule.defaultOptions`,
+read `rule.meta.defaultOptions` instead. Rules without options no longer have
+either.
+
 ### Type of `recommended`
 
 `recommended` now has the type `Config[]` from `eslint/config`, like the presets
