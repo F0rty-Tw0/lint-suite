@@ -2,27 +2,14 @@ import { defineConfig } from 'eslint/config';
 
 import { baseConfig } from '../../eslint.config.base.ts';
 
-// src/stylelint.ts resolves each preset through import.meta.resolve with a variable specifier.
-const ignoredDependencies = ['stylelint-config-recess-order', 'stylelint-config-standard', 'stylelint-config-standard-scss'];
-
-const config = defineConfig(
-  baseConfig,
-  {
-    // Preset files are rule tables; naming every option literal would scatter each table across constants.
-    name: 'lint-suite/preset-files',
-    files: ['src/*.ts', 'src/lib/*.ts', 'eslint.config.ts'],
-    ignores: ['**/*.spec.ts'],
-    rules: {
-      'local/no-nested-object-value': 'off'
-    }
-  },
-  {
-    name: 'lint-suite/dependency-checks',
-    files: ['package.json'],
-    rules: {
-      'modular-boundaries/dependency-checks': ['error', { ignoredDependencies }]
-    }
+const config = defineConfig(baseConfig, {
+  // Preset files are rule tables; naming every option literal would scatter each table across constants.
+  name: 'lint-suite/preset-files',
+  files: ['src/*.ts', 'src/lib/*.ts', 'eslint.config.ts'],
+  ignores: ['**/*.spec.ts'],
+  rules: {
+    'local/no-nested-object-value': 'off'
   }
-);
+});
 
 export default config;
