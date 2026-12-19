@@ -35,7 +35,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 23 custom rules also have independently versioned scoped packages.
+All 24 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -136,7 +136,7 @@ export default [
 | `javascript`      | JavaScript-specific rules (`@eslint/js` recommended)                                                                   |
 | `typescript`      | TypeScript strict typing, imports, and naming conventions                                                              |
 | `angular`         | Angular component best practices with Signal support                                                                   |
-| `angularTemplate` | HTML template rules with accessibility, performance, and `lint-suite-angular-template/no-unstyled-classes`             |
+| `angularTemplate` | HTML template rules with accessibility and performance, plus `no-unstyled-classes` and `no-modifier-without-base`      |
 | `rxjs`            | Observable patterns, operator safety, and subscriptions                                                                |
 | `vitest`          | Vitest testing rules and matcher improvements                                                                          |
 | `playwright`      | Playwright e2e locator and matcher best practices                                                                      |
@@ -384,6 +384,44 @@ styled and bare `icon` does not.
   stylesheet found fails to parse: with nothing to compare against, the rule has
   no opinion.
 
+### No modifier without base
+
+The `angularTemplate` config enables
+`lint-suite-angular-template/no-modifier-without-base`, which reports a BEM
+modifier class on an element that lacks the base class. The base is everything
+before the first `--`:
+
+```html
+<!-- Reported: `table__row` is missing -->
+<tr class="table__row--active"></tr>
+
+<!-- Passes -->
+<tr class="table__row table__row--active"></tr>
+```
+
+Elements with a class value the rule cannot read, such as
+`[class]="classes()"`, and elements whose tag name contains a dash are skipped.
+
+A directive can add the base class to a plain element, as in
+`<button appButton class="btn--primary">`. The rule cannot see that, so list
+those modifiers in `ignoreClassPatterns`:
+
+```js
+{
+  files: ['**/*.html'],
+  rules: {
+    'lint-suite-angular-template/no-modifier-without-base': [
+      'error',
+      { ignoreClassPatterns: ['^(js|qa|mat|cdk|mdc)-', '^btn--'] }
+    ]
+  }
+}
+```
+
+A configured list replaces the default `['^(js|qa|mat|cdk|mdc)-']`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-modifier-without-base/README.md)
+lists every class source the rule reads.
+
 ### BEM pattern
 
 The `stylelint` preset enables `lint-suite/bem-pattern` with its default
@@ -420,8 +458,8 @@ lists the checked files and all options.
 
 ### No unused classes
 
-The `stylelint` preset enables `lint-suite/no-unused-classes`, the dual of the
-rule above: it reports a class selector in a component stylesheet that no
+The `stylelint` preset enables `lint-suite/no-unused-classes`, the dual of
+`no-unstyled-classes`: it reports a class selector in a component stylesheet that no
 template of that component uses.
 
 Templates are found from the stylesheet. Every `.ts` file beside it is read for

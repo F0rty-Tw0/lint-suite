@@ -145,6 +145,7 @@
       "eslint-util-purity",
       "eslint-no-unused-angular-fields",
       "eslint-no-unstyled-classes",
+      "eslint-no-modifier-without-base",
       "stylelint-bem-pattern",
       "stylelint-no-unused-classes",
       "oxlint-config",

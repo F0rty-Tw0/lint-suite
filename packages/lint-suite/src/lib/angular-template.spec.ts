@@ -1,10 +1,14 @@
 import { join } from 'node:path';
 
+import modifierPlugin from '@lint-suite/eslint-no-modifier-without-base';
+import unstyledPlugin from '@lint-suite/eslint-no-unstyled-classes';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { angularTemplate } from './angular-template.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
+
+const MODIFIER_RULE = 'lint-suite-angular-template/no-modifier-without-base';
 
 const eslint = new ESLint({
   overrideConfigFile: true,
@@ -18,5 +22,36 @@ describe('angularTemplate', () => {
     const ruleIds = await reportedRuleIds(eslint, code, filePath);
 
     expect(ruleIds).toContain('@angular-eslint/template/prefer-style-binding');
+  });
+
+  it('reports a modifier class without its base class', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = '<p class="table__row--active">x</p>';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toContain(MODIFIER_RULE);
+  });
+
+  it('accepts a modifier class beside its base class', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = '<p class="table__row table__row--active">x</p>';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).not.toContain(MODIFIER_RULE);
+  });
+
+  it('carries the version of both rule packages, so the ESLint cache sees an upgrade', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const config: unknown = await eslint.calculateConfigForFile(filePath);
+    const versions = [
+      modifierPlugin.meta?.version,
+      unstyledPlugin.meta?.version
+    ];
+    const version = versions.join('+');
+
+    expect(config).toHaveProperty(
+      ['plugins', 'lint-suite-angular-template', 'meta', 'version'],
+      version
+    );
   });
 });
