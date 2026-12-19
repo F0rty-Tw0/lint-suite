@@ -1,6 +1,6 @@
 import { defineConfig } from 'eslint/config';
 
-import { sharedPackageConfig } from '../../eslint.config.dogfood.ts';
+import { sharedPackageConfig } from '../../eslint.config.base.ts';
 
 const config = defineConfig(sharedPackageConfig);
 

@@ -1,9 +1,9 @@
 import { defineConfig } from 'eslint/config';
 
-import { dogfoodConfig } from '../../eslint.config.dogfood.ts';
+import { baseConfig } from '../../eslint.config.base.ts';
 
 const config = defineConfig(
-  dogfoodConfig,
+  baseConfig,
   {
     // These files are tables; naming every nested value would scatter each table across constants.
     name: 'rule-docs/tables',

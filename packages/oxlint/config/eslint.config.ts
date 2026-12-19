@@ -1,8 +1,8 @@
 import { defineConfig } from 'eslint/config';
 
-import { dogfoodConfig } from '../../../eslint.config.dogfood.ts';
+import { baseConfig } from '../../../eslint.config.base.ts';
 
-const config = defineConfig(dogfoodConfig, {
+const config = defineConfig(baseConfig, {
   // Preset files are rule tables; naming every option literal would scatter each table across constants.
   name: 'oxlint-config/preset-files',
   files: ['src/lib/*.ts'],

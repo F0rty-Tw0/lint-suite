@@ -1,6 +1,6 @@
 import { defineConfig } from 'eslint/config';
 
-import { dogfoodConfig } from '../../eslint.config.dogfood.ts';
+import { baseConfig } from '../../eslint.config.base.ts';
 
 // src/stylelint.ts resolves each preset through import.meta.resolve with a variable specifier.
 const ignoredDependencies = [
@@ -10,7 +10,7 @@ const ignoredDependencies = [
 ];
 
 const config = defineConfig(
-  dogfoodConfig,
+  baseConfig,
   {
     // Preset files are rule tables; naming every option literal would scatter each table across constants.
     name: 'lint-suite/preset-files',
