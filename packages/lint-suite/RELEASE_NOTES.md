@@ -34,6 +34,19 @@ These no longer cause a report:
   `prefixes: ['sng']`.
 - Names with interpolation, such as `.table__row-#{$i}`, which are skipped.
 
+### Inline component styles
+
+The `stylelint` preset now checks the inline `styles` of Angular components in
+`.ts` files, with the same rules as stylesheets except
+`lint-suite/no-unused-classes`. Nothing changes until your Stylelint command or
+editor includes `.ts` files, for example
+`stylelint "src/**/*.{css,scss,ts}"`. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#inline-component-styles)
+lists the values that are skipped.
+
+If you override a preset rule for `**/*.scss` and start linting `.ts` files, add
+`**/*.ts` to that override.
+
 ### Workspace project boundaries
 
 The `boundaries` config, and so `recommended`, now enables

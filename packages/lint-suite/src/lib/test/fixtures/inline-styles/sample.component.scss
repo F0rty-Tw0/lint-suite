@@ -1,0 +1,65 @@
+@use 'sass:math';
+@use 'theme' as *;
+
+//bad comment
+$gap: 4px;
+$Bad_Name: 1px;
+
+%placeholder {
+  color: RED;
+}
+
+:host {
+  display: block;
+
+  --gap: 1px;
+}
+
+.sample {
+  $x: 1;
+
+  color: #ffffff;
+  color: #ffffff;
+  top: 0;
+  position: absolute;
+  @extend %placeholder;
+
+  // line comment
+  &__Cell_bad {
+    margin: 0px;
+    colr: red;
+  }
+
+  @media (max-width: 100px) {
+    &--big {
+      width: math.div(10px, 2);
+    }
+  }
+
+  .card > .b::before:is(.c::after) {
+    content: 'x';
+    font-family: Arial, Arial;
+  }
+
+  a {
+  }
+
+  @if $x==1 {
+    top: 0;
+  } @else {
+    top: 1px;
+  }
+}
+
+@keyframes fooBar {
+  from {
+    top: 0;
+  }
+
+  50.5% {
+    top: 1px;
+  }
+}
+
+@unknown x;
+/* last comment */

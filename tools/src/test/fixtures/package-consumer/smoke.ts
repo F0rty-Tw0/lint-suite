@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import modularBoundaries from '@lint-suite/eslint-modular-boundaries';
 import { oxlintOverlap } from '@lint-suite/oxlint-config/eslint';
@@ -59,6 +59,48 @@ assert.equal(bemReports.length, 1);
 assert.match(bemReports[0]?.text ?? '', /"\.other"/);
 console.log(
   'PASS: packed BEM pattern plugin reports only the class outside the block'
+);
+
+const component = join(process.cwd(), 'badge.component.ts');
+const componentCode = [
+  "import { Component } from '@angular/core';",
+  '',
+  '@Component({',
+  "  selector: 'app-badge',",
+  "  template: '',",
+  "  styles: ['.badge { color: #ffffff; }', `.other { color: red; }`]",
+  '})',
+  'export class Badge {}',
+  ''
+].join('\n');
+writeFileSync(component, componentCode);
+const inline = await engine.lint({
+  cwd: process.cwd(),
+  files: [component],
+  config: stylelint
+});
+const inlineWarnings = inline.results.flatMap((result) => result.warnings);
+const inlineRules = inlineWarnings.map((warning) => warning.rule);
+assert.deepEqual(inlineRules.toSorted(), [
+  'color-hex-length',
+  'lint-suite/bem-pattern'
+]);
+const inlineReports = inlineWarnings.filter(
+  (warning) => warning.rule === 'lint-suite/bem-pattern'
+);
+assert.match(inlineReports[0]?.text ?? '', /"\.other"/);
+await engine.lint({
+  cwd: process.cwd(),
+  files: [component],
+  config: stylelint,
+  fix: true
+});
+assert.equal(
+  readFileSync(component, 'utf8'),
+  componentCode.replace('#ffffff', '#fff')
+);
+console.log(
+  'PASS: packed Stylelint preset lints and fixes the inline styles of a component'
 );
 
 const workspace = join(process.cwd(), 'mb');

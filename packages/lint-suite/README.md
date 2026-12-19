@@ -23,7 +23,7 @@ The suite includes custom rules for TypeScript code structure, unused exports, u
 - **Testing**: Vitest and Playwright configurations with best-practice rules
 - **Prettier**: Automatic disabling of formatting rules that conflict with Prettier (`eslint-config-prettier`)
 - **Prettier config**: Standalone formatting preset (subpath `lint-suite/prettier`) with the suite's house defaults and Angular/HTML overrides
-- **Stylelint**: Standalone SCSS/CSS preset (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`) and `lint-suite/no-unused-classes`
+- **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`) and `lint-suite/no-unused-classes`
 - **Architecture**: Folder layer boundaries with `eslint-plugin-boundaries`, and workspace project boundaries by tag with `@lint-suite/eslint-modular-boundaries`
 - **Additional Support**: JSON (with comment support for tsconfig), Storybook CSF enforcement
 
@@ -404,7 +404,7 @@ export default {
   overrides: [
     ...stylelint.overrides,
     {
-      files: ['**/*.scss', '**/*.css'],
+      files: ['**/*.scss', '**/*.css', '**/*.ts'],
       rules: {
         'lint-suite/bem-pattern': [true, { prefixes: ['sng'] }]
       }
@@ -795,6 +795,47 @@ export default prettier;
 
 The Prettier preset is published with `prettier` as a peer dependency. The Stylelint preset requires `stylelint` and the referenced shared configs/plugins, which ship as dependencies of this package.
 
+### Inline component styles
+
+The Stylelint preset also checks the inline `styles` of Angular components, with
+the same rules as stylesheets, except `lint-suite/no-unused-classes`. Include
+`.ts` files in the command:
+
+```sh
+stylelint "src/**/*.{css,scss,ts}"
+```
+
+For VS Code, add `typescript` to the languages of the Stylelint extension:
+
+```json
+{
+  "stylelint.validate": ["css", "scss", "typescript"]
+}
+```
+
+Styles are read as SCSS, and `--fix` writes back into the string. `styles` can
+be one string or an array of strings. These values are skipped:
+
+- A template literal with `${}`, or a variable.
+- A quoted string with a backslash, such as `'.a {\n}'`. Use a template literal
+  instead.
+- A template literal with an escaped CSS quote or punctuation, such as
+  `::before { content: "\\"x\\"" }` or `.table\\:hover`, or with a JavaScript
+  escape such as `\n`. CSS code points such as `'\\201C'`, escaped backticks and
+  `\$` are checked.
+- A blank string.
+
+CSS that does not parse gives one `CssSyntaxError`, and the other strings in that
+file are not checked until it is fixed.
+
+Known limit: editor quick fixes are not guarded. In a quoted string, a quick fix
+that inserts the same quote, for example from `function-url-quotes`, breaks the
+string. `--fix` leaves such a string unchanged. A template literal avoids the
+problem.
+
+A `/* stylelint-disable */` comment without a matching `stylelint-enable` also
+covers the later components in the same file.
+
 ## Available Rules (you can add more as you prefer)
 
 ### @vitest/eslint-plugin
@@ -854,9 +895,10 @@ The Prettier preset is published with `prettier` as a peer dependency. The Style
 ### stylelint
 
 - Scoped to `**/*.scss` and `**/*.css` via an `overrides` entry (SCSS is a CSS superset; SCSS-only rules simply don't fire on `.css`)
+- A second entry for `**/*.ts` runs the same rules, except `lint-suite/no-unused-classes`, on inline component styles (see [Inline component styles](#inline-component-styles))
 - Extends `stylelint-config-standard`, `stylelint-config-standard-scss`, and `stylelint-config-recess-order`
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
-- `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file; ignores `--mdc`/`--sys` custom properties (see [BEM pattern](#bem-pattern))
+- `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file, and in inline component styles; ignores `--mdc`/`--sys` custom properties (see [BEM pattern](#bem-pattern))
 - `lint-suite/no-unused-classes`: reports a class selector no template of the component uses (see [No unused classes](#no-unused-classes))
 - `no-descending-specificity`: disabled
 - `selector-no-unmatchable`: reports selectors that can never match, such as a pseudo-element inside `:is()`
@@ -869,7 +911,7 @@ The Prettier preset is published with `prettier` as a peer dependency. The Style
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/F0rty-Tw0/lint-suite/blob/main/CONTRIBUTING.md) for contribution guidelines.
+See [CONTRIBUTING.md](https://github.com/F0rty-Tw0/lint-suite/blob/master/CONTRIBUTING.md) for contribution guidelines.
 See [CHANGELOG.md](./CHANGELOG.md) for version history.
 See [RELEASE_NOTES.md](./RELEASE_NOTES.md) for detailed release notes.
 

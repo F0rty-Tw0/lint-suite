@@ -5,6 +5,8 @@ import noUnusedClasses from '@lint-suite/stylelint-no-unused-classes';
 import type { Config } from 'stylelint';
 import stylelintScss from 'stylelint-scss';
 
+import { inlineStylesSyntax } from './lib/inline-styles.ts';
+
 const resolveConfig = (specifier: string): string => {
   const url = import.meta.resolve(specifier);
 
@@ -32,7 +34,8 @@ const stylesheetRules: Config = {
 };
 
 /**
- * Stylelint config for `.css` and `.scss` files: standard rules, recess property order and BEM class names.
+ * Stylelint config for `.css` and `.scss` files and the inline `styles` of Angular components in `.ts` files:
+ * standard rules, recess property order and BEM class names.
  *
  * Extends: [stylelint-config-standard](https://github.com/stylelint/stylelint-config-standard),
  * [stylelint-config-standard-scss](https://github.com/stylelint-scss/stylelint-config-standard-scss) and
@@ -41,10 +44,10 @@ const stylesheetRules: Config = {
  * Rules:
  * - `selector-class-pattern`: class names are hyphen-separated words in BEM shape (`block__element--modifier`), with an
  *   optional namespace prefix such as `c-`, `u-`, `is-`, `has-` or `js-`.
- * - `lint-suite/bem-pattern`: a component stylesheet only styles the BEM block named after its file, and its custom
+ * - `lint-suite/bem-pattern`: the styles of a component only use the BEM block named after their file, and their custom
  *   properties start with `--<block>-`; `--mdc` and `--sys` custom properties are ignored.
  * - `selector-no-unmatchable`: no selectors that can never match an element.
- * - `lint-suite/no-unused-classes`: a stylesheet class that no linked template uses.
+ * - `lint-suite/no-unused-classes`: a stylesheet class that no linked template uses; inline styles are not checked.
  *
  * Turned off:
  * - `no-descending-specificity`: selectors may come after higher-specificity selectors for the same element.
@@ -57,6 +60,16 @@ export const stylelint: Config = {
     {
       files: ['**/*.scss', '**/*.css'],
       ...stylesheetRules
+    },
+    {
+      ...stylesheetRules,
+      files: ['**/*.ts'],
+      customSyntax: inlineStylesSyntax,
+      rules: {
+        ...stylesheetRules.rules,
+        // It would read the `.ts` file itself as the template.
+        'lint-suite/no-unused-classes': null
+      }
     }
   ]
 };
