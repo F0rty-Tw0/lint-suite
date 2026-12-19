@@ -1,3 +1,6 @@
+import modifierPlugin, {
+  noModifierWithoutBaseRule
+} from '@lint-suite/eslint-no-modifier-without-base';
 import template, {
   noUnstyledClassesRule
 } from '@lint-suite/eslint-no-unstyled-classes';
@@ -16,6 +19,8 @@ import { stylelint } from 'lint-suite/stylelint';
 
 void template;
 void noUnstyledClassesRule;
+void modifierPlugin;
+void noModifierWithoutBaseRule;
 void bemPlugin;
 void stylePlugin;
 void recommended;

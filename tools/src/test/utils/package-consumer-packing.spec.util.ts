@@ -120,6 +120,8 @@ export const consumerDependencies = (
 ): Record<string, string> => {
   const lintSuite = packages['lint-suite'];
   const eslintPlugin = packages['@lint-suite/eslint-no-unstyled-classes'];
+  const modifierPlugin =
+    packages['@lint-suite/eslint-no-modifier-without-base'];
   const boundariesPlugin = packages['@lint-suite/eslint-modular-boundaries'];
   const stylelintPlugin = packages['@lint-suite/stylelint-no-unused-classes'];
   const bemPlugin = packages['@lint-suite/stylelint-bem-pattern'];
@@ -127,6 +129,7 @@ export const consumerDependencies = (
   const missingPackage =
     !lintSuite ||
     !eslintPlugin ||
+    !modifierPlugin ||
     !boundariesPlugin ||
     !stylelintPlugin ||
     !bemPlugin ||
@@ -138,6 +141,7 @@ export const consumerDependencies = (
 
   const dependencies: Record<string, string> = {
     '@lint-suite/eslint-modular-boundaries': boundariesPlugin.archive,
+    '@lint-suite/eslint-no-modifier-without-base': modifierPlugin.archive,
     '@lint-suite/eslint-no-unstyled-classes': eslintPlugin.archive,
     '@lint-suite/oxlint-config': oxlintConfig.archive,
     '@lint-suite/stylelint-bem-pattern': bemPlugin.archive,

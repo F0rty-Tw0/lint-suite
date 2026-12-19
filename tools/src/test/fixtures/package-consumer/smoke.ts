@@ -5,7 +5,7 @@ import modularBoundaries from '@lint-suite/eslint-modular-boundaries';
 import { oxlintOverlap } from '@lint-suite/oxlint-config/eslint';
 import * as eslintMissing from '@lint-suite/oxlint-config/eslint-missing';
 import localPlugin from '@lint-suite/oxlint-config/local-plugin';
-import { Linter } from 'eslint';
+import { ESLint, Linter } from 'eslint';
 import engine from 'stylelint';
 import * as lintSuiteEslint from 'lint-suite/eslint';
 import { stylelint } from 'lint-suite/stylelint';
@@ -101,6 +101,25 @@ assert.equal(
 );
 console.log(
   'PASS: packed Stylelint preset lints and fixes the inline styles of a component'
+);
+
+const template = join(process.cwd(), 'row.component.html');
+writeFileSync(template, '<p class="row--active">x</p>\n');
+const templateEslint = new ESLint({
+  overrideConfigFile: true,
+  overrideConfig: lintSuiteEslint.angularTemplate
+});
+const templateResults = await templateEslint.lintFiles([template]);
+const modifierReports = templateResults
+  .flatMap((result) => result.messages)
+  .filter(
+    (message) =>
+      message.ruleId === 'lint-suite-angular-template/no-modifier-without-base'
+  );
+assert.equal(modifierReports.length, 1);
+assert.match(modifierReports[0]?.message ?? '', /'row' is missing/);
+console.log(
+  'PASS: packed Angular template preset reports a modifier without its base class'
 );
 
 const workspace = join(process.cwd(), 'mb');
