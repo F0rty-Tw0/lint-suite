@@ -21,7 +21,6 @@
     "angular-eslint": "catalog:dev",
     "esbuild": "catalog:dev",
     "eslint": "catalog:dev",
-    "eslint-import-resolver-typescript": "catalog:typescript",
     "jiti": "catalog:dev",
     "nx": "catalog:dev",
     "prettier": "catalog:dev",
