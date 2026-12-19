@@ -42,14 +42,19 @@ The first matching row decides.
 | Matches `include`                                                   | Yes      |
 | `*.component.scss` or `*.component.css`                             | Yes      |
 | Name is exactly `main` or `index`, such as `index.scss`             | No       |
+| A `.ts` file whose inline styles are linted through a custom syntax | Yes      |
 | A `.ts` or `.html` file with the same name is in the same folder    | Yes      |
 | Anything else, such as a global `styles.scss` or `_button.scss`     | No       |
 
 The name is the file name without its last extension and without a leading `_`, so `_table.scss` and `table.scss` both pair with `table.ts` or `table.html`.
 
+Stylelint needs a custom syntax to read the inline `styles` of an Angular component in a `.ts` file. The `lint-suite/stylelint` preset of [lint-suite](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#inline-component-styles) brings one.
+
 ## Block name
 
 The block is the file name up to its first dot, without a leading `_`: `table.component.scss` and `_table.scss` both give `table`. For `index.*` files the block is the folder name.
+
+All components in one `.ts` file share one block name. `table.spec.ts` also gives `table`, so list spec files in `exclude` if their test components use other classes.
 
 If the result is not made of hyphen-separated words, as in `foo_bar.component.scss`, the rule reports the file name and checks nothing else in that file.
 
