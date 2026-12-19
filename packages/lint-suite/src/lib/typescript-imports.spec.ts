@@ -22,6 +22,8 @@ const eslint = new ESLint({
   overrideConfig: [...typescriptRecommended, ...typescriptImports]
 });
 
+const UNRESOLVED_ID = 'import-x/no-unresolved';
+
 const uselessPathIds = async (code: string): Promise<(string | null)[]> => {
   const filePath = join(workspace, 'nested', 'a.ts');
   const ruleIds = await reportedRuleIds(eslint, code, filePath);
@@ -44,6 +46,15 @@ describe('FEATURE: typescript imports preset', () => {
       const ruleIds = await uselessPathIds("export { value } from '../nested/../index.ts';\n");
 
       expect(ruleIds).toStrictEqual([RULE_ID]);
+    });
+  });
+
+  describe('GIVEN an import of a missing file', () => {
+    it('WHEN a TypeScript file is linted THEN no-unresolved leaves it to the compiler', async () => {
+      const filePath = join(workspace, 'a.ts');
+      const ruleIds = await reportedRuleIds(eslint, "export { value } from './missing.ts';\n", filePath);
+
+      expect(ruleIds).not.toContain(UNRESOLVED_ID);
     });
   });
 });

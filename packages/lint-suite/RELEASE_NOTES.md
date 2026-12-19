@@ -152,11 +152,15 @@ when a published package needs it only through a private workspace package
 (`"private": true`) that it imports by name. If you listed such a package in
 `ignoredDependencies`, you can remove it.
 
-### Unused exports
+### Unused exports and unresolved imports
 
 - `local/no-unused-exports` now treats the source files that the `exports` field
   of the nearest `package.json` points to as entry points. You can remove them
   from `entryPoints`.
+- The `typescript` preset, and so `recommended`, turns `import-x/no-unresolved`
+  off for TypeScript files, because TypeScript already reports an import it
+  cannot find. JavaScript files keep the rule. Migration: if you lint TypeScript
+  without type-checking it, turn the rule on again after the preset.
 
 ### Type of `recommended`
 

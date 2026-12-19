@@ -2453,12 +2453,6 @@ export const setTaxRate = (rate: number): void => {
 
 [Full entry on the Base page](base.md#import-xno-self-import)
 
-### `import-x/no-unresolved`
-
-**Error**
-
-[Full entry on the Base page](base.md#import-xno-unresolved)
-
 ### `import-x/no-useless-path-segments`
 
 Write the shortest relative path to a file. Do not leave a folder and enter it again.

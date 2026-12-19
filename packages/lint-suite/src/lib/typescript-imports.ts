@@ -31,7 +31,8 @@ export const typescriptImports = defineConfig([
       'import-x/default': 'off',
       'import-x/no-named-as-default': 'off',
       'import-x/no-named-as-default-member': 'off',
-      'import-x/no-unresolved': 'error',
+      // TypeScript reports a missing module itself, and honours `customConditions`, which the import-x resolver does not read.
+      'import-x/no-unresolved': 'off',
       'import-x/no-duplicates': 'error',
       'import-x/prefer-default-export': 'off',
       'import-x/no-useless-path-segments': 'error',

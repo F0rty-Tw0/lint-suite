@@ -127,7 +127,6 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Imports:
  * - `import-x/order`: imports grouped builtin (`@angular` and `@nestjs` first), external, internal, parent and sibling,
  *   index; a blank line between groups; alphabetical inside each group.
- * - `import-x/no-unresolved`: every import resolves to a file or package.
  * - `import-x/no-duplicates`: no importing one module in several statements.
  * - `import-x/no-useless-path-segments`: no unneeded path segments in imports.
  * - `import-x/newline-after-import`: a blank line after the last import.
@@ -145,6 +144,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `import-x/namespace`, `import-x/default`, `import-x/no-named-as-default`, `import-x/no-named-as-default-member`:
  *   TypeScript already checks these; import-x would re-parse every import with a parser resolved by name, which fails
  *   under pnpm.
+ * - `import-x/no-unresolved`: TypeScript already reports an import it cannot find.
  * - `import-x/prefer-default-export`: named exports are preferred.
  *
  * Turned off in `*.action.ts` and `*.actions.ts`:
