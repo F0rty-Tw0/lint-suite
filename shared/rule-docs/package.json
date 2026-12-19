@@ -1,0 +1,27 @@
+{
+  "name": "@lint-suite/rule-docs",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@angular/core": "catalog:dev",
+    "@eslint/js": "catalog:dev",
+    "@eslint/json": "catalog:json",
+    "@smarttools/eslint-plugin-rxjs": "catalog:rxjs",
+    "@stylistic/eslint-plugin": "catalog:base",
+    "@vitest/eslint-plugin": "catalog:vitest",
+    "angular-eslint": "catalog:dev",
+    "eslint": "catalog:dev",
+    "eslint-plugin-boundaries": "catalog:boundaries",
+    "eslint-plugin-import-x": "catalog:base",
+    "eslint-plugin-playwright": "catalog:playwright",
+    "eslint-plugin-storybook": "catalog:storybook",
+    "lint-suite": "workspace:*",
+    "rxjs": "catalog:dev",
+    "stylelint": "catalog:stylelint",
+    "stylelint-config-recess-order": "catalog:stylelint",
+    "stylelint-config-standard": "catalog:stylelint",
+    "stylelint-config-standard-scss": "catalog:stylelint",
+    "typescript-eslint": "catalog:dev",
+    "vitest": "catalog:dev"
+  }
+}

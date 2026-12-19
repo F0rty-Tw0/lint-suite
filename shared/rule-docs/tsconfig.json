@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": true,
+    "rootDir": "../..",
+    "noEmit": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "*.config.ts",
+    "../../packages/lint-suite/src/types/*.d.ts"
+  ],
+  "exclude": ["**/fixtures/**"],
+  "nx": {
+    "addTypecheckTarget": false
+  }
+}

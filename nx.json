@@ -13,7 +13,8 @@
       "{workspaceRoot}/eslint.config.dogfood.ts",
       "{workspaceRoot}/packages/lint-suite/src/**/*.ts",
       "{workspaceRoot}/packages/eslint/*/src/**/*.ts",
-      "{workspaceRoot}/shared/*/src/**/*.ts"
+      "{workspaceRoot}/shared/rule-internals/src/**/*.ts",
+      "{workspaceRoot}/shared/rule-test-support/src/**/*.ts"
     ],
     "sharedGlobals": [
       "{workspaceRoot}/tsconfig.base.json",
