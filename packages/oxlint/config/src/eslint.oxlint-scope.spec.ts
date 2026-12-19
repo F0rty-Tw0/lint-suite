@@ -199,7 +199,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
       const ignores = ['scripts/**', ...MINIFIED_GLOBS];
       const expected = [{ files: OXLINT_GLOBS, ignores, rules: selfImportOff }];
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
   });
 
@@ -217,7 +217,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN rules of plugins oxlint skips are not turned off', () => {
       const names = overlapOffNames(typescriptOnlyConfig);
 
-      expect(names).toEqual([
+      expect(names).toStrictEqual([
         '@typescript-eslint/no-explicit-any',
         'no-console'
       ]);
@@ -228,7 +228,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN rules of the default plugins are turned off and others are not', () => {
       const names = overlapOffNames(defaultPluginsConfig);
 
-      expect(names).toEqual(['oxc/erasing-op', 'unicorn/no-null']);
+      expect(names).toStrictEqual(['oxc/erasing-op', 'unicorn/no-null']);
     });
   });
 
@@ -236,7 +236,10 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN the extended plugins join the default plugins', () => {
       const names = overlapOffNames(extendedImportConfig);
 
-      expect(names).toEqual(['import-x/no-self-import', 'unicorn/no-null']);
+      expect(names).toStrictEqual([
+        'import-x/no-self-import',
+        'unicorn/no-null'
+      ]);
     });
   });
 
@@ -244,7 +247,7 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN the default plugins are dropped', () => {
       const names = overlapOffNames(ownPluginsConfig);
 
-      expect(names).toEqual(['import-x/no-self-import']);
+      expect(names).toStrictEqual(['import-x/no-self-import']);
     });
   });
 
@@ -252,14 +255,14 @@ describe('FEATURE: oxlintOverlap follows how oxlint resolves rule keys, plugins 
     it('WHEN it is overlapped THEN its rules are turned off except the module-graph rules oxlint skips there', () => {
       const names = overlapOffNames(overridePluginsConfig);
 
-      expect(names).toEqual(['import-x/no-namespace', 'unicorn/no-null']);
+      expect(names).toStrictEqual(['import-x/no-namespace', 'unicorn/no-null']);
     });
 
     it('WHEN a later override turns a rule off without enabling its plugin THEN the block does not ignore its files', () => {
       const blocks = oxlintOverlap(overridePluginsConfig);
       const noNullBlock = blocks.find(hasNoNull);
 
-      expect(noNullBlock).toEqual(scriptsBlock);
+      expect(noNullBlock).toStrictEqual(scriptsBlock);
     });
   });
 

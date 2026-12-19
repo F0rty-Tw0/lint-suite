@@ -64,7 +64,7 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
       ({ config, expected }) => {
         const plugins = enabledBuiltInPlugins(config);
 
-        expect(plugins).toEqual(expected);
+        expect(plugins).toStrictEqual(expected);
       }
     );
   });
@@ -96,7 +96,7 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
 
       const runnable = runnableRules(rules, plugins);
 
-      expect(runnable).toEqual({
+      expect(runnable).toStrictEqual({
         'eslint/no-console': 'error',
         'local/one-line-guard': 'error'
       });
@@ -118,7 +118,7 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
     it('WHEN the base plugins lack import THEN module-graph import rules do not run', () => {
       const runnable = overrideRunnableRules(rules, ['eslint'], override);
 
-      expect(runnable).toEqual({
+      expect(runnable).toStrictEqual({
         'unicorn/no-null': 'error',
         'import/no-namespace': 'error'
       });
@@ -129,7 +129,7 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
 
       const runnable = overrideRunnableRules(rules, basePlugins, override);
 
-      expect(runnable).toEqual({
+      expect(runnable).toStrictEqual({
         'unicorn/no-null': 'error',
         'import/no-namespace': 'error',
         'import/no-self-import': 'error'

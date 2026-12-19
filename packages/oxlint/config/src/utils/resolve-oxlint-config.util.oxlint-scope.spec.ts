@@ -97,7 +97,7 @@ describe('FEATURE: resolve oxlint config the way oxlint scopes rules', () => {
     it('WHEN the file matches an ignore pattern THEN everything is empty', () => {
       const resolved = resolveOxlintConfig(root, 'generated/a.ts');
 
-      expect(resolved).toEqual(EMPTY_RESOLVED);
+      expect(resolved).toStrictEqual(EMPTY_RESOLVED);
     });
 
     it('WHEN the override matches THEN its aliased key turns the canonical rule off', () => {
@@ -109,7 +109,9 @@ describe('FEATURE: resolve oxlint config the way oxlint scopes rules', () => {
     it('WHEN the file is linted THEN the rule of the plugin that is not enabled is dropped', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.ts');
 
-      expect(resolved.rules).toEqual({ 'eslint/default-param-last': 'error' });
+      expect(resolved.rules).toStrictEqual({
+        'eslint/default-param-last': 'error'
+      });
     });
   });
 
@@ -119,7 +121,7 @@ describe('FEATURE: resolve oxlint config the way oxlint scopes rules', () => {
       (filePath) => {
         const resolved = resolveOxlintConfig(overridePluginsRoot, filePath);
 
-        expect(resolved.rules).toEqual(SCRIPTS_RULES);
+        expect(resolved.rules).toStrictEqual(SCRIPTS_RULES);
       }
     );
   });

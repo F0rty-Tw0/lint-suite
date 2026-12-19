@@ -56,7 +56,7 @@ describe('FEATURE: active rules', () => {
       async (page) => {
         const uncovered = await uncoveredRulesOf(page);
 
-        expect(uncovered).toEqual([]);
+        expect(uncovered).toStrictEqual([]);
       }
     );
   });
@@ -128,7 +128,7 @@ describe('FEATURE: active rules', () => {
       const sizes = sections.map(([title, rules]) => [title, rules.length]);
 
       expect(sizes).toHaveLength(4);
-      expect(sizes).toEqual(
+      expect(sizes).toStrictEqual(
         expect.arrayContaining([
           ['stylelint-config-standard', 72],
           ['stylelint-config-standard-scss', 37],

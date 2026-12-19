@@ -34,7 +34,7 @@ describe('typescriptOverrides', () => {
       'todo.action.ts'
     )) as ESLint.CalculatedConfig;
 
-    expect(config.rules?.['no-restricted-syntax']).toEqual([
+    expect(config.rules?.['no-restricted-syntax']).toStrictEqual([
       2,
       ENUM_RESTRICTION
     ]);
@@ -45,7 +45,7 @@ describe('typescriptOverrides', () => {
       'todo.ts'
     )) as ESLint.CalculatedConfig;
 
-    expect(config.rules?.['no-restricted-syntax']).toEqual([
+    expect(config.rules?.['no-restricted-syntax']).toStrictEqual([
       2,
       ENUM_RESTRICTION,
       NAMESPACE_RESTRICTION

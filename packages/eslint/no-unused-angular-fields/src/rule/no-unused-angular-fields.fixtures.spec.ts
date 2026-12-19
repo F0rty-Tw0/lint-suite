@@ -47,23 +47,18 @@ const tsFiles = (directory: string): string[] => {
 };
 
 const lintFixtures = (
-  suite: string,
   directory: string,
   linter: Linter,
   config: (options: Record<string, boolean>) => Linter.Config
 ): void => {
-  describe(suite, () => {
-    for (const file of tsFiles(directory)) {
-      test(file, () => {
-        const filename = join(directory, file);
-        const code = readFileSync(filename, 'utf8');
-        const messages = linter.verify(code, config(fixtureOptions(code)), {
-          filename
-        });
+  test.each(tsFiles(directory))('%s', (file) => {
+    const filename = join(directory, file);
+    const code = readFileSync(filename, 'utf8');
+    const messages = linter.verify(code, config(fixtureOptions(code)), {
+      filename
+    });
 
-        assert.deepEqual(reportedMembers(messages), expectations(code));
-      });
-    }
+    assert.deepEqual(reportedMembers(messages), expectations(code));
   });
 };
 
@@ -72,14 +67,9 @@ const localConfig = (options: Record<string, boolean>): Linter.Config => {
   return lintConfig({ analysis: 'local', options });
 };
 
-for (const kind of ['valid', 'invalid']) {
-  lintFixtures(
-    `local ${kind}`,
-    join(localDirectory, kind),
-    localLinter,
-    localConfig
-  );
-}
+describe.each(['valid', 'invalid'])('local %s', (kind) => {
+  lintFixtures(join(localDirectory, kind), localLinter, localConfig);
+});
 
 const projectLinter = new Linter({ cwd: projectDirectory });
 const projectConfig = (options: Record<string, boolean>): Linter.Config => {
@@ -141,9 +131,6 @@ test('project fixture index builds', () => {
   );
 });
 
-lintFixtures(
-  'project',
-  join(projectDirectory, 'src'),
-  projectLinter,
-  projectConfig
-);
+describe('project', () => {
+  lintFixtures(join(projectDirectory, 'src'), projectLinter, projectConfig);
+});

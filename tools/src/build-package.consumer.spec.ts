@@ -1,4 +1,4 @@
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
   createPackageConsumer,
@@ -12,8 +12,10 @@ describe('FEATURE: packed package consumer', (): void => {
       const consumer = await createPackageConsumer();
 
       try {
-        runPackageConsumerSmoke(consumer);
-        typecheckPackageConsumer(consumer);
+        expect(() => runPackageConsumerSmoke(consumer)).not.toThrow();
+        expect(() => {
+          typecheckPackageConsumer(consumer);
+        }).not.toThrow();
       } finally {
         await consumer.dispose();
       }

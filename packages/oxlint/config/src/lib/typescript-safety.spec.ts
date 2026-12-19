@@ -20,7 +20,7 @@ describe('FEATURE: typescriptSafety', () => {
       const rule = 'local/one-line-guard';
       const entry = ruleAt(typescriptSafety, 'src/a.ts', rule);
 
-      expect(entry).toEqual(['error', { maxLineLength: 135 }]);
+      expect(entry).toStrictEqual(['error', { maxLineLength: 135 }]);
     });
 
     it('WHEN typescript/no-explicit-any is read THEN it is an error', () => {
@@ -47,7 +47,7 @@ describe('FEATURE: typescriptSafety', () => {
         const rule = 'eslint-js/no-restricted-syntax';
         const entry = ruleAt(typescriptSafety, file, rule);
 
-        expect(entry).toEqual(['error', ENUM_RESTRICTION]);
+        expect(entry).toStrictEqual(['error', ENUM_RESTRICTION]);
       }
     );
   });
@@ -57,7 +57,11 @@ describe('FEATURE: typescriptSafety', () => {
       const rule = 'eslint-js/no-restricted-syntax';
       const entry = ruleAt(typescriptSafety, 'src/a.ts', rule);
 
-      expect(entry).toEqual(['error', ENUM_RESTRICTION, NAMESPACE_RESTRICTION]);
+      expect(entry).toStrictEqual([
+        'error',
+        ENUM_RESTRICTION,
+        NAMESPACE_RESTRICTION
+      ]);
     });
   });
 
@@ -74,7 +78,7 @@ describe('FEATURE: typescriptSafety', () => {
     it('WHEN its JS plugin specifiers are read THEN local and eslint-js are file URLs', () => {
       const flags = fileUrlFlags(typescriptSafety);
 
-      expect(flags).toEqual([true, true]);
+      expect(flags).toStrictEqual([true, true]);
     });
   });
 });

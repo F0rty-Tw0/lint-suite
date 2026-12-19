@@ -35,7 +35,7 @@ describe('FEATURE: local plugin', () => {
 
       const ruleNames = Object.keys(rules).sort();
 
-      expect(ruleNames).toEqual(EXPECTED);
+      expect(ruleNames).toStrictEqual(EXPECTED);
     });
   });
 });

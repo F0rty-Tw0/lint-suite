@@ -40,7 +40,7 @@ describe('FEATURE: oxlintOverlap', () => {
 
       const blocks = oxlintOverlap(config);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
 
     it('WHEN it is overlapped THEN a rule set to off is not touched', () => {
@@ -81,7 +81,7 @@ describe('FEATURE: oxlintOverlap', () => {
 
       const blocks = oxlintOverlap(config);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
   });
 
@@ -104,7 +104,7 @@ describe('FEATURE: oxlintOverlap', () => {
 
       const [, scoped] = oxlintOverlap(config);
 
-      expect(scoped).toEqual(expected);
+      expect(scoped).toStrictEqual(expected);
     });
   });
 
@@ -145,7 +145,7 @@ describe('FEATURE: oxlintOverlap', () => {
 
       const blocks = oxlintOverlap(config);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
 
     it.each([

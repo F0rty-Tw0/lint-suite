@@ -18,7 +18,7 @@ describe('FEATURE: parse oxlint run output', () => {
 
       const parsed = parseRunOutput(run, parseJson);
 
-      expect(parsed).toEqual([1]);
+      expect(parsed).toStrictEqual([1]);
     });
   });
 

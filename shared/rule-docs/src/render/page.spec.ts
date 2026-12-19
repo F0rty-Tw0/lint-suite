@@ -39,7 +39,7 @@ describe('FEATURE: rule page', () => {
         entries
       );
 
-      expect(headingsOf(markdown)).toEqual([
+      expect(headingsOf(markdown)).toStrictEqual([
         'JSON',
         'Rules added by lint-suite',
         '`lint-suite-rxjs/c`',

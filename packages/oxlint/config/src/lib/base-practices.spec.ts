@@ -12,14 +12,14 @@ describe('FEATURE: basePractices', () => {
     it('WHEN eslint/no-console is read THEN it warns and allows warn and error', () => {
       const entry = ruleAt(basePractices, 'src/a.ts', 'eslint/no-console');
 
-      expect(entry).toEqual(['warn', { allow: ['warn', 'error'] }]);
+      expect(entry).toStrictEqual(['warn', { allow: ['warn', 'error'] }]);
     });
 
     it('WHEN eslint-js/spaced-comment is read THEN it keeps the block exception', () => {
       const rule = 'eslint-js/spaced-comment';
       const entry = ruleAt(basePractices, 'src/a.ts', rule);
 
-      expect(entry).toEqual(COMMENT_STYLE);
+      expect(entry).toStrictEqual(COMMENT_STYLE);
     });
   });
 
@@ -27,7 +27,7 @@ describe('FEATURE: basePractices', () => {
     it('WHEN eslint/eqeqeq is read THEN it keeps the null exception', () => {
       const entry = ruleAt(basePractices, 'src/a.js', 'eslint/eqeqeq');
 
-      expect(entry).toEqual(['error', 'always', { null: 'ignore' }]);
+      expect(entry).toStrictEqual(['error', 'always', { null: 'ignore' }]);
     });
   });
 
@@ -35,7 +35,7 @@ describe('FEATURE: basePractices', () => {
     it('WHEN its JS plugin specifiers are read THEN both are file URLs', () => {
       const flags = fileUrlFlags(basePractices);
 
-      expect(flags).toEqual([true, true]);
+      expect(flags).toStrictEqual([true, true]);
     });
   });
 });

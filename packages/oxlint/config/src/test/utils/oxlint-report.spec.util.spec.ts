@@ -39,7 +39,7 @@ describe('FEATURE: oxlint report helpers', () => {
 
       const parsed = parseDiagnostics(report);
 
-      expect(parsed).toEqual([
+      expect(parsed).toStrictEqual([
         { code: '', filename: 'a/b.ts', message: 'Error running JS plugin.' }
       ]);
     });

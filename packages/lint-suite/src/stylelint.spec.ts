@@ -96,7 +96,7 @@ describe('FEATURE: stylelint preset', () => {
         endColumn: 11
       });
 
-      expect(bemWarnings).toEqual([position]);
+      expect(bemWarnings).toStrictEqual([position]);
     });
 
     it('WHEN they follow the rules THEN nothing is reported', async () => {
@@ -104,7 +104,7 @@ describe('FEATURE: stylelint preset', () => {
 
       const rules = await reportedRules(FIXTURES, 'table.ts', code);
 
-      expect(rules).toEqual([]);
+      expect(rules).toStrictEqual([]);
     });
   });
 
@@ -114,7 +114,7 @@ describe('FEATURE: stylelint preset', () => {
 
       const rules = await reportedRules(import.meta.dirname, 'plain.ts', code);
 
-      expect(rules).toEqual([]);
+      expect(rules).toStrictEqual([]);
     });
   });
 });

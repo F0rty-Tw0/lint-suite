@@ -63,7 +63,7 @@ describe('FEATURE: read MISSING.md tables', () => {
       const table = readMissing(MARKDOWN);
       const causes = Object.fromEntries(table.causes);
 
-      expect(causes).toEqual({
+      expect(causes).toStrictEqual({
         'rxjs/no-ignored-error': 'Needs type info, no oxlint path',
         'local/no-unused-exports': 'Needs type info, no oxlint path',
         '@typescript-eslint/await-thenable': 'Type-aware only'
@@ -74,7 +74,7 @@ describe('FEATURE: read MISSING.md tables', () => {
       const table = readMissing(MARKDOWN);
       const deviations = Array.from(table.deviations);
 
-      expect(deviations).toEqual([
+      expect(deviations).toStrictEqual([
         'lint-suite-angular/no-unused-angular-fields'
       ]);
     });
@@ -91,7 +91,7 @@ describe('FEATURE: read MISSING.md tables', () => {
     it('WHEN no rule is listed twice THEN there are no duplicates', () => {
       const table = readMissing(MARKDOWN);
 
-      expect(table.duplicates).toEqual(new Map());
+      expect(table.duplicates).toStrictEqual(new Map());
     });
   });
 
@@ -100,7 +100,7 @@ describe('FEATURE: read MISSING.md tables', () => {
       const table = readMissing(DUPLICATE_MARKDOWN);
       const duplicates = Object.fromEntries(table.duplicates);
 
-      expect(duplicates).toEqual({
+      expect(duplicates).toStrictEqual({
         '@typescript-eslint/await-thenable': [
           'Type-aware only',
           'Needs type info, no oxlint path'
@@ -122,7 +122,7 @@ describe('FEATURE: read MISSING.md tables', () => {
       const table = readMissing(SCOPED_MARKDOWN);
       const scopes = Object.fromEntries(table.scopes);
 
-      expect(scopes).toEqual({
+      expect(scopes).toStrictEqual({
         'max-lines': '.html'
       });
     });
@@ -131,7 +131,7 @@ describe('FEATURE: read MISSING.md tables', () => {
       const table = readMissing(SCOPED_MARKDOWN);
       const causes = Object.fromEntries(table.causes);
 
-      expect(causes).toEqual({
+      expect(causes).toStrictEqual({
         'max-lines': 'Angular templates',
         '@angular-eslint/template/alt-text': 'Angular templates',
         'json/no-empty-keys': 'JSON'
@@ -143,7 +143,7 @@ describe('FEATURE: read MISSING.md tables', () => {
     it('WHEN it is read THEN the table is empty', () => {
       const table = readMissing('');
 
-      expect(table).toEqual(MISSING_TABLE_STUB);
+      expect(table).toStrictEqual(MISSING_TABLE_STUB);
     });
   });
 });

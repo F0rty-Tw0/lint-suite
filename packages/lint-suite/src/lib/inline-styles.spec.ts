@@ -46,7 +46,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual(['color-hex-length 5:14']);
+      expect(positions).toStrictEqual(['color-hex-length 5:14']);
     });
 
     it('WHEN the file uses CRLF THEN the position is the same', async () => {
@@ -57,7 +57,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(crlfCode, HEX_LENGTH);
 
-      expect(positions).toEqual(['color-hex-length 5:14']);
+      expect(positions).toStrictEqual(['color-hex-length 5:14']);
     });
 
     it('WHEN the file starts with a byte order mark THEN the column ignores it', async () => {
@@ -69,7 +69,7 @@ describe('FEATURE: inline styles syntax', () => {
         HEX_LENGTH
       );
 
-      expect(positions).toEqual(['color-hex-length 1:35']);
+      expect(positions).toStrictEqual(['color-hex-length 1:35']);
     });
 
     it.each([
@@ -80,7 +80,7 @@ describe('FEATURE: inline styles syntax', () => {
       async (code, position) => {
         const positions = await positionsOf(`${code} class A {}`, HEX_LENGTH);
 
-        expect(positions).toEqual([`color-hex-length ${position}`]);
+        expect(positions).toStrictEqual([`color-hex-length ${position}`]);
       }
     );
 
@@ -91,7 +91,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual(['color-hex-length 3:50']);
+      expect(positions).toStrictEqual(['color-hex-length 3:50']);
     });
 
     it('WHEN it is in the second array element THEN only that element is reported', async () => {
@@ -101,7 +101,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual(['color-hex-length 3:48']);
+      expect(positions).toStrictEqual(['color-hex-length 3:48']);
     });
 
     it('WHEN the line before disables the rule THEN only the next line is silent', async () => {
@@ -111,7 +111,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual(['color-hex-length 6:13']);
+      expect(positions).toStrictEqual(['color-hex-length 6:13']);
     });
   });
 
@@ -122,7 +122,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(`${first}${second}`, HEX_LENGTH);
 
-      expect(positions).toEqual([
+      expect(positions).toStrictEqual([
         'color-hex-length 3:24',
         'color-hex-length 8:24'
       ]);
@@ -142,7 +142,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH_AND_SOURCE);
 
-      expect(positions).toEqual([]);
+      expect(positions).toStrictEqual([]);
     });
 
     it('WHEN the file has no component THEN nothing is reported', async () => {
@@ -150,7 +150,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH_AND_SOURCE);
 
-      expect(positions).toEqual([]);
+      expect(positions).toStrictEqual([]);
     });
   });
 
@@ -161,7 +161,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual(['color-hex-length 4:24']);
+      expect(positions).toStrictEqual(['color-hex-length 4:24']);
     });
 
     it('WHEN it is in the styles THEN they are still checked', async () => {
@@ -171,7 +171,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual(['color-hex-length 3:24']);
+      expect(positions).toStrictEqual(['color-hex-length 3:24']);
     });
   });
 
@@ -189,7 +189,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual([]);
+      expect(positions).toStrictEqual([]);
     });
 
     it.each([
@@ -214,7 +214,7 @@ describe('FEATURE: inline styles syntax', () => {
 
       const positions = await positionsOf(code, HEX_LENGTH);
 
-      expect(positions).toEqual(['CssSyntaxError 3:13']);
+      expect(positions).toStrictEqual(['CssSyntaxError 3:13']);
     });
   });
 
@@ -227,7 +227,7 @@ describe('FEATURE: inline styles syntax', () => {
       const expected = await presetProblems('sample.component.scss', sample, 1);
       const actual = await presetProblems('sample.component.ts', component, 3);
 
-      expect(actual).toEqual(expected);
+      expect(actual).toStrictEqual(expected);
       expect(expected.length).toBeGreaterThanOrEqual(20);
     });
   });

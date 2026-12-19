@@ -53,7 +53,7 @@ describe('FEATURE: oxlint smoke run over the fixture workspace', () => {
       };
       const crashes = diagnostics.filter(isCrash);
 
-      expect(crashes).toEqual([]);
+      expect(crashes).toStrictEqual([]);
     });
 
     it.each(SMOKE_TRIGGERS)(
@@ -95,7 +95,7 @@ describe('FEATURE: oxlint smoke run over the fixture workspace', () => {
 
       const diffs = printedConfigDiff(printed, fixtureConfig);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 

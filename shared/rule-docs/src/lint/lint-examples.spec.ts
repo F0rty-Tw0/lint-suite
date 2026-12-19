@@ -183,7 +183,7 @@ describe('FEATURE: lint examples', () => {
 
         const outcomes = reports.map(outcomeOf);
 
-        expect(outcomes).toEqual(examples.flatMap(onlyWrongReported));
+        expect(outcomes).toStrictEqual(examples.flatMap(onlyWrongReported));
       }
     );
 
@@ -192,7 +192,7 @@ describe('FEATURE: lint examples', () => {
 
       const [wrong] = await lintExamples(page, [RULE_EXAMPLE_STUB]);
 
-      expect(wrong?.messages).toEqual([
+      expect(wrong?.messages).toStrictEqual([
         'json/no-duplicate-keys: Duplicate key "a" found.'
       ]);
     });
@@ -208,7 +208,7 @@ describe('FEATURE: lint examples', () => {
 
       const outcomes = reports.map(outcomeOf);
 
-      expect(outcomes).toEqual(onlyWrongReported(layerImport));
+      expect(outcomes).toStrictEqual(onlyWrongReported(layerImport));
     });
   });
 
@@ -218,7 +218,7 @@ describe('FEATURE: lint examples', () => {
 
       const reports = await lintExamples(page, []);
 
-      expect(reports).toEqual([]);
+      expect(reports).toStrictEqual([]);
     });
   });
 
@@ -237,7 +237,7 @@ describe('FEATURE: lint examples', () => {
 
         const parseErrors = reports.map(({ hasParseError }) => hasParseError);
 
-        expect(parseErrors).toEqual([true, false]);
+        expect(parseErrors).toStrictEqual([true, false]);
       }
     );
   });
@@ -297,7 +297,7 @@ describe('FEATURE: lint examples', () => {
 
       const leftovers = await readdir(temporaryRoot);
 
-      expect(leftovers).toEqual([]);
+      expect(leftovers).toStrictEqual([]);
     });
   });
 });

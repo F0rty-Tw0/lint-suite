@@ -61,14 +61,14 @@ describe('javascript', () => {
 
     expect(
       ruleIds.filter((ruleId) => ruleId.startsWith('@typescript-eslint/'))
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
   it('knows browser and node globals on JS files', async () => {
     const config = (await eslint.calculateConfigForFile(
       'x.js'
     )) as ESLint.CalculatedConfig;
 
-    expect(globalNames(config)).toEqual(
+    expect(globalNames(config)).toStrictEqual(
       expect.arrayContaining(['window', 'process'])
     );
   });
@@ -85,7 +85,7 @@ describe('javascript', () => {
 
     const [result] = await eslint.lintText(source, { filePath: 'x.cjs' });
 
-    expect(result?.messages).toEqual([]);
+    expect(result?.messages).toStrictEqual([]);
   });
   it('reports undeclared identifiers in .cjs files', async () => {
     const [result] = await eslint.lintText('module.exports = missing;\n', {
@@ -93,7 +93,7 @@ describe('javascript', () => {
     });
     const ruleIds = result?.messages.map((message) => message.ruleId);
 
-    expect(ruleIds).toEqual(['no-undef']);
+    expect(ruleIds).toStrictEqual(['no-undef']);
   });
   it('runs file-less typescript-eslint rules on JS files', async () => {
     const consumerRules: Linter.RulesRecord = {
@@ -124,6 +124,6 @@ describe('javascript', () => {
       'x.ts'
     )) as ESLint.CalculatedConfig;
 
-    expect(config.rules ?? {}).toEqual({});
+    expect(config.rules ?? {}).toStrictEqual({});
   });
 });

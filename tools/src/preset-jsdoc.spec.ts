@@ -379,7 +379,7 @@ describe('FEATURE: JSDoc of the exported lint presets', (): void => {
       ({ doc, rules }): void => {
         const missing = rules.filter((rule) => !doc.includes(`\`${rule}\``));
 
-        expect(missing, 'rules missing from the JSDoc').toEqual([]);
+        expect(missing, 'rules missing from the JSDoc').toStrictEqual([]);
       }
     );
   });

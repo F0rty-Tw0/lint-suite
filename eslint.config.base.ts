@@ -4,11 +4,7 @@ import {
   defaultConditionNames
 } from 'eslint-import-resolver-typescript';
 
-import { base } from './packages/lint-suite/src/lib/base.ts';
-import { boundaries } from './packages/lint-suite/src/lib/boundaries.ts';
-import { javascript } from './packages/lint-suite/src/lib/javascript.ts';
-import { prettier } from './packages/lint-suite/src/lib/prettier.ts';
-import { typescript } from './packages/lint-suite/src/lib/typescript.ts';
+import { recommended, vitest } from './packages/lint-suite/src/eslint.ts';
 
 const packageEntryPoints = [
   '**/src/*.ts',
@@ -27,12 +23,9 @@ const developmentResolver = createTypeScriptImportResolver({
 
 // Lint targets run with `node --conditions=development` (nx.json) so the presets load rule sources; imports resolve the same way.
 export const baseConfig = defineConfig(
-  base,
-  javascript,
-  typescript,
-  boundaries,
-  prettier,
-  globalIgnores(['**/dist/**', '**/fixtures/**'], 'base/ignores'),
+  recommended,
+  vitest,
+  globalIgnores(['**/dist/**', '**/test/fixtures/**'], 'base/ignores'),
   {
     name: 'base/repo-style',
     files: ['**/*.ts'],

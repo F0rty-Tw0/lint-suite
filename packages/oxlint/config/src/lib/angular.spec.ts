@@ -20,13 +20,13 @@ describe('FEATURE: angular', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = angular.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
     it('WHEN its JS plugin specifiers are read THEN both plugins are file URLs', () => {
       const flags = fileUrlFlags(angular);
 
-      expect(flags).toEqual([true, true]);
+      expect(flags).toStrictEqual([true, true]);
     });
 
     it.each(UNSET_FIELDS)(
@@ -44,7 +44,7 @@ describe('FEATURE: angular', () => {
       const rule = '@angular-eslint/prefer-on-push-component-change-detection';
       const entry = ruleAt(angular, 'src/a.ts', rule);
 
-      expect(entry).toEqual(['error', { allowExplicitOnPush: true }]);
+      expect(entry).toStrictEqual(['error', { allowExplicitOnPush: true }]);
     });
 
     it.each(TYPED_RULES)('WHEN %s is read THEN it is absent', (rule) => {

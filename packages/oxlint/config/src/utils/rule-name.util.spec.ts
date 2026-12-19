@@ -116,7 +116,7 @@ describe('FEATURE: rule-name map', () => {
       (name, expected) => {
         const eslintNames = toEslintRuleNames(name);
 
-        expect(eslintNames).toEqual([expected]);
+        expect(eslintNames).toStrictEqual([expected]);
       }
     );
 
@@ -125,7 +125,7 @@ describe('FEATURE: rule-name map', () => {
       (name) => {
         const eslintNames = toEslintRuleNames(`eslint-js/${name}`);
 
-        expect(eslintNames).toEqual([name]);
+        expect(eslintNames).toStrictEqual([name]);
       }
     );
 
@@ -134,7 +134,7 @@ describe('FEATURE: rule-name map', () => {
       (name) => {
         const eslintNames = toEslintRuleNames(`eslint/${name}`);
 
-        expect(eslintNames).toEqual([name, `@typescript-eslint/${name}`]);
+        expect(eslintNames).toStrictEqual([name, `@typescript-eslint/${name}`]);
       }
     );
 
@@ -143,7 +143,7 @@ describe('FEATURE: rule-name map', () => {
       (name) => {
         const eslintNames = toEslintRuleNames(name);
 
-        expect(eslintNames).toEqual([name]);
+        expect(eslintNames).toStrictEqual([name]);
       }
     );
   });

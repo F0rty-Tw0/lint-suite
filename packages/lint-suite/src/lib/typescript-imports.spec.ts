@@ -40,14 +40,14 @@ describe('FEATURE: typescript imports preset', () => {
         "export { value } from '../index.ts';\n"
       );
 
-      expect(ruleIds).toEqual([]);
+      expect(ruleIds).toStrictEqual([]);
     });
     it('WHEN it imports ../nested/../index.ts THEN no-useless-path-segments is reported', async () => {
       const ruleIds = await uselessPathIds(
         "export { value } from '../nested/../index.ts';\n"
       );
 
-      expect(ruleIds).toEqual([RULE_ID]);
+      expect(ruleIds).toStrictEqual([RULE_ID]);
     });
   });
 });

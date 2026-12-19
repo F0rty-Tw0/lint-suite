@@ -17,7 +17,7 @@ describe('FEATURE: rule docs', () => {
       const files = Array.from(docs.keys());
       const pageFiles = PAGES.map(({ id }) => `${id}.md`);
 
-      expect(files).toEqual([...pageFiles, 'README.md']);
+      expect(files).toStrictEqual([...pageFiles, 'README.md']);
     });
 
     it('WHEN there are no examples THEN a later page still has its short entries', async () => {
@@ -49,7 +49,7 @@ describe('FEATURE: rule docs', () => {
       );
       const files = withSummary.map(([file]) => file);
 
-      expect(files).toEqual(['javascript.md', 'stylelint.md']);
+      expect(files).toStrictEqual(['javascript.md', 'stylelint.md']);
       expect(docs.get('stylelint.md')).toContain('For Stylelint.');
     });
   });

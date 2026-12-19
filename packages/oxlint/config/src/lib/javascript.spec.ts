@@ -9,13 +9,13 @@ describe('FEATURE: javascript', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = javascript.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
     it('WHEN its parts are read THEN it extends the recommended rules', () => {
       const parts = javascript.extends;
 
-      expect(parts).toEqual([javascriptRecommended]);
+      expect(parts).toStrictEqual([javascriptRecommended]);
     });
 
     it('WHEN its top-level globals are read THEN none are set', () => {
@@ -40,7 +40,7 @@ describe('FEATURE: javascript', () => {
     it('WHEN its globals are resolved THEN there are none', () => {
       const resolved = resolveOxlintConfig(javascript, 'src/a.ts');
 
-      expect(resolved.globals).toEqual({});
+      expect(resolved.globals).toStrictEqual({});
     });
   });
 });

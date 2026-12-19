@@ -61,7 +61,7 @@ describe('FEATURE: oxlintOverlap override order', () => {
 
       const blocks = oxlintOverlap(config);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
 
     it.each([
@@ -97,7 +97,7 @@ describe('FEATURE: oxlintOverlap override order', () => {
 
       const blocks = oxlintOverlap(config);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
   });
 
@@ -139,7 +139,7 @@ describe('FEATURE: oxlintOverlap override order', () => {
 
       const blocks = oxlintOverlap(child);
 
-      expect(blocks).toEqual(expected);
+      expect(blocks).toStrictEqual(expected);
     });
   });
 
@@ -168,13 +168,13 @@ describe('FEATURE: oxlintOverlap override order', () => {
     it('WHEN a pattern has no slash THEN the ESLint files match it at any depth', () => {
       const [scoped] = oxlintOverlap(BARE_GLOB_CONFIG);
 
-      expect(scoped?.files).toEqual(['**/*.ts']);
+      expect(scoped?.files).toStrictEqual(['**/*.ts']);
     });
 
     it('WHEN a pattern has a slash THEN it is copied unchanged', () => {
       const [scoped] = oxlintOverlap(slashed);
 
-      expect(scoped?.files).toEqual(['src/*.ts', 'src/**/*.js']);
+      expect(scoped?.files).toStrictEqual(['src/*.ts', 'src/**/*.js']);
     });
 
     it.each(['a.ts', 'src/b.ts', 'src/x/c.ts'])(

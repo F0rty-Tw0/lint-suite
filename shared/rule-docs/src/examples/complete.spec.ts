@@ -57,7 +57,7 @@ describe('FEATURE: complete examples', () => {
 
         const missing = owned.flatMap((active) => missingOf(active, examples));
 
-        expect(missing, 'rules without an example').toEqual([]);
+        expect(missing, 'rules without an example').toStrictEqual([]);
       }
     );
 
@@ -71,7 +71,7 @@ describe('FEATURE: complete examples', () => {
         return rules.filter((rule) => !active.has(rule));
       });
 
-      expect(inactive, 'examples for rules that are off').toEqual([]);
+      expect(inactive, 'examples for rules that are off').toStrictEqual([]);
     });
 
     it('WHEN the examples are read THEN no rule has two', () => {
@@ -81,7 +81,7 @@ describe('FEATURE: complete examples', () => {
         return rules.filter((rule, index) => rules.indexOf(rule) !== index);
       });
 
-      expect(repeated, 'rules with two examples').toEqual([]);
+      expect(repeated, 'rules with two examples').toStrictEqual([]);
     });
   });
 });

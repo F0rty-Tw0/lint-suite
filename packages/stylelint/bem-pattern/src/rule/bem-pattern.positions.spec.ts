@@ -31,7 +31,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
     ])('WHEN the selector is %s THEN it is at %s', async (selector, ...at) => {
       const ranges = await rangesOf(selector);
 
-      expect(ranges).toEqual(at);
+      expect(ranges).toStrictEqual(at);
     });
 
     it.each([
@@ -41,7 +41,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
     ])('WHEN the list is %j THEN it is at %s', async (selector, at) => {
       const ranges = await rangesOf(selector);
 
-      expect(ranges).toEqual([at]);
+      expect(ranges).toStrictEqual([at]);
     });
 
     it.each([
@@ -54,7 +54,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
     ])('WHEN a comment is in %j THEN it is at %s', async (selector, ...at) => {
       const ranges = await rangesOf(selector);
 
-      expect(ranges).toEqual(at);
+      expect(ranges).toStrictEqual(at);
     });
 
     it.each([
@@ -68,14 +68,14 @@ describe('FEATURE: bem-pattern selector positions', () => {
       async (selector, at) => {
         const ranges = await rangesOf(selector);
 
-        expect(ranges).toEqual([at]);
+        expect(ranges).toStrictEqual([at]);
       }
     );
 
     it('WHEN the rule is nested THEN it is at the nested selector', async () => {
       const ranges = await rangesOf('.table {\n  &__row,\n  & a {} }\n.table');
 
-      expect(ranges).toEqual(['3:5-3:6']);
+      expect(ranges).toStrictEqual(['3:5-3:6']);
     });
   });
 
@@ -83,7 +83,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
     it('WHEN it is reported THEN the problem starts at the rule', async () => {
       const ranges = await rangesOf('.table {}\n.a|b');
 
-      expect(ranges).toEqual(['2:1-2:5']);
+      expect(ranges).toStrictEqual(['2:1-2:5']);
     });
   });
 
@@ -95,7 +95,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
 
       const problem: unknown = expect.objectContaining({ line: 2, column: 3 });
 
-      expect(result.warnings).toEqual([problem]);
+      expect(result.warnings).toStrictEqual([problem]);
     });
 
     it('WHEN a longer name follows inside the rule THEN the problem stays at the nested rule', async () => {
@@ -103,7 +103,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
         '.table {\n  &-row {\n    > .table-rows {} } }\n.table'
       );
 
-      expect(ranges).toEqual(['2:3-2:8', '3:7-3:18']);
+      expect(ranges).toStrictEqual(['2:3-2:8', '3:7-3:18']);
     });
   });
 
@@ -113,7 +113,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
         `.table {}\n/* stylelint-disable-next-line ${ruleName} */\n.card {}`
       );
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
 
     it('WHEN it is on the second line of a list, with the part THEN nothing is reported', async () => {
@@ -121,7 +121,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
         `.table__row,\n.table a { /* stylelint-disable-line ${ruleName} */ }`
       );
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 });

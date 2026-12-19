@@ -41,7 +41,7 @@ describe('FEATURE: globalsDiff', () => {
 
       const diffs = globalsDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 
@@ -54,7 +54,7 @@ describe('FEATURE: globalsDiff', () => {
 
       const diffs = globalsDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 
@@ -64,7 +64,7 @@ describe('FEATURE: globalsDiff', () => {
 
       const diffs = globalsDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.js globals: 1 names differ (location)'
       ]);
     });
@@ -76,7 +76,7 @@ describe('FEATURE: globalsDiff', () => {
 
       const diffs = globalsDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.js globals: 1 names differ (window)'
       ]);
     });
@@ -88,7 +88,7 @@ describe('FEATURE: globalsDiff', () => {
 
       const diffs = globalsDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 });

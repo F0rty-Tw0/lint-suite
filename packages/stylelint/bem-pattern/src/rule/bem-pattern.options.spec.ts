@@ -27,7 +27,7 @@ describe('FEATURE: bem-pattern options', () => {
     ])('WHEN they are %j THEN no option is invalid', async (settings) => {
       const result = await lint(settings, INVALID_NAME_FILE);
 
-      expect(result.invalidOptionWarnings).toEqual([]);
+      expect(result.invalidOptionWarnings).toStrictEqual([]);
     });
   });
 
@@ -44,8 +44,8 @@ describe('FEATURE: bem-pattern options', () => {
 
       const result = await lintStylesheet({ code, settings });
 
-      expect(result.invalidOptionWarnings).toEqual([]);
-      expect(textsOf(result)).toEqual([
+      expect(result.invalidOptionWarnings).toStrictEqual([]);
+      expect(textsOf(result)).toStrictEqual([
         messages.rejectedSelector('.card', 'table'),
         messages.rejectedProperty('--gap', ['--table-'])
       ]);
@@ -67,8 +67,8 @@ describe('FEATURE: bem-pattern options', () => {
       async (settings) => {
         const result = await lint(settings, INVALID_NAME_FILE);
 
-        expect(result.invalidOptionWarnings).not.toEqual([]);
-        expect(result.warnings).toEqual([]);
+        expect(result.invalidOptionWarnings).not.toStrictEqual([]);
+        expect(result.warnings).toStrictEqual([]);
       }
     );
   });
@@ -77,7 +77,7 @@ describe('FEATURE: bem-pattern options', () => {
     it('WHEN it is linted THEN only the file name is reported', async () => {
       const result = await lint(true, INVALID_NAME_FILE);
 
-      expect(textsOf(result)).toEqual([
+      expect(textsOf(result)).toStrictEqual([
         `Unexpected file name "foo_bar" for a BEM block (${ruleName})`
       ]);
     });
@@ -87,7 +87,7 @@ describe('FEATURE: bem-pattern options', () => {
 
       const result = await lint(settings, INVALID_NAME_FILE);
 
-      expect(result.warnings).toEqual([]);
+      expect(result.warnings).toStrictEqual([]);
     });
   });
 
@@ -95,7 +95,7 @@ describe('FEATURE: bem-pattern options', () => {
     it('WHEN it is linted THEN the file name is not reported', async () => {
       const result = await lint(true, 'card.component.scss');
 
-      expect(result.warnings).toEqual([]);
+      expect(result.warnings).toStrictEqual([]);
     });
   });
 
@@ -103,7 +103,7 @@ describe('FEATURE: bem-pattern options', () => {
     it('WHEN it is linted THEN nothing is reported', async () => {
       const result = await lint(true, null);
 
-      expect(result.warnings).toEqual([]);
+      expect(result.warnings).toStrictEqual([]);
     });
   });
 

@@ -112,13 +112,13 @@ describe('FEATURE: rule keys', () => {
 
       const canonical = canonicalRules(rules);
 
-      expect(canonical).toEqual({ 'eslint/default-param-last': 'off' });
+      expect(canonical).toStrictEqual({ 'eslint/default-param-last': 'off' });
     });
 
     it('WHEN it is missing THEN the result is empty', () => {
       const canonical = canonicalRules(undefined);
 
-      expect(canonical).toEqual({});
+      expect(canonical).toStrictEqual({});
     });
   });
 });

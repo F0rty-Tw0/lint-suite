@@ -21,7 +21,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual(['.a {}']);
+      expect(slices).toStrictEqual(['.a {}']);
     });
 
     it('WHEN styles is an array THEN the text of each element is found', () => {
@@ -29,7 +29,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual(['.a {}', '.b {}']);
+      expect(slices).toStrictEqual(['.a {}', '.b {}']);
     });
 
     it('WHEN styles is an empty string THEN one empty text is found', () => {
@@ -37,7 +37,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual(['']);
+      expect(slices).toStrictEqual(['']);
     });
 
     it('WHEN a string has an escape THEN its source text is found', () => {
@@ -45,7 +45,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual([String.raw`.a {\n}`]);
+      expect(slices).toStrictEqual([String.raw`.a {\n}`]);
     });
 
     it.each(['`.a { color: ${red}; }`', 'SHARED', '[SHARED]'])(
@@ -55,7 +55,7 @@ describe('FEATURE: component style literals', () => {
 
         const slices = slicesOf(text);
 
-        expect(slices).toEqual([]);
+        expect(slices).toStrictEqual([]);
       }
     );
   });
@@ -66,7 +66,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual([]);
+      expect(slices).toStrictEqual([]);
     });
 
     it('WHEN there is no component THEN nothing is found', () => {
@@ -74,7 +74,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual([]);
+      expect(slices).toStrictEqual([]);
     });
 
     it('WHEN a plain object has styles THEN nothing is found', () => {
@@ -83,7 +83,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual([]);
+      expect(slices).toStrictEqual([]);
     });
   });
 
@@ -94,7 +94,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(`${first}${second}`);
 
-      expect(slices).toEqual(['.a {}', '.b {}']);
+      expect(slices).toStrictEqual(['.a {}', '.b {}']);
     });
 
     it('WHEN the second has a syntax error THEN the first is still found', () => {
@@ -103,7 +103,7 @@ describe('FEATURE: component style literals', () => {
 
       const slices = slicesOf(text);
 
-      expect(slices).toEqual(['.a {}']);
+      expect(slices).toStrictEqual(['.a {}']);
     });
   });
 });

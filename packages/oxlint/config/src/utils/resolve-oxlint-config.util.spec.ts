@@ -128,7 +128,7 @@ describe('FEATURE: resolve oxlint config', () => {
     it('WHEN no config sets rules THEN the result is empty', () => {
       const rules = topLevelRules({});
 
-      expect(rules).toEqual({});
+      expect(rules).toStrictEqual({});
     });
   });
 
@@ -142,13 +142,13 @@ describe('FEATURE: resolve oxlint config', () => {
 
       const overrides = orderedOverrides(own);
 
-      expect(overrides).toEqual([specOffOverride, tsWarnOverride]);
+      expect(overrides).toStrictEqual([specOffOverride, tsWarnOverride]);
     });
 
     it('WHEN no config has overrides THEN the list is empty', () => {
       const overrides = orderedOverrides({});
 
-      expect(overrides).toEqual([]);
+      expect(overrides).toStrictEqual([]);
     });
   });
 
@@ -220,13 +220,13 @@ describe('FEATURE: resolve oxlint config', () => {
     it('WHEN settings are resolved THEN only the root ones are kept', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.ts');
 
-      expect(resolved.settings).toEqual(nextSettings);
+      expect(resolved.settings).toStrictEqual(nextSettings);
     });
 
     it('WHEN globals are resolved THEN root globals and extended override globals are kept', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.ts');
 
-      expect(resolved.globals).toEqual({
+      expect(resolved.globals).toStrictEqual({
         process: 'readonly',
         document: 'readonly'
       });
@@ -235,7 +235,7 @@ describe('FEATURE: resolve oxlint config', () => {
     it('WHEN the override misses the file THEN its globals are dropped', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.js');
 
-      expect(resolved.globals).toEqual(processGlobals);
+      expect(resolved.globals).toStrictEqual(processGlobals);
     });
   });
 
@@ -261,25 +261,29 @@ describe('FEATURE: resolve oxlint config', () => {
     it('WHEN the file misses the override THEN only tree-level plugins are unioned', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.ts');
 
-      expect(resolved.plugins).toEqual(['import', 'jsdoc']);
+      expect(resolved.plugins).toStrictEqual(['import', 'jsdoc']);
     });
 
     it('WHEN the file misses the override THEN only tree-level JS plugins are unioned', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.ts');
 
-      expect(resolved.jsPlugins).toEqual(['plain-plugin', 'local']);
+      expect(resolved.jsPlugins).toStrictEqual(['plain-plugin', 'local']);
     });
 
     it('WHEN the file matches the override THEN its plugins join the union', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.spec.ts');
 
-      expect(resolved.plugins).toEqual(['import', 'jsdoc', 'vitest']);
+      expect(resolved.plugins).toStrictEqual(['import', 'jsdoc', 'vitest']);
     });
 
     it('WHEN the file matches the override THEN its JS plugins join the union', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.spec.ts');
 
-      expect(resolved.jsPlugins).toEqual(['plain-plugin', 'local', 'rxjs']);
+      expect(resolved.jsPlugins).toStrictEqual([
+        'plain-plugin',
+        'local',
+        'rxjs'
+      ]);
     });
   });
 
@@ -318,7 +322,7 @@ describe('FEATURE: resolve oxlint config', () => {
       (filePath) => {
         const resolved = resolveOxlintConfig(root, filePath);
 
-        expect(resolved).toEqual(EMPTY_RESOLVED);
+        expect(resolved).toStrictEqual(EMPTY_RESOLVED);
       }
     );
   });

@@ -57,8 +57,8 @@ describe('FEATURE: eslint-missing presets on a real run', () => {
     });
 
     it('WHEN both ESLint runs end THEN neither hit a fatal parse error', () => {
-      expect(plain.fatals).toEqual([]);
-      expect(mirrored.fatals).toEqual([]);
+      expect(plain.fatals).toStrictEqual([]);
+      expect(mirrored.fatals).toStrictEqual([]);
     });
 
     it('WHEN plain ESLint and oxlint report THEN they share rows, so the run is not vacuous', () => {
@@ -68,7 +68,7 @@ describe('FEATURE: eslint-missing presets on a real run', () => {
     });
 
     it('WHEN oxlint reports THEN it includes native eslint, typescript and import rules', () => {
-      expect(oxlint).toEqual(expect.arrayContaining(NATIVE_ROWS));
+      expect(oxlint).toStrictEqual(expect.arrayContaining(NATIVE_ROWS));
     });
 
     it('WHEN mirrored ESLint reports THEN it reports rows, so the run is not vacuous', () => {
@@ -78,13 +78,13 @@ describe('FEATURE: eslint-missing presets on a real run', () => {
     it('WHEN mirrored ESLint and oxlint report THEN no file and rule is in both', () => {
       const both = rowsInBoth(mirrored.rows, oxlint);
 
-      expect(both).toEqual([]);
+      expect(both).toStrictEqual([]);
     });
 
     it('WHEN plain ESLint reports THEN mirrored ESLint or oxlint reports every file and rule', () => {
       const lost = rowsUncovered(plain.rows, [mirrored.rows, oxlint]);
 
-      expect(lost).toEqual([]);
+      expect(lost).toStrictEqual([]);
     });
   });
 });

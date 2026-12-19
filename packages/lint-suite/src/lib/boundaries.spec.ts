@@ -115,31 +115,31 @@ describe('boundaries', () => {
     async (project) => {
       const ids = await reportedIds(project, "import '@ws/web';");
 
-      expect(ids).toEqual(['notTagsConstraintViolation']);
+      expect(ids).toStrictEqual(['notTagsConstraintViolation']);
     }
   );
   it('lets a type:app import a type:lib', async () => {
     const ids = await reportedIds('web', "import '@ws/ui';");
 
-    expect(ids).toEqual([]);
+    expect(ids).toStrictEqual([]);
   });
   it('lets an untagged project import a type:app', async () => {
     const ids = await reportedIds('plain', "import '@ws/web';");
 
-    expect(ids).toEqual([]);
+    expect(ids).toStrictEqual([]);
   });
   it('reports a package.json dependency no source imports', async () => {
     const messages = await manifestMessages(boundaries);
     const ids = messages.map((message) => message.ruleId);
 
-    expect(ids).toEqual([DEPENDENCY_CHECKS_ID]);
+    expect(ids).toStrictEqual([DEPENDENCY_CHECKS_ID]);
   });
   it('lints a package.json under the full preset without a fatal message', async () => {
     const messages = await manifestMessages(recommended);
     const ids = messages.map((message) => message.ruleId);
     const fatal = messages.filter((message) => message.fatal === true);
 
-    expect(fatal).toEqual([]);
+    expect(fatal).toStrictEqual([]);
     expect(ids.every(isPresetRule)).toBe(true);
     expect(ids).toContain(DEPENDENCY_CHECKS_ID);
   });

@@ -12,7 +12,7 @@ describe('FEATURE: selector compounds', () => {
     ])('WHEN the selector is %s THEN it fails', (selector, expected) => {
       const failing = failingCompounds(selector, isTableClass);
 
-      expect(failing).toEqual(expected);
+      expect(failing).toStrictEqual(expected);
     });
   });
 
@@ -22,7 +22,7 @@ describe('FEATURE: selector compounds', () => {
       (selector) => {
         const failing = failingCompounds(selector, isTableClass);
 
-        expect(failing).toEqual([]);
+        expect(failing).toStrictEqual([]);
       }
     );
   });
@@ -37,7 +37,7 @@ describe('FEATURE: selector compounds', () => {
       (selector, expected) => {
         const failing = failingCompounds(selector, isTableClass);
 
-        expect(failing).toEqual(expected);
+        expect(failing).toStrictEqual(expected);
       }
     );
   });
@@ -46,7 +46,7 @@ describe('FEATURE: selector compounds', () => {
     it('WHEN it is read THEN nothing fails', () => {
       const failing = failingCompounds('.card[]', isTableClass);
 
-      expect(failing).toEqual([]);
+      expect(failing).toStrictEqual([]);
     });
   });
 });

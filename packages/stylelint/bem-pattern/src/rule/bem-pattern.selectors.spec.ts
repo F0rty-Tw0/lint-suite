@@ -32,7 +32,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the selector is %s THEN nothing is reported', async (selector) => {
       const texts = await reportedTexts(`${selector} {}`);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -42,7 +42,7 @@ describe('FEATURE: bem-pattern selectors', () => {
       async (selector) => {
         const texts = await reportedTexts(`${selector} {}`);
 
-        expect(texts).toEqual([]);
+        expect(texts).toStrictEqual([]);
       }
     );
 
@@ -56,7 +56,7 @@ describe('FEATURE: bem-pattern selectors', () => {
       async (selector) => {
         const texts = await reportedTexts(`${selector} {}`);
 
-        expect(texts).toEqual([]);
+        expect(texts).toStrictEqual([]);
       }
     );
   });
@@ -89,7 +89,7 @@ describe('FEATURE: bem-pattern selectors', () => {
       async (selector, compound) => {
         const texts = await reportedTexts(`${selector} {}`);
 
-        expect(texts).toEqual(rejectedTexts([compound]));
+        expect(texts).toStrictEqual(rejectedTexts([compound]));
       }
     );
   });
@@ -107,7 +107,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the code is %s THEN %j is reported', async (code, compounds) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toEqual(rejectedTexts(compounds));
+      expect(texts).toStrictEqual(rejectedTexts(compounds));
     });
 
     it('WHEN only the inner rule has a declaration THEN the outer rule is reported once', async () => {
@@ -118,13 +118,13 @@ describe('FEATURE: bem-pattern selectors', () => {
       const [text] = rejectedTexts(['.card']);
       const problem: unknown = expect.objectContaining({ line: 1, text });
 
-      expect(result.warnings).toEqual([problem]);
+      expect(result.warnings).toStrictEqual([problem]);
     });
 
     it('WHEN the nested selector follows @at-root THEN nothing is reported', async () => {
       const texts = await reportedTexts('.table { @at-root .card {} }');
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -139,7 +139,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the code is %s THEN nothing is reported', async (code) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
 
     it.each([
@@ -149,7 +149,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the code is %s THEN .card is reported', async (code) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toEqual(rejectedTexts(['.card']));
+      expect(texts).toStrictEqual(rejectedTexts(['.card']));
     });
   });
 
@@ -165,7 +165,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     ])('WHEN the code is %s THEN nothing is reported', async (code) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -173,7 +173,7 @@ describe('FEATURE: bem-pattern selectors', () => {
     it('WHEN they share a selector list THEN the rule is checked', async () => {
       const texts = await reportedTexts('from, tr {}');
 
-      expect(texts).toEqual(rejectedTexts(['from', 'tr']));
+      expect(texts).toStrictEqual(rejectedTexts(['from', 'tr']));
     });
   });
 
@@ -183,7 +183,7 @@ describe('FEATURE: bem-pattern selectors', () => {
 
       const texts = await reportedTexts(code, {}, 'Table.component.scss');
 
-      expect(texts).toEqual(rejectedTexts(['.table'], 'Table'));
+      expect(texts).toStrictEqual(rejectedTexts(['.table'], 'Table'));
     });
   });
 
@@ -195,7 +195,7 @@ describe('FEATURE: bem-pattern selectors', () => {
       async (selector) => {
         const texts = await reportedTexts(`${selector} {}`, options);
 
-        expect(texts).toEqual([]);
+        expect(texts).toStrictEqual([]);
       }
     );
 
@@ -204,7 +204,7 @@ describe('FEATURE: bem-pattern selectors', () => {
       async (selector) => {
         const texts = await reportedTexts(`${selector} {}`, options);
 
-        expect(texts).toEqual(rejectedTexts([selector]));
+        expect(texts).toStrictEqual(rejectedTexts([selector]));
       }
     );
 
@@ -213,7 +213,7 @@ describe('FEATURE: bem-pattern selectors', () => {
         prefixes: ['sng']
       });
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
   });
 
@@ -223,13 +223,13 @@ describe('FEATURE: bem-pattern selectors', () => {
     it('WHEN a class matches THEN nothing is reported', async () => {
       const texts = await reportedTexts('.table .mat-icon {}', options);
 
-      expect(texts).toEqual([]);
+      expect(texts).toStrictEqual([]);
     });
 
     it('WHEN a class matches only the replaced default THEN it is reported', async () => {
       const texts = await reportedTexts('.table.is-open {}', options);
 
-      expect(texts).toEqual(rejectedTexts(['.table.is-open']));
+      expect(texts).toStrictEqual(rejectedTexts(['.table.is-open']));
     });
   });
 });

@@ -152,7 +152,7 @@ describe('FEATURE: inline styles written back', () => {
       const warnings = results[0]?.warnings ?? [];
       const rules = warnings.map(({ rule }) => rule);
 
-      expect(rules).toEqual(['function-url-quotes']);
+      expect(rules).toStrictEqual(['function-url-quotes']);
     });
 
     it('WHEN it adds a line break to a quoted string THEN the text is unchanged', async () => {

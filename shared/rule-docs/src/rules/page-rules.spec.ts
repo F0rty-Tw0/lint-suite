@@ -18,7 +18,7 @@ describe('FEATURE: page rules', () => {
     it('WHEN a rule is on for several pages THEN the first page of its linter owns it', async () => {
       const owners = await ownersOf('no-irregular-whitespace');
 
-      expect(owners).toEqual([
+      expect(owners).toStrictEqual([
         ['javascript', 'javascript'],
         ['typescript', 'javascript'],
         ['stylelint', 'stylelint']

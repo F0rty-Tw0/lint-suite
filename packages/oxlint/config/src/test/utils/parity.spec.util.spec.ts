@@ -71,7 +71,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.ts no-console: missing (expected eslint/no-console)'
       ]);
     });
@@ -87,7 +87,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.ts no-console: severity (eslint error, oxlint warn)'
       ]);
     });
@@ -103,7 +103,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.ts no-console: options (eslint [{"allow":["warn"]}], oxlint [])'
       ]);
     });
@@ -118,7 +118,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 
@@ -132,7 +132,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
 
     it('WHEN the pass is type-aware and oxlint has the rule THEN nothing is reported', () => {
@@ -146,7 +146,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
 
     it('WHEN the pass is type-aware and oxlint lacks the rule THEN the rule is reported missing', () => {
@@ -159,7 +159,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.ts no-console: missing (expected eslint/no-console)'
       ]);
     });
@@ -176,7 +176,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.ts no-console: reverse (listed under "Needs type info, no oxlint path", enabled in oxlint)'
       ]);
     });
@@ -188,7 +188,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         '[pass] src/a.ts eslint/no-console: reverse (enabled in oxlint, no enabled ESLint counterpart)'
       ]);
     });

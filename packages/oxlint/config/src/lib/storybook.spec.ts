@@ -13,13 +13,13 @@ describe('FEATURE: storybook', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = storybook.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
     it('WHEN its JS plugin specifiers are read THEN the plugin is a file URL', () => {
       const flags = fileUrlFlags(storybook);
 
-      expect(flags).toEqual([true]);
+      expect(flags).toStrictEqual([true]);
     });
 
     it('WHEN its ignores are read THEN none are set', () => {
@@ -74,7 +74,7 @@ describe('FEATURE: storybook', () => {
         const rule = 'storybook/no-uninstalled-addons';
         const entry = ruleAt(storybook, file, rule);
 
-        expect(entry).toEqual([
+        expect(entry).toStrictEqual([
           'error',
           { packageJsonLocation: '', ignore: [] }
         ]);

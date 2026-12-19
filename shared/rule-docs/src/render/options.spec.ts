@@ -45,7 +45,11 @@ describe('FEATURE: rule options', () => {
       (_name, options, expected) => {
         const parts = renderSetting(activeWith(options), RULE_PAGE_STUB);
 
-        expect(parts).toEqual(['**Error**', '**Options**', blockOf(expected)]);
+        expect(parts).toStrictEqual([
+          '**Error**',
+          '**Options**',
+          blockOf(expected)
+        ]);
       }
     );
 
@@ -54,7 +58,7 @@ describe('FEATURE: rule options', () => {
 
       const parts = renderSetting(active, RULE_PAGE_STUB);
 
-      expect(parts).toEqual(['**Error**']);
+      expect(parts).toStrictEqual(['**Error**']);
     });
   });
 
@@ -64,7 +68,11 @@ describe('FEATURE: rule options', () => {
 
       const parts = renderSetting(activeWith(options), RULE_PAGE_STUB);
 
-      expect(parts).toEqual(['**Error**', '**Options**', blockOf(options)]);
+      expect(parts).toStrictEqual([
+        '**Error**',
+        '**Options**',
+        blockOf(options)
+      ]);
     });
   });
 
@@ -80,7 +88,7 @@ describe('FEATURE: rule options', () => {
 
       const parts = renderSetting(active, RULE_PAGE_STUB);
 
-      expect(parts).toEqual([
+      expect(parts).toStrictEqual([
         '**Error**',
         'Other options in `*.spec.ts`',
         '**Options**',
@@ -98,13 +106,17 @@ describe('FEATURE: rule options', () => {
 
       const parts = renderSetting(active, page);
 
-      expect(parts).toEqual(['**Error**']);
+      expect(parts).toStrictEqual(['**Error**']);
     });
 
     it('WHEN it is an ESLint rule THEN the option is shown', () => {
       const parts = renderSetting(active, RULE_PAGE_STUB);
 
-      expect(parts).toEqual(['**Error**', '**Options**', blockOf([true])]);
+      expect(parts).toStrictEqual([
+        '**Error**',
+        '**Options**',
+        blockOf([true])
+      ]);
     });
   });
 });

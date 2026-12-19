@@ -75,7 +75,7 @@ describe('FEATURE: example behavior', () => {
 
       const failures = own.flatMap(failureOf);
 
-      expect(failures, 'examples that do not behave').toEqual([]);
+      expect(failures, 'examples that do not behave').toStrictEqual([]);
     });
 
     it('WHEN its untested examples are linted THEN each of them fails', () => {
@@ -86,7 +86,7 @@ describe('FEATURE: example behavior', () => {
 
       const stale = names.filter((rule) => !failingNames.has(rule));
 
-      expect(stale, 'untested examples that pass').toEqual([]);
+      expect(stale, 'untested examples that pass').toStrictEqual([]);
     });
   });
 });

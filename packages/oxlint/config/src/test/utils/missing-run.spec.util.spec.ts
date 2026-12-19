@@ -24,7 +24,7 @@ describe('FEATURE: real-run row helpers', () => {
     it('WHEN a code is a plugin rule THEN the row is file and ESLint rule id', () => {
       const rows = oxlintRows([diagnostic]);
 
-      expect(rows).toEqual(['a.ts|local/one-line-guard']);
+      expect(rows).toStrictEqual(['a.ts|local/one-line-guard']);
     });
 
     it('WHEN a code is a core rule THEN the row drops the eslint prefix', () => {
@@ -35,7 +35,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const rows = oxlintRows([core]);
 
-      expect(rows).toEqual(['a.ts|no-console']);
+      expect(rows).toStrictEqual(['a.ts|no-console']);
     });
 
     it('WHEN a code is a TypeScript extension rule THEN both ESLint ids are rows', () => {
@@ -46,7 +46,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const rows = oxlintRows([extension]);
 
-      expect(rows).toEqual([
+      expect(rows).toStrictEqual([
         'a.ts|@typescript-eslint/no-unused-vars',
         'a.ts|no-unused-vars'
       ]);
@@ -60,7 +60,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const rows = oxlintRows([native]);
 
-      expect(rows).toEqual(['a.ts|@typescript-eslint/no-explicit-any']);
+      expect(rows).toStrictEqual(['a.ts|@typescript-eslint/no-explicit-any']);
     });
 
     it('WHEN a code is a native import rule THEN the row uses the import-x prefix', () => {
@@ -68,7 +68,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const rows = oxlintRows([native]);
 
-      expect(rows).toEqual(['a.ts|import-x/first']);
+      expect(rows).toStrictEqual(['a.ts|import-x/first']);
     });
 
     it('WHEN a diagnostic has no code THEN it adds no row', () => {
@@ -76,13 +76,13 @@ describe('FEATURE: real-run row helpers', () => {
 
       const rows = oxlintRows([crash]);
 
-      expect(rows).toEqual([]);
+      expect(rows).toStrictEqual([]);
     });
 
     it('WHEN a diagnostic repeats THEN its row appears once', () => {
       const rows = oxlintRows([diagnostic, diagnostic]);
 
-      expect(rows).toEqual(['a.ts|local/one-line-guard']);
+      expect(rows).toStrictEqual(['a.ts|local/one-line-guard']);
     });
   });
 
@@ -92,7 +92,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const run = eslintRun('ws', [result]);
 
-      expect(run.rows).toEqual(['a.ts|no-console']);
+      expect(run.rows).toStrictEqual(['a.ts|no-console']);
     });
 
     it('WHEN a message has no rule id THEN it adds no row', () => {
@@ -101,7 +101,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const run = eslintRun('ws', [result]);
 
-      expect(run.rows).toEqual([]);
+      expect(run.rows).toStrictEqual([]);
     });
 
     it('WHEN a message is fatal THEN it is listed as a fatal', () => {
@@ -114,7 +114,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const run = eslintRun('ws', [result]);
 
-      expect(run.fatals).toEqual(['a.ts|m']);
+      expect(run.fatals).toStrictEqual(['a.ts|m']);
     });
   });
 
@@ -122,13 +122,13 @@ describe('FEATURE: real-run row helpers', () => {
     it('WHEN rows overlap THEN rowsInBoth lists the shared rows', () => {
       const shared = rowsInBoth(['a', 'b'], ['b', 'c']);
 
-      expect(shared).toEqual(['b']);
+      expect(shared).toStrictEqual(['b']);
     });
 
     it('WHEN a row is in no covering list THEN rowsUncovered lists it', () => {
       const uncovered = rowsUncovered(['a', 'b', 'c'], [['a'], ['b']]);
 
-      expect(uncovered).toEqual(['c']);
+      expect(uncovered).toStrictEqual(['c']);
     });
   });
 });

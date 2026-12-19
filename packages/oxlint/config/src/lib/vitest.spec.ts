@@ -8,13 +8,13 @@ describe('FEATURE: vitest', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = vitest.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
     it('WHEN its plugins are read THEN the native vitest plugin is on', () => {
       const plugins = vitest.plugins;
 
-      expect(plugins).toEqual(['vitest']);
+      expect(plugins).toStrictEqual(['vitest']);
     });
 
     it('WHEN its top-level jsPlugins are read THEN none are set', () => {
@@ -30,7 +30,7 @@ describe('FEATURE: vitest', () => {
       (file) => {
         const entry = ruleAt(vitest, file, 'vitest/max-nested-describe');
 
-        expect(entry).toEqual(['error', { max: 3 }]);
+        expect(entry).toStrictEqual(['error', { max: 3 }]);
       }
     );
 

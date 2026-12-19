@@ -18,7 +18,7 @@ describe('FEATURE: ignore patterns, probed with gitignore semantics on oxlint 1.
       (pattern, expected) => {
         const ignores = toEslintIgnores([pattern]);
 
-        expect(ignores).toEqual(expected);
+        expect(ignores).toStrictEqual(expected);
       }
     );
   });

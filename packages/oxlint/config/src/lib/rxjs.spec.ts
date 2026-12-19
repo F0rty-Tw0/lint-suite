@@ -9,20 +9,20 @@ describe('FEATURE: rxjs', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
       const categories = rxjs.categories;
 
-      expect(categories).toEqual({ correctness: 'off' });
+      expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
     it('WHEN its JS plugin specifiers are read THEN the plugin is a file URL', () => {
       const flags = fileUrlFlags(rxjs);
 
-      expect(flags).toEqual([true]);
+      expect(flags).toStrictEqual([true]);
     });
 
     it('WHEN its rules are read THEN only the five type-free ones are set', () => {
       const rules = rxjs.rules ?? {};
       const names = Object.keys(rules);
 
-      expect(names).toEqual([
+      expect(names).toStrictEqual([
         '@smarttools/rxjs/no-ignored-replay-buffer',
         '@smarttools/rxjs/no-ignored-takewhile-value',
         '@smarttools/rxjs/no-index',
@@ -39,7 +39,7 @@ describe('FEATURE: rxjs', () => {
         const resolved = resolveOxlintConfig(rxjs, file);
         const entry = resolved.rules['@smarttools/rxjs/no-sharereplay'];
 
-        expect(entry).toEqual(['error', { allowConfig: true }]);
+        expect(entry).toStrictEqual(['error', { allowConfig: true }]);
       }
     );
   });

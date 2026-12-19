@@ -26,7 +26,7 @@ describe('FEATURE: print-config comparison', () => {
     it('WHEN the two are compared THEN there is no difference', () => {
       const diffs = printedConfigDiff(printed, config);
 
-      expect(diffs).toEqual([]);
+      expect(diffs).toStrictEqual([]);
     });
   });
 
@@ -36,7 +36,7 @@ describe('FEATURE: print-config comparison', () => {
 
       const diffs = printedConfigDiff(drifted, config);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         'plugins: expected import,oxc,typescript,unicorn, printed oxc'
       ]);
     });
@@ -47,7 +47,9 @@ describe('FEATURE: print-config comparison', () => {
 
       const diffs = printedConfigDiff(drifted, config);
 
-      expect(diffs).toEqual(['import/export: expected error, printed warn']);
+      expect(diffs).toStrictEqual([
+        'import/export: expected error, printed warn'
+      ]);
     });
 
     it('WHEN a default-category rule leaks THEN it is reported as unexpected', () => {
@@ -56,7 +58,7 @@ describe('FEATURE: print-config comparison', () => {
 
       const diffs = printedConfigDiff(drifted, config);
 
-      expect(diffs).toEqual(['no-eval: expected absent, printed error']);
+      expect(diffs).toStrictEqual(['no-eval: expected absent, printed error']);
     });
 
     it('WHEN a native rule is dropped THEN it is reported as missing', () => {
@@ -64,7 +66,7 @@ describe('FEATURE: print-config comparison', () => {
 
       const diffs = printedConfigDiff(drifted, config);
 
-      expect(diffs).toEqual([
+      expect(diffs).toStrictEqual([
         'import/export: expected error, printed absent',
         'no-console: expected warn, printed absent'
       ]);
@@ -79,7 +81,7 @@ describe('FEATURE: print-config comparison', () => {
 
       const parsed = parsePrintedConfig(output);
 
-      expect(parsed).toEqual(printedConfig);
+      expect(parsed).toStrictEqual(printedConfig);
     });
 
     it('WHEN plugins are missing THEN parsing throws', () => {
