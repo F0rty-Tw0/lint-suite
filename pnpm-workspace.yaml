@@ -98,11 +98,6 @@ allowBuilds:
   esbuild: true
   nx: true
   unrs-resolver: true
-minimumReleaseAgeExclude:
-  - '@oxlint-tsgolint/darwin-arm64@7.1.2000'
-  - '@oxlint-tsgolint/darwin-x64@7.1.2000'
-  - '@oxlint-tsgolint/linux-arm64@7.1.2000'
-  - '@oxlint-tsgolint/linux-x64@7.1.2000'
-  - '@oxlint-tsgolint/win32-arm64@7.1.2000'
-  - '@oxlint-tsgolint/win32-x64@7.1.2000'
-  - oxlint-tsgolint@7.1.2000
+
+# A version younger than pnpm's default age (1 day) needs approval instead of being excluded automatically.
+minimumReleaseAgeStrict: true
