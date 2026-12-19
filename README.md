@@ -77,6 +77,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-no-nested-object-value](packages/eslint/no-nested-object-value/README.md)     | `no-nested-object-value`       |
 | [@lint-suite/eslint-no-spread-expression](packages/eslint/no-spread-expression/README.md)         | `no-spread-expression`         |
 | [@lint-suite/eslint-no-unused-exports](packages/eslint/no-unused-exports/README.md)               | `no-unused-exports`            |
+| [@lint-suite/eslint-no-weak-optional-expect](packages/eslint/no-weak-optional-expect/README.md)   | `no-weak-optional-expect`      |
 | [@lint-suite/eslint-one-line-guard](packages/eslint/one-line-guard/README.md)                     | `one-line-guard`               |
 | [@lint-suite/eslint-readonly-type-properties](packages/eslint/readonly-type-properties/README.md) | `readonly-type-properties`     |
 | [@lint-suite/eslint-ternary-branch-shape](packages/eslint/ternary-branch-shape/README.md)         | `ternary-branch-shape`         |
