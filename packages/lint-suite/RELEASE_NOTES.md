@@ -62,9 +62,9 @@ Migration: rename the class in the template and its stylesheet, for example to
 
 ### Class names behind operators in `[class]`
 
-Four rules now read the class names behind `&&`, `||`, `??` and parentheses in
-`[class]`, such as `big` in `[class]="active && 'big'"`. Before, these names were
-skipped. This is breaking, because the rules can report more:
+Two existing rules now read the class names behind `&&`, `||`, `??` and
+parentheses in `[class]`, such as `big` in `[class]="active && 'big'"`. Before,
+they did not. This is breaking, because both can report more:
 
 - `lint-suite-angular-template/no-unstyled-classes` reports such a name when no
   stylesheet of the component selects it. Migration: add the style, remove the
@@ -75,9 +75,9 @@ skipped. This is breaking, because the rules can report more:
   now, so unused classes in that stylesheet are reported. The same holds for
   `[ngClass]`. Migration: delete the unused class, or list it in the rule's
   [`ignoreClassPatterns`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/no-unused-classes/README.md#options).
-- `lint-suite-angular-template/no-modifier-without-base` and
-  `lint-suite-angular-template/bem-class-pattern`, the two new rules above, read
-  the names in the same way.
+
+The two new template rules above, `no-modifier-without-base` and
+`bem-class-pattern`, read these names in the same way.
 
 Which names are read:
 
@@ -147,6 +147,9 @@ update both packages together. Other changes in this package:
   - `base`, and so `recommended`: `import-x/no-self-import` now warns in
     JavaScript files too; `--max-warnings=0` gates fail. In TypeScript files it
     stays an error.
+  - `typescript`, and so `recommended`: `import-x/order` now wants `../` imports
+    before `./` imports. Before, it wanted the reverse. Migration: run
+    `eslint --fix`.
   - `base` without `prettier`: `@stylistic/list-style` replaces
     `@stylistic/array-bracket-spacing` and `@stylistic/object-curly-spacing`,
     and also checks line breaks in lists. `recommended` is unaffected.

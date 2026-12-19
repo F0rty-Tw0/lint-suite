@@ -227,7 +227,7 @@ The Prettier preset is published with `prettier` as a peer dependency. The Style
 
 ## Rules
 
-Each page lists the rules a preset turns on, with a wrong and a right example for each rule.
+Each page lists the rules that one preset turns on, with wrong and right examples. If several presets turn on the same rule, one page has the examples and the others link to it.
 
 - [All rule pages](docs/rules/README.md)
 - [Stylelint rules](docs/rules/stylelint.md)

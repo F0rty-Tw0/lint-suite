@@ -929,7 +929,7 @@ covers the later components in the same file.
 
 ## Rules
 
-Each page lists the rules a preset turns on, with a wrong and a right example for each rule.
+Each page lists the rules that one preset turns on, with wrong and right examples. If several presets turn on the same rule, one page has the examples and the others link to it.
 
 - [All rule pages](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md)
 - [Stylelint rules](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/stylelint.md)
