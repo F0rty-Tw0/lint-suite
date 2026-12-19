@@ -1,6 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 
-import { SPEC_FILES, TS_FILES } from '../common/file-globs.const.ts';
+import { SPEC_FILES, TEST_DOUBLE_FILES, TS_FILES } from '../common/file-globs.const.ts';
 
 /**
  * Type-aware `typescript/*` rules for `.ts`, `.tsx`, `.cts` and `.mts` files. Turns on oxlint's `typeAware` option,
@@ -24,6 +24,7 @@ import { SPEC_FILES, TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/no-generated-empty-object-type`: no type operations that resolve to the empty object type `{}`.
  * - `typescript/no-implied-eval`: no code passed as text to `setTimeout`, `setInterval` or `new Function`.
  * - `typescript/no-misused-promises` (warn): no promises where they are not handled, such as conditions or void callbacks.
+ * - `typescript/no-misused-spread`: no spreading a class instance, a text or another value that spread breaks.
  * - `typescript/no-redundant-type-constituents`: no union or intersection member that another member makes useless, as in
  *   `'small' | string`.
  * - `typescript/no-unnecessary-condition`: no conditions whose type is always truthy or always falsy (oxlint nursery).
@@ -31,6 +32,7 @@ import { SPEC_FILES, TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/no-unsafe-argument`: do not pass an `any` value as an argument.
  * - `typescript/no-unsafe-assignment`: do not assign an `any` value to variables or properties.
  * - `typescript/no-unsafe-call`: do not call an `any` value.
+ * - `typescript/no-unsafe-class-instance-assignment`: no plain object where an instance of a class is expected.
  * - `typescript/no-unsafe-enum-comparison`: do not compare an enum value with a number or text.
  * - `typescript/no-unsafe-member-access`: do not access members of an `any` value.
  * - `typescript/no-unsafe-return`: do not return an `any` value from a function.
@@ -45,6 +47,9 @@ import { SPEC_FILES, TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/prefer-regexp-exec`: use `RegExp#exec` instead of `String#match` when there is no global flag.
  * - `typescript/prefer-string-starts-ends-with`: use `startsWith` and `endsWith` instead of index or regex checks.
  * - `typescript/promise-function-async`: functions that return a promise must be `async`.
+ * - `typescript/related-getter-setter-pairs`: a setter accepts every value its getter returns.
+ * - `typescript/require-array-sort-compare`: `sort()` and `toSorted()` get a compare function; arrays of strings are
+ *   exempt.
  * - `typescript/require-await`: `async` functions must `await` something or return a promise.
  * - `typescript/restrict-plus-operands`: no `+` on objects and other invalid operands; mixing strings, numbers,
  *   booleans and nullish values is allowed.
@@ -53,9 +58,14 @@ import { SPEC_FILES, TS_FILES } from '../common/file-globs.const.ts';
  * - `typescript/return-await`: `return await` inside `try` / `catch`, a plain `return` elsewhere.
  * - `typescript/switch-exhaustiveness-check`: a `switch` over a union must handle every member.
  * - `typescript/unbound-method`: do not pass an instance method without its object; static methods are allowed.
+ * - `typescript/use-unknown-in-catch-callback-variable`: the error in a promise `.catch()` has the type `unknown`.
  *
  * Turned off in test files (`.spec`, `.test` and `.e2e`):
+ * - `typescript/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  * - `typescript/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
+ *
+ * Turned off in `.stub.ts`, `.mock.ts` and `.spec.util.ts` files:
+ * - `typescript/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  */
 export const typescriptTypeAware: OxlintConfig = {
   categories: { correctness: 'off' },
@@ -85,12 +95,14 @@ export const typescriptTypeAware: OxlintConfig = {
         'typescript/no-generated-empty-object-type': 'error',
         'typescript/no-implied-eval': 'error',
         'typescript/no-misused-promises': 'warn',
+        'typescript/no-misused-spread': 'error',
         'typescript/no-redundant-type-constituents': 'error',
         'typescript/no-unnecessary-condition': 'error',
         'typescript/no-unnecessary-type-assertion': 'error',
         'typescript/no-unsafe-argument': 'error',
         'typescript/no-unsafe-assignment': 'error',
         'typescript/no-unsafe-call': 'error',
+        'typescript/no-unsafe-class-instance-assignment': 'error',
         'typescript/no-unsafe-enum-comparison': 'error',
         'typescript/no-unsafe-member-access': 'error',
         'typescript/no-unsafe-return': 'error',
@@ -105,19 +117,29 @@ export const typescriptTypeAware: OxlintConfig = {
         'typescript/prefer-regexp-exec': 'error',
         'typescript/prefer-string-starts-ends-with': 'error',
         'typescript/promise-function-async': 'error',
+        'typescript/related-getter-setter-pairs': 'error',
+        'typescript/require-array-sort-compare': 'error',
         'typescript/require-await': 'error',
         'typescript/restrict-plus-operands': 'error',
         'typescript/restrict-template-expressions': ['error', { allowBoolean: true, allowNumber: true }],
         'typescript/return-await': ['error', 'in-try-catch'],
         'typescript/switch-exhaustiveness-check': 'error',
-        'typescript/unbound-method': ['error', { ignoreStatic: true }]
+        'typescript/unbound-method': ['error', { ignoreStatic: true }],
+        'typescript/use-unknown-in-catch-callback-variable': 'error'
       }
     },
     {
       // Here and not in `recommended`: this preset comes later, so its `error` would win.
       files: SPEC_FILES,
       rules: {
+        'typescript/no-unsafe-class-instance-assignment': 'off',
         'typescript/unbound-method': 'off'
+      }
+    },
+    {
+      files: TEST_DOUBLE_FILES,
+      rules: {
+        'typescript/no-unsafe-class-instance-assignment': 'off'
       }
     }
   ]

@@ -61,6 +61,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/no-empty-object-type`: no accidental `{}` "empty object" type.
  * - `@typescript-eslint/no-generated-empty-object-type`: no type operations that resolve to the `{}` type.
  * - `@typescript-eslint/no-unsafe-enum-assignment`: no assigning a non-enum value where an enum is expected.
+ * - `@typescript-eslint/no-unsafe-class-instance-assignment`: no plain object where an instance of a class is expected.
  * - `@typescript-eslint/no-unsafe-function-type`: no built-in `Function` type.
  * - `@typescript-eslint/no-wrapper-object-types`: no `String`, `Number`, `Boolean` and other wrapper object types.
  * - `@typescript-eslint/explicit-module-boundary-types`: exported functions and public methods declare argument and
@@ -116,6 +117,11 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/no-unsafe-enum-comparison`: no comparing an enum value with a number or text.
  * - `@typescript-eslint/no-unsafe-unary-minus`: no `-` in front of a value that is not a `number` or `bigint`.
  * - `@typescript-eslint/prefer-promise-reject-errors`: reject a promise only with an `Error`.
+ * - `@typescript-eslint/no-misused-spread`: no spreading a class instance, a text or another value that spread breaks.
+ * - `@typescript-eslint/related-getter-setter-pairs`: a setter accepts every value its getter returns.
+ * - `@typescript-eslint/require-array-sort-compare`: `sort()` and `toSorted()` get a compare function; arrays of strings
+ *   are exempt.
+ * - `@typescript-eslint/use-unknown-in-catch-callback-variable`: the error in a promise `.catch()` has the type `unknown`.
  * - `@typescript-eslint/unbound-method`: no passing an instance method without its object; static methods are allowed.
  *
  * Consistency:
@@ -134,6 +140,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `import-x/first`: imports come before any other statement.
  * - `import-x/no-mutable-exports`: no exported `let` or `var`.
  * - `import-x/no-self-import`: a module never imports itself.
+ * - `import-x/no-self-package-import`: a package never imports itself by name through its own `exports`.
  * - `import-x/no-cycle`: no import cycles, checked 2 modules deep; external packages ignored.
  * - `import-x/consistent-type-specifier-style`: `import type { A }`, never `import { type A }`.
  * - `import-x/no-anonymous-default-export`: default exports have a name.
@@ -158,8 +165,12 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Turned off in `*.stub.ts`:
  * - `@typescript-eslint/no-inferrable-types`: `local/test-file-shape` requires `STUB: Type` annotations.
  *
+ * Turned off in `*.stub.ts`, `*.mock.ts` and `*.spec.util.ts`:
+ * - `@typescript-eslint/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
+ *
  * Turned off in test files (`*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`, `*.e2e.ts`, `*.e2e.js`):
  * - `no-empty-function`, `@typescript-eslint/no-empty-function`: stubs and mocks may be empty functions.
+ * - `@typescript-eslint/no-unsafe-class-instance-assignment`: a stub or mock of a class may be a plain object.
  * - `@typescript-eslint/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
  * - `@typescript-eslint/consistent-type-assertions`: tests may use `as`.
  *

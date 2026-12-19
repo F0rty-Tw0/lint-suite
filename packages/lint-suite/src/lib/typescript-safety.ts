@@ -88,6 +88,7 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/no-empty-object-type': 'error',
       '@typescript-eslint/no-generated-empty-object-type': 'error', // v8.70: type operations resolving to {}
       '@typescript-eslint/no-unsafe-enum-assignment': 'error', // v8.71: non-enum value where an enum is expected
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'error', // v8.73: plain object where a class instance is expected
       '@typescript-eslint/no-unsafe-function-type': 'error',
       '@typescript-eslint/no-wrapper-object-types': 'error',
       '@typescript-eslint/explicit-module-boundary-types': 'error',
@@ -134,6 +135,10 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/no-unsafe-enum-comparison': 'error',
       '@typescript-eslint/no-unsafe-unary-minus': 'error',
       '@typescript-eslint/prefer-promise-reject-errors': 'error',
+      '@typescript-eslint/no-misused-spread': 'error',
+      '@typescript-eslint/related-getter-setter-pairs': 'error',
+      '@typescript-eslint/require-array-sort-compare': 'error',
+      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
       // The default also reports Angular's static `Validators.required`.
       '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }]
     }
@@ -151,6 +156,13 @@ export const typescriptSafety = defineConfig([
       // local/test-file-shape requires STUB: Type; a literal stub would trip
       // no-inferrable-types.
       '@typescript-eslint/no-inferrable-types': 'off'
+    }
+  },
+  {
+    files: ['**/*.stub.ts', '**/*.mock.ts', '**/*.spec.util.ts'],
+    rules: {
+      // A stub or mock of a class is a plain object.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off'
     }
   }
 ]);

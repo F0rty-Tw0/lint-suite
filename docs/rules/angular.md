@@ -243,6 +243,44 @@ Which functions are experimental depends on your Angular version. Hover over the
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-experimental.md)
 
+### `@angular-eslint/no-global-document`
+
+Use `inject(DOCUMENT)` instead of the global `document` in components, directives, pipes and services. The global does not exist when Angular renders on the server.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class PageTitle {
+  public set(title: string): void {
+    document.title = title;
+  }
+}
+```
+
+**Right**
+
+```ts
+import { DOCUMENT, Injectable, inject } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class PageTitle {
+  private readonly document = inject(DOCUMENT);
+
+  public set(title: string): void {
+    this.document.title = title;
+  }
+}
+```
+
+Code inside `afterNextRender()` or an `isPlatformBrowser()` check is reported too.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-global-document.md)
+
 ### `@angular-eslint/no-implicit-take-until-destroyed`
 
 Pass a `DestroyRef` to `takeUntilDestroyed()` outside a constructor or field initializer. Without it, Angular throws an error there.

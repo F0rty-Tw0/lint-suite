@@ -43,46 +43,51 @@ Comes back with type info in JS plugins, or with the rule building its own `ts.P
 
 Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 7.
 
-| Rule                                                | Tracker |
-| --------------------------------------------------- | ------- |
-| `@typescript-eslint/await-thenable`                 | —       |
-| `@typescript-eslint/dot-notation`                   | —       |
-| `@typescript-eslint/no-array-delete`                | —       |
-| `@typescript-eslint/no-base-to-string`              | —       |
-| `@typescript-eslint/no-confusing-void-expression`   | —       |
-| `@typescript-eslint/no-deprecated`                  | —       |
-| `@typescript-eslint/no-duplicate-type-constituents` | —       |
-| `@typescript-eslint/no-floating-promises`           | —       |
-| `@typescript-eslint/no-for-in-array`                | —       |
-| `@typescript-eslint/no-generated-empty-object-type` | —       |
-| `@typescript-eslint/no-implied-eval`                | —       |
-| `@typescript-eslint/no-misused-promises`            | —       |
-| `@typescript-eslint/no-redundant-type-constituents` | —       |
-| `@typescript-eslint/no-unnecessary-condition`       | —       |
-| `@typescript-eslint/no-unnecessary-type-assertion`  | —       |
-| `@typescript-eslint/no-unsafe-argument`             | —       |
-| `@typescript-eslint/no-unsafe-assignment`           | —       |
-| `@typescript-eslint/no-unsafe-call`                 | —       |
-| `@typescript-eslint/no-unsafe-enum-comparison`      | —       |
-| `@typescript-eslint/no-unsafe-member-access`        | —       |
-| `@typescript-eslint/no-unsafe-return`               | —       |
-| `@typescript-eslint/no-unsafe-unary-minus`          | —       |
-| `@typescript-eslint/only-throw-error`               | —       |
-| `@typescript-eslint/prefer-find`                    | —       |
-| `@typescript-eslint/prefer-includes`                | —       |
-| `@typescript-eslint/prefer-nullish-coalescing`      | —       |
-| `@typescript-eslint/prefer-optional-chain`          | —       |
-| `@typescript-eslint/prefer-promise-reject-errors`   | —       |
-| `@typescript-eslint/prefer-readonly`                | —       |
-| `@typescript-eslint/prefer-regexp-exec`             | —       |
-| `@typescript-eslint/prefer-string-starts-ends-with` | —       |
-| `@typescript-eslint/promise-function-async`         | —       |
-| `@typescript-eslint/require-await`                  | —       |
-| `@typescript-eslint/restrict-plus-operands`         | —       |
-| `@typescript-eslint/restrict-template-expressions`  | —       |
-| `@typescript-eslint/return-await`                   | —       |
-| `@typescript-eslint/switch-exhaustiveness-check`    | —       |
-| `@typescript-eslint/unbound-method`                 | —       |
+| Rule                                                        | Tracker |
+| ----------------------------------------------------------- | ------- |
+| `@typescript-eslint/await-thenable`                         | —       |
+| `@typescript-eslint/dot-notation`                           | —       |
+| `@typescript-eslint/no-array-delete`                        | —       |
+| `@typescript-eslint/no-base-to-string`                      | —       |
+| `@typescript-eslint/no-confusing-void-expression`           | —       |
+| `@typescript-eslint/no-deprecated`                          | —       |
+| `@typescript-eslint/no-duplicate-type-constituents`         | —       |
+| `@typescript-eslint/no-floating-promises`                   | —       |
+| `@typescript-eslint/no-for-in-array`                        | —       |
+| `@typescript-eslint/no-generated-empty-object-type`         | —       |
+| `@typescript-eslint/no-implied-eval`                        | —       |
+| `@typescript-eslint/no-misused-promises`                    | —       |
+| `@typescript-eslint/no-misused-spread`                      | —       |
+| `@typescript-eslint/no-redundant-type-constituents`         | —       |
+| `@typescript-eslint/no-unnecessary-condition`               | —       |
+| `@typescript-eslint/no-unnecessary-type-assertion`          | —       |
+| `@typescript-eslint/no-unsafe-argument`                     | —       |
+| `@typescript-eslint/no-unsafe-assignment`                   | —       |
+| `@typescript-eslint/no-unsafe-call`                         | —       |
+| `@typescript-eslint/no-unsafe-class-instance-assignment`    | —       |
+| `@typescript-eslint/no-unsafe-enum-comparison`              | —       |
+| `@typescript-eslint/no-unsafe-member-access`                | —       |
+| `@typescript-eslint/no-unsafe-return`                       | —       |
+| `@typescript-eslint/no-unsafe-unary-minus`                  | —       |
+| `@typescript-eslint/only-throw-error`                       | —       |
+| `@typescript-eslint/prefer-find`                            | —       |
+| `@typescript-eslint/prefer-includes`                        | —       |
+| `@typescript-eslint/prefer-nullish-coalescing`              | —       |
+| `@typescript-eslint/prefer-optional-chain`                  | —       |
+| `@typescript-eslint/prefer-promise-reject-errors`           | —       |
+| `@typescript-eslint/prefer-readonly`                        | —       |
+| `@typescript-eslint/prefer-regexp-exec`                     | —       |
+| `@typescript-eslint/prefer-string-starts-ends-with`         | —       |
+| `@typescript-eslint/promise-function-async`                 | —       |
+| `@typescript-eslint/related-getter-setter-pairs`            | —       |
+| `@typescript-eslint/require-array-sort-compare`             | —       |
+| `@typescript-eslint/require-await`                          | —       |
+| `@typescript-eslint/restrict-plus-operands`                 | —       |
+| `@typescript-eslint/restrict-template-expressions`          | —       |
+| `@typescript-eslint/return-await`                           | —       |
+| `@typescript-eslint/switch-exhaustiveness-check`            | —       |
+| `@typescript-eslint/unbound-method`                         | —       |
+| `@typescript-eslint/use-unknown-in-catch-callback-variable` | —       |
 
 ## Angular templates
 
@@ -108,9 +113,11 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@angular-eslint/template/no-empty-control-flow`           | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-inline-styles`                | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-interpolation-in-attributes`  | oxc RFC #21936, PR #24262 |         |
+| `@angular-eslint/template/no-multi-token-class-key`        | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-negated-async`                | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-nested-tags`                  | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-non-null-assertion`           | oxc RFC #21936, PR #24262 |         |
+| `@angular-eslint/template/no-outerhtml`                    | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/no-positive-tabindex`            | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-at-else`                  | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-at-empty`                 | oxc RFC #21936, PR #24262 |         |
@@ -118,6 +125,7 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@angular-eslint/template/prefer-class-binding`            | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-contextual-for-variables` | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-control-flow`             | oxc RFC #21936, PR #24262 |         |
+| `@angular-eslint/template/prefer-let-for-async-pipe`       | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-ngsrc`                    | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-self-closing-tags`        | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-static-string-properties` | oxc RFC #21936, PR #24262 |         |
@@ -150,6 +158,7 @@ No native oxlint rule and no plugin from the closed JS plugin list. Comes back w
 
 | Rule                                | Tracker                              |
 | ----------------------------------- | ------------------------------------ |
+| `import-x/no-self-package-import`   | none, oxlint 1.98 has no native rule |
 | `import-x/no-unresolved`            | none, oxlint 1.88 has no native rule |
 | `import-x/no-useless-path-segments` | none, oxlint 1.88 has no native rule |
 | `import-x/order`                    | none, oxlint 1.88 has no native rule |

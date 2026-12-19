@@ -84,6 +84,43 @@ export const setTaxRate = (rate: number): void => {
 `
   },
   {
+    rule: 'import-x/no-self-package-import',
+    summary: 'Inside a package, import its files by relative path, not by the name of the package.',
+    wrong: {
+      'dialog.ts': `import { buttonLabel } from '@shop/ui';
+
+export const dialogLabel = \`\${buttonLabel} and close\`;
+`,
+      'index.ts': `export { buttonLabel } from './button';
+`,
+      'button.ts': `export const buttonLabel = 'Save';
+`,
+      'package.json': `{
+  "name": "@shop/ui",
+  "type": "module",
+  "exports": "./index.ts"
+}
+`
+    },
+    right: {
+      'dialog.ts': `import { buttonLabel } from './button';
+
+export const dialogLabel = \`\${buttonLabel} and close\`;
+`,
+      'index.ts': `export { buttonLabel } from './button';
+`,
+      'button.ts': `export const buttonLabel = 'Save';
+`,
+      'package.json': `{
+  "name": "@shop/ui",
+  "type": "module",
+  "exports": "./index.ts"
+}
+`
+    },
+    note: 'The rule needs an `exports` field in the `package.json`. It does not check a name that only exists in the `paths` of a `tsconfig.json`.'
+  },
+  {
     rule: 'import-x/no-cycle',
     summary:
       'Do not let two files import each other, directly or through one more file. Move the code that both need into a file of its own.',

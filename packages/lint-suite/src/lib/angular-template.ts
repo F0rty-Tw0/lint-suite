@@ -59,6 +59,9 @@ const lintSuiteAngularTemplatePlugin: ESLint.Plugin = { meta, rules };
  * - `@angular-eslint/template/no-empty-control-flow`: no empty control flow blocks, usually left from a refactor.
  * - `@angular-eslint/template/prefer-class-binding`: use `[class]` bindings instead of `ngClass`.
  * - `@angular-eslint/template/prefer-style-binding`: use `[style]` bindings instead of `ngStyle`.
+ * - `@angular-eslint/template/no-multi-token-class-key`: a key in a `[class]` object holds one class name.
+ * - `@angular-eslint/template/prefer-let-for-async-pipe`: an `async` pipe used twice in one view becomes one `@let`.
+ * - `@angular-eslint/template/no-outerhtml`: no `outerHTML`, which makes Angular lose the element.
  * - `@angular-eslint/template/prefer-static-string-properties`: a static string is a plain attribute, not a property
  *   binding, which saves change detection work.
  * - `@angular-eslint/template/no-non-null-assertion`: no `!` non-null assertions in templates.
@@ -117,6 +120,9 @@ export const angularTemplate = defineConfig([
       '@angular-eslint/template/no-empty-control-flow': 'error', // v21: Catch incomplete refactoring
       '@angular-eslint/template/prefer-class-binding': 'error', // v21.2.0: Prefer [class] over ngClass
       '@angular-eslint/template/prefer-style-binding': 'error', // v22.4: Prefer [style] over ngStyle
+      '@angular-eslint/template/no-multi-token-class-key': 'error', // Angular drops such a key without an error
+      '@angular-eslint/template/prefer-let-for-async-pipe': 'error', // Each async pipe subscribes again
+      '@angular-eslint/template/no-outerhtml': 'error', // Angular loses the element when the value changes
       '@angular-eslint/template/prefer-static-string-properties': 'error', // Reduce change detection
       '@angular-eslint/template/no-non-null-assertion': 'error', // Forbid `!` assertions in templates
       '@angular-eslint/template/no-inline-styles': 'error', // Forbid inline style="..." attributes

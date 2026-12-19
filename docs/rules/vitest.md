@@ -317,6 +317,32 @@ it('finds both orders', () => {
 
 [Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/prefer-to-have-length.md)
 
+### `vitest/require-awaited-expect-poll`
+
+Put `await` in front of `expect.poll()`. Without it, the test can end before the check has run.
+
+**Error**
+
+**Wrong**
+
+```ts
+it('counts the orders', async () => {
+  expect.poll(() => orders.length).toBe(2);
+});
+```
+
+**Right**
+
+```ts
+it('counts the orders', async () => {
+  await expect.poll(() => orders.length).toBe(2);
+});
+```
+
+`expect.element()` needs `await` too. A check inside `await Promise.all([...])` is still reported, so await each one.
+
+[Rule documentation](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/require-awaited-expect-poll.md)
+
 ## From @vitest/eslint-plugin `recommended`
 
 ### `vitest/expect-expect`

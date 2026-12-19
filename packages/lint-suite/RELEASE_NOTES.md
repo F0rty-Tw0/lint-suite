@@ -145,6 +145,61 @@ has an example for each rule. To turn one off, add this after the preset:
 }
 ```
 
+### More upstream rules
+
+The presets now enable 16 more rules from ESLint and its plugins, all at `error`.
+This is breaking: existing code may get new errors.
+
+`base`, and so `recommended`:
+
+- `array-callback-return`: a callback of `map()`, `filter()` and similar that
+  returns nothing on some path.
+- `no-constructor-return`: a constructor that returns a value.
+- `no-eval`: a call of `eval()`.
+- `no-self-compare`: a value compared with itself.
+- `no-unreachable-loop`: a loop that can only run once.
+
+`typescript`, and so `recommended`:
+
+- `@typescript-eslint/no-unsafe-class-instance-assignment`: a plain object where
+  an instance of a class is expected. It is off in `.spec.ts`, `.test.ts`,
+  `.e2e.ts`, `.stub.ts`, `.mock.ts` and `.spec.util.ts` files.
+- `@typescript-eslint/no-misused-spread`: a class instance, text or another value
+  that spread breaks.
+- `@typescript-eslint/related-getter-setter-pairs`: a getter that returns a type
+  its setter does not accept.
+- `@typescript-eslint/require-array-sort-compare`: `sort()` or `toSorted()`
+  without a compare function. Arrays of strings are allowed.
+- `@typescript-eslint/use-unknown-in-catch-callback-variable`: an error in a
+  promise `.catch()` that is not typed as `unknown`.
+- `import-x/no-self-package-import`: a package that imports itself by name
+  through its own `exports`. In a workspace,
+  `modular-boundaries/modular-boundaries` reports the same import.
+
+`angular`:
+
+- `@angular-eslint/no-global-document`: the global `document` in a component,
+  directive, pipe or service, also inside `afterNextRender()` and after an
+  `isPlatformBrowser()` check. Migration: use `inject(DOCUMENT)`.
+
+`angularTemplate`:
+
+- `@angular-eslint/template/no-multi-token-class-key`: several class names in one
+  key of a `[class]` object. Angular ignores such a key.
+- `@angular-eslint/template/prefer-let-for-async-pipe`: the same `async` pipe
+  twice in one view. Migration: put the result in a `@let`.
+- `@angular-eslint/template/no-outerhtml`: the `outerHTML` property or attribute.
+
+`vitest`:
+
+- `vitest/require-awaited-expect-poll`: `expect.poll()` or `expect.element()`
+  without `await`.
+
+`eslint --fix` does not fix any of them. The
+[rule pages](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/README.md)
+have an example for each rule. To turn one off, set it to `'off'` after the
+preset.
+
 ### Dependencies of bundled private packages
 
 `modular-boundaries/dependency-checks` no longer reports a dependency as unused
@@ -211,6 +266,10 @@ update both packages together. Other changes in this package:
 - `typescriptTypeAware` enables the same ten
   [type-checked rules](#type-checked-rules) as the ESLint preset (breaking). Its
   rule names start with `typescript/`, such as `typescript/no-base-to-string`.
+- The presets enable 12 of the 16 [new upstream rules](#more-upstream-rules)
+  (breaking). The five `typescript/*` ones run only with `typescriptTypeAware`.
+  Oxlint cannot run the three template rules and
+  `import-x/no-self-package-import`.
 
 ### Dependency updates
 

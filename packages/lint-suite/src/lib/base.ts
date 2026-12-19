@@ -42,6 +42,11 @@ import { baseRecommended } from './base-recommended.ts';
  * - `class-methods-use-this`: a class method that never uses `this` should not be a method.
  * - `no-underscore-dangle`: no leading or trailing underscores in identifiers, `this._x` and `obj._x` included; declaring a
  *   parameter, destructured name, object key, class, class member or type with one is not reported.
+ * - `array-callback-return`: callbacks of `map()`, `filter()` and similar array methods return a value on every path.
+ * - `no-constructor-return`: a constructor returns no value.
+ * - `no-eval`: no `eval()`.
+ * - `no-self-compare`: no comparing a value with itself.
+ * - `no-unreachable-loop`: no loop whose body can only run once.
  * - `@stylistic/max-len`: lines hold at most 135 characters; comments exempt.
  * - `@stylistic/spaced-comment`: a space after `//` and `/*`; block comments also end with one.
  * - `@stylistic/padding-line-between-statements`: a blank line after a block of variable declarations, after an export

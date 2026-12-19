@@ -7,6 +7,7 @@ import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 import { ruleSeverity } from './test/utils/rule-severity.spec.util.ts';
 import { typescript } from './typescript.ts';
 
+const CLASS_INSTANCE = '@typescript-eslint/no-unsafe-class-instance-assignment';
 const UNBOUND_METHOD = '@typescript-eslint/unbound-method';
 
 const eslint = new ESLint({
@@ -27,11 +28,15 @@ describe('typescriptSafety', () => {
     'no-duplicate-type-constituents',
     'no-for-in-array',
     'no-implied-eval',
+    'no-misused-spread',
     'no-redundant-type-constituents',
     'no-unnecessary-type-assertion',
     'no-unsafe-enum-comparison',
     'no-unsafe-unary-minus',
-    'prefer-promise-reject-errors'
+    'prefer-promise-reject-errors',
+    'related-getter-setter-pairs',
+    'require-array-sort-compare',
+    'use-unknown-in-catch-callback-variable'
   ])('errors on %s in source and test files', async (name) => {
     const rule = `@typescript-eslint/${name}`;
     const source = await calculate('x.ts');
@@ -40,6 +45,21 @@ describe('typescriptSafety', () => {
     expect(ruleSeverity(source, rule)).toBe(2);
     expect(ruleSeverity(test, rule)).toBe(2);
   });
+
+  it('errors on a plain object used as a class instance', async () => {
+    const config = await calculate('x.ts');
+
+    expect(ruleSeverity(config, CLASS_INSTANCE)).toBe(2);
+  });
+
+  it.each(['x.spec.ts', 'x.test.ts', 'x.e2e.ts', 'x.stub.ts', 'x.mock.ts', 'x.spec.util.ts'])(
+    'allows a plain object as a class instance in %s',
+    async (file) => {
+      const config = await calculate(file);
+
+      expect(ruleSeverity(config, CLASS_INSTANCE)).toBe(0);
+    }
+  );
 
   it('errors on unbound methods and leaves static ones alone', async () => {
     const config = await calculate('x.ts');

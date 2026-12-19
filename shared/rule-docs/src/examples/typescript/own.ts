@@ -195,6 +195,24 @@ export const strategy: ChangeDetectionStrategy = ChangeDetectionStrategy.OnPush;
     note: 'This is for enums from packages. The preset does not allow enums in your own code.'
   },
   {
+    rule: '@typescript-eslint/no-unsafe-class-instance-assignment',
+    summary:
+      'Where an instance of a class is expected, create one with `new`. An object with the same fields is not an instance: `instanceof` is false and the constructor never ran.',
+    wrong: `class User {
+  public constructor(public readonly name: string) {}
+}
+
+export const user: User = { name: 'Ada' };
+`,
+    right: `class User {
+  public constructor(public readonly name: string) {}
+}
+
+export const user: User = new User('Ada');
+`,
+    note: 'Data from a server is never an instance, and `http.get<User>()` hides that from this rule. Describe such data with a `type`. Test files and `.stub.ts`, `.mock.ts` and `.spec.util.ts` files may use plain objects.'
+  },
+  {
     rule: '@typescript-eslint/explicit-module-boundary-types',
     summary:
       'Write the parameter types and the return type of every exported function and public method, and do not use `any` for a parameter.',
@@ -763,6 +781,82 @@ export const isOnPush = (strategy: ChangeDetectionStrategy): boolean => {
   return Promise.reject(new Error('You are offline'));
 };
 `
+  },
+  {
+    rule: '@typescript-eslint/no-misused-spread',
+    summary:
+      'Do not spread a class instance, because the copy loses its methods. Create a new instance, or use a `type` for plain data.',
+    wrong: `class Cart {
+  public total = 0;
+
+  public add(price: number): void {
+    this.total += price;
+  }
+}
+
+const cart = new Cart();
+
+export const copy = { ...cart };
+`,
+    right: `type Cart = { readonly total: number };
+
+const cart: Cart = { total: 0 };
+
+export const copy = { ...cart };
+`,
+    note: 'Spreading a text, as in `[...name]`, is reported too, because it breaks some emojis apart.'
+  },
+  {
+    rule: '@typescript-eslint/related-getter-setter-pairs',
+    summary: 'Let a setter accept every value that its getter returns, so that `cart.count = cart.count` is valid.',
+    wrong: `export class Cart {
+  private items = 0;
+
+  public get count(): number | string {
+    return this.items;
+  }
+
+  public set count(value: number) {
+    this.items = value;
+  }
+}
+`,
+    right: `export class Cart {
+  private items = 0;
+
+  public get count(): number {
+    return this.items;
+  }
+
+  public set count(value: number | string) {
+    this.items = Number(value);
+  }
+}
+`
+  },
+  {
+    rule: '@typescript-eslint/require-array-sort-compare',
+    summary: 'Pass a compare function to `sort()` and `toSorted()`. Without one, numbers are sorted as text.',
+    wrong: `export const prices = [10, 9, 1].toSorted();
+`,
+    right: `export const prices = [10, 9, 1].toSorted((a, b) => a - b);
+`,
+    note: 'Wrong gives `[1, 10, 9]`. Arrays of strings need no compare function.'
+  },
+  {
+    rule: '@typescript-eslint/use-unknown-in-catch-callback-variable',
+    summary: 'Give the error in a promise `.catch()` the type `unknown`, and check it before you use it.',
+    wrong: `export const logFailure = async (request: Promise<void>): Promise<void> =>
+  request.catch((error) => {
+    console.error(error);
+  });
+`,
+    right: `export const logFailure = async (request: Promise<void>): Promise<void> =>
+  request.catch((error: unknown) => {
+    console.error(error);
+  });
+`,
+    note: 'RxJS `catchError` and the `error` callback of `subscribe` are not checked.'
   },
   {
     rule: '@typescript-eslint/unbound-method',

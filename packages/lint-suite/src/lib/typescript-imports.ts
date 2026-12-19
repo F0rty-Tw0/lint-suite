@@ -40,6 +40,7 @@ export const typescriptImports = defineConfig([
       'import-x/first': 'error',
       'import-x/no-mutable-exports': 'error',
       'import-x/no-self-import': 'error',
+      'import-x/no-self-package-import': 'error',
       'import-x/no-cycle': ['error', { maxDepth: 2, ignoreExternal: true }],
       'import-x/consistent-type-specifier-style': ['error', 'prefer-top-level'],
       'import-x/no-anonymous-default-export': 'error'
