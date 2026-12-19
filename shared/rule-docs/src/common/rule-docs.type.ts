@@ -100,3 +100,14 @@ export type RuleExample = {
   readonly note?: string;
   readonly untested?: string;
 };
+
+/** ESLint and Stylelint share some rule names, so each linter has its own list. */
+export type RuleExamples = Readonly<
+  Record<PagePreset['linter'], RuleExample[]>
+>;
+
+export type PageEntry = {
+  readonly rule: string;
+  readonly section: ActiveRule['section'];
+  readonly text: string;
+};
