@@ -3,20 +3,10 @@ import { dirname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { STALE_AFTER_MS } from './common/modular-boundaries.const.ts';
-import type {
-  ConfigError,
-  Project,
-  ReadSet,
-  Validation,
-  WorkspaceModel
-} from './common/modular-boundaries.type.ts';
+import type { ConfigError, Project, ReadSet, Validation, WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { readPathAliases } from './utils/path-aliases.util.ts';
 import { readTracked, readTrackedData } from './utils/tracked-read.util.ts';
-import {
-  packageNameIndex,
-  projectRootIndex,
-  readWorkspaceProjects
-} from './utils/workspace-projects.util.ts';
+import { packageNameIndex, projectRootIndex, readWorkspaceProjects } from './utils/workspace-projects.util.ts';
 import { findWorkspaceRoot } from './utils/workspace-root.util.ts';
 import { listWorkspaceFiles } from './workspace-listing.ts';
 
@@ -90,10 +80,7 @@ export const validateModel = (model: WorkspaceModel): WorkspaceModel => {
   const listing = listWorkspaceFiles(model.root, scratch);
   const { manifests, packageTurboFiles } = model.listing;
   const isSameManifests = isDeepStrictEqual(listing.manifests, manifests);
-  const isSameTurbo = isDeepStrictEqual(
-    listing.packageTurboFiles,
-    packageTurboFiles
-  );
+  const isSameTurbo = isDeepStrictEqual(listing.packageTurboFiles, packageTurboFiles);
   const readEntries = [...model.readSet];
   const isChangedRead = ([path, value]: [string, unknown]): boolean => {
     return readTracked(scratch, path) !== value;
@@ -118,8 +105,7 @@ export const validateModel = (model: WorkspaceModel): WorkspaceModel => {
 const workspaceRootOf = (directory: string): string | undefined => {
   const now = Date.now();
   const cached = rootLookups.get(directory);
-  const isFresh =
-    cached !== undefined && now - cached.checkedAt <= STALE_AFTER_MS;
+  const isFresh = cached !== undefined && now - cached.checkedAt <= STALE_AFTER_MS;
 
   if (isFresh) return cached.root;
 
@@ -141,10 +127,7 @@ const existingDirectory = (path: string): string | undefined => {
   return directory;
 };
 
-const workspaceRootFor = (
-  directory: string,
-  workspaceRootOption?: string
-): string | undefined => {
+const workspaceRootFor = (directory: string, workspaceRootOption?: string): string | undefined => {
   if (workspaceRootOption === undefined) return workspaceRootOf(directory);
 
   return existingDirectory(workspaceRootOption);
@@ -156,10 +139,7 @@ const workspaceRootFor = (
  * the nearest marked ancestor. Cached by root and revalidated once
  * `STALE_AFTER_MS` has passed.
  */
-export const workspaceModelFor = (
-  filename: string,
-  workspaceRootOption?: string
-): WorkspaceModel | undefined => {
+export const workspaceModelFor = (filename: string, workspaceRootOption?: string): WorkspaceModel | undefined => {
   const directory = dirname(filename);
   const root = workspaceRootFor(directory, workspaceRootOption);
 
@@ -187,10 +167,7 @@ export const workspaceModelFor = (
   return validated;
 };
 
-const projectAt = (
-  model: WorkspaceModel,
-  directory: string
-): Project | undefined => {
+const projectAt = (model: WorkspaceModel, directory: string): Project | undefined => {
   const project = model.projectByRoot.get(directory);
 
   if (project !== undefined) return project;
@@ -203,9 +180,6 @@ const projectAt = (
 };
 
 /** The project with the longest root containing `path` (a file or directory). */
-export const projectForFile = (
-  model: WorkspaceModel,
-  path: string
-): Project | undefined => {
+export const projectForFile = (model: WorkspaceModel, path: string): Project | undefined => {
   return projectAt(model, resolve(path));
 };

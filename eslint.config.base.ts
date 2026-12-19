@@ -1,8 +1,5 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
-import {
-  createTypeScriptImportResolver,
-  defaultConditionNames
-} from 'eslint-import-resolver-typescript';
+import { createTypeScriptImportResolver, defaultConditionNames } from 'eslint-import-resolver-typescript';
 
 import { recommended, vitest } from './packages/lint-suite/src/eslint.ts';
 
@@ -33,7 +30,6 @@ export const baseConfig = defineConfig(
       'import-x/resolver-next': [developmentResolver]
     },
     rules: {
-      'local/one-line-guard': ['error', { maxLineLength: 80 }],
       'local/no-unused-exports': ['error', { entryPoints: packageEntryPoints }]
     }
   },

@@ -30,14 +30,7 @@ import boundariesPlugin from 'eslint-plugin-boundaries';
  */
 export const boundaries = defineConfig([
   {
-    files: [
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts'
-    ],
+    files: ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     plugins: {
       boundaries: boundariesPlugin,
       'modular-boundaries': modularBoundariesPlugin
@@ -95,8 +88,7 @@ export const boundaries = defineConfig([
         'error',
         {
           default: 'disallow',
-          message:
-            '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
+          message: '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
           policies: [
             {
               from: { element: { type: 'feature' } },
@@ -135,10 +127,7 @@ export const boundaries = defineConfig([
             },
             {
               from: { element: { type: 'utils' } },
-              allow: [
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
+              allow: [{ to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
             },
             {
               from: { element: { type: 'common' } },

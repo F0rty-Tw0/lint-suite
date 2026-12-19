@@ -44,10 +44,7 @@ describe('typescriptSafety', () => {
   it('errors on unbound methods and leaves static ones alone', async () => {
     const config = await calculate('x.ts');
 
-    expect(config.rules?.[UNBOUND_METHOD]).toStrictEqual([
-      2,
-      { ignoreStatic: true }
-    ]);
+    expect(config.rules?.[UNBOUND_METHOD]).toStrictEqual([2, { ignoreStatic: true }]);
   });
 
   it('allows unbound methods in test files', async () => {

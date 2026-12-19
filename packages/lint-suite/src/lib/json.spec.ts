@@ -33,11 +33,7 @@ describe('FEATURE: json preset', () => {
       expect(ruleIds).toStrictEqual([]);
     });
     it('WHEN package.json is linted THEN a parse error is reported', async () => {
-      const ruleIds = await reportedRuleIds(
-        eslint,
-        commentedSource,
-        'package.json'
-      );
+      const ruleIds = await reportedRuleIds(eslint, commentedSource, 'package.json');
 
       expect(ruleIds).toStrictEqual([null]);
     });

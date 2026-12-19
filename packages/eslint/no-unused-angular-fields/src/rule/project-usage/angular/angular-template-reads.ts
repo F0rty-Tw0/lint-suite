@@ -4,16 +4,8 @@ import { dirname, normalize } from 'node:path';
 import { isIdentifier, isStringLiteralLike } from 'typescript';
 import type { ClassElement, ClassLikeDeclaration } from 'typescript';
 
-import type {
-  TemplateFileVersion,
-  TemplateReads
-} from '../common/project-index.type.ts';
-import type {
-  AngularClass,
-  CandidateNames,
-  CollectTemplateReadsOptions,
-  ReadSink
-} from '../common/project-usage.type.ts';
+import type { TemplateFileVersion, TemplateReads } from '../common/project-index.type.ts';
+import type { AngularClass, CandidateNames, CollectTemplateReadsOptions, ReadSink } from '../common/project-usage.type.ts';
 import { addTemplateReads } from './angular-template-read-resolution.ts';
 
 type TemplateSource = {
@@ -44,10 +36,7 @@ const memberNames = (declaration: ClassLikeDeclaration): string[] => {
   return declaration.members.flatMap(memberNameOf);
 };
 
-const unknownTemplateNames = (
-  { declaration, scope }: AngularClass,
-  allNames: CandidateNames
-): Iterable<string> => {
+const unknownTemplateNames = ({ declaration, scope }: AngularClass, allNames: CandidateNames): Iterable<string> => {
   if (scope === null) return allNames;
 
   const scopeNames = scope.flatMap(memberNames);
@@ -83,9 +72,7 @@ const templateFileVersion = (fileName: string): TemplateFileVersion => {
   }
 };
 
-export const templateFileIsCurrent = (
-  version: TemplateFileVersion
-): boolean => {
+export const templateFileIsCurrent = (version: TemplateFileVersion): boolean => {
   try {
     const current = statSync(version.fileName, { bigint: true });
 
@@ -156,12 +143,7 @@ export const collectAngularTemplateReads = ({
   let usedDirectiveIndex = false;
 
   for (const angularClass of classes) {
-    const template = templateSourceOf(
-      angularClass,
-      allNames,
-      sink,
-      templateVersions
-    );
+    const template = templateSourceOf(angularClass, allNames, sink, templateVersions);
 
     if (template === null) continue;
 

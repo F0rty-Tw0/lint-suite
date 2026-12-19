@@ -1,19 +1,9 @@
 import type { RuleTester } from 'eslint';
 import { afterAll } from 'vitest';
 
-import {
-  FEATURE_FILE_PATH,
-  IMPORT_DATA,
-  ONLY_UI_OPTIONS
-} from './test/common/modular-boundaries.const.ts';
+import { FEATURE_FILE_PATH, IMPORT_DATA, ONLY_UI_OPTIONS } from './test/common/modular-boundaries.const.ts';
 import { copyFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
-import {
-  invalidCase,
-  rule,
-  ruleName,
-  ruleTester,
-  validCase
-} from './test/utils/rule-under-test.spec.util.ts';
+import { invalidCase, rule, ruleName, ruleTester, validCase } from './test/utils/rule-under-test.spec.util.ts';
 
 const pnpm = copyFixtureWorkspace('pnpm-plain');
 
@@ -41,12 +31,7 @@ const valid: RuleTester.ValidTestCase[] = [
 
 const invalid: RuleTester.InvalidTestCase[] = [
   invalidCase(
-    validCase(
-      'checks import type declarations',
-      featureFile,
-      "import type { data } from '@ws/data';",
-      ONLY_UI_OPTIONS
-    ),
+    validCase('checks import type declarations', featureFile, "import type { data } from '@ws/data';", ONLY_UI_OPTIONS),
     'onlyTagsConstraintViolation'
   ),
   invalidCase(
@@ -70,21 +55,11 @@ const invalid: RuleTester.InvalidTestCase[] = [
     'onlyTagsConstraintViolation'
   ),
   invalidCase(
-    validCase(
-      'checks dynamic imports and template specifiers',
-      featureFile,
-      'const a = import(`@ws/data`);',
-      ONLY_UI_OPTIONS
-    ),
+    validCase('checks dynamic imports and template specifiers', featureFile, 'const a = import(`@ws/data`);', ONLY_UI_OPTIONS),
     'onlyTagsConstraintViolation'
   ),
   invalidCase(
-    validCase(
-      'checks typeof import types',
-      featureFile,
-      "type A = typeof import('@ws/data');",
-      ONLY_UI_OPTIONS
-    ),
+    validCase('checks typeof import types', featureFile, "type A = typeof import('@ws/data');", ONLY_UI_OPTIONS),
     'onlyTagsConstraintViolation'
   )
 ];

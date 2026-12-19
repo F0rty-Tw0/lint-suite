@@ -1,8 +1,4 @@
-import {
-  hasUnknownPart,
-  isBoundaryNode,
-  parseSelector
-} from '@lint-suite/rule-internals/selector-classes.ts';
+import { hasUnknownPart, isBoundaryNode, parseSelector } from '@lint-suite/rule-internals/selector-classes.ts';
 import type { Node } from 'postcss-selector-parser';
 
 const PLACEHOLDER = /(?<!\\)%/u;
@@ -44,10 +40,7 @@ const isRootNode = (node: Node): boolean => {
   return node.type === 'pseudo' && ROOT_PSEUDOS.includes(node.value);
 };
 
-const isFailing = (
-  compound: Node[],
-  isAllowedClass: (name: string) => boolean
-): boolean => {
+const isFailing = (compound: Node[], isAllowedClass: (name: string) => boolean): boolean => {
   const isUnknown = compound.some(isUnknownNode);
 
   if (isUnknown) return false;
@@ -58,9 +51,7 @@ const isFailing = (
 
   const classes = compound.filter((node) => node.type === 'class');
 
-  if (classes.length > 0) {
-    return classes.some((node) => !isAllowedClass(node.value));
-  }
+  if (classes.length > 0) return classes.some((node) => !isAllowedClass(node.value));
 
   const hasRoot = compound.some(isRootNode);
 
@@ -86,10 +77,7 @@ export const selectorCompounds = (selector: string): Node[][] => {
   return root.nodes.flatMap((each) => splitCompounds(each.nodes));
 };
 
-export const failingCompounds = (
-  selector: string,
-  isAllowedClass: (name: string) => boolean
-): string[] => {
+export const failingCompounds = (selector: string, isAllowedClass: (name: string) => boolean): string[] => {
   const compounds = selectorCompounds(selector);
   const failing = compounds.filter((each) => isFailing(each, isAllowedClass));
 

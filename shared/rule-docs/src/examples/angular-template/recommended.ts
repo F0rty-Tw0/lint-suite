@@ -12,8 +12,7 @@ export const ANGULAR_TEMPLATE_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/eqeqeq',
-    summary:
-      'Compare with `===` and `!==`. `==` and `!=` convert the values first, so `0` equals an empty text.',
+    summary: 'Compare with `===` and `!==`. `==` and `!=` convert the values first, so `0` equals an empty text.',
     wrong: `@if (quantity() == 0) {
   <p>Sold out</p>
 }
@@ -40,8 +39,7 @@ export const ANGULAR_TEMPLATE_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: '@angular-eslint/template/prefer-control-flow',
-    summary:
-      'Use the built-in blocks `@if`, `@for` and `@switch` instead of `*ngIf`, `*ngFor` and `[ngSwitch]`.',
+    summary: 'Use the built-in blocks `@if`, `@for` and `@switch` instead of `*ngIf`, `*ngFor` and `[ngSwitch]`.',
     wrong: `<p *ngIf="error()">{{ error() }}</p>
 `,
     right: `@if (error()) {

@@ -2,12 +2,7 @@ import type { RuleTester } from 'eslint';
 import { afterAll, describe } from 'vitest';
 
 import type { DependencyChecksOptions } from './common/dependency-checks.type.ts';
-import {
-  jsonRuleTester,
-  packageCase,
-  rule,
-  writeInstalled
-} from './test/utils/dependency-checks-under-test.spec.util.ts';
+import { jsonRuleTester, packageCase, rule, writeInstalled } from './test/utils/dependency-checks-under-test.spec.util.ts';
 import { copyFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 
 type Entries = Record<string, string>;
@@ -41,27 +36,12 @@ const WEB = 'packages/web/package.json';
 const INDEX = 'packages/app/src/index.ts';
 const SUB = 'packages/app/src/sub.ts';
 const MAIN = 'packages/web/src/main.ts';
-const WEB_USED = [
-  '@babel/core',
-  'chai',
-  'chalk',
-  'dayjs',
-  'esbuild',
-  'resolved-plugin',
-  'rxjs',
-  'sinon',
-  'vite',
-  'vitest',
-  'zod'
-];
+const WEB_USED = ['@babel/core', 'chai', 'chalk', 'dayjs', 'esbuild', 'resolved-plugin', 'rxjs', 'sinon', 'vite', 'vitest', 'zod'];
 const DEV = { eslint: '^9.0.0' };
 const ZOD = { zod: 'catalog:' };
 
 /** A manifest with the given sections; `undefined` leaves a section out. */
-const sectionsOf = (
-  dependencies: Entries | undefined,
-  devDependencies?: Entries
-): Sections => {
+const sectionsOf = (dependencies: Entries | undefined, devDependencies?: Entries): Sections => {
   const sections: Sections = {};
 
   if (dependencies !== undefined) sections['dependencies'] = dependencies;
@@ -106,11 +86,7 @@ const missingError = (missing: Missing): RuleTester.TestCaseError => {
   return error;
 };
 
-const invalidCase = (
-  valid: RuleTester.ValidTestCase,
-  output: string | null,
-  missing: Missing
-): RuleTester.InvalidTestCase => {
+const invalidCase = (valid: RuleTester.ValidTestCase, output: string | null, missing: Missing): RuleTester.InvalidTestCase => {
   const errors = [missingError(missing)];
   const testCase: RuleTester.InvalidTestCase = { ...valid, output, errors };
 
@@ -163,23 +139,9 @@ const valid: RuleTester.ValidTestCase[] = [
   kindCase('catalog', 'catalog:'),
   kindCase('workspace', 'workspace:*'),
   kindCase('other', 'github:lodash/lodash'),
-  packageCase(
-    'GIVEN only @types/lodash declared THEN lodash is not missing',
-    pnpm.file(APP),
-    appTypes
-  ),
-  packageCase(
-    'GIVEN checkMissingDependencies off THEN valid',
-    pnpm.file(APP),
-    appCheckOff,
-    checkOff
-  ),
-  packageCase(
-    'GIVEN chalk ignored by ch* THEN valid',
-    pnpm.file(WEB),
-    webIgnored,
-    ignoreChalk
-  )
+  packageCase('GIVEN only @types/lodash declared THEN lodash is not missing', pnpm.file(APP), appTypes),
+  packageCase('GIVEN checkMissingDependencies off THEN valid', pnpm.file(APP), appCheckOff, checkOff),
+  packageCase('GIVEN chalk ignored by ch* THEN valid', pnpm.file(WEB), webIgnored, ignoreChalk)
 ];
 
 const lodashFixed = { ...appWithLib, lodash: '^4.17.21' };
@@ -207,11 +169,7 @@ const zod = { name: 'zod', file: MAIN };
 const catalogsOff = { checkCatalogs: false };
 const invalid: RuleTester.InvalidTestCase[] = [
   invalidCase(
-    packageCase(
-      'GIVEN lodash used in src THEN it is appended with a comma',
-      pnpm.file(APP),
-      manifest(sectionsOf(appWithLib))
-    ),
+    packageCase('GIVEN lodash used in src THEN it is appended with a comma', pnpm.file(APP), manifest(sectionsOf(appWithLib))),
     manifest(sectionsOf(lodashFixed)),
     { name: 'lodash', file: SUB }
   ),
@@ -225,11 +183,7 @@ const invalid: RuleTester.InvalidTestCase[] = [
     { name: '@deps/lib', file: INDEX }
   ),
   invalidCase(
-    packageCase(
-      'GIVEN a workspace package missing in npm THEN no fix',
-      npm.file(APP),
-      manifest(sectionsOf(npmLeftPad))
-    ),
+    packageCase('GIVEN a workspace package missing in npm THEN no fix', npm.file(APP), manifest(sectionsOf(npmLeftPad))),
     null,
     { name: '@deps/lib', file: INDEX }
   ),
@@ -239,65 +193,41 @@ const invalid: RuleTester.InvalidTestCase[] = [
     [sectionsOf(unsorted), sectionsOf(dayjsFixed)],
     catalogsOff
   ),
-  webCase(
-    'GIVEN vitest used only in a spec THEN it goes to devDependencies',
-    { name: 'vitest', file: 'packages/web/src/x.spec.ts' },
-    [DEV_ONLY, withDev({ vitest: 'catalog:dev' })]
-  ),
-  webCase(
-    'GIVEN vite used only in a config THEN it goes to devDependencies',
-    { name: 'vite', file: 'packages/web/vite.config.ts' },
-    [DEV_ONLY, withDev({ vite: '^6.0.0' })]
-  ),
-  webCase(
-    'GIVEN chai used only under test/ THEN it goes to devDependencies',
-    { name: 'chai', file: 'packages/web/test/a.ts' },
-    [DEV_ONLY, sectionsOf(ZOD, chaiFirst)]
-  ),
+  webCase('GIVEN vitest used only in a spec THEN it goes to devDependencies', { name: 'vitest', file: 'packages/web/src/x.spec.ts' }, [
+    DEV_ONLY,
+    withDev({ vitest: 'catalog:dev' })
+  ]),
+  webCase('GIVEN vite used only in a config THEN it goes to devDependencies', { name: 'vite', file: 'packages/web/vite.config.ts' }, [
+    DEV_ONLY,
+    withDev({ vite: '^6.0.0' })
+  ]),
+  webCase('GIVEN chai used only under test/ THEN it goes to devDependencies', { name: 'chai', file: 'packages/web/test/a.ts' }, [
+    DEV_ONLY,
+    sectionsOf(ZOD, chaiFirst)
+  ]),
   webCase(
     'GIVEN sinon used only under __tests__/ THEN it goes to devDependencies',
     { name: 'sinon', file: 'packages/web/src/__tests__/b.ts' },
     [DEV_ONLY, withDev({ sinon: '^19.0.2' })]
   ),
-  webCase('GIVEN zod in the default catalog THEN catalog: is inserted', zod, [
+  webCase('GIVEN zod in the default catalog THEN catalog: is inserted', zod, [BASE, withDependency(ZOD)]),
+  webCase('GIVEN checkCatalogs off THEN catalog: is still inserted', zod, [BASE, withDependency(ZOD)], catalogsOff),
+  webCase('GIVEN esbuild in one named catalog THEN catalog:build is inserted', { name: 'esbuild', file: MAIN }, [
     BASE,
-    withDependency(ZOD)
+    withDependency({ esbuild: 'catalog:build' })
   ]),
-  webCase(
-    'GIVEN checkCatalogs off THEN catalog: is still inserted',
-    zod,
-    [BASE, withDependency(ZOD)],
-    catalogsOff
-  ),
-  webCase(
-    'GIVEN esbuild in one named catalog THEN catalog:build is inserted',
-    { name: 'esbuild', file: MAIN },
-    [BASE, withDependency({ esbuild: 'catalog:build' })]
-  ),
-  webCase(
-    'GIVEN rxjs in two named catalogs THEN the installed range is inserted',
-    { name: 'rxjs', file: MAIN },
-    [BASE, withDependency({ rxjs: '^7.8.1' })]
-  ),
-  webCase(
-    'GIVEN chalk neither installed nor catalogued THEN no fix',
-    { name: 'chalk', file: MAIN },
-    [BASE, null]
-  ),
+  webCase('GIVEN rxjs in two named catalogs THEN the installed range is inserted', { name: 'rxjs', file: MAIN }, [
+    BASE,
+    withDependency({ rxjs: '^7.8.1' })
+  ]),
+  webCase('GIVEN chalk neither installed nor catalogued THEN no fix', { name: 'chalk', file: MAIN }, [BASE, null]),
   webCase(
     'GIVEN resolved-plugin installed with a non-semver version THEN no fix',
     { name: 'resolved-plugin', file: 'packages/web/src/plugins.ts' },
     [BASE, null]
   ),
-  webCase(
-    'GIVEN no dependencies section THEN the root is reported without a fix',
-    dayjsOnRoot,
-    [sectionsOf(undefined, DEV), null]
-  ),
-  webCase('GIVEN an empty dependencies section THEN no fix', dayjs, [
-    sectionsOf({}),
-    null
-  ])
+  webCase('GIVEN no dependencies section THEN the root is reported without a fix', dayjsOnRoot, [sectionsOf(undefined, DEV), null]),
+  webCase('GIVEN an empty dependencies section THEN no fix', dayjs, [sectionsOf({}), null])
 ];
 
 describe('FEATURE: dependency-checks missing dependencies', (): void => {

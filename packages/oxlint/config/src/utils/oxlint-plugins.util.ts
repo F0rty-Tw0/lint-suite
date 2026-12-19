@@ -17,10 +17,7 @@ const treePlugins = (config: OxlintConfig): string[] => {
   return [...inherited, ...own];
 };
 
-const pickRules = (
-  rules: Readonly<Record<string, unknown>>,
-  isRunnable: (key: string) => boolean
-): Record<string, unknown> => {
+const pickRules = (rules: Readonly<Record<string, unknown>>, isRunnable: (key: string) => boolean): Record<string, unknown> => {
   const runnable: Record<string, unknown> = {};
 
   for (const [key, entry] of Object.entries(rules)) {
@@ -41,10 +38,7 @@ export const enabledBuiltInPlugins = (config: OxlintConfig): string[] => {
   return Array.from(unique);
 };
 
-export const isRulePluginEnabled = (
-  key: string,
-  plugins: string[]
-): boolean => {
+export const isRulePluginEnabled = (key: string, plugins: string[]): boolean => {
   const plugin = pluginOfRuleKey(key);
   const isBuiltIn = BUILT_IN_PLUGINS.includes(plugin);
 
@@ -53,10 +47,7 @@ export const isRulePluginEnabled = (
   return plugins.includes(plugin);
 };
 
-export const runnableRules = (
-  rules: Readonly<Record<string, unknown>>,
-  plugins: string[]
-): Record<string, unknown> => {
+export const runnableRules = (rules: Readonly<Record<string, unknown>>, plugins: string[]): Record<string, unknown> => {
   const isRunnable = (key: string): boolean => {
     return isRulePluginEnabled(key, plugins);
   };

@@ -1,8 +1,4 @@
-import type {
-  ParseSourceSpan,
-  TmplAstBoundAttribute,
-  TmplAstTextAttribute
-} from '@angular/compiler';
+import type { ParseSourceSpan, TmplAstBoundAttribute, TmplAstTextAttribute } from '@angular/compiler';
 
 export type ClassAttributeHost = {
   readonly attributes: TmplAstTextAttribute[];

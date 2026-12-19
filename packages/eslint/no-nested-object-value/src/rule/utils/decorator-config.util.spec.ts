@@ -29,9 +29,7 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   messages
 };
 
-const createRule = ESLintUtils.RuleCreator(
-  () => 'https://github.com/F0rty-Tw0/lint-suite#decorator-config-probe'
-);
+const createRule = ESLintUtils.RuleCreator(() => 'https://github.com/F0rty-Tw0/lint-suite#decorator-config-probe');
 
 const probeRule = createRule<Options, MessageIds>({
   name: 'decorator-config-probe',
@@ -63,9 +61,7 @@ const probeRules = { 'decorator-config-probe': probeRule };
 Object.assign(probePlugin, { rules: probeRules });
 const probePlugins = { probe: probePlugin };
 const probeConfig = defineConfig([{ plugins: probePlugins }]);
-const rule = probeConfig
-  .map((config) => config.plugins?.['probe'])
-  .find(Boolean)?.rules?.['decorator-config-probe'];
+const rule = probeConfig.map((config) => config.plugins?.['probe']).find(Boolean)?.rules?.['decorator-config-probe'];
 
 assert.ok(rule, 'probe plugin must register decorator-config-probe');
 

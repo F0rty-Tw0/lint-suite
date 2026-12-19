@@ -13,20 +13,13 @@ import { catalogsFor } from './pnpm-catalogs.ts';
 import { chooseCatalog } from './utils/catalog-choice.util.ts';
 import { isDevOnlyFile } from './utils/dependency-filters.util.ts';
 import { typesPackageName } from './utils/external-imports.util.ts';
-import {
-  editFix,
-  memberInsertion,
-  objectRanges
-} from './utils/json-member-edits.util.ts';
+import { editFix, memberInsertion, objectRanges } from './utils/json-member-edits.util.ts';
 import { toPosixPath } from './utils/posix-path.util.ts';
 
 const NO_CATALOGS: Catalogs = { named: new Map() };
 
 /** `devDependencies` when every importer is a test or config file, else `dependencies`. */
-const targetSection = (
-  projectRoot: string,
-  files: string[]
-): DependencySection => {
+const targetSection = (projectRoot: string, files: string[]): DependencySection => {
   const isDevOnly = (file: string): boolean => {
     const projectPath = toPosixPath(relative(projectRoot, file));
 
@@ -65,11 +58,7 @@ const specFor = (check: DependencyCheck, name: string): string | undefined => {
 };
 
 /** Inserts `name` before the first entry of `section` with a greater name, else after the last one. */
-const missingFix = (
-  check: DependencyCheck,
-  name: string,
-  files: string[]
-): DependencyChecksFix => {
+const missingFix = (check: DependencyCheck, name: string, files: string[]): DependencyChecksFix => {
   const section = targetSection(check.project.root, files);
   const object = sectionObject(check.root, section);
   const spec = specFor(check, name);

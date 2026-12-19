@@ -24,10 +24,7 @@ const runGit = (directory: string, args: string[]): void => {
   assert.equal(result.status, 0, result.stderr);
 };
 
-const listed = (
-  files: Record<string, string>,
-  prepare: (directory: string) => void = (): void => undefined
-): ListedWorkspace => {
+const listed = (files: Record<string, string>, prepare: (directory: string) => void = (): void => undefined): ListedWorkspace => {
   const workspace = writeTempWorkspace(files);
 
   onTestFinished(workspace.dispose);
@@ -186,10 +183,7 @@ test('listing splits manifests, package turbo files and source files', (): void 
   const manifests = listing.manifests.toSorted();
   const sourceFiles = listing.sourceFiles.toSorted();
   const expectedManifests = [file('packages/a/moon.yml'), file('project.json')];
-  const expectedSources = [
-    file('packages/a/src/cli.mjs'),
-    file('packages/a/src/index.tsx')
-  ];
+  const expectedSources = [file('packages/a/src/cli.mjs'), file('packages/a/src/index.tsx')];
 
   assert.deepEqual(manifests, expectedManifests);
   assert.deepEqual(listing.packageTurboFiles, [file('packages/a/turbo.json')]);
@@ -208,11 +202,7 @@ test('stored paths equal path.resolve output', (): void => {
   );
 
   const root = file('.');
-  const stored = [
-    ...listing.manifests,
-    ...listing.packageTurboFiles,
-    ...listing.sourceFiles
-  ];
+  const stored = [...listing.manifests, ...listing.packageTurboFiles, ...listing.sourceFiles];
   const expected = [
     resolve(root, 'packages/a/package.json'),
     resolve(root, 'packages/a/turbo.json'),

@@ -9,11 +9,7 @@ const compiledPair = ([first, second]: [string, string]): PatternPair => {
   return pair;
 };
 
-const matchesPair = (
-  [firstPattern, secondPattern]: PatternPair,
-  a: Project,
-  b: Project
-): boolean => {
+const matchesPair = ([firstPattern, secondPattern]: PatternPair, a: Project, b: Project): boolean => {
   const isForward = firstPattern.test(a.id) && secondPattern.test(b.id);
   const isBackward = firstPattern.test(b.id) && secondPattern.test(a.id);
 
@@ -21,10 +17,7 @@ const matchesPair = (
 };
 
 /** `adjacency` without every edge whose two ends match an ignored pair, in either order. */
-export const prunedAdjacency = (
-  adjacency: Map<Project, Set<Project>>,
-  ignored: [string, string][]
-): Map<Project, Set<Project>> => {
+export const prunedAdjacency = (adjacency: Map<Project, Set<Project>>, ignored: [string, string][]): Map<Project, Set<Project>> => {
   const pruned = new Map<Project, Set<Project>>();
   const pairs = ignored.map(compiledPair);
 
@@ -42,9 +35,7 @@ export const prunedAdjacency = (
 };
 
 /** The same edges pointing the other way. */
-export const reverseAdjacency = (
-  adjacency: Map<Project, Set<Project>>
-): Map<Project, Set<Project>> => {
+export const reverseAdjacency = (adjacency: Map<Project, Set<Project>>): Map<Project, Set<Project>> => {
   const reverse = new Map<Project, Set<Project>>();
 
   for (const [source, targets] of adjacency) {
@@ -64,10 +55,7 @@ export const reverseAdjacency = (
  * one edge, mapped to the project it was first reached from. `start` is a key
  * only when a cycle leads back to it.
  */
-export const breadthFirstParents = (
-  adjacency: Map<Project, Set<Project>>,
-  start: Project
-): Map<Project, Project> => {
+export const breadthFirstParents = (adjacency: Map<Project, Set<Project>>, start: Project): Map<Project, Project> => {
   const parents = new Map<Project, Project>();
   const queue = [start];
 
@@ -88,11 +76,7 @@ export const breadthFirstParents = (
 };
 
 /** Project ids from `from` to `to` inclusive along `parents`, or [] when `to` was not reached. */
-export const pathBetween = (
-  parents: Map<Project, Project>,
-  from: Project,
-  to: Project
-): string[] => {
+export const pathBetween = (parents: Map<Project, Project>, from: Project, to: Project): string[] => {
   const isReached = parents.has(to);
 
   if (!isReached) return [];

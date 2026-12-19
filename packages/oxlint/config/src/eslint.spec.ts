@@ -3,15 +3,9 @@ import type { DummyRuleMap, OxlintConfig, OxlintOverride } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
 import { oxlintOverlap } from './eslint.ts';
-import {
-  MINIFIED_GLOBS,
-  OXLINT_GLOBS
-} from './test/common/oxlint-globs.const.ts';
+import { MINIFIED_GLOBS, OXLINT_GLOBS } from './test/common/oxlint-globs.const.ts';
 import { eslintConfigFor } from './test/utils/eslint-sample-config.spec.util.ts';
-import {
-  consoleSeverity,
-  overlapOffNames
-} from './test/utils/overlap.spec.util.ts';
+import { consoleSeverity, overlapOffNames } from './test/utils/overlap.spec.util.ts';
 import { normalizeSeverity } from './utils/rule-name.util.ts';
 
 describe('FEATURE: oxlintOverlap', () => {
@@ -34,9 +28,7 @@ describe('FEATURE: oxlintOverlap', () => {
         '@typescript-eslint/no-explicit-any': 'off',
         'local/one-line-guard': 'off'
       };
-      const expected = [
-        { files: OXLINT_GLOBS, ignores: MINIFIED_GLOBS, rules: offRules }
-      ];
+      const expected = [{ files: OXLINT_GLOBS, ignores: MINIFIED_GLOBS, rules: offRules }];
 
       const blocks = oxlintOverlap(config);
 
@@ -155,13 +147,10 @@ describe('FEATURE: oxlintOverlap', () => {
       ['src/a.min.ts', 'error'],
       ['src/a-min.ts', 'error'],
       ['src/a_min.ts', 'error']
-    ])(
-      'WHEN ESLint evaluates %s THEN no-console is %s',
-      async (sample, severity) => {
-        const actual = await consoleSeverity(config, sample);
+    ])('WHEN ESLint evaluates %s THEN no-console is %s', async (sample, severity) => {
+      const actual = await consoleSeverity(config, sample);
 
-        expect(actual).toBe(severity);
-      }
-    );
+      expect(actual).toBe(severity);
+    });
   });
 });

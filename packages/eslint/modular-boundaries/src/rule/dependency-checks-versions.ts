@@ -11,36 +11,21 @@ import type {
 } from './common/dependency-checks.type.ts';
 import { installedVersion } from './installed-version.ts';
 import { catalogsFor } from './pnpm-catalogs.ts';
-import {
-  chooseCatalog,
-  listingCatalogs,
-  referencedCatalog
-} from './utils/catalog-choice.util.ts';
-import {
-  editFix,
-  editFixer,
-  valueReplacement
-} from './utils/json-member-edits.util.ts';
+import { chooseCatalog, listingCatalogs, referencedCatalog } from './utils/catalog-choice.util.ts';
+import { editFix, editFixer, valueReplacement } from './utils/json-member-edits.util.ts';
 import { specKindOf } from './utils/spec-kind.util.ts';
 
 type SpecPart = { readonly spec: string };
 
 type CheckedEntry = DeclaredEntry & SpecPart;
 
-const RANGE_SECTIONS: DependencySection[] = [
-  'dependencies',
-  'devDependencies',
-  'optionalDependencies'
-];
+const RANGE_SECTIONS: DependencySection[] = ['dependencies', 'devDependencies', 'optionalDependencies'];
 
 /** `*` and `>=2` accept `3.0.0-beta.1`: an installed prerelease is what the range resolved to. */
 const PRERELEASE_RANGES: semver.RangeOptions = { includePrerelease: true };
 
 /** Replaces the entry's value with `chosen`; no fix when no catalog is chosen. */
-const catalogFix = (
-  entry: DeclaredEntry,
-  chosen: string | undefined
-): DependencyChecksFix => {
+const catalogFix = (entry: DeclaredEntry, chosen: string | undefined): DependencyChecksFix => {
   if (chosen === undefined) return null;
 
   const edit = valueReplacement(entry.member.value, chosen);
@@ -78,11 +63,7 @@ const reportMismatch = (check: DependencyCheck, entry: CheckedEntry): void => {
   });
 };
 
-const reportPreferCatalog = (
-  check: DependencyCheck,
-  catalogs: Catalogs,
-  entry: CheckedEntry
-): void => {
+const reportPreferCatalog = (check: DependencyCheck, catalogs: Catalogs, entry: CheckedEntry): void => {
   const { name, spec, member } = entry;
   const listing = listingCatalogs(catalogs, name);
 
@@ -101,11 +82,7 @@ const reportPreferCatalog = (
   });
 };
 
-const reportMissingEntry = (
-  check: DependencyCheck,
-  catalogs: Catalogs,
-  entry: CheckedEntry
-): void => {
+const reportMissingEntry = (check: DependencyCheck, catalogs: Catalogs, entry: CheckedEntry): void => {
   const { name, spec, member } = entry;
   const [catalog, entries] = referencedCatalog(catalogs, spec);
 
@@ -124,10 +101,7 @@ const reportMissingEntry = (
  * references their catalog does not list, and raw ranges a catalog lists;
  * catalog checks need a `pnpm-workspace.yaml`.
  */
-export const reportVersions = (
-  check: DependencyCheck,
-  toggles: VersionToggles
-): void => {
+export const reportVersions = (check: DependencyCheck, toggles: VersionToggles): void => {
   const { isMismatchOn, isCatalogOn } = toggles;
   const catalogs = catalogsFor(check.model);
   const workspaceCatalogs = isCatalogOn ? catalogs : undefined;

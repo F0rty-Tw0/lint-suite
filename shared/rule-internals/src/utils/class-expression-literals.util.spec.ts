@@ -2,10 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import {
-  classExpressionLiterals,
-  classExpressionUsage
-} from './class-expression-literals.util.ts';
+import { classExpressionLiterals, classExpressionUsage } from './class-expression-literals.util.ts';
 
 test('splits a string literal into its class names', () => {
   const names = classExpressionLiterals("'lit-a lit-b'");

@@ -36,16 +36,12 @@ afterAll(() => {
 describe('FEATURE: typescript imports preset', () => {
   describe('GIVEN a file one folder below an index.ts', () => {
     it('WHEN it imports ../index.ts THEN no-useless-path-segments reports nothing', async () => {
-      const ruleIds = await uselessPathIds(
-        "export { value } from '../index.ts';\n"
-      );
+      const ruleIds = await uselessPathIds("export { value } from '../index.ts';\n");
 
       expect(ruleIds).toStrictEqual([]);
     });
     it('WHEN it imports ../nested/../index.ts THEN no-useless-path-segments is reported', async () => {
-      const ruleIds = await uselessPathIds(
-        "export { value } from '../nested/../index.ts';\n"
-      );
+      const ruleIds = await uselessPathIds("export { value } from '../nested/../index.ts';\n");
 
       expect(ruleIds).toStrictEqual([RULE_ID]);
     });

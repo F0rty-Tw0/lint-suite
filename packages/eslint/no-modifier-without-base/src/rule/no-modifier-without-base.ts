@@ -4,27 +4,20 @@ import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  MessageIds,
-  RuleOptions,
-  TemplateParserServices
-} from './common/no-modifier-without-base.type.ts';
+import type { MessageIds, RuleOptions, TemplateParserServices } from './common/no-modifier-without-base.type.ts';
 import { elementClasses } from './element-classes.ts';
 import { modifierBase } from './utils/modifier-base.util.ts';
 
 type Options = [RuleOptions];
 
-const PARSER_REQUIRED =
-  "no-modifier-without-base requires '@angular-eslint/template-parser'.";
+const PARSER_REQUIRED = "no-modifier-without-base requires '@angular-eslint/template-parser'.";
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Disallow a BEM modifier class on an element without its base class'
+  description: 'Disallow a BEM modifier class on an element without its base class'
 };
 
 const messages: Record<MessageIds, string> = {
-  missingBase:
-    "Class '{{name}}' is a modifier, but its base class '{{base}}' is missing on this element."
+  missingBase: "Class '{{name}}' is a modifier, but its base class '{{base}}' is missing on this element."
 };
 
 const stringItems: JSONSchema.JSONSchema4 = { type: 'string' };
@@ -61,13 +54,10 @@ const ruleDefaults: RuleOptions = {
 const defaultOptions: Options = [ruleDefaults];
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-modifier-without-base#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-modifier-without-base#readme'
 );
 
-const isTemplateServices = (
-  services: object
-): services is TemplateParserServices => {
+const isTemplateServices = (services: object): services is TemplateParserServices => {
   if (!('convertNodeSourceSpanToLoc' in services)) return false;
 
   return typeof services.convertNodeSourceSpanToLoc === 'function';

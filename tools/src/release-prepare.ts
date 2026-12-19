@@ -1,11 +1,6 @@
 import { ReleaseClient } from 'nx/release';
 
-import type {
-  ReleaseBump,
-  ReleaseProject,
-  VersionConfiguration,
-  VersionData
-} from './common/release.type.ts';
+import type { ReleaseBump, ReleaseProject, VersionConfiguration, VersionData } from './common/release.type.ts';
 import { readReleaseProjects } from './release-projects.ts';
 
 type VersionOptions = {
@@ -19,40 +14,22 @@ type VersionOptions = {
 
 const NO_VERSION_DATA: VersionData = {};
 
-const sharedInitialVersion = (
-  initialProjects: ReleaseProject[]
-): string | undefined => {
+const sharedInitialVersion = (initialProjects: ReleaseProject[]): string | undefined => {
   const initialVersion = initialProjects[0]?.version;
-  const mismatchedInitialProject = initialProjects.find(
-    ({ version }) => version !== initialVersion
-  );
+  const mismatchedInitialProject = initialProjects.find(({ version }) => version !== initialVersion);
 
-  if (mismatchedInitialProject) {
-    throw new Error(
-      'Initial release projects must share their on-disk version.'
-    );
-  }
+  if (mismatchedInitialProject) throw new Error('Initial release projects must share their on-disk version.');
 
   return initialVersion;
 };
 
-const sharedLegacyBaseline = (
-  releaseProjects: ReleaseProject[]
-): string | undefined => {
+const sharedLegacyBaseline = (releaseProjects: ReleaseProject[]): string | undefined => {
   const baselines = releaseProjects.map(({ legacyBaseline }) => legacyBaseline);
-  const legacyBaselines = baselines.filter(
-    (baseline): baseline is string => baseline !== undefined
-  );
+  const legacyBaselines = baselines.filter((baseline): baseline is string => baseline !== undefined);
   const legacyBaseline = legacyBaselines[0];
-  const differingLegacyBaseline = legacyBaselines.find(
-    (baseline) => baseline !== legacyBaseline
-  );
+  const differingLegacyBaseline = legacyBaselines.find((baseline) => baseline !== legacyBaseline);
 
-  if (differingLegacyBaseline) {
-    throw new Error(
-      'Selected projects have incompatible legacy tag baselines.'
-    );
-  }
+  if (differingLegacyBaseline) throw new Error('Selected projects have incompatible legacy tag baselines.');
 
   return legacyBaseline;
 };
@@ -94,11 +71,7 @@ const releasedVersionData = async (
   return releasedResult.projectsVersionData;
 };
 
-export const prepareRelease = async (
-  projects: string[],
-  bump: ReleaseBump,
-  dryRun: boolean
-): Promise<void> => {
+export const prepareRelease = async (projects: string[], bump: ReleaseBump, dryRun: boolean): Promise<void> => {
   if (projects.length === 0) return;
 
   const releaseProjects = await readReleaseProjects(projects);
@@ -127,17 +100,8 @@ export const prepareRelease = async (
     stageChanges: false
   };
   const releaseClient = new ReleaseClient({});
-  const initialData = await initialVersionData(
-    initialProjects,
-    initialVersion,
-    versionOptions
-  );
-  const releasedData = await releasedVersionData(
-    releaseClient,
-    releasedProjects,
-    bump,
-    versionOptions
-  );
+  const initialData = await initialVersionData(initialProjects, initialVersion, versionOptions);
+  const releasedData = await releasedVersionData(releaseClient, releasedProjects, bump, versionOptions);
   const versionData = { ...initialData, ...releasedData };
 
   await releaseClient.releaseChangelog({ ...changelogOptions, versionData });

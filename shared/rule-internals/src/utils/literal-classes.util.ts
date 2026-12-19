@@ -1,20 +1,8 @@
-import type {
-  ParseSourceSpan,
-  TmplAstBoundAttribute,
-  TmplAstElement
-} from '@angular/compiler';
+import type { ParseSourceSpan, TmplAstBoundAttribute, TmplAstElement } from '@angular/compiler';
 
-import type {
-  ClassAttributeHost,
-  ClassExpressionUsage,
-  TemplateClass
-} from '../common/class-usage.type.ts';
+import type { ClassAttributeHost, ClassExpressionUsage, TemplateClass } from '../common/class-usage.type.ts';
 import { classExpressionUsage } from './class-expression-literals.util.ts';
-import {
-  expressionSource,
-  isClassExpression,
-  templateClasses
-} from './template-classes.util.ts';
+import { expressionSource, isClassExpression, templateClasses } from './template-classes.util.ts';
 
 // An inline template keeps the `${...}` of its TypeScript template literal.
 const PLACEHOLDER_START = '${';
@@ -40,9 +28,7 @@ const classesAt = (names: string[], span: ParseSourceSpan): TemplateClass[] => {
   });
 };
 
-export const expressionUsage = (
-  input: TmplAstBoundAttribute
-): ClassExpressionUsage => {
+export const expressionUsage = (input: TmplAstBoundAttribute): ClassExpressionUsage => {
   const source = expressionSource(input.value) ?? '';
 
   return classExpressionUsage(source);
@@ -56,9 +42,7 @@ export const hasPatternPlaceholder = (pattern: string): boolean => {
   return pattern.includes(PATTERN_PLACEHOLDER_START);
 };
 
-export const literalClasses = (
-  node: TmplAstElement
-): TemplateClass[] | null => {
+export const literalClasses = (node: TmplAstElement): TemplateClass[] | null => {
   const classes = namedClasses(node);
   const expressions = node.inputs.filter(isClassExpression);
 

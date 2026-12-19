@@ -74,9 +74,7 @@ describe('FEATURE: read MISSING.md tables', () => {
       const table = readMissing(MARKDOWN);
       const deviations = Array.from(table.deviations);
 
-      expect(deviations).toStrictEqual([
-        'lint-suite-angular/no-unused-angular-fields'
-      ]);
+      expect(deviations).toStrictEqual(['lint-suite-angular/no-unused-angular-fields']);
     });
 
     it('WHEN the option deviations table is read THEN its rules are not causes', () => {
@@ -101,10 +99,7 @@ describe('FEATURE: read MISSING.md tables', () => {
       const duplicates = Object.fromEntries(table.duplicates);
 
       expect(duplicates).toStrictEqual({
-        '@typescript-eslint/await-thenable': [
-          'Type-aware only',
-          'Needs type info, no oxlint path'
-        ]
+        '@typescript-eslint/await-thenable': ['Type-aware only', 'Needs type info, no oxlint path']
       });
     });
 

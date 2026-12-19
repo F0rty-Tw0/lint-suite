@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const JAVASCRIPT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   {
     rule: 'constructor-super',
-    summary:
-      'Call `super()` in the constructor of a class that extends another class.',
+    summary: 'Call `super()` in the constructor of a class that extends another class.',
     wrong: `export class PaymentError extends Error {
   constructor(orderId) {
     console.error('Payment failed', orderId);
@@ -21,8 +20,7 @@ export const JAVASCRIPT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'for-direction',
-    summary:
-      'Move the counter of a `for` loop towards its end condition. Otherwise the loop runs forever or not at all.',
+    summary: 'Move the counter of a `for` loop towards its end condition. Otherwise the loop runs forever or not at all.',
     wrong: `export function printPages(pages) {
   for (let index = 0; index < pages.length; index--) {
     console.log(pages[index]);
@@ -101,8 +99,7 @@ export const JAVASCRIPT_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-class-assign',
-    summary:
-      'Do not assign a new value to the name of a class. Use another variable.',
+    summary: 'Do not assign a new value to the name of a class. Use another variable.',
     wrong: `class Cart {}
 
 Cart = new Cart();
@@ -118,8 +115,7 @@ export { cart };
   },
   {
     rule: 'no-compare-neg-zero',
-    summary:
-      'Do not compare with `-0`, because `=== -0` is also true for `0`. Use `0`, or `Object.is()` if only `-0` should match.',
+    summary: 'Do not compare with `-0`, because `=== -0` is also true for `0`. Use `0`, or `Object.is()` if only `-0` should match.',
     wrong: `export function isNegativeZero(value) {
   return value === -0;
 }
@@ -131,8 +127,7 @@ export { cart };
   },
   {
     rule: 'no-cond-assign',
-    summary:
-      'Compare with `===` in a condition. A single `=` assigns the value.',
+    summary: 'Compare with `===` in a condition. A single `=` assigns the value.',
     wrong: `export function hasStatus(order, status) {
   if (order.status = status) return true;
 
@@ -149,8 +144,7 @@ export { cart };
   },
   {
     rule: 'no-const-assign',
-    summary:
-      'Do not assign a new value to a `const` variable. Declare it with `let` if it has to change.',
+    summary: 'Do not assign a new value to a `const` variable. Declare it with `let` if it has to change.',
     wrong: `export function countItems(orders) {
   const count = 0;
 
@@ -184,8 +178,7 @@ export { cart };
   },
   {
     rule: 'no-constant-condition',
-    summary:
-      'Do not use a condition that is always true or always false. Test a value that can change.',
+    summary: 'Do not use a condition that is always true or always false. Test a value that can change.',
     wrong: `export function priceOf(order) {
   if (order.isMember || true) return order.price * 0.9;
 
@@ -211,8 +204,7 @@ export { cart };
   },
   {
     rule: 'no-delete-var',
-    summary:
-      'Use `delete` only on object properties. To clear a variable, assign a new value to it.',
+    summary: 'Use `delete` only on object properties. To clear a variable, assign a new value to it.',
     wrong: {
       'x.cjs': `let session = { user: 'Ada' };
 
@@ -236,8 +228,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-dupe-args',
-    summary:
-      'Give each parameter of a function its own name. With two equal names only the last value can be read.',
+    summary: 'Give each parameter of a function its own name. With two equal names only the last value can be read.',
     wrong: `export function area(width, width) {
   return width * width;
 }
@@ -249,8 +240,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-dupe-class-members',
-    summary:
-      'Use each member name only once in a class. The last one silently replaces the others.',
+    summary: 'Use each member name only once in a class. The last one silently replaces the others.',
     wrong: `export class Cart {
   items = [];
 
@@ -278,8 +268,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-dupe-else-if',
-    summary:
-      'Test something new in each `else if`. A branch with a condition that was already tested never runs.',
+    summary: 'Test something new in each `else if`. A branch with a condition that was already tested never runs.',
     wrong: `export function sizeOf(weight) {
   if (weight > 10) {
     return 'large';
@@ -303,8 +292,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-dupe-keys',
-    summary:
-      'Use each key only once in an object. The last value silently replaces the others.',
+    summary: 'Use each key only once in an object. The last value silently replaces the others.',
     wrong: `export const product = {
   name: 'Desk lamp',
   price: 40,
@@ -319,8 +307,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-duplicate-case',
-    summary:
-      'Use each value in only one `case` of a `switch`. The second one never runs.',
+    summary: 'Use each value in only one `case` of a `switch`. The second one never runs.',
     wrong: `export function labelOf(status) {
   switch (status) {
     case 'open':
@@ -346,8 +333,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-empty',
-    summary:
-      'Do not leave a block empty. Fill it, remove it, or say in a comment why nothing happens.',
+    summary: 'Do not leave a block empty. Fill it, remove it, or say in a comment why nothing happens.',
     wrong: `export function readSettings(text) {
   try {
     return JSON.parse(text);
@@ -369,8 +355,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-empty-character-class',
-    summary:
-      'Put characters between the `[` and `]` of a regular expression. An empty `[]` never matches.',
+    summary: 'Put characters between the `[` and `]` of a regular expression. An empty `[]` never matches.',
     wrong: `export const orderNumber = /^order-[]+$/;
 `,
     right: `export const orderNumber = /^order-[0-9]+$/;
@@ -378,8 +363,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-empty-pattern',
-    summary:
-      'Do not destructure with an empty `{}` or `[]`, because it creates no variable. Write `= {}` for a default value.',
+    summary: 'Do not destructure with an empty `{}` or `[]`, because it creates no variable. Write `= {}` for a default value.',
     wrong: `export function openDialog({ options: {} }) {
   console.log('Dialog opened');
 }
@@ -405,8 +389,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-ex-assign',
-    summary:
-      'Do not assign a new value to the error of a `catch`, because the original error is lost. Use another variable.',
+    summary: 'Do not assign a new value to the error of a `catch`, because the original error is lost. Use another variable.',
     wrong: `export function parseOrder(text) {
   try {
     return JSON.parse(text);
@@ -428,8 +411,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-extra-boolean-cast',
-    summary:
-      'Remove `!!` and `Boolean()` where JavaScript already converts the value to true or false, such as in an `if`.',
+    summary: 'Remove `!!` and `Boolean()` where JavaScript already converts the value to true or false, such as in an `if`.',
     wrong: `export function nameOf(user) {
   if (!!user.nickname) return user.nickname;
 
@@ -445,8 +427,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-fallthrough',
-    summary:
-      'End each `case` that has code with `break`, `return` or `throw`. Otherwise the next `case` runs too.',
+    summary: 'End each `case` that has code with `break`, `return` or `throw`. Otherwise the next `case` runs too.',
     wrong: `export function notify(status) {
   switch (status) {
     case 'paid':
@@ -470,8 +451,7 @@ exports.logOut = () => {
   },
   {
     rule: 'no-func-assign',
-    summary:
-      'Do not assign a new value to the name of a function. Use another variable.',
+    summary: 'Do not assign a new value to the name of a function. Use another variable.',
     wrong: `function total(prices) {
   total = prices.reduce((sum, price) => sum + price, 0);
 
@@ -491,8 +471,7 @@ export { total };
   },
   {
     rule: 'no-global-assign',
-    summary:
-      'Do not assign a value to a built-in name such as `history` or `Object`. Declare your own variable.',
+    summary: 'Do not assign a value to a built-in name such as `history` or `Object`. Declare your own variable.',
     wrong: `export function lastOrder(orders) {
   history = orders.filter((order) => order.isPaid);
 
@@ -525,8 +504,7 @@ export function useDarkTheme() {
   },
   {
     rule: 'no-invalid-regexp',
-    summary:
-      'Pass a valid pattern and valid flags to `RegExp`. An invalid one throws an error when the code runs.',
+    summary: 'Pass a valid pattern and valid flags to `RegExp`. An invalid one throws an error when the code runs.',
     wrong: `export const postalCode = new RegExp('^[0-9{5}$');
 `,
     right: `export const postalCode = new RegExp('^[0-9]{5}$');
@@ -534,8 +512,7 @@ export function useDarkTheme() {
   },
   {
     rule: 'no-irregular-whitespace',
-    summary:
-      'Use only normal spaces, tabs and line breaks in code and comments. Other space characters often come from copied text.',
+    summary: 'Use only normal spaces, tabs and line breaks in code and comments. Other space characters often come from copied text.',
     wrong: `export const total =\u00A040;
 `,
     right: `export const total = 40;
@@ -544,8 +521,7 @@ export function useDarkTheme() {
   },
   {
     rule: 'no-loss-of-precision',
-    summary:
-      'Do not write a number with more digits than JavaScript can store. Use a `BigInt` or text.',
+    summary: 'Do not write a number with more digits than JavaScript can store. Use a `BigInt` or text.',
     wrong: `export const orderId = 9007199254740993;
 `,
     right: `export const orderId = 9007199254740993n;
@@ -563,8 +539,7 @@ export function useDarkTheme() {
   },
   {
     rule: 'no-new-native-nonconstructor',
-    summary:
-      'Call `Symbol()` and `BigInt()` without `new`. With `new` they throw an error.',
+    summary: 'Call `Symbol()` and `BigInt()` without `new`. With `new` they throw an error.',
     wrong: `export const cartKey = new Symbol('cart');
 `,
     right: `export const cartKey = Symbol('cart');
@@ -572,8 +547,7 @@ export function useDarkTheme() {
   },
   {
     rule: 'no-nonoctal-decimal-escape',
-    summary:
-      'Do not write `\\8` or `\\9` in a string. Remove the backslash, or write `\\\\` if the text needs one.',
+    summary: 'Do not write `\\8` or `\\9` in a string. Remove the backslash, or write `\\\\` if the text needs one.',
     wrong: {
       'x.cjs': `exports.folder = 'reports\\9';
 `
@@ -583,13 +557,11 @@ export function useDarkTheme() {
 `
     },
     note: "ESLint usually stops at this code with a parsing error, so you do not see the name of this rule. The message is `Parsing error: Escape sequence '\\9' is not allowed.`",
-    untested:
-      "The parser stops first: Parsing error: Escape sequence '\\9' is not allowed."
+    untested: "The parser stops first: Parsing error: Escape sequence '\\9' is not allowed."
   },
   {
     rule: 'no-obj-calls',
-    summary:
-      'Do not call a built-in object such as `Math`, `JSON` or `Intl` as a function. Call one of their methods.',
+    summary: 'Do not call a built-in object such as `Math`, `JSON` or `Intl` as a function. Call one of their methods.',
     wrong: `export const readOrder = (text) => JSON(text);
 `,
     right: `export const readOrder = (text) => JSON.parse(text);
@@ -597,8 +569,7 @@ export function useDarkTheme() {
   },
   {
     rule: 'no-octal',
-    summary:
-      'Do not start a number with `0`, because JavaScript then reads it in base 8. Write `0o` if you want base 8.',
+    summary: 'Do not start a number with `0`, because JavaScript then reads it in base 8. Write `0o` if you want base 8.',
     wrong: {
       'x.cjs': `exports.fileMode = 0644;
 `
@@ -608,8 +579,7 @@ export function useDarkTheme() {
 `
     },
     note: "ESLint usually stops at this code with a parsing error, so you do not see the name of this rule. The message is `Parsing error: Octal literals are not allowed. Use the syntax '0o644'.`",
-    untested:
-      "The parser stops first: Parsing error: Octal literals are not allowed. Use the syntax '0o644'."
+    untested: "The parser stops first: Parsing error: Octal literals are not allowed. Use the syntax '0o644'."
   },
   {
     rule: 'no-prototype-builtins',
@@ -627,8 +597,7 @@ export function useDarkTheme() {
   },
   {
     rule: 'no-redeclare',
-    summary:
-      'Declare each name only once. Rename or remove the second declaration.',
+    summary: 'Declare each name only once. Rename or remove the second declaration.',
     wrong: `export function formatDate(date) {
   return date.toLocaleDateString();
 }
@@ -657,8 +626,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-self-assign',
-    summary:
-      'Do not assign a variable or property to itself, because nothing changes. Often `this.` or another object is missing.',
+    summary: 'Do not assign a variable or property to itself, because nothing changes. Often `this.` or another object is missing.',
     wrong: `export class Customer {
   constructor(name) {
     name = name;
@@ -674,8 +642,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-setter-return',
-    summary:
-      'Do not return a value from a setter, because nobody can read it. Only store the value.',
+    summary: 'Do not return a value from a setter, because nobody can read it. Only store the value.',
     wrong: `export const cart = {
   items: [],
   set firstItem(item) {
@@ -693,8 +660,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-shadow-restricted-names',
-    summary:
-      'Do not give your own variable a built-in name such as `undefined`, `NaN`, `Infinity` or `globalThis`.',
+    summary: 'Do not give your own variable a built-in name such as `undefined`, `NaN`, `Infinity` or `globalThis`.',
     wrong: `export function clamp(value, Infinity) {
   return Math.min(value, Infinity);
 }
@@ -706,8 +672,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-sparse-arrays',
-    summary:
-      'Do not leave an empty place between two commas in an array. Remove the extra comma, or write `undefined`.',
+    summary: 'Do not leave an empty place between two commas in an array. Remove the extra comma, or write `undefined`.',
     wrong: `export const colors = ['red', , 'blue'];
 `,
     right: `export const colors = ['red', 'blue'];
@@ -715,8 +680,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-this-before-super',
-    summary:
-      'Call `super()` before you use `this` in a constructor. Before that call `this` does not exist.',
+    summary: 'Call `super()` before you use `this` in a constructor. Before that call `this` does not exist.',
     wrong: `export class PaymentError extends Error {
   constructor(orderId) {
     this.orderId = orderId;
@@ -734,8 +698,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-unassigned-vars',
-    summary:
-      'Give a variable a value before you read it. Without one it is always `undefined`.',
+    summary: 'Give a variable a value before you read it. Without one it is always `undefined`.',
     wrong: `export function finalPrice(price) {
   let discount;
 
@@ -751,8 +714,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-undef',
-    summary:
-      'Declare or import every name you use. A report here is often a typo.',
+    summary: 'Declare or import every name you use. A report here is often a typo.',
     wrong: `export function totalOf(price, quantity) {
   return price * quantiy;
 }
@@ -779,8 +741,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-unreachable',
-    summary:
-      'Remove code after `return`, `throw`, `break` or `continue`, or move it before that line. It never runs.',
+    summary: 'Remove code after `return`, `throw`, `break` or `continue`, or move it before that line. It never runs.',
     wrong: `export function closeOrder(order) {
   return { ...order, isOpen: false };
   console.log('Order closed');
@@ -828,8 +789,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-unsafe-optional-chaining',
-    summary:
-      'Do not use the result of `?.` where `undefined` throws an error, such as in destructuring. Add a default with `??`.',
+    summary: 'Do not use the result of `?.` where `undefined` throws an error, such as in destructuring. Add a default with `??`.',
     wrong: `export function cityOf(user) {
   const { city } = user?.address;
 
@@ -861,8 +821,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-unused-private-class-members',
-    summary:
-      'Remove a private `#` member that the class never reads, or use it.',
+    summary: 'Remove a private `#` member that the class never reads, or use it.',
     wrong: `export class Cart {
   #currency = 'EUR';
 
@@ -882,8 +841,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-unused-vars',
-    summary:
-      'Remove variables, functions, imports, parameters and caught errors that you never use.',
+    summary: 'Remove variables, functions, imports, parameters and caught errors that you never use.',
     wrong: `export function totalOf(price, quantity) {
   const tax = price * 0.2;
 
@@ -898,8 +856,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-useless-backreference',
-    summary:
-      'Use a backreference such as `\\1` only after the group it repeats. Before the group it matches empty text.',
+    summary: 'Use a backreference such as `\\1` only after the group it repeats. Before the group it matches empty text.',
     wrong: `export const quotedText = /^\\1.*(['"])$/;
 `,
     right: `export const quotedText = /^(['"]).*\\1$/;
@@ -907,8 +864,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-useless-catch',
-    summary:
-      'Remove a `catch` that only throws the same error again. Keep it only if it does something with the error.',
+    summary: 'Remove a `catch` that only throws the same error again. Keep it only if it does something with the error.',
     wrong: `export async function loadOrders() {
   try {
     return await fetch('/orders');
@@ -924,8 +880,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-useless-escape',
-    summary:
-      'Remove a backslash in front of a character that does not need one.',
+    summary: 'Remove a backslash in front of a character that does not need one.',
     wrong: `export const userName = /^[\\w\\.]+$/;
 `,
     right: `export const userName = /^[\\w.]+$/;
@@ -934,8 +889,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'no-with',
-    summary:
-      'Do not use `with`, because it hides where a name comes from. Name the object, or destructure it.',
+    summary: 'Do not use `with`, because it hides where a name comes from. Name the object, or destructure it.',
     wrong: {
       'x.cjs': `exports.areaOf = (box) => {
   with (box) {
@@ -955,8 +909,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'preserve-caught-error',
-    summary:
-      'Pass the caught error as `cause` when you throw a new one. Otherwise the original message and stack are lost.',
+    summary: 'Pass the caught error as `cause` when you throw a new one. Otherwise the original message and stack are lost.',
     wrong: `export function parseOrder(text) {
   try {
     return JSON.parse(text);
@@ -976,8 +929,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'require-yield',
-    summary:
-      'Use `yield` in every generator function. If there is nothing to yield, remove the `*`.',
+    summary: 'Use `yield` in every generator function. If there is nothing to yield, remove the `*`.',
     wrong: `export function* pageNumbers(count) {
   for (let page = 1; page <= count; page++) {
     console.log(page);
@@ -993,8 +945,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'use-isnan',
-    summary:
-      'Check for `NaN` with `Number.isNaN()`. A comparison such as `=== NaN` is always false.',
+    summary: 'Check for `NaN` with `Number.isNaN()`. A comparison such as `=== NaN` is always false.',
     wrong: `export function isMissingPrice(price) {
   return price === NaN;
 }
@@ -1006,8 +957,7 @@ export function formatIsoDate(date) {
   },
   {
     rule: 'valid-typeof',
-    summary:
-      'Compare `typeof` only with a type name that exists, such as `string`, `number` or `undefined`.',
+    summary: 'Compare `typeof` only with a type name that exists, such as `string`, `number` or `undefined`.',
     wrong: `export function isText(value) {
   return typeof value === 'strnig';
 }

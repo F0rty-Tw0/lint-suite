@@ -1,9 +1,4 @@
-import type {
-  ActiveRule,
-  OwnedRule,
-  PageRules,
-  RulePage
-} from '../common/rule-docs.type.ts';
+import type { ActiveRule, OwnedRule, PageRules, RulePage } from '../common/rule-docs.type.ts';
 import { PAGES } from '../pages/pages.const.ts';
 import { activeRulesOf } from './active-rules.ts';
 
@@ -29,18 +24,13 @@ const ruleKeyOf = (page: RulePage, rule: string): string => {
 };
 
 const ownersOf = (readings: PageReading[]): ReadonlyMap<string, RulePage> => {
-  const owners = readings.flatMap(({ page, activeRules }) =>
-    activeRules.map(({ rule }): RuleOwner => [ruleKeyOf(page, rule), page])
-  );
+  const owners = readings.flatMap(({ page, activeRules }) => activeRules.map(({ rule }): RuleOwner => [ruleKeyOf(page, rule), page]));
 
   // A Map keeps the last value of a key, and the first page owns the rule.
   return new Map(owners.toReversed());
 };
 
-const pageRulesOf = (
-  { page, activeRules, extendedTitles }: PageReading,
-  owners: ReadonlyMap<string, RulePage>
-): PageRules => {
+const pageRulesOf = ({ page, activeRules, extendedTitles }: PageReading, owners: ReadonlyMap<string, RulePage>): PageRules => {
   const rules = activeRules.map((active): OwnedRule => {
     const owner = owners.get(ruleKeyOf(page, active.rule)) ?? page;
     const owned: OwnedRule = { active, owner };

@@ -79,12 +79,7 @@ export const lintWithDependencyChecks = (
 };
 
 /** Writes `<projectDir>/node_modules/<name>/package.json` with `version` into the workspace copy. */
-export const writeInstalled = (
-  workspace: FixtureWorkspace,
-  name: string,
-  version: string,
-  projectDir = ''
-): void => {
+export const writeInstalled = (workspace: FixtureWorkspace, name: string, version: string, projectDir = ''): void => {
   const directory = workspace.file(join(projectDir, 'node_modules', name));
   const manifest = JSON.stringify({ name, version });
 

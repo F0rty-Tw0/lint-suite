@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { MissingTable } from '../common/missing.type.ts';
 import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
-import {
-  deviationCauseDiff,
-  duplicateCauseDiff,
-  staleRowDiff
-} from './missing-table-diff.spec.util.ts';
+import { deviationCauseDiff, duplicateCauseDiff, staleRowDiff } from './missing-table-diff.spec.util.ts';
 
 const duplicated: MissingTable = {
   ...MISSING_TABLE_STUB,
@@ -51,9 +47,7 @@ describe('FEATURE: MISSING.md table diffs', () => {
     it('WHEN it is also under a cause THEN the cause is reported', () => {
       const diffs = deviationCauseDiff(deviationWithCause);
 
-      expect(diffs).toStrictEqual([
-        '[MISSING.md] r: duplicate cause (option deviation also under "A")'
-      ]);
+      expect(diffs).toStrictEqual(['[MISSING.md] r: duplicate cause (option deviation also under "A")']);
     });
 
     it('WHEN it is under no cause THEN nothing is reported', () => {

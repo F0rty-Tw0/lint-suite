@@ -12,10 +12,7 @@ const isDecoratorArgument = (node: TSESTree.ObjectExpression): boolean => {
   return grandparent.type === TSESTree.AST_NODE_TYPES.Decorator;
 };
 
-export const isInsideDecoratorConfig = (
-  objectExpression: TSESTree.ObjectExpression,
-  ancestors: TSESTree.Node[]
-): boolean => {
+export const isInsideDecoratorConfig = (objectExpression: TSESTree.ObjectExpression, ancestors: TSESTree.Node[]): boolean => {
   let objectHops = 0;
   const isDecoratorConfig = isDecoratorArgument(objectExpression);
 

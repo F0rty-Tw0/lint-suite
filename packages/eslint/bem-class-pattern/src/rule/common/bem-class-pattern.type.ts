@@ -9,7 +9,5 @@ export type RuleOptions = {
 export type MessageIds = 'unexpectedClass';
 
 export type TemplateParserServices = {
-  readonly convertNodeSourceSpanToLoc: (
-    span: ParseSourceSpan
-  ) => TSESTree.SourceLocation;
+  readonly convertNodeSourceSpanToLoc: (span: ParseSourceSpan) => TSESTree.SourceLocation;
 };

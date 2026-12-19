@@ -23,8 +23,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "files": [
-    "packages/lint-suite/src/types/eslint-plugin-boundaries.d.ts",
-    "packages/lint-suite/src/types/eslint-plugin-rxjs.d.ts"
-  ]
+  "files": ["packages/lint-suite/src/types/eslint-plugin-boundaries.d.ts", "packages/lint-suite/src/types/eslint-plugin-rxjs.d.ts"]
 }

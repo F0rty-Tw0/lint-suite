@@ -1,20 +1,10 @@
-import {
-  createFileCache,
-  readCached
-} from '@lint-suite/rule-internals/file-cache.ts';
+import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
 
-import {
-  extractResolvedSpecifiers,
-  extractSpecifiers
-} from './utils/specifiers.util.ts';
+import { extractResolvedSpecifiers, extractSpecifiers } from './utils/specifiers.util.ts';
 
-const specifierCache = createFileCache<string[]>(
-  'modular-boundaries-specifiers'
-);
+const specifierCache = createFileCache<string[]>('modular-boundaries-specifiers');
 
-const resolvedSpecifierCache = createFileCache<string[]>(
-  'modular-boundaries-resolved-specifiers'
-);
+const resolvedSpecifierCache = createFileCache<string[]>('modular-boundaries-resolved-specifiers');
 
 /**
  * Module specifiers imported by `file`, read through the persistent cache, or

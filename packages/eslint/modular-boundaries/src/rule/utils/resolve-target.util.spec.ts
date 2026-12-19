@@ -2,16 +2,9 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
-import type {
-  Project,
-  Target,
-  WorkspaceModel
-} from '../common/modular-boundaries.type.ts';
+import type { Project, Target, WorkspaceModel } from '../common/modular-boundaries.type.ts';
 import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
-import {
-  copyFixtureWorkspace,
-  writeTempWorkspace
-} from '../test/utils/fixture-workspace.spec.util.ts';
+import { copyFixtureWorkspace, writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { buildWorkspaceModel } from '../workspace-model.ts';
 import { resolveTarget } from './resolve-target.util.ts';
 import { importMatcher } from './tag-patterns.util.ts';
@@ -55,20 +48,13 @@ const projectAt = (testCase: ModelCase, root: string): Project => {
   return project;
 };
 
-const projectTarget = (
-  project: Project,
-  via: 'relative' | 'package' | 'alias'
-): Target => {
+const projectTarget = (project: Project, via: 'relative' | 'package' | 'alias'): Target => {
   const target: Target = { kind: 'project', project, via };
 
   return target;
 };
 
-const resolveAll = (
-  testCase: ModelCase,
-  specifiers: string[],
-  allow: string[] = []
-): Target[] => {
+const resolveAll = (testCase: ModelCase, specifiers: string[], allow: string[] = []): Target[] => {
   const { model, source } = testCase;
   const matchers = allow.map(importMatcher);
   const resolveOne = (specifier: string): Target => {
@@ -83,8 +69,7 @@ const WILDCARD_WORKSPACE: Record<string, string> = {
   'libs/a/package.json': '{ "name": "lib-a" }',
   'libs/b/package.json': '{ "name": "lib-b" }',
   'libs/app/package.json': '{ "name": "app" }',
-  'tsconfig.base.json':
-    '{ "compilerOptions": { "paths": { "@acme/*": ["libs/*/src/index.ts"], "@acme/special": ["libs/b/src"] } } }'
+  'tsconfig.base.json': '{ "compilerOptions": { "paths": { "@acme/*": ["libs/*/src/index.ts"], "@acme/special": ["libs/b/src"] } } }'
 };
 
 test('node: and builtins are skipped', (): void => {

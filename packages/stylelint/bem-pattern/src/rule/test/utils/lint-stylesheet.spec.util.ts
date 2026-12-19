@@ -15,9 +15,7 @@ type StylesheetRun = {
 
 const FILE = 'table.component.scss';
 
-export const lintStylesheet = async (
-  run: StylesheetRun
-): Promise<LintResult> => {
+export const lintStylesheet = async (run: StylesheetRun): Promise<LintResult> => {
   const { code, settings, file = FILE } = run;
   const rules = { [ruleName]: settings };
   const plugins = [plugin];
@@ -37,11 +35,7 @@ export const textsOf = (result: LintResult): string[] => {
   return result.warnings.map((warning) => warning.text);
 };
 
-export const reportedTexts = async (
-  source: string,
-  options: RuleOptions = {},
-  file: string = FILE
-): Promise<string[]> => {
+export const reportedTexts = async (source: string, options: RuleOptions = {}, file: string = FILE): Promise<string[]> => {
   const code = source.replaceAll('{}', '{ color: red; }');
   const settings = [true, options];
   const result = await lintStylesheet({ code, settings, file });

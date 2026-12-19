@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const VITEST_RECOMMENDED_EXAMPLES: RuleExample[] = [
   {
     rule: 'vitest/expect-expect',
-    summary:
-      'Check a result with `expect` or `assert` in every test. A test without a check passes as long as nothing throws.',
+    summary: 'Check a result with `expect` or `assert` in every test. A test without a check passes as long as nothing throws.',
     wrong: `it('adds an item', () => {
   cart.add('apple');
 });
@@ -19,8 +18,7 @@ export const VITEST_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/no-commented-out-tests',
-    summary:
-      'Do not leave tests in comments, where nobody notices that they no longer run. Turn the test on again or delete it.',
+    summary: 'Do not leave tests in comments, where nobody notices that they no longer run. Turn the test on again or delete it.',
     wrong: `// it('removes an item', () => {
 //   cart.remove('apple');
 //
@@ -53,8 +51,7 @@ export const VITEST_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/no-disabled-tests',
-    summary:
-      'Do not skip tests. Fix the test and remove `skip`, or delete the test.',
+    summary: 'Do not skip tests. Fix the test and remove `skip`, or delete the test.',
     wrong: `it.skip('applies the coupon', () => {
   expect(priceWith('SAVE10')).toBe(90);
 });
@@ -67,8 +64,7 @@ export const VITEST_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/no-focused-tests',
-    summary:
-      'Remove `only` before you commit. It switches off all other tests in the file.',
+    summary: 'Remove `only` before you commit. It switches off all other tests in the file.',
     wrong: `it.only('applies the coupon', () => {
   expect(priceWith('SAVE10')).toBe(90);
 });
@@ -80,8 +76,7 @@ export const VITEST_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/no-identical-title',
-    summary:
-      'Give each test in a block its own title, so that a failure tells you which test it was.',
+    summary: 'Give each test in a block its own title, so that a failure tells you which test it was.',
     wrong: `describe('isEmail', () => {
   it('rejects a bad address', () => {
     expect(isEmail('ada')).toBe(false);
@@ -105,8 +100,7 @@ export const VITEST_RECOMMENDED_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/no-import-node-test',
-    summary:
-      'Import `it`, `describe` and the hooks from `vitest`. Vitest does not run tests made with `node:test`.',
+    summary: 'Import `it`, `describe` and the hooks from `vitest`. Vitest does not run tests made with `node:test`.',
     wrong: `import { it } from 'node:test';
 import { expect } from 'vitest';
 
@@ -178,8 +172,7 @@ it('loads the user', async () => {
   },
   {
     rule: 'vitest/no-unneeded-async-expect-function',
-    summary:
-      'Pass the promise to `expect` directly, without an `async` function around it.',
+    summary: 'Pass the promise to `expect` directly, without an `async` function around it.',
     wrong: `it('rejects an unknown user', async () => {
   await expect(async () => {
     await loadUser(0);
@@ -193,8 +186,7 @@ it('loads the user', async () => {
   },
   {
     rule: 'vitest/prefer-called-exactly-once-with',
-    summary:
-      'Use `toHaveBeenCalledExactlyOnceWith()` instead of `toHaveBeenCalledOnce()` together with `toHaveBeenCalledWith()`.',
+    summary: 'Use `toHaveBeenCalledExactlyOnceWith()` instead of `toHaveBeenCalledOnce()` together with `toHaveBeenCalledWith()`.',
     wrong: `it('sends one email', () => {
   placeOrder('ada@shop.com');
 
@@ -232,8 +224,7 @@ it.concurrent('renders the receipt', async ({ expect }) => {
   },
   {
     rule: 'vitest/valid-describe-callback',
-    summary:
-      'Give `describe` a name and a function that takes no parameters and returns nothing.',
+    summary: 'Give `describe` a name and a function that takes no parameters and returns nothing.',
     wrong: `describe('Cart', () =>
   it('starts empty', () => {
     expect(createCart().items).toHaveLength(0);
@@ -270,8 +261,7 @@ it('rejects an unknown user', async () => {
   },
   {
     rule: 'vitest/valid-expect-in-promise',
-    summary:
-      'Use `await` on a promise that has an `expect` in its `then` or `catch`. Otherwise the test ends before the check runs.',
+    summary: 'Use `await` on a promise that has an `expect` in its `then` or `catch`. Otherwise the test ends before the check runs.',
     wrong: `it('loads the user', () => {
   loadUser(1).then((user) => {
     expect(user.name).toBe('Ada');

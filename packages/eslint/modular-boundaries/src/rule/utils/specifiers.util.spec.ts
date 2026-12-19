@@ -2,10 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import {
-  extractResolvedSpecifiers,
-  extractSpecifiers
-} from './specifiers.util.ts';
+import { extractResolvedSpecifiers, extractSpecifiers } from './specifiers.util.ts';
 
 test('extractSpecifiers returns require and dynamic import specifiers', (): void => {
   const specifiers = extractSpecifiers("require('a'); import('b');");
@@ -14,11 +11,7 @@ test('extractSpecifiers returns require and dynamic import specifiers', (): void
 });
 
 test('extractSpecifiers returns static import, type import and re-export specifiers', (): void => {
-  const lines = [
-    "import x from 'a';",
-    "import type { T } from 'b';",
-    "export * from 'c';"
-  ];
+  const lines = ["import x from 'a';", "import type { T } from 'b';", "export * from 'c';"];
   const text = lines.join('\n');
   const specifiers = extractSpecifiers(text);
 
@@ -36,11 +29,7 @@ test('extractSpecifiers ignores import.meta.resolve and require.resolve', (): vo
 });
 
 test('extractResolvedSpecifiers returns import.meta.resolve literals in every quote style', (): void => {
-  const lines = [
-    "import.meta.resolve('a');",
-    'import.meta.resolve("b");',
-    'import.meta.resolve(`c`);'
-  ];
+  const lines = ["import.meta.resolve('a');", 'import.meta.resolve("b");', 'import.meta.resolve(`c`);'];
   const specifiers = extractResolvedSpecifiers(lines.join('\n'));
 
   assert.deepEqual(specifiers, ['a', 'b', 'c']);

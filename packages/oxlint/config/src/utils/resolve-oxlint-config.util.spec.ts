@@ -70,29 +70,20 @@ const ruleOf = (config: OxlintConfig, filePath: string): unknown => {
 
 describe('FEATURE: resolve oxlint config', () => {
   describe('GIVEN a file path', () => {
-    it.each([
-      'a.js',
-      'a.jsx',
-      'a.cjs',
-      'a.mjs',
-      'a.ts',
-      'a.tsx',
-      'a.cts',
-      'a.mts'
-    ])('WHEN the file is %s THEN it is linted', (fileName) => {
-      const linted = lintsFile(`src/${fileName}`);
-
-      expect(linted).toBe(true);
-    });
-
-    it.each(['a.html', 'a.json', 'a.css', 'a'])(
-      'WHEN the file is %s THEN it is not linted',
+    it.each(['a.js', 'a.jsx', 'a.cjs', 'a.mjs', 'a.ts', 'a.tsx', 'a.cts', 'a.mts'])(
+      'WHEN the file is %s THEN it is linted',
       (fileName) => {
         const linted = lintsFile(`src/${fileName}`);
 
-        expect(linted).toBe(false);
+        expect(linted).toBe(true);
       }
     );
+
+    it.each(['a.html', 'a.json', 'a.css', 'a'])('WHEN the file is %s THEN it is not linted', (fileName) => {
+      const linted = lintsFile(`src/${fileName}`);
+
+      expect(linted).toBe(false);
+    });
   });
 
   describe('GIVEN extended configs with top-level rules', () => {
@@ -279,11 +270,7 @@ describe('FEATURE: resolve oxlint config', () => {
     it('WHEN the file matches the override THEN its JS plugins join the union', () => {
       const resolved = resolveOxlintConfig(root, 'src/a.spec.ts');
 
-      expect(resolved.jsPlugins).toStrictEqual([
-        'plain-plugin',
-        'local',
-        'rxjs'
-      ]);
+      expect(resolved.jsPlugins).toStrictEqual(['plain-plugin', 'local', 'rxjs']);
     });
   });
 
@@ -317,14 +304,11 @@ describe('FEATURE: resolve oxlint config', () => {
       globals: processGlobals
     };
 
-    it.each(['src/a.html', 'src/a.json'])(
-      'WHEN the path is %s THEN everything is empty',
-      (filePath) => {
-        const resolved = resolveOxlintConfig(root, filePath);
+    it.each(['src/a.html', 'src/a.json'])('WHEN the path is %s THEN everything is empty', (filePath) => {
+      const resolved = resolveOxlintConfig(root, filePath);
 
-        expect(resolved).toStrictEqual(EMPTY_RESOLVED);
-      }
-    );
+      expect(resolved).toStrictEqual(EMPTY_RESOLVED);
+    });
   });
 
   describe('GIVEN a windows-style path', () => {

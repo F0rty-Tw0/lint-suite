@@ -5,13 +5,11 @@ type Options = [];
 type MessageIds = 'inlineObjectType';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Require every object type literal to be the body of a named type alias'
+  description: 'Require every object type literal to be the body of a named type alias'
 };
 
 const messages: Record<MessageIds, string> = {
-  inlineObjectType:
-    'Object type literal must be the body of a named type alias.'
+  inlineObjectType: 'Object type literal must be the body of a named type alias.'
 };
 
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
@@ -22,8 +20,7 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-object-types#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-object-types#readme'
 );
 
 export default createRule<Options, MessageIds>({
@@ -33,8 +30,7 @@ export default createRule<Options, MessageIds>({
   create(context) {
     const listeners: TSESLint.RuleListener = {
       TSTypeLiteral(node): void {
-        const isAliasBody =
-          node.parent.type === TSESTree.AST_NODE_TYPES.TSTypeAliasDeclaration;
+        const isAliasBody = node.parent.type === TSESTree.AST_NODE_TYPES.TSTypeAliasDeclaration;
 
         if (isAliasBody) return;
 

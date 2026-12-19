@@ -2,10 +2,7 @@ import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
 import type { PrintedConfig } from '../common/smoke.type.ts';
-import {
-  parsePrintedConfig,
-  printedConfigDiff
-} from './print-config.spec.util.ts';
+import { parsePrintedConfig, printedConfigDiff } from './print-config.spec.util.ts';
 
 const consoleOptions = { allow: ['warn'] };
 const configRules: DummyRuleMap = {
@@ -36,9 +33,7 @@ describe('FEATURE: print-config comparison', () => {
 
       const diffs = printedConfigDiff(drifted, config);
 
-      expect(diffs).toStrictEqual([
-        'plugins: expected import,oxc,typescript,unicorn, printed oxc'
-      ]);
+      expect(diffs).toStrictEqual(['plugins: expected import,oxc,typescript,unicorn, printed oxc']);
     });
 
     it('WHEN a severity differs THEN that rule is reported', () => {
@@ -47,9 +42,7 @@ describe('FEATURE: print-config comparison', () => {
 
       const diffs = printedConfigDiff(drifted, config);
 
-      expect(diffs).toStrictEqual([
-        'import/export: expected error, printed warn'
-      ]);
+      expect(diffs).toStrictEqual(['import/export: expected error, printed warn']);
     });
 
     it('WHEN a default-category rule leaks THEN it is reported as unexpected', () => {
@@ -66,10 +59,7 @@ describe('FEATURE: print-config comparison', () => {
 
       const diffs = printedConfigDiff(drifted, config);
 
-      expect(diffs).toStrictEqual([
-        'import/export: expected error, printed absent',
-        'no-console: expected warn, printed absent'
-      ]);
+      expect(diffs).toStrictEqual(['import/export: expected error, printed absent', 'no-console: expected warn, printed absent']);
     });
   });
 

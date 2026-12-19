@@ -4,19 +4,13 @@ import type { Project, WorkspaceModel } from './modular-boundaries.type.ts';
 
 export type MemberNode = Parameters<NonNullable<JSONRuleVisitor['Member']>>[0];
 
-export type DocumentNode = Parameters<
-  NonNullable<JSONRuleVisitor['Document']>
->[0];
+export type DocumentNode = Parameters<NonNullable<JSONRuleVisitor['Document']>>[0];
 
 export type ObjectNode = Parameters<NonNullable<JSONRuleVisitor['Object']>>[0];
 
 export type SpecKind = 'catalog' | 'workspace' | 'raw' | 'other';
 
-export type DependencySection =
-  | 'dependencies'
-  | 'devDependencies'
-  | 'peerDependencies'
-  | 'optionalDependencies';
+export type DependencySection = 'dependencies' | 'devDependencies' | 'peerDependencies' | 'optionalDependencies';
 
 /** One dependency of a linted package.json; `spec` is `undefined` when not a string. */
 export type DeclaredEntry = {
@@ -59,28 +53,19 @@ type DependencyChecksTypes = {
   MessageIds: DependencyChecksMessageIds;
 };
 
-export type DependencyChecksDefinition =
-  JSONRuleDefinition<DependencyChecksTypes>;
+export type DependencyChecksDefinition = JSONRuleDefinition<DependencyChecksTypes>;
 
-export type DependencyChecksContext = Parameters<
-  DependencyChecksDefinition['create']
->[0];
+export type DependencyChecksContext = Parameters<DependencyChecksDefinition['create']>[0];
 
 type DependencyChecksReport = Parameters<DependencyChecksContext['report']>[0];
 
 export type DependencyChecksFix = DependencyChecksReport['fix'];
 
-export type DependencyChecksSuggestion = NonNullable<
-  DependencyChecksReport['suggest']
->[number];
+export type DependencyChecksSuggestion = NonNullable<DependencyChecksReport['suggest']>[number];
 
-export type DependencyChecksFixer = NonNullable<
-  DependencyChecksSuggestion['fix']
->;
+export type DependencyChecksFixer = NonNullable<DependencyChecksSuggestion['fix']>;
 
-export type DependencyChecksVisitor = ReturnType<
-  DependencyChecksDefinition['create']
->;
+export type DependencyChecksVisitor = ReturnType<DependencyChecksDefinition['create']>;
 
 export type NameMatcher = (name: string) => boolean;
 

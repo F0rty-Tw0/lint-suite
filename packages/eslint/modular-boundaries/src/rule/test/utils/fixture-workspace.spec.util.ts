@@ -1,12 +1,4 @@
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  renameSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import type { Dirent } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -65,9 +57,7 @@ export const copyFixtureWorkspace = (name: string): FixtureWorkspace => {
 };
 
 /** Writes `files` (relative path → text) into a fresh temp dir. */
-export const writeTempWorkspace = (
-  files: Record<string, string>
-): FixtureWorkspace => {
+export const writeTempWorkspace = (files: Record<string, string>): FixtureWorkspace => {
   const directory = temporaryDirectory('lint-suite-modular-boundaries-');
 
   for (const [path, text] of Object.entries(files)) {

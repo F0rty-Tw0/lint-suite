@@ -2,10 +2,7 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
-import type {
-  ConfigError,
-  PathAlias
-} from '../common/modular-boundaries.type.ts';
+import type { ConfigError, PathAlias } from '../common/modular-boundaries.type.ts';
 import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
 import { writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { readPathAliases } from './path-aliases.util.ts';
@@ -20,8 +17,7 @@ const tempWorkspace = (files: Record<string, string>): FixtureWorkspace => {
 
 test('wildcard aliases keep * and take the first target', (): void => {
   const workspace = tempWorkspace({
-    'tsconfig.base.json':
-      '{ "compilerOptions": { "paths": { "@acme/*": ["libs/*/src", "x/*"] } } }'
+    'tsconfig.base.json': '{ "compilerOptions": { "paths": { "@acme/*": ["libs/*/src", "x/*"] } } }'
   });
   const aliases = readPathAliases(workspace.directory, new Map(), []);
   const target = workspace.file('libs/*/src');

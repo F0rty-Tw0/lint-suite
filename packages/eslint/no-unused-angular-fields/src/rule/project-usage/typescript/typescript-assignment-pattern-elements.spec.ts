@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict';
 
-import {
-  SyntaxKind,
-  forEachChild,
-  isArrayLiteralExpression,
-  isBinaryExpression,
-  isObjectLiteralExpression
-} from 'typescript';
+import { SyntaxKind, forEachChild, isArrayLiteralExpression, isBinaryExpression, isObjectLiteralExpression } from 'typescript';
 import type { Node } from 'typescript';
 import { test } from 'vitest';
 

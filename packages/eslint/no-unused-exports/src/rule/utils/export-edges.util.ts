@@ -1,18 +1,9 @@
 import { isNamespaceExport } from 'typescript';
 import type { ExportDeclaration, NamespaceExport } from 'typescript';
 
-import type {
-  EdgeAccumulator,
-  ImportEdge,
-  ModuleResolver,
-  ReExportEdge
-} from '../common/no-unused-exports.type.ts';
+import type { EdgeAccumulator, ImportEdge, ModuleResolver, ReExportEdge } from '../common/no-unused-exports.type.ts';
 
-const addNamespaceExport = (
-  clause: NamespaceExport,
-  edges: EdgeAccumulator,
-  target: string | undefined
-): void => {
+const addNamespaceExport = (clause: NamespaceExport, edges: EdgeAccumulator, target: string | undefined): void => {
   const exported = clause.name.text;
 
   edges.exports.push(exported);
@@ -25,11 +16,7 @@ const addNamespaceExport = (
   edges.imports.push(edge);
 };
 
-export const addExportFrom = (
-  statement: ExportDeclaration,
-  edges: EdgeAccumulator,
-  resolve: ModuleResolver
-): void => {
+export const addExportFrom = (statement: ExportDeclaration, edges: EdgeAccumulator, resolve: ModuleResolver): void => {
   const target = resolve(statement.moduleSpecifier);
   const clause = statement.exportClause;
 
@@ -59,10 +46,7 @@ export const addExportFrom = (
   }
 };
 
-export const addLocalExport = (
-  statement: ExportDeclaration,
-  edges: EdgeAccumulator
-): void => {
+export const addLocalExport = (statement: ExportDeclaration, edges: EdgeAccumulator): void => {
   const clause = statement.exportClause;
 
   if (!clause) return;

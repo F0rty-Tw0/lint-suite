@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const VITEST_OWN_EXAMPLES: RuleExample[] = [
   {
     rule: 'vitest/max-nested-describe',
-    summary:
-      'Nest `describe` blocks at most 3 deep. Join two levels into one, or move a group into its own file.',
+    summary: 'Nest `describe` blocks at most 3 deep. Join two levels into one, or move a group into its own file.',
     wrong: `describe('Cart', () => {
   describe('checkout', () => {
     describe('with a coupon', () => {
@@ -43,8 +42,7 @@ export const VITEST_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/prefer-to-contain',
-    summary:
-      'Check for an item with `toContain()` instead of `includes()`. A failed test then shows the list, not only `false`.',
+    summary: 'Check for an item with `toContain()` instead of `includes()`. A failed test then shows the list, not only `false`.',
     wrong: `it('gives editors write access', () => {
   expect(rightsOf('editor').includes('write')).toBe(true);
 });
@@ -56,8 +54,7 @@ export const VITEST_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/prefer-to-have-length',
-    summary:
-      'Check a length with `toHaveLength()`. A failed test then shows the list, not only two numbers.',
+    summary: 'Check a length with `toHaveLength()`. A failed test then shows the list, not only two numbers.',
     wrong: `it('finds both orders', () => {
   expect(findOrders('Ada').length).toBe(2);
 });
@@ -153,8 +150,7 @@ export const VITEST_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/no-test-return-statement',
-    summary:
-      'Do not return a value from a test. Make the test `async` and `await` the promise.',
+    summary: 'Do not return a value from a test. Make the test `async` and `await` the promise.',
     wrong: `it('loads the user', () => {
   return expect(loadUserName(1)).resolves.toBe('Ada');
 });
@@ -166,8 +162,7 @@ export const VITEST_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'vitest/prefer-mock-promise-shorthand',
-    summary:
-      'Let a mock return a promise with `mockResolvedValue()` or `mockRejectedValue()`.',
+    summary: 'Let a mock return a promise with `mockResolvedValue()` or `mockRejectedValue()`.',
     wrong: `const loadUser = vi.fn().mockImplementation(() => Promise.resolve('Ada'));
 const saveUser = vi.fn().mockReturnValue(Promise.reject(new Error('Offline')));
 `,

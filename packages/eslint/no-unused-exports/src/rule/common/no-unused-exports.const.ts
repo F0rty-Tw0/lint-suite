@@ -1,14 +1,6 @@
-import type {
-  ESLintUtils,
-  JSONSchema,
-  TSESLint
-} from '@typescript-eslint/utils';
+import type { ESLintUtils, JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  MessageIds,
-  Options,
-  RuleOptions
-} from './no-unused-exports.type.ts';
+import type { MessageIds, Options, RuleOptions } from './no-unused-exports.type.ts';
 
 const entryPointDefaults: string[] = [
   '**/main.ts',
@@ -30,8 +22,7 @@ const entryPointDefaults: string[] = [
 export const STAR_NAME = '*';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Disallow exports that no other file in the TypeScript program imports'
+  description: 'Disallow exports that no other file in the TypeScript program imports'
 };
 
 const messages: Record<MessageIds, string> = {
@@ -59,11 +50,7 @@ const optionsSchema: JSONSchema.JSONSchema4 = {
 
 const schema: JSONSchema.JSONSchema4[] = [optionsSchema];
 
-export const meta: ESLintUtils.NamedCreateRuleMeta<
-  MessageIds,
-  unknown,
-  Options
-> = {
+export const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
   type: 'problem',
   docs,
   schema,

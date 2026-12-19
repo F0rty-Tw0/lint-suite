@@ -3,10 +3,7 @@ import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import type { BuildOptions, OnLoadResult, Plugin } from 'esbuild';
 
-import type {
-  BuildPackageContext,
-  PackageDependencyMap
-} from './common/build-package.type.ts';
+import type { BuildPackageContext, PackageDependencyMap } from './common/build-package.type.ts';
 
 const privatePackageName = '@lint-suite/rule-internals';
 const PACKAGE_NAME_GLOBAL = 'LINT_SUITE_PACKAGE_NAME';
@@ -21,16 +18,13 @@ const owningPackageMetadataPlugin = (context: BuildPackageContext): Plugin => {
   const plugin: Plugin = {
     name: 'owning-package-metadata',
     setup: (buildContext): void => {
-      buildContext.onLoad(
-        { filter: /package\.json$/ },
-        (argument): OnLoadResult | undefined => {
-          if (argument.path !== manifestPath) return undefined;
+      buildContext.onLoad({ filter: /package\.json$/ }, (argument): OnLoadResult | undefined => {
+        if (argument.path !== manifestPath) return undefined;
 
-          const result: OnLoadResult = { contents, loader: 'json' };
+        const result: OnLoadResult = { contents, loader: 'json' };
 
-          return result;
-        }
-      );
+        return result;
+      });
     }
   };
 
@@ -49,9 +43,7 @@ const externalDependencies = (context: BuildPackageContext): string[] => {
   return packageNames.filter((name): boolean => name !== privatePackageName);
 };
 
-export const bundlePackage = async (
-  context: BuildPackageContext
-): Promise<void> => {
+export const bundlePackage = async (context: BuildPackageContext): Promise<void> => {
   const external = externalDependencies(context);
   const plugins = [owningPackageMetadataPlugin(context)];
   const define = {

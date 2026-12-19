@@ -1,16 +1,7 @@
-import type {
-  CompiledPatterns,
-  Constraint,
-  EdgeReport,
-  Project
-} from '../common/modular-boundaries.type.ts';
+import type { CompiledPatterns, Constraint, EdgeReport, Project } from '../common/modular-boundaries.type.ts';
 import { globRegExpIn } from './tag-patterns.util.ts';
 
-const matchesExternal = (
-  patterns: string[],
-  specifier: string,
-  compiled: CompiledPatterns
-): boolean => {
+const matchesExternal = (patterns: string[], specifier: string, compiled: CompiledPatterns): boolean => {
   const matchesPattern = (pattern: string): boolean => {
     const regex = globRegExpIn(compiled, pattern);
 
@@ -20,11 +11,7 @@ const matchesExternal = (
   return patterns.some(matchesPattern);
 };
 
-const isBannedBy = (
-  constraint: Constraint,
-  specifier: string,
-  compiled: CompiledPatterns
-): boolean => {
+const isBannedBy = (constraint: Constraint, specifier: string, compiled: CompiledPatterns): boolean => {
   const { allowedExternal, bannedExternal = [] } = constraint;
   const isBanned = matchesExternal(bannedExternal, specifier, compiled);
 
@@ -69,10 +56,7 @@ export const typesPackageName = (name: string): string => {
 };
 
 /** README § Checks, step 4: neither `name` nor its `@types/` name is declared. */
-export const undeclaredDependencyReport = (
-  source: Project,
-  name: string
-): EdgeReport | undefined => {
+export const undeclaredDependencyReport = (source: Project, name: string): EdgeReport | undefined => {
   const declared = source.declaredDependencies;
   const typesName = typesPackageName(name);
   const declaresName = declared.includes(name);

@@ -1,10 +1,5 @@
 import type { TSESLint } from '@typescript-eslint/utils';
-import type {
-  Expression,
-  SourceFile,
-  StringLiteralLike,
-  TypeChecker
-} from 'typescript';
+import type { Expression, SourceFile, StringLiteralLike, TypeChecker } from 'typescript';
 
 export type MessageIds = 'unusedExport' | 'unusedModule';
 
@@ -45,9 +40,7 @@ export type EdgeAccumulator = {
   readonly dangling: string[];
 };
 
-export type ModuleResolver = (
-  specifier: Expression | undefined
-) => string | undefined;
+export type ModuleResolver = (specifier: Expression | undefined) => string | undefined;
 
 export type ExportUsage = Map<string, Map<string, number>>;
 
@@ -94,9 +87,7 @@ export type Aggregate = {
 
 export type IsExternalFile = (sourceFile: SourceFile) => boolean;
 
-export type DiskResolver = (
-  specifier: StringLiteralLike
-) => SourceFile | undefined;
+export type DiskResolver = (specifier: StringLiteralLike) => SourceFile | undefined;
 
 export type ModuleResolution = {
   readonly checker: TypeChecker;

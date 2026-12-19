@@ -6,25 +6,13 @@ import { basename, extname, join, relative, resolve, sep } from 'node:path';
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
 
-import {
-  MANIFEST_NAMES,
-  SOURCE_EXTENSIONS
-} from './common/modular-boundaries.const.ts';
-import type {
-  ReadSet,
-  WorkspaceListing
-} from './common/modular-boundaries.type.ts';
+import { MANIFEST_NAMES, SOURCE_EXTENSIONS } from './common/modular-boundaries.const.ts';
+import type { ReadSet, WorkspaceListing } from './common/modular-boundaries.type.ts';
 import { isStringArray } from './utils/guards.util.ts';
 import { readTracked } from './utils/tracked-read.util.ts';
 import { isMarkerFile, markedDirectory } from './utils/workspace-root.util.ts';
 
-const GIT_LIST_ARGS = [
-  'ls-files',
-  '-z',
-  '--cached',
-  '--others',
-  '--exclude-standard'
-];
+const GIT_LIST_ARGS = ['ls-files', '-z', '--cached', '--others', '--exclude-standard'];
 // The 1 MiB spawnSync default overflows on large repositories.
 const GIT_MAX_BUFFER = 512 * 1024 * 1024;
 const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
@@ -89,10 +77,7 @@ const ignorePatterns = (line: string): string[] => {
   return [base, `${base}/**`];
 };
 
-const nxIgnoreMatcher = (
-  root: string,
-  readSet: ReadSet
-): GlobMatcher | undefined => {
+const nxIgnoreMatcher = (root: string, readSet: ReadSet): GlobMatcher | undefined => {
   const result = readTracked(readSet, join(root, '.nxignore'));
 
   if (!result?.ok) return undefined;
@@ -106,20 +91,13 @@ const nxIgnoreMatcher = (
   return compileGlobs(patterns);
 };
 
-const withoutIgnored = (
-  paths: string[],
-  isIgnored: GlobMatcher | undefined
-): string[] => {
+const withoutIgnored = (paths: string[], isIgnored: GlobMatcher | undefined): string[] => {
   if (isIgnored === undefined) return paths;
 
   return paths.filter((path) => !isIgnored(path));
 };
 
-const nestedRoots = (
-  root: string,
-  files: string[],
-  readSet: ReadSet
-): string[] => {
+const nestedRoots = (root: string, files: string[], readSet: ReadSet): string[] => {
   const roots: string[] = [];
 
   for (const file of files) {
@@ -169,10 +147,7 @@ const splitListing = (root: string, files: string[]): WorkspaceListing => {
  * git or when git lists nothing, e.g. a gitignored workspace), minus `.nxignore` matches and nested workspace roots. Every path is
  * `path.resolve(root, p)`, so it equals ESLint's native filename.
  */
-export const listWorkspaceFiles = (
-  root: string,
-  readSet: ReadSet
-): WorkspaceListing => {
+export const listWorkspaceFiles = (root: string, readSet: ReadSet): WorkspaceListing => {
   const base = resolve(root);
   const listed = gitFiles(base) ?? walkFiles(base);
   const isIgnored = nxIgnoreMatcher(base, readSet);

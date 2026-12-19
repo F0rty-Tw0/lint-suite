@@ -107,11 +107,5 @@ import { typescriptSafety } from './typescript-safety.ts';
 export const typescript: OxlintConfig = {
   categories: { correctness: 'off' },
   plugins: ['import'],
-  extends: [
-    typescriptRecommended,
-    typescriptSafety,
-    typescriptConsistency,
-    typescriptImports,
-    typescriptOverrides
-  ]
+  extends: [typescriptRecommended, typescriptSafety, typescriptConsistency, typescriptImports, typescriptOverrides]
 };

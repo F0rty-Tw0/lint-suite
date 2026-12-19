@@ -23,10 +23,7 @@ const languageOptions: Linter.LanguageOptions = {
 
 const probeRules: Linter.RulesRecord = { 'probe/scope': 'error' };
 
-export const inspectGlobalScope = <T>(
-  code: string,
-  inspect: ScopeInspector<T>
-): T => {
+export const inspectGlobalScope = <T>(code: string, inspect: ScopeInspector<T>): T => {
   const results: T[] = [];
   const probeRule = createProbe({
     meta: probeMeta,

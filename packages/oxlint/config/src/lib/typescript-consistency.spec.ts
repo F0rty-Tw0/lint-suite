@@ -3,10 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { typescriptConsistency } from './typescript-consistency.ts';
 
-const IMPORT_STYLE = [
-  'error',
-  { prefer: 'type-imports', fixStyle: 'separate-type-imports' }
-];
+const IMPORT_STYLE = ['error', { prefer: 'type-imports', fixStyle: 'separate-type-imports' }];
 
 describe('FEATURE: typescriptConsistency', () => {
   describe('GIVEN a TypeScript file', () => {

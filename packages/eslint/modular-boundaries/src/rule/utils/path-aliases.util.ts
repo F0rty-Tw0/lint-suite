@@ -1,20 +1,11 @@
 import { join, resolve } from 'node:path';
 
-import type {
-  ConfigError,
-  JsonObject,
-  PathAlias,
-  ReadSet
-} from '../common/modular-boundaries.type.ts';
+import type { ConfigError, JsonObject, PathAlias, ReadSet } from '../common/modular-boundaries.type.ts';
 import { isStringArray } from './guards.util.ts';
 import { recordField, stringField } from './manifest-fields.util.ts';
 import { readTrackedRecord } from './tracked-read.util.ts';
 
-const readRootTsconfig = (
-  root: string,
-  readSet: ReadSet,
-  errors: ConfigError[]
-): JsonObject => {
+const readRootTsconfig = (root: string, readSet: ReadSet, errors: ConfigError[]): JsonObject => {
   const basePath = join(root, 'tsconfig.base.json');
   const base = readTrackedRecord(readSet, basePath, errors);
   const baseRead = readSet.get(basePath);
@@ -32,11 +23,7 @@ const readRootTsconfig = (
  * `tsconfig.json` (`extends` not followed). Each key maps to its first target,
  * resolved against `baseUrl` (relative to the root) or the root; `*` is kept.
  */
-export const readPathAliases = (
-  root: string,
-  readSet: ReadSet,
-  errors: ConfigError[]
-): PathAlias[] => {
+export const readPathAliases = (root: string, readSet: ReadSet, errors: ConfigError[]): PathAlias[] => {
   const tsconfig = readRootTsconfig(root, readSet, errors);
   const compilerOptions = recordField(tsconfig, 'compilerOptions');
   const paths = recordField(compilerOptions, 'paths') ?? {};

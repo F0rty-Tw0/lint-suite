@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 
-import {
-  ScriptTarget,
-  createSourceFile,
-  forEachChild,
-  isIdentifier
-} from 'typescript';
+import { ScriptTarget, createSourceFile, forEachChild, isIdentifier } from 'typescript';
 import type { Identifier, Node } from 'typescript';
 import { test } from 'vitest';
 
@@ -20,12 +15,7 @@ const isTargetIdentifier = (node: Node): node is Identifier => {
 };
 
 const firstTarget = (code: string): Identifier => {
-  const sourceFile = createSourceFile(
-    'sample.ts',
-    code,
-    ScriptTarget.Latest,
-    true
-  );
+  const sourceFile = createSourceFile('sample.ts', code, ScriptTarget.Latest, true);
   let found: Identifier | undefined;
 
   const visit = (node: Node): void => {

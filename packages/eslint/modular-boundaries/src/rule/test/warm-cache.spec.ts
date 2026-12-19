@@ -54,8 +54,7 @@ const lintWithFreshModules = async (file: string): Promise<FlushFileCaches> => {
   vi.resetModules();
 
   const { default: plugin } = await import('../../index.ts');
-  const { flushFileCaches } =
-    await import('@lint-suite/rule-internals/file-cache.ts');
+  const { flushFileCaches } = await import('@lint-suite/rule-internals/file-cache.ts');
   const code = readFileSync(file, 'utf8');
   const config = linterConfig(plugin);
   const linter = new Linter({ cwd: workspace.directory });

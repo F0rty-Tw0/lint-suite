@@ -4,15 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { PARITY_SAMPLES } from './test/common/parity.const.ts';
-import {
-  eslintConfigFor,
-  eslintEnabledAcross
-} from './test/utils/eslint-sample-config.spec.util.ts';
-import {
-  deviationCauseDiff,
-  duplicateCauseDiff,
-  staleRowDiff
-} from './test/utils/missing-table-diff.spec.util.ts';
+import { eslintConfigFor, eslintEnabledAcross } from './test/utils/eslint-sample-config.spec.util.ts';
+import { deviationCauseDiff, duplicateCauseDiff, staleRowDiff } from './test/utils/missing-table-diff.spec.util.ts';
 import { readMissing } from './test/utils/missing-table.spec.util.ts';
 import { parityPasses } from './test/utils/parity-passes.spec.util.ts';
 import { parityDiff } from './test/utils/parity.spec.util.ts';
@@ -25,26 +18,23 @@ const parityPassList = parityPasses();
 
 describe('FEATURE: oxlint config parity', () => {
   describe.each(parityPassList)('$title', (pass) => {
-    it.each(PARITY_SAMPLES)(
-      'WHEN %s is linted THEN oxlint matches the ESLint rules, settings and globals',
-      async (sample) => {
-        const eslint = await eslintConfigFor(pass.eslint, sample);
-        const oxlint = resolveOxlintConfig(pass.oxlint, sample);
-        const typeAware = pass.typeAware;
-        const input = {
-          pass: pass.title,
-          sample,
-          eslint,
-          oxlint,
-          missing,
-          typeAware
-        };
+    it.each(PARITY_SAMPLES)('WHEN %s is linted THEN oxlint matches the ESLint rules, settings and globals', async (sample) => {
+      const eslint = await eslintConfigFor(pass.eslint, sample);
+      const oxlint = resolveOxlintConfig(pass.oxlint, sample);
+      const typeAware = pass.typeAware;
+      const input = {
+        pass: pass.title,
+        sample,
+        eslint,
+        oxlint,
+        missing,
+        typeAware
+      };
 
-        const diffs = parityDiff(input);
+      const diffs = parityDiff(input);
 
-        expect(diffs).toStrictEqual([]);
-      }
-    );
+      expect(diffs).toStrictEqual([]);
+    });
   });
 
   describe('GIVEN the MISSING.md tables', () => {

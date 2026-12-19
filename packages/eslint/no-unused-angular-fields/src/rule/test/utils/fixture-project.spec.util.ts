@@ -28,10 +28,7 @@ export const fixtureCase = (directory: string, file: string): FixtureCase => {
   return testCase;
 };
 
-export const copyFixtureProject = (
-  name: string,
-  prefix = `lint-suite-${name}-`
-): FixtureProject => {
+export const copyFixtureProject = (name: string, prefix = `lint-suite-${name}-`): FixtureProject => {
   const directory = mkdtempSync(join(tmpdir(), prefix));
 
   cpSync(fixtureDirectory(name), directory, { recursive: true });

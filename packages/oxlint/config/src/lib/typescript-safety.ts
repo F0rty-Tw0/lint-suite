@@ -2,10 +2,7 @@ import type { OxlintConfig } from 'oxlint';
 
 import { ACTION_FILES, TS_FILES } from '../common/file-globs.const.ts';
 import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
-import {
-  ENUM_RESTRICTION,
-  NAMESPACE_RESTRICTION
-} from '../common/restricted-syntax.const.ts';
+import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from '../common/restricted-syntax.const.ts';
 
 export const typescriptSafety: OxlintConfig = {
   jsPlugins: [ESLINT_JS_PLUGIN, LOCAL_PLUGIN],
@@ -13,11 +10,7 @@ export const typescriptSafety: OxlintConfig = {
     {
       files: TS_FILES,
       rules: {
-        'eslint-js/no-restricted-syntax': [
-          'error',
-          ENUM_RESTRICTION,
-          NAMESPACE_RESTRICTION
-        ],
+        'eslint-js/no-restricted-syntax': ['error', ENUM_RESTRICTION, NAMESPACE_RESTRICTION],
         'eslint/no-shadow': 'error',
         'eslint/no-unused-expressions': [
           'error',
@@ -51,10 +44,7 @@ export const typescriptSafety: OxlintConfig = {
         'typescript/no-dynamic-delete': 'error',
         'typescript/no-empty-object-type': 'error',
         'typescript/no-explicit-any': 'error',
-        'typescript/no-extraneous-class': [
-          'error',
-          { allowWithDecorator: true }
-        ],
+        'typescript/no-extraneous-class': ['error', { allowWithDecorator: true }],
         'typescript/no-inferrable-types': 'warn',
         'typescript/no-invalid-void-type': 'error',
         'typescript/no-non-null-asserted-nullish-coalescing': 'error',

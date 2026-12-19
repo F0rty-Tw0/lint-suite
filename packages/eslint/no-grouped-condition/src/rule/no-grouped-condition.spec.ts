@@ -57,34 +57,22 @@ const invalid: RuleTester.InvalidTestCase[] = [
   {
     name: 'reports a grouped condition inside an if statement',
     code: `if (a && (b || c)) {}`,
-    errors: [
-      groupedConditionError(`const isGroup = b || c;\nif (a && (isGroup)) {}`)
-    ]
+    errors: [groupedConditionError(`const isGroup = b || c;\nif (a && (isGroup)) {}`)]
   },
   {
     name: 'reports a grouped condition inside a const declaration',
     code: `const result = a && (b || c);`,
-    errors: [
-      groupedConditionError(
-        `const isGroup = b || c;\nconst result = a && (isGroup);`
-      )
-    ]
+    errors: [groupedConditionError(`const isGroup = b || c;\nconst result = a && (isGroup);`)]
   },
   {
     name: 'reports a leading group before a differing operator',
     code: `if ((a || b) && c) {}`,
-    errors: [
-      groupedConditionError(`const isGroup = a || b;\nif ((isGroup) && c) {}`)
-    ]
+    errors: [groupedConditionError(`const isGroup = a || b;\nif ((isGroup) && c) {}`)]
   },
   {
     name: 'hoists with the CRLF line break of a CRLF file',
     code: `x();\r\nif (a && (b || c)) {}`,
-    errors: [
-      groupedConditionError(
-        `x();\r\nconst isGroup = b || c;\r\nif (a && (isGroup)) {}`
-      )
-    ]
+    errors: [groupedConditionError(`x();\r\nconst isGroup = b || c;\r\nif (a && (isGroup)) {}`)]
   }
 ];
 

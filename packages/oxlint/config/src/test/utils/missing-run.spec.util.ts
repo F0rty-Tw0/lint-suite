@@ -6,10 +6,7 @@ import type { CompatibleConfigArray } from 'typescript-eslint';
 
 import { toCanonicalRuleKey } from '../../utils/rule-key.util.ts';
 import { toEslintRuleNames } from '../../utils/rule-name.util.ts';
-import {
-  MISSING_RUN_PATTERNS,
-  ROW_SEPARATOR
-} from '../common/missing-run.const.ts';
+import { MISSING_RUN_PATTERNS, ROW_SEPARATOR } from '../common/missing-run.const.ts';
 import type { EslintRun } from '../common/missing-run.type.ts';
 import type { OxlintDiagnostic } from '../common/smoke.type.ts';
 
@@ -58,19 +55,13 @@ const toRuleRows = (file: string, messages: Linter.LintMessage[]): string[] => {
   return rows;
 };
 
-const toFatalRows = (
-  file: string,
-  messages: Linter.LintMessage[]
-): string[] => {
+const toFatalRows = (file: string, messages: Linter.LintMessage[]): string[] => {
   const fatal = messages.filter(isFatal);
 
   return fatal.map((message) => toRow(file, message.message));
 };
 
-export const eslintRun = (
-  workspace: string,
-  results: ESLint.LintResult[]
-): EslintRun => {
+export const eslintRun = (workspace: string, results: ESLint.LintResult[]): EslintRun => {
   const rows: string[] = [];
   const fatals: string[] = [];
 
@@ -91,10 +82,7 @@ export const eslintRun = (
   return run;
 };
 
-export const runEslint = async (
-  workspace: string,
-  config: CompatibleConfigArray
-): Promise<EslintRun> => {
+export const runEslint = async (workspace: string, config: CompatibleConfigArray): Promise<EslintRun> => {
   const eslint = new ESLint({
     cwd: workspace,
     overrideConfigFile: true,
@@ -111,10 +99,7 @@ export const rowsInBoth = (left: string[], right: string[]): string[] => {
   return left.filter(isInRight);
 };
 
-export const rowsUncovered = (
-  rows: string[],
-  coveredBy: string[][]
-): string[] => {
+export const rowsUncovered = (rows: string[], coveredBy: string[][]): string[] => {
   const isUncovered = (row: string): boolean => {
     const isCovered = (covering: string[]): boolean => covering.includes(row);
 

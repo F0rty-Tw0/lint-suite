@@ -7,15 +7,11 @@ import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { defaultOptions, meta } from './common/no-nested-object-value.const.ts';
-import type {
-  MessageIds,
-  Options
-} from './common/no-nested-object-value.type.ts';
+import type { MessageIds, Options } from './common/no-nested-object-value.type.ts';
 import { isInsideDecoratorConfig } from './utils/decorator-config.util.ts';
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-nested-object-value#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-nested-object-value#readme'
 );
 
 const isChainedCall = (node: TSESTree.CallExpression): boolean => {
@@ -26,9 +22,7 @@ const isChainedCall = (node: TSESTree.CallExpression): boolean => {
   return callee.object.type === TSESTree.AST_NODE_TYPES.CallExpression;
 };
 
-const isObjectElement = (
-  element: TSESTree.ArrayExpression['elements'][number]
-): boolean => {
+const isObjectElement = (element: TSESTree.ArrayExpression['elements'][number]): boolean => {
   return element?.type === TSESTree.AST_NODE_TYPES.ObjectExpression;
 };
 
@@ -37,19 +31,13 @@ const hasNestedObjectElement = (node: TSESTree.ArrayExpression): boolean => {
 };
 
 const isNestedValue = (value: TSESTree.Property['value']): boolean => {
-  if (value.type === TSESTree.AST_NODE_TYPES.ObjectExpression) {
-    return value.properties.length > 0;
-  }
+  if (value.type === TSESTree.AST_NODE_TYPES.ObjectExpression) return value.properties.length > 0;
 
-  if (value.type === TSESTree.AST_NODE_TYPES.ArrayExpression) {
-    return hasNestedObjectElement(value);
-  }
+  if (value.type === TSESTree.AST_NODE_TYPES.ArrayExpression) return hasNestedObjectElement(value);
 
   if (value.type === TSESTree.AST_NODE_TYPES.ConditionalExpression) return true;
 
-  if (value.type === TSESTree.AST_NODE_TYPES.CallExpression) {
-    return isChainedCall(value);
-  }
+  if (value.type === TSESTree.AST_NODE_TYPES.CallExpression) return isChainedCall(value);
 
   return false;
 };
@@ -80,9 +68,7 @@ const suggestionsFor = (
   sourceCode: TSESLint.SourceCode
 ): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
   const empty: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [];
-  const isNamedKey =
-    property.key.type === TSESTree.AST_NODE_TYPES.Identifier &&
-    !property.computed;
+  const isNamedKey = property.key.type === TSESTree.AST_NODE_TYPES.Identifier && !property.computed;
 
   if (!isNamedKey) return empty;
 
@@ -91,10 +77,7 @@ const suggestionsFor = (
   const valueText = sourceCode.getText(property.value);
   const lineBreak = lineBreakOf(sourceCode.text);
   const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const declaration = fixer.insertTextBefore(
-      statement,
-      `const ${key} = ${valueText};${lineBreak}${indent}`
-    );
+    const declaration = fixer.insertTextBefore(statement, `const ${key} = ${valueText};${lineBreak}${indent}`);
     const replaced = fixer.replaceText(property.value, key);
     const fixes = [declaration, replaced];
 
@@ -107,9 +90,7 @@ const suggestionsFor = (
     fix
   };
 
-  const suggestions: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [
-    suggestion
-  ];
+  const suggestions: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [suggestion];
 
   return suggestions;
 };
@@ -131,18 +112,14 @@ export default createRule<Options, MessageIds>({
 
     const listeners: TSESLint.RuleListener = {
       Property(node): void {
-        if (node.parent.type !== TSESTree.AST_NODE_TYPES.ObjectExpression)
-          return;
+        if (node.parent.type !== TSESTree.AST_NODE_TYPES.ObjectExpression) return;
 
         const isNested = isNestedValue(node.value);
 
         if (!isNested) return;
 
         const ancestors = sourceCode.getAncestors(node.parent);
-        const isDecoratorConfig = isInsideDecoratorConfig(
-          node.parent,
-          ancestors
-        );
+        const isDecoratorConfig = isInsideDecoratorConfig(node.parent, ancestors);
 
         if (isDecoratorConfig) return;
 

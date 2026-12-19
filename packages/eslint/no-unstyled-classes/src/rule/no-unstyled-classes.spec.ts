@@ -1,22 +1,12 @@
 import type { RuleTester } from 'eslint';
 
-import {
-  fixtureCase,
-  fixtureFile
-} from './test/utils/fixture-template.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester,
-  unstyledClassError
-} from './test/utils/rule-under-test.spec.util.ts';
+import { fixtureCase, fixtureFile } from './test/utils/fixture-template.spec.util.ts';
+import { rule, ruleName, ruleTester, unstyledClassError } from './test/utils/rule-under-test.spec.util.ts';
 
 const globalStyles = [fixtureFile('global', 'styles.scss')];
 const globalOptions = [{ globalStyles }];
 const replacedPatterns = [{ ignoreClassPatterns: ['^nope$'] }];
-const widenedPatterns = [
-  { ignoreClassPatterns: ['^(js|qa|mat|cdk|mdc)-', '^nope$'] }
-];
+const widenedPatterns = [{ ignoreClassPatterns: ['^(js|qa|mat|cdk|mdc)-', '^nope$'] }];
 
 const unstyledOneError = unstyledClassError('unstyled-one');
 const staticTokenError: RuleTester.TestCaseError = {
@@ -26,19 +16,9 @@ const staticTokenError: RuleTester.TestCaseError = {
   endColumn: 52
 };
 const flatErrors = [staticTokenError, unstyledClassError('missing')];
-const interpolationErrors = [
-  unstyledClassError('icon'),
-  unstyledClassError('nope')
-];
-const globalErrors = [
-  unstyledClassError('global-one'),
-  unstyledClassError('nope')
-];
-const expressionErrors = [
-  unstyledClassError('lit-b'),
-  unstyledClassError('map-c'),
-  unstyledClassError('tern-b')
-];
+const interpolationErrors = [unstyledClassError('icon'), unstyledClassError('nope')];
+const globalErrors = [unstyledClassError('global-one'), unstyledClassError('nope')];
+const expressionErrors = [unstyledClassError('lit-b'), unstyledClassError('map-c'), unstyledClassError('tern-b')];
 const prefixedErrors = [
   unstyledClassError('js-hook'),
   unstyledClassError('qa-thing'),
@@ -48,10 +28,7 @@ const prefixedErrors = [
 ];
 const operatorsErrors = [unstyledClassError('ghost')];
 const missingClassErrors = [unstyledClassError('nope')];
-const partialsErrors = [
-  unstyledClassError('nope'),
-  unstyledClassError('nope-two')
-];
+const partialsErrors = [unstyledClassError('nope'), unstyledClassError('nope-two')];
 
 const noStylesheetCase = fixtureCase('no-stylesheet', 'plain.component.html');
 const invalidScssCase = fixtureCase('invalid-scss', 'broken.component.html');
@@ -60,25 +37,13 @@ const flatCardCase = fixtureCase('flat', 'card.component.html');
 const linkedPageCase = fixtureCase('linked', 'page.html');
 const nestedPanelCase = fixtureCase('nested', 'panel.component.html');
 const partialsListCase = fixtureCase('partials', 'list.component.html');
-const interpolationBadgeCase = fixtureCase(
-  'interpolation',
-  'badge.component.html'
-);
+const interpolationBadgeCase = fixtureCase('interpolation', 'badge.component.html');
 const metadataHeroCase = fixtureCase('metadata', 'hero.component.html');
-const inlineStylesOnlyBannerCase = fixtureCase(
-  'inline-styles-only',
-  'banner.component.html'
-);
+const inlineStylesOnlyBannerCase = fixtureCase('inline-styles-only', 'banner.component.html');
 const globalAppCase = fixtureCase('global', 'app.component.html');
-const expressionsWidgetCase = fixtureCase(
-  'expressions',
-  'widget.component.html'
-);
+const expressionsWidgetCase = fixtureCase('expressions', 'widget.component.html');
 const operatorsChipCase = fixtureCase('operators', 'chip.component.html');
-const customElementPageCase = fixtureCase(
-  'custom-element',
-  'page.component.html'
-);
+const customElementPageCase = fixtureCase('custom-element', 'page.component.html');
 
 const valid: RuleTester.ValidTestCase[] = [
   {

@@ -38,8 +38,7 @@ export const STYLELINT_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'lint-suite/no-unused-classes',
-    summary:
-      'Delete styles for a class that no template of the stylesheet uses, or use the class in a template.',
+    summary: 'Delete styles for a class that no template of the stylesheet uses, or use the class in a template.',
     wrong: {
       'card.component.scss': `.card {
   padding: 8px;

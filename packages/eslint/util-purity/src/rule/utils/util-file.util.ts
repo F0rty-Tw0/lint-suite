@@ -10,8 +10,7 @@ export const isProductionUtilFile = (filename: string): boolean => {
 
   if (!isUtilPath) return false;
 
-  const isUnderTest =
-    posixPath.includes(TEST_SEGMENT) || posixPath.includes(TESTING_SEGMENT);
+  const isUnderTest = posixPath.includes(TEST_SEGMENT) || posixPath.includes(TESTING_SEGMENT);
 
   return !isUnderTest;
 };

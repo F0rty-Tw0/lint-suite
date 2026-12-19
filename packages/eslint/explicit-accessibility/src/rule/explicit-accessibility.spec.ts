@@ -7,12 +7,7 @@ import { describe, test } from 'vitest';
 
 import plugin from '../index.ts';
 import type { MemberCase } from './common/explicit-accessibility.type.ts';
-import {
-  accessibilityError,
-  inClass,
-  member,
-  suggestion
-} from './test/utils/explicit-accessibility-cases.spec.util.ts';
+import { accessibilityError, inClass, member, suggestion } from './test/utils/explicit-accessibility-cases.spec.util.ts';
 
 const rule = plugin.rules?.['explicit-accessibility'];
 
@@ -31,24 +26,12 @@ const languageOptions: Linter.LanguageOptions = {
 const ruleTester = new RuleTester({ languageOptions });
 
 const constructorSuggestions: RuleTester.SuggestionOutput[] = [
-  suggestion(
-    'private',
-    `class A { private constructor(readonly dep: string) {} }`
-  ),
-  suggestion(
-    'protected',
-    `class A { protected constructor(readonly dep: string) {} }`
-  )
+  suggestion('private', `class A { private constructor(readonly dep: string) {} }`),
+  suggestion('protected', `class A { protected constructor(readonly dep: string) {} }`)
 ];
 const dependencySuggestions: RuleTester.SuggestionOutput[] = [
-  suggestion(
-    'public',
-    `class A { constructor(public readonly dep: string) {} }`
-  ),
-  suggestion(
-    'protected',
-    `class A { constructor(protected readonly dep: string) {} }`
-  )
+  suggestion('public', `class A { constructor(public readonly dep: string) {} }`),
+  suggestion('protected', `class A { constructor(protected readonly dep: string) {} }`)
 ];
 const pairErrors: RuleTester.TestCaseError[] = [
   accessibilityError('constructor', constructorSuggestions),
@@ -173,10 +156,7 @@ const accessorPropertyCase = member(
   'acc',
   inClass((m) => `${m}accessor acc = 1;`)
 );
-const classExpressionMethodCase = member(
-  'method',
-  (m) => `const A = class { ${m}method(): void {} };`
-);
+const classExpressionMethodCase = member('method', (m) => `const A = class { ${m}method(): void {} };`);
 const constructorDefaultPrivateCase = member(
   'constructor',
   inClass((m) => `${m}constructor() {}`),
@@ -217,10 +197,7 @@ const protectedFieldCase = member(
   { defaultAccessibility: 'protected' }
 );
 
-const namedCase = (
-  name: string,
-  testCase: MemberCase
-): RuleTester.InvalidTestCase => {
+const namedCase = (name: string, testCase: MemberCase): RuleTester.InvalidTestCase => {
   const invalidCase: RuleTester.InvalidTestCase = { name, ...testCase };
 
   return invalidCase;
@@ -235,18 +212,9 @@ const pairCase: RuleTester.InvalidTestCase = {
 };
 
 const invalid: RuleTester.InvalidTestCase[] = [
-  namedCase(
-    'fixes a plain method to public and suggests the other levels',
-    plainMethodCase
-  ),
-  namedCase(
-    'fixes a property after a decorator without doubling spaces',
-    decoratedPropertyCase
-  ),
-  namedCase(
-    'fixes a property directly adjacent to a decorator',
-    adjacentDecoratorCase
-  ),
+  namedCase('fixes a plain method to public and suggests the other levels', plainMethodCase),
+  namedCase('fixes a property after a decorator without doubling spaces', decoratedPropertyCase),
+  namedCase('fixes a property directly adjacent to a decorator', adjacentDecoratorCase),
   namedCase('fixes a readonly property', readonlyPropertyCase),
   namedCase('fixes a static property', staticPropertyCase),
   namedCase('fixes an override property', overridePropertyCase),
@@ -260,36 +228,15 @@ const invalid: RuleTester.InvalidTestCase[] = [
   namedCase('fixes an abstract property', abstractPropertyCase),
   namedCase('fixes an accessor property', accessorPropertyCase),
   namedCase('fixes a class expression member', classExpressionMethodCase),
-  namedCase(
-    'fixes a constructor to public even when the default is private',
-    constructorDefaultPrivateCase
-  ),
-  namedCase(
-    'fixes a readonly parameter property with the default',
-    readonlyParameterPropertyCase
-  ),
-  namedCase(
-    'fixes a parameter property with the private option',
-    privateParameterPropertyCase
-  ),
-  namedCase(
-    'fixes a defaulted parameter property and reports its name',
-    defaultedParameterPropertyCase
-  ),
+  namedCase('fixes a constructor to public even when the default is private', constructorDefaultPrivateCase),
+  namedCase('fixes a readonly parameter property with the default', readonlyParameterPropertyCase),
+  namedCase('fixes a parameter property with the private option', privateParameterPropertyCase),
+  namedCase('fixes a defaulted parameter property and reports its name', defaultedParameterPropertyCase),
   pairCase,
-  namedCase(
-    'reports without a fix and suggests all levels under none',
-    noFixFieldCase
-  ),
-  namedCase(
-    'reports a constructor without a fix under none',
-    noFixConstructorCase
-  ),
+  namedCase('reports without a fix and suggests all levels under none', noFixFieldCase),
+  namedCase('reports a constructor without a fix under none', noFixConstructorCase),
   namedCase('uses the private option for ordinary members', privateFieldCase),
-  namedCase(
-    'uses the protected option for ordinary members',
-    protectedFieldCase
-  )
+  namedCase('uses the protected option for ordinary members', protectedFieldCase)
 ];
 
 ruleTester.run('explicit-accessibility/explicit-accessibility', rule, {

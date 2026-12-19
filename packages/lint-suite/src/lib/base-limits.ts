@@ -4,16 +4,7 @@ import { ACTION_FILES } from './action-files.const.ts';
 
 export const baseLimits = defineConfig([
   {
-    files: [
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts'
-    ],
+    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     rules: {
       'max-lines': [
         'error',
@@ -26,14 +17,7 @@ export const baseLimits = defineConfig([
     }
   },
   {
-    files: [
-      '**/*.spec.ts',
-      '**/*.test.ts',
-      '**/*.spec.js',
-      '**/*.test.js',
-      '**/*.e2e.ts',
-      '**/*.e2e.js'
-    ],
+    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.spec.js', '**/*.test.js', '**/*.e2e.ts', '**/*.e2e.js'],
     rules: {
       'max-lines-per-function': 'off',
       complexity: ['warn', { max: 3 }],

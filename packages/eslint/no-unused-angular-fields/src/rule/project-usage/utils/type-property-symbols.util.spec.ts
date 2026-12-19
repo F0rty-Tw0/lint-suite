@@ -6,10 +6,7 @@ import type { Node, Symbol, Type, VariableDeclaration } from 'typescript';
 import { test } from 'vitest';
 
 import { fixtureDirectory } from '../../test/utils/fixture-project.spec.util.ts';
-import {
-  stringIndexTypes,
-  symbolsForName
-} from './type-property-symbols.util.ts';
+import { stringIndexTypes, symbolsForName } from './type-property-symbols.util.ts';
 
 const sampleFilename = join(fixtureDirectory('type-properties'), 'sample.ts');
 const program = createProgram([sampleFilename], { noLib: true });
@@ -51,24 +48,15 @@ const typeOf = (name: string): Type => {
 };
 
 test('finds a property declared directly on an object type', () => {
-  assert.deepEqual(
-    symbolsForName(checker, typeOf('left'), 'onlyLeft').map(symbolName),
-    ['onlyLeft']
-  );
+  assert.deepEqual(symbolsForName(checker, typeOf('left'), 'onlyLeft').map(symbolName), ['onlyLeft']);
 });
 
 test('finds a property shared by every union member', () => {
-  assert.deepEqual(
-    symbolsForName(checker, typeOf('either'), 'shared').map(symbolName),
-    ['shared']
-  );
+  assert.deepEqual(symbolsForName(checker, typeOf('either'), 'shared').map(symbolName), ['shared']);
 });
 
 test('finds a property present on only one union member', () => {
-  assert.deepEqual(
-    symbolsForName(checker, typeOf('either'), 'onlyRight').map(symbolName),
-    ['onlyRight']
-  );
+  assert.deepEqual(symbolsForName(checker, typeOf('either'), 'onlyRight').map(symbolName), ['onlyRight']);
 });
 
 test('returns no symbols for a name no member declares', () => {

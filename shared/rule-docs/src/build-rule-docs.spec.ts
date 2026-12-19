@@ -26,9 +26,7 @@ describe('FEATURE: written rule docs', () => {
 
       const written = await readDocs();
 
-      expect(written, 'run: pnpm exec nx run rule-docs:generate').toStrictEqual(
-        expected
-      );
+      expect(written, 'run: pnpm exec nx run rule-docs:generate').toStrictEqual(expected);
     });
   });
 });

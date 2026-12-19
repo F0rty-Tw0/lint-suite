@@ -3,10 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  BENCHMARK_FILES_PER_PROJECT,
-  BENCHMARK_PROJECT_COUNT
-} from '../common/modular-boundaries.const.ts';
+import { BENCHMARK_FILES_PER_PROJECT, BENCHMARK_PROJECT_COUNT } from '../common/modular-boundaries.const.ts';
 
 const projectName = (index: number): string => {
   return `@bench/p${index}`;
@@ -78,10 +75,7 @@ export const writeWorkspace = (): string => {
   const rootManifest = { name: 'bench', private: true };
 
   writeFileSync(join(root, 'package.json'), JSON.stringify(rootManifest));
-  writeFileSync(
-    join(root, 'pnpm-workspace.yaml'),
-    "packages:\n  - 'packages/*'\n"
-  );
+  writeFileSync(join(root, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n");
 
   for (let project = 0; project < BENCHMARK_PROJECT_COUNT; project++) {
     writeProject(root, project);

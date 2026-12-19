@@ -19,13 +19,7 @@ test('collects the classes of top level rules', () => {
 test('resolves nested selectors against their parent', () => {
   const entry = collect('.panel { &__header { &--sticky {} } .inner {} }');
 
-  assert.deepEqual(entry.classes, [
-    'panel',
-    'panel__header',
-    'panel__header--sticky',
-    'panel',
-    'inner'
-  ]);
+  assert.deepEqual(entry.classes, ['panel', 'panel__header', 'panel__header--sticky', 'panel', 'inner']);
 });
 
 test('keeps the parent of rules nested inside a media query', () => {

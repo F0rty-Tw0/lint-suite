@@ -1,18 +1,9 @@
 import { dirname, resolve } from 'node:path';
 
-import {
-  isIdentifier,
-  isNumericLiteral,
-  isPropertyAccessExpression,
-  isPropertyAssignment,
-  isStringLiteralLike
-} from 'typescript';
+import { isIdentifier, isNumericLiteral, isPropertyAccessExpression, isPropertyAssignment, isStringLiteralLike } from 'typescript';
 import type { Expression, ObjectLiteralExpression } from 'typescript';
 
-import type {
-  AngularTemplate,
-  Discovery
-} from '../common/project-usage.type.ts';
+import type { AngularTemplate, Discovery } from '../common/project-usage.type.ts';
 import { resolveAlias } from './angular-decorator-kind.ts';
 
 /**
@@ -20,10 +11,7 @@ import { resolveAlias } from './angular-decorator-kind.ts';
  * type is a single string literal (`const URL = './x.html'`, imported or
  * not). The constant's declaration file becomes a dependency.
  */
-export const stringValue = (
-  node: Expression | undefined,
-  discovery: Discovery
-): string | null => {
+export const stringValue = (node: Expression | undefined, discovery: Discovery): string | null => {
   if (!node) return null;
 
   const isStringLiteral = isStringLiteralLike(node);
@@ -34,9 +22,7 @@ export const stringValue = (
   const isPropertyAccessNode = isPropertyAccessExpression(node);
 
   if (isIdentifierNode || isPropertyAccessNode) {
-    const symbol = discovery.checker.getSymbolAtLocation(
-      isIdentifier(node) ? node : node.name
-    );
+    const symbol = discovery.checker.getSymbolAtLocation(isIdentifier(node) ? node : node.name);
 
     if (symbol) {
       resolveAlias(symbol, discovery);
@@ -48,10 +34,7 @@ export const stringValue = (
   return type.isStringLiteral() ? type.value : null;
 };
 
-export const metadataProperty = (
-  metadata: ObjectLiteralExpression,
-  name: string
-): Expression | undefined => {
+export const metadataProperty = (metadata: ObjectLiteralExpression, name: string): Expression | undefined => {
   for (const property of metadata.properties) {
     const isAssignment = isPropertyAssignment(property);
 
@@ -105,10 +88,7 @@ export const templateOf = (
   return null;
 };
 
-export const exportAsOf = (
-  metadata: ObjectLiteralExpression,
-  discovery: Discovery
-): string[] => {
+export const exportAsOf = (metadata: ObjectLiteralExpression, discovery: Discovery): string[] => {
   const exportAsProperty = metadataProperty(metadata, 'exportAs');
   const exportAs = stringValue(exportAsProperty, discovery) ?? '';
   const names = exportAs.split(',').map((name) => name.trim());

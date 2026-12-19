@@ -13,14 +13,8 @@ export const javascriptRecommended: OxlintConfig = {
     'eslint/no-case-declarations': 'error',
     'eslint/no-compare-neg-zero': 'error',
     'eslint/no-cond-assign': ['error', 'except-parens'],
-    'eslint/no-constant-binary-expression': [
-      'error',
-      { checkRelationalComparisons: false }
-    ],
-    'eslint/no-constant-condition': [
-      'error',
-      { checkLoops: 'allExceptWhileTrue' }
-    ],
+    'eslint/no-constant-binary-expression': ['error', { checkRelationalComparisons: false }],
+    'eslint/no-constant-condition': ['error', { checkLoops: 'allExceptWhileTrue' }],
     'eslint/no-control-regex': 'error',
     'eslint/no-delete-var': 'error',
     'eslint/no-dupe-else-if': 'error',
@@ -28,17 +22,11 @@ export const javascriptRecommended: OxlintConfig = {
     'eslint/no-empty': ['error', { allowEmptyCatch: false }],
     'eslint/no-empty-character-class': 'error',
     'eslint/no-empty-function': ['error', { allow: [] }],
-    'eslint/no-empty-pattern': [
-      'error',
-      { allowObjectPatternsAsParameters: false }
-    ],
+    'eslint/no-empty-pattern': ['error', { allowObjectPatternsAsParameters: false }],
     'eslint/no-empty-static-block': 'error',
     'eslint/no-ex-assign': 'error',
     'eslint/no-extra-boolean-cast': ['error', {}],
-    'eslint/no-fallthrough': [
-      'error',
-      { allowEmptyCase: false, reportUnusedFallthroughComment: false }
-    ],
+    'eslint/no-fallthrough': ['error', { allowEmptyCase: false, reportUnusedFallthroughComment: false }],
     'eslint/no-global-assign': ['error', { exceptions: [] }],
     'eslint/no-invalid-regexp': ['error', {}],
     'eslint/no-irregular-whitespace': [
@@ -61,10 +49,7 @@ export const javascriptRecommended: OxlintConfig = {
     'eslint/no-sparse-arrays': 'error',
     'eslint/no-unassigned-vars': 'error',
     'eslint/no-unsafe-finally': 'error',
-    'eslint/no-unsafe-optional-chaining': [
-      'error',
-      { disallowArithmeticOperators: false }
-    ],
+    'eslint/no-unsafe-optional-chaining': ['error', { disallowArithmeticOperators: false }],
     'eslint/no-unused-labels': 'error',
     'eslint/no-unused-private-class-members': 'error',
     'eslint/no-useless-backreference': 'error',
@@ -74,10 +59,7 @@ export const javascriptRecommended: OxlintConfig = {
     'eslint/prefer-spread': 'error',
     'eslint/preserve-caught-error': ['error', { requireCatchParameter: false }],
     'eslint/require-yield': 'error',
-    'eslint/use-isnan': [
-      'error',
-      { enforceForIndexOf: false, enforceForSwitchCase: true }
-    ],
+    'eslint/use-isnan': ['error', { enforceForIndexOf: false, enforceForSwitchCase: true }],
     'eslint/valid-typeof': ['error', { requireStringLiterals: false }]
   },
   overrides: [
@@ -100,10 +82,7 @@ export const javascriptRecommended: OxlintConfig = {
         'eslint/no-this-before-super': 'error',
         'eslint/no-undef': ['error', { typeof: false }],
         'eslint/no-unreachable': 'error',
-        'eslint/no-unsafe-negation': [
-          'error',
-          { enforceForOrderingRelations: false }
-        ],
+        'eslint/no-unsafe-negation': ['error', { enforceForOrderingRelations: false }],
         'eslint/no-unused-expressions': [
           'error',
           {

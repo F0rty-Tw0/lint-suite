@@ -11,9 +11,7 @@ const docs = await renderRuleDocs(RULE_EXAMPLES);
 await mkdir(DOCS_FOLDER, { recursive: true });
 
 const existing = await readdir(DOCS_FOLDER);
-const stale = existing.filter(
-  (name) => name.endsWith('.md') && !docs.has(name)
-);
+const stale = existing.filter((name) => name.endsWith('.md') && !docs.has(name));
 
 for (const name of stale) await rm(join(DOCS_FOLDER, name));
 

@@ -1,20 +1,9 @@
 import { join, resolve } from 'node:path';
 
-import type {
-  ConfigError,
-  DiscoveredRoot,
-  DiscoveredRoots,
-  ReadSet,
-  WorkspaceListing
-} from '../common/modular-boundaries.type.ts';
+import type { ConfigError, DiscoveredRoot, DiscoveredRoots, ReadSet, WorkspaceListing } from '../common/modular-boundaries.type.ts';
 import { isRecord, isStringArray } from './guards.util.ts';
 import { readTrackedRecord } from './tracked-read.util.ts';
-import {
-  globRoots,
-  manifestDirectories,
-  normalizeEntry,
-  toRoot
-} from './workspace-globs.util.ts';
+import { globRoots, manifestDirectories, normalizeEntry, toRoot } from './workspace-globs.util.ts';
 
 type WorkspaceGlobs = {
   pnpmGlobs: string[];
@@ -38,10 +27,7 @@ const npmWorkspaceGlobs = (packageJson: Record<string, unknown>): string[] => {
   return [];
 };
 
-const sourceRoots = (
-  root: string,
-  sources: Record<string, unknown>
-): DiscoveredRoot[] => {
+const sourceRoots = (root: string, sources: Record<string, unknown>): DiscoveredRoot[] => {
   const roots: DiscoveredRoot[] = [];
 
   for (const [moonId, path] of Object.entries(sources)) {
@@ -57,16 +43,10 @@ const sourceRoots = (
   return roots;
 };
 
-const moonRoots = (
-  root: string,
-  listing: WorkspaceListing,
-  projects: unknown
-): DiscoveredRoot[] => {
+const moonRoots = (root: string, listing: WorkspaceListing, projects: unknown): DiscoveredRoot[] => {
   const moonDirectories = manifestDirectories(listing, 'moon.yml');
 
-  if (isStringArray(projects)) {
-    return globRoots(root, moonDirectories, projects);
-  }
+  if (isStringArray(projects)) return globRoots(root, moonDirectories, projects);
 
   if (!isRecord(projects)) return [];
 
@@ -86,11 +66,7 @@ const moonRoots = (
   return [...globbed, ...sourced];
 };
 
-const readWorkspaceGlobs = (
-  root: string,
-  readSet: ReadSet,
-  errors: ConfigError[]
-): WorkspaceGlobs => {
+const readWorkspaceGlobs = (root: string, readSet: ReadSet, errors: ConfigError[]): WorkspaceGlobs => {
   const pnpmPath = join(root, 'pnpm-workspace.yaml');
   const packagePath = join(root, 'package.json');
   const moonPath = join(root, '.moon', 'workspace.yml');
@@ -138,18 +114,10 @@ const isRootProject = (root: string, listing: WorkspaceListing): boolean => {
  * `projects` (glob list, id → path map, or `{ globs, sources }`). The workspace
  * root counts only when it holds a `project.json` or `moon.yml`.
  */
-export const discoverProjectRoots = (
-  root: string,
-  listing: WorkspaceListing,
-  readSet: ReadSet
-): DiscoveredRoots => {
+export const discoverProjectRoots = (root: string, listing: WorkspaceListing, readSet: ReadSet): DiscoveredRoots => {
   const base = resolve(root);
   const errors: ConfigError[] = [];
-  const { pnpmGlobs, npmGlobs, moonProjects } = readWorkspaceGlobs(
-    base,
-    readSet,
-    errors
-  );
+  const { pnpmGlobs, npmGlobs, moonProjects } = readWorkspaceGlobs(base, readSet, errors);
   const packageDirectories = manifestDirectories(listing, 'package.json');
   const projectDirectories = manifestDirectories(listing, 'project.json');
   const pnpmRoots = globRoots(base, packageDirectories, pnpmGlobs);
@@ -160,12 +128,7 @@ export const discoverProjectRoots = (
   const isKept = (discovered: DiscoveredRoot): boolean => {
     return hasRootProject || discovered.root !== base;
   };
-  const merged = mergeRoots([
-    ...pnpmRoots,
-    ...npmRoots,
-    ...projectJsonRoots,
-    ...moonProjectRoots
-  ]);
+  const merged = mergeRoots([...pnpmRoots, ...npmRoots, ...projectJsonRoots, ...moonProjectRoots]);
   const roots = merged.filter(isKept);
   const result: DiscoveredRoots = { roots, errors };
 

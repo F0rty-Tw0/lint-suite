@@ -2,14 +2,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import type {
-  ReExportEdge,
-  UsageContext
-} from '../common/no-unused-exports.type.ts';
-import {
-  byFileStub,
-  fileEdgesStub
-} from '../test/utils/file-edges.spec.util.ts';
+import type { ReExportEdge, UsageContext } from '../common/no-unused-exports.type.ts';
+import { byFileStub, fileEdgesStub } from '../test/utils/file-edges.spec.util.ts';
 import { reExportIndex } from './export-usage.util.ts';
 import { publicExports } from './public-exports.util.ts';
 

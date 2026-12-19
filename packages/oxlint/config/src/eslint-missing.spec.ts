@@ -4,20 +4,10 @@ import type { CompatibleConfigArray } from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 
 import * as eslintMissing from './eslint-missing.ts';
-import {
-  angular,
-  playwright,
-  recommended,
-  rxjs,
-  storybook,
-  vitest
-} from './index.ts';
+import { angular, playwright, recommended, rxjs, storybook, vitest } from './index.ts';
 import { KEPT_SAMPLES, OVERLAP_SAMPLES } from './test/common/overlap.const.ts';
 import type { ParityPass } from './test/common/parity.type.ts';
-import {
-  enabledInBoth,
-  lostAgainstPlain
-} from './test/utils/overlap.spec.util.ts';
+import { enabledInBoth, lostAgainstPlain } from './test/utils/overlap.spec.util.ts';
 import { parityPasses } from './test/utils/parity-passes.spec.util.ts';
 import { defineLintSuiteConfig } from './utils/define-lint-suite-config.util.ts';
 
@@ -30,27 +20,11 @@ type MirroredPass = {
 
 const MIRRORED: Record<string, CompatibleConfigArray> = {
   'pass 1: recommended': [...eslintMissing.recommended],
-  'pass 3: recommended + angular': [
-    ...eslintMissing.recommended,
-    ...eslintMissing.angular,
-    ...eslintMissing.angularTemplate
-  ],
-  'pass 3: recommended + rxjs': [
-    ...eslintMissing.recommended,
-    ...eslintMissing.rxjs
-  ],
-  'pass 3: recommended + vitest': [
-    ...eslintMissing.recommended,
-    ...eslintMissing.vitest
-  ],
-  'pass 3: recommended + playwright': [
-    ...eslintMissing.recommended,
-    ...eslintMissing.playwright
-  ],
-  'pass 3: recommended + storybook': [
-    ...eslintMissing.recommended,
-    ...eslintMissing.storybook
-  ]
+  'pass 3: recommended + angular': [...eslintMissing.recommended, ...eslintMissing.angular, ...eslintMissing.angularTemplate],
+  'pass 3: recommended + rxjs': [...eslintMissing.recommended, ...eslintMissing.rxjs],
+  'pass 3: recommended + vitest': [...eslintMissing.recommended, ...eslintMissing.vitest],
+  'pass 3: recommended + playwright': [...eslintMissing.recommended, ...eslintMissing.playwright],
+  'pass 3: recommended + storybook': [...eslintMissing.recommended, ...eslintMissing.storybook]
 };
 
 const STACKED_PASS: MirroredPass = {
@@ -73,14 +47,7 @@ const STACKED_PASS: MirroredPass = {
     ...eslintMissing.storybook,
     ...eslintMissing.angularTemplate
   ],
-  oxlint: defineLintSuiteConfig(
-    recommended,
-    angular,
-    rxjs,
-    vitest,
-    playwright,
-    storybook
-  )
+  oxlint: defineLintSuiteConfig(recommended, angular, rxjs, vitest, playwright, storybook)
 };
 
 const isPlainPass = (pass: ParityPass): boolean => {
@@ -146,24 +113,16 @@ describe('FEATURE: eslint-missing presets', () => {
         expect(both.length).toBeGreaterThan(0);
       });
 
-      it.each(OVERLAP_SAMPLES)(
-        'WHEN the mirrored config runs THEN %s has no rule enabled in both tools',
-        async (sample) => {
-          const both = await enabledInBoth(pass.mirrored, pass.oxlint, sample);
+      it.each(OVERLAP_SAMPLES)('WHEN the mirrored config runs THEN %s has no rule enabled in both tools', async (sample) => {
+        const both = await enabledInBoth(pass.mirrored, pass.oxlint, sample);
 
-          expect(both).toStrictEqual([]);
-        }
-      );
+        expect(both).toStrictEqual([]);
+      });
 
       it.each(KEPT_SAMPLES)(
         'WHEN the mirrored config runs THEN every rule lint-suite enables on %s still runs in ESLint or oxlint',
         async (sample) => {
-          const lost = await lostAgainstPlain(
-            pass.plain,
-            pass.mirrored,
-            pass.oxlint,
-            sample
-          );
+          const lost = await lostAgainstPlain(pass.plain, pass.mirrored, pass.oxlint, sample);
 
           expect(lost).toStrictEqual([]);
         }
@@ -188,11 +147,8 @@ describe('FEATURE: eslint-missing presets', () => {
       ]);
     });
 
-    it.each(PASS_THROUGH)(
-      'WHEN reading $name THEN it is the lint-suite array itself',
-      ({ missing, plain }) => {
-        expect(missing).toBe(plain);
-      }
-    );
+    it.each(PASS_THROUGH)('WHEN reading $name THEN it is the lint-suite array itself', ({ missing, plain }) => {
+      expect(missing).toBe(plain);
+    });
   });
 });

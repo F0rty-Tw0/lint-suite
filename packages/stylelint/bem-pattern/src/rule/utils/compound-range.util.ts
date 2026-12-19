@@ -9,8 +9,7 @@ type TextRange = {
 };
 
 const INTERPOLATION = /#\{[^}]*\}/gu;
-const COMMENT_OR_STRING =
-  /\/\*[^]*?\*\/|"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'|\/\/[^\r\n]*/gu;
+const COMMENT_OR_STRING = /\/\*[^]*?\*\/|"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'|\/\/[^\r\n]*/gu;
 
 const writtenSelector = (rule: Rule): string => {
   const { selector } = rule.raws;
@@ -18,9 +17,7 @@ const writtenSelector = (rule: Rule): string => {
   if (selector === undefined) return rule.selector;
 
   // postcss-scss rewrites `//` comments in `raw` and keeps the source text in `scss`.
-  if ('scss' in selector && typeof selector.scss === 'string') {
-    return selector.scss;
-  }
+  if ('scss' in selector && typeof selector.scss === 'string') return selector.scss;
 
   return selector.raw;
 };

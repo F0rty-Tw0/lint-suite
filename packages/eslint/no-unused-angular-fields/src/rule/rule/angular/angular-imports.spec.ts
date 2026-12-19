@@ -2,11 +2,7 @@ import type { RuleTester } from 'eslint';
 
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
 import { component } from '../../test/utils/component-source.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from '../../test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
 import { unusedFieldError } from '../../test/utils/unused-member-error.spec.util.ts';
 
 const ignoresNonAngularClasses: RuleTester.ValidTestCase = {
@@ -44,14 +40,8 @@ const reportsAliasedComponentField: RuleTester.InvalidTestCase = {
   errors: [unusedFieldError('unused')]
 };
 
-const valid: RuleTester.ValidTestCase[] = [
-  ignoresNonAngularClasses,
-  acceptsAliasedComponentTemplateRead
-];
+const valid: RuleTester.ValidTestCase[] = [ignoresNonAngularClasses, acceptsAliasedComponentTemplateRead];
 
-const invalid: RuleTester.InvalidTestCase[] = [
-  reportsNamespaceImportedComponentField,
-  reportsAliasedComponentField
-];
+const invalid: RuleTester.InvalidTestCase[] = [reportsNamespaceImportedComponentField, reportsAliasedComponentField];
 
 ruleTester.run(ruleName, rule, { valid, invalid });

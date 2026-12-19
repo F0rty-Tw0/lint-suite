@@ -6,10 +6,7 @@ import type { SourceFile, TypeChecker } from 'typescript';
  * yet, or may still be empty. Reads through it cannot be typed, and the
  * checker of an editor session never retries a resolution that failed.
  */
-export const hasDanglingImport = (
-  sourceFile: SourceFile,
-  checker: TypeChecker
-): boolean => {
+export const hasDanglingImport = (sourceFile: SourceFile, checker: TypeChecker): boolean => {
   for (const statement of sourceFile.statements) {
     if (!isImportDeclaration(statement)) continue;
 

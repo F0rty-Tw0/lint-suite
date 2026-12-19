@@ -2,16 +2,8 @@ import type { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import type { OxlintDiagnostic } from '../common/smoke.type.ts';
-import {
-  LINT_MESSAGE_STUB,
-  LINT_RESULT_STUB
-} from '../stubs/missing-run.stub.ts';
-import {
-  eslintRun,
-  oxlintRows,
-  rowsInBoth,
-  rowsUncovered
-} from './missing-run.spec.util.ts';
+import { LINT_MESSAGE_STUB, LINT_RESULT_STUB } from '../stubs/missing-run.stub.ts';
+import { eslintRun, oxlintRows, rowsInBoth, rowsUncovered } from './missing-run.spec.util.ts';
 
 const diagnostic: OxlintDiagnostic = {
   code: 'local(one-line-guard)',
@@ -46,10 +38,7 @@ describe('FEATURE: real-run row helpers', () => {
 
       const rows = oxlintRows([extension]);
 
-      expect(rows).toStrictEqual([
-        'a.ts|@typescript-eslint/no-unused-vars',
-        'a.ts|no-unused-vars'
-      ]);
+      expect(rows).toStrictEqual(['a.ts|@typescript-eslint/no-unused-vars', 'a.ts|no-unused-vars']);
     });
 
     it('WHEN a code is a native TypeScript rule THEN the row uses the @typescript-eslint prefix', () => {

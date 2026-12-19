@@ -1,21 +1,10 @@
 import { ParseSourceSpan } from '@angular/compiler';
-import type {
-  TmplAstBoundAttribute,
-  TmplAstTextAttribute
-} from '@angular/compiler';
+import type { TmplAstBoundAttribute, TmplAstTextAttribute } from '@angular/compiler';
 
-import type {
-  ClassAttributeHost,
-  TemplateClass
-} from '../common/class-usage.type.ts';
+import type { ClassAttributeHost, TemplateClass } from '../common/class-usage.type.ts';
 import { classExpressionLiterals } from './class-expression-literals.util.ts';
 
-const CLASS_ATTRIBUTES = [
-  'class',
-  'routerLinkActive',
-  'animate.enter',
-  'animate.leave'
-];
+const CLASS_ATTRIBUTES = ['class', 'routerLinkActive', 'animate.enter', 'animate.leave'];
 const CLASS_BINDING_PREFIX = 'class.';
 const TOKEN = /\S+/gu;
 

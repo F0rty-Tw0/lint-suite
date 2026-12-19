@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { blockName, isCheckedFile } from './stylesheet-file.ts';
-import {
-  fixtureFile,
-  useFixtureWorkingDirectory
-} from './test/utils/fixture-stylesheet.spec.util.ts';
+import { fixtureFile, useFixtureWorkingDirectory } from './test/utils/fixture-stylesheet.spec.util.ts';
 
 describe('FEATURE: stylesheet file', () => {
   describe('GIVEN no include or exclude globs', () => {
@@ -24,19 +21,16 @@ describe('FEATURE: stylesheet file', () => {
       expect(isChecked).toBe(true);
     });
 
-    it.each([
-      'inline/index.ts',
-      'inline/main.ts',
-      'index/index.scss',
-      'global/styles.scss',
-      'global/_button.scss'
-    ])('WHEN the file is %s THEN it is not checked', (path) => {
-      const file = fixtureFile(path);
+    it.each(['inline/index.ts', 'inline/main.ts', 'index/index.scss', 'global/styles.scss', 'global/_button.scss'])(
+      'WHEN the file is %s THEN it is not checked',
+      (path) => {
+        const file = fixtureFile(path);
 
-      const isChecked = isCheckedFile(file, [], []);
+        const isChecked = isCheckedFile(file, [], []);
 
-      expect(isChecked).toBe(false);
-    });
+        expect(isChecked).toBe(false);
+      }
+    );
   });
 
   describe('GIVEN an include glob', () => {
@@ -63,27 +57,21 @@ describe('FEATURE: stylesheet file', () => {
   describe('GIVEN the fixtures folder as working directory', () => {
     useFixtureWorkingDirectory();
 
-    it.each(['global/*.scss', './global/*.scss'])(
-      'WHEN the include glob is %s THEN the file is checked',
-      (glob) => {
-        const file = fixtureFile('global/_button.scss');
+    it.each(['global/*.scss', './global/*.scss'])('WHEN the include glob is %s THEN the file is checked', (glob) => {
+      const file = fixtureFile('global/_button.scss');
 
-        const isChecked = isCheckedFile(file, [glob], []);
+      const isChecked = isCheckedFile(file, [glob], []);
 
-        expect(isChecked).toBe(true);
-      }
-    );
+      expect(isChecked).toBe(true);
+    });
 
-    it.each(['component/**', './component/**'])(
-      'WHEN the exclude glob is %s THEN the file is not checked',
-      (glob) => {
-        const file = fixtureFile('component/table.component.scss');
+    it.each(['component/**', './component/**'])('WHEN the exclude glob is %s THEN the file is not checked', (glob) => {
+      const file = fixtureFile('component/table.component.scss');
 
-        const isChecked = isCheckedFile(file, [], [glob]);
+      const isChecked = isCheckedFile(file, [], [glob]);
 
-        expect(isChecked).toBe(false);
-      }
-    );
+      expect(isChecked).toBe(false);
+    });
   });
 
   describe('GIVEN an exclude glob and an include glob', () => {

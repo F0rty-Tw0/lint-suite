@@ -29,14 +29,11 @@ describe('FEATURE: angular', () => {
       expect(flags).toStrictEqual([true, true]);
     });
 
-    it.each(UNSET_FIELDS)(
-      'WHEN its top-level %s are read THEN none are set',
-      (field) => {
-        const value = angular[field];
+    it.each(UNSET_FIELDS)('WHEN its top-level %s are read THEN none are set', (field) => {
+      const value = angular[field];
 
-        expect(value).toBeUndefined();
-      }
-    );
+      expect(value).toBeUndefined();
+    });
   });
 
   describe('GIVEN a TypeScript file', () => {

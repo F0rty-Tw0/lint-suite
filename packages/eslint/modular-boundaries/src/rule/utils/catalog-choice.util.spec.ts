@@ -3,20 +3,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 
 import type { Catalogs } from '../common/dependency-checks.type.ts';
-import {
-  chooseCatalog,
-  listingCatalogs,
-  referencedCatalog
-} from './catalog-choice.util.ts';
+import { chooseCatalog, listingCatalogs, referencedCatalog } from './catalog-choice.util.ts';
 
 const listing = (name: string): Map<string, string> => {
   return new Map([[name, '^1.0.0']]);
 };
 
-const catalogsOf = (
-  defaultCatalog: Map<string, string> | undefined,
-  named: Record<string, Map<string, string>>
-): Catalogs => {
+const catalogsOf = (defaultCatalog: Map<string, string> | undefined, named: Record<string, Map<string, string>>): Catalogs => {
   const namedEntries = Object.entries(named);
   const catalogs: Catalogs = { named: new Map(namedEntries) };
 
@@ -85,24 +78,15 @@ describe('FEATURE: catalog choice for a package', (): void => {
     it('WHEN it is catalog:default THEN the default catalog is named', (): void => {
       const expected = ['default', defaultCatalog];
 
-      assert.deepEqual(
-        referencedCatalog(catalogs, 'catalog:default'),
-        expected
-      );
+      assert.deepEqual(referencedCatalog(catalogs, 'catalog:default'), expected);
     });
 
     it('WHEN it is catalog:dev THEN dev is named', (): void => {
-      assert.deepEqual(referencedCatalog(catalogs, 'catalog:dev'), [
-        'dev',
-        devCatalog
-      ]);
+      assert.deepEqual(referencedCatalog(catalogs, 'catalog:dev'), ['dev', devCatalog]);
     });
 
     it('WHEN the catalog does not exist THEN it has no entries', (): void => {
-      assert.deepEqual(referencedCatalog(catalogs, 'catalog:nope'), [
-        'nope',
-        undefined
-      ]);
+      assert.deepEqual(referencedCatalog(catalogs, 'catalog:nope'), ['nope', undefined]);
     });
   });
 });

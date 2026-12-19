@@ -78,9 +78,7 @@ const hoistsObjectSuggestion: RuleTester.SuggestionOutput = {
   output: `const a = { b: 1 };\nconst o = { a: a };`
 };
 const hoistsObjectBaseError = nestedValueError('a');
-const hoistsObjectErrors: RuleTester.TestCaseError[] = [
-  { ...hoistsObjectBaseError, suggestions: [hoistsObjectSuggestion] }
-];
+const hoistsObjectErrors: RuleTester.TestCaseError[] = [{ ...hoistsObjectBaseError, suggestions: [hoistsObjectSuggestion] }];
 
 const hoistsArrayData = { key: 'list' };
 const hoistsArraySuggestion: RuleTester.SuggestionOutput = {
@@ -89,9 +87,7 @@ const hoistsArraySuggestion: RuleTester.SuggestionOutput = {
   output: `const list = [{ x: 1 }];\nconst o = { list: list };`
 };
 const hoistsArrayBaseError = nestedValueError('list');
-const hoistsArrayErrors: RuleTester.TestCaseError[] = [
-  { ...hoistsArrayBaseError, suggestions: [hoistsArraySuggestion] }
-];
+const hoistsArrayErrors: RuleTester.TestCaseError[] = [{ ...hoistsArrayBaseError, suggestions: [hoistsArraySuggestion] }];
 
 const hoistsConditionalData = { key: 'a' };
 const hoistsConditionalSuggestion: RuleTester.SuggestionOutput = {
@@ -120,20 +116,14 @@ const crlfObjectSuggestion: RuleTester.SuggestionOutput = {
   data: hoistsObjectData,
   output: `x();\r\nconst a = { b: 1 };\r\nconst o = { a: a };`
 };
-const crlfObjectErrors: RuleTester.TestCaseError[] = [
-  { ...hoistsObjectBaseError, suggestions: [crlfObjectSuggestion] }
-];
+const crlfObjectErrors: RuleTester.TestCaseError[] = [{ ...hoistsObjectBaseError, suggestions: [crlfObjectSuggestion] }];
 
 const noSuggestions: RuleTester.SuggestionOutput[] = [];
 const computedKeyBaseError = nestedValueError('computedKey');
-const computedKeyErrors: RuleTester.TestCaseError[] = [
-  { ...computedKeyBaseError, suggestions: noSuggestions }
-];
+const computedKeyErrors: RuleTester.TestCaseError[] = [{ ...computedKeyBaseError, suggestions: noSuggestions }];
 
 const stringKeyBaseError = nestedValueError("'complex-key'");
-const stringKeyErrors: RuleTester.TestCaseError[] = [
-  { ...stringKeyBaseError, suggestions: noSuggestions }
-];
+const stringKeyErrors: RuleTester.TestCaseError[] = [{ ...stringKeyBaseError, suggestions: noSuggestions }];
 
 const invalid: RuleTester.InvalidTestCase[] = [
   {

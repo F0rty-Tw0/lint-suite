@@ -7,10 +7,7 @@ import { test } from 'vitest';
 import plugin from '../index.ts';
 import type { RuleOptions } from './common/no-unused-classes.type.ts';
 import { messages, ruleName } from './no-unused-classes.ts';
-import {
-  fixtureCase,
-  useFixtureWorkingDirectory
-} from './test/utils/fixture-stylesheet.spec.util.ts';
+import { fixtureCase, useFixtureWorkingDirectory } from './test/utils/fixture-stylesheet.spec.util.ts';
 
 useFixtureWorkingDirectory();
 
@@ -64,10 +61,7 @@ test('reports nested selectors on the rule that declares them', async () => {
   });
   const lines = warnings.map((warning) => warning.line);
 
-  assert.deepEqual(textsOf(warnings), [
-    messages.rejected('hover-child'),
-    messages.rejected('b__x')
-  ]);
+  assert.deepEqual(textsOf(warnings), [messages.rejected('hover-child'), messages.rejected('b__x')]);
   assert.deepEqual(lines, [26, 33]);
 });
 
@@ -77,10 +71,7 @@ test('skips a nesting wrapper that emits no selector of its own', async () => {
     file: 'dialog.component.scss'
   });
 
-  assert.deepEqual(textsOf(warnings), [
-    messages.rejected('shell'),
-    messages.rejected('inner')
-  ]);
+  assert.deepEqual(textsOf(warnings), [messages.rejected('shell'), messages.rejected('inner')]);
 });
 
 test('accepts host, host-context, and ng-deep selectors', async () => {

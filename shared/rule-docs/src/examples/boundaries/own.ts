@@ -45,8 +45,7 @@ export const orderDate = (date: Date): string => format(date, 'PP');
   },
   {
     rule: 'modular-boundaries/modular-boundaries',
-    summary:
-      'Do not import a project with the tag `type:app` into another project. Move the shared code into a library.',
+    summary: 'Do not import a project with the tag `type:app` into another project. Move the shared code into a library.',
     wrong: {
       'libs/ui/src/header.ts': `import { SHOP_NAME } from '@shop/web';
 

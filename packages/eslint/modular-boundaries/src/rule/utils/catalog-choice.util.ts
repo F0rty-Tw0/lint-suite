@@ -16,10 +16,7 @@ export const listingCatalogs = (catalogs: Catalogs, name: string): string[] => {
  * The catalog reference to use for `name`: `catalog:` when the default catalog
  * lists it, else `catalog:<n>` for the single named catalog that does, else none.
  */
-export const chooseCatalog = (
-  catalogs: Catalogs,
-  name: string
-): string | undefined => {
+export const chooseCatalog = (catalogs: Catalogs, name: string): string | undefined => {
   const listing = listingCatalogs(catalogs, name);
   const [first] = listing;
   const isDefault = first === 'catalog:';
@@ -31,10 +28,7 @@ export const chooseCatalog = (
 };
 
 /** The catalog a `catalog:` spec names (`catalog:` and `catalog:default` are the default one), and its entries when it exists. */
-export const referencedCatalog = (
-  catalogs: Catalogs,
-  spec: string
-): [string, Map<string, string> | undefined] => {
+export const referencedCatalog = (catalogs: Catalogs, spec: string): [string, Map<string, string> | undefined] => {
   const reference = spec.slice('catalog:'.length);
   const name = reference === '' ? 'default' : reference;
   const namedEntries = catalogs.named.get(name);

@@ -2,27 +2,11 @@ import type { Linter } from 'eslint';
 import type { OxlintConfig, OxlintOverride } from 'oxlint';
 
 import type { EslintFilePattern } from './common/eslint-files.type.ts';
-import {
-  minifiedFileGlobs,
-  oxlintFileGlobs,
-  toEslintFiles,
-  toOxlintScopedFiles
-} from './utils/eslint-files.util.ts';
+import { minifiedFileGlobs, oxlintFileGlobs, toEslintFiles, toOxlintScopedFiles } from './utils/eslint-files.util.ts';
 import { toEslintIgnores } from './utils/ignore-patterns.util.ts';
-import {
-  enabledBuiltInPlugins,
-  overrideRunnableRules,
-  runnableRules
-} from './utils/oxlint-plugins.util.ts';
-import {
-  assertNoExcludeFiles,
-  orderedOverrides,
-  topLevelRules
-} from './utils/resolve-oxlint-config.util.ts';
-import {
-  assertPrefixedRuleKeys,
-  canonicalRules
-} from './utils/rule-key.util.ts';
+import { enabledBuiltInPlugins, overrideRunnableRules, runnableRules } from './utils/oxlint-plugins.util.ts';
+import { assertNoExcludeFiles, orderedOverrides, topLevelRules } from './utils/resolve-oxlint-config.util.ts';
+import { assertPrefixedRuleKeys, canonicalRules } from './utils/rule-key.util.ts';
 import { isEnabled, toEslintRuleNames } from './utils/rule-name.util.ts';
 
 type OverlapLayer = {
@@ -48,9 +32,7 @@ const toOffRules = (names: string[]): Linter.RulesRecord => {
   return Object.fromEntries(entries);
 };
 
-const overrideLayerFor = (
-  plugins: string[]
-): ((override: OxlintOverride) => OverlapLayer) => {
+const overrideLayerFor = (plugins: string[]): ((override: OxlintOverride) => OverlapLayer) => {
   const toOverrideLayer = (override: OxlintOverride): OverlapLayer => {
     const files = toEslintFiles(override.files);
     const blockFiles = toOxlintScopedFiles(files);
@@ -83,10 +65,7 @@ const ignoresFor = (rule: string, laterLayers: OverlapLayer[]): string[] => {
   return Array.from(unique);
 };
 
-const groupFor = (
-  groups: Map<string, OffGroup>,
-  ignores: string[]
-): OffGroup => {
+const groupFor = (groups: Map<string, OffGroup>, ignores: string[]): OffGroup => {
   const key = JSON.stringify(ignores);
   const known = groups.get(key);
 
@@ -100,11 +79,7 @@ const groupFor = (
   return group;
 };
 
-const layerGroups = (
-  layer: OverlapLayer,
-  laterLayers: OverlapLayer[],
-  skipped: ReadonlySet<string>
-): OffGroup[] => {
+const layerGroups = (layer: OverlapLayer, laterLayers: OverlapLayer[], skipped: ReadonlySet<string>): OffGroup[] => {
   const groups = new Map<string, OffGroup>();
   const isKept = (name: string): boolean => !skipped.has(name);
 
@@ -130,11 +105,7 @@ const hasNames = (group: OffGroup): boolean => {
   return group.names.length > 0;
 };
 
-const toBlocks = (
-  files: EslintFilePattern[],
-  pathIgnores: string[],
-  groups: OffGroup[]
-): Linter.Config[] => {
+const toBlocks = (files: EslintFilePattern[], pathIgnores: string[], groups: OffGroup[]): Linter.Config[] => {
   const toBlock = (group: OffGroup): Linter.Config => {
     const rules = toOffRules(group.names);
     const ignores = [...pathIgnores, ...group.ignores, ...MINIFIED_FILES];
@@ -183,10 +154,7 @@ export const oxlintOverlap = (config: OxlintConfig): Linter.Config[] => {
   const baseGroups = layerGroups(baseLayer, overrideLayers, NO_NAMES);
   const [everywhere] = baseGroups;
   const offEverywhere = new Set(everywhere?.names);
-  const overrideBlocks = (
-    layer: OverlapLayer,
-    index: number
-  ): Linter.Config[] => {
+  const overrideBlocks = (layer: OverlapLayer, index: number): Linter.Config[] => {
     const laterLayers = overrideLayers.slice(index + 1);
     const groups = layerGroups(layer, laterLayers, offEverywhere);
 

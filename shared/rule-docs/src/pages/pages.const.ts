@@ -22,12 +22,10 @@ export const PAGES: RulePage[] = [
   {
     id: 'base',
     title: 'Base',
-    intro:
-      'This preset checks JavaScript and TypeScript files: `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts` and `.mts`.',
+    intro: 'This preset checks JavaScript and TypeScript files: `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts` and `.mts`.',
     preset: { linter: 'eslint', config: base },
     longOptionSources: {
-      '@stylistic/padding-line-between-statements':
-        'packages/lint-suite/src/lib/base-practices.ts'
+      '@stylistic/padding-line-between-statements': 'packages/lint-suite/src/lib/base-practices.ts'
     },
     samples: PAGE_SAMPLES.base,
     extended: extendedRules.base
@@ -35,8 +33,7 @@ export const PAGES: RulePage[] = [
   {
     id: 'javascript',
     title: 'JavaScript',
-    intro:
-      'This preset checks JavaScript files: `.js`, `.jsx`, `.cjs` and `.mjs`.',
+    intro: 'This preset checks JavaScript files: `.js`, `.jsx`, `.cjs` and `.mjs`.',
     preset: { linter: 'eslint', config: javascript },
     longOptionSources: {},
     samples: PAGE_SAMPLES.javascript,
@@ -45,12 +42,10 @@ export const PAGES: RulePage[] = [
   {
     id: 'typescript',
     title: 'TypeScript',
-    intro:
-      'This preset checks TypeScript files: `.ts`, `.tsx`, `.cts` and `.mts`.',
+    intro: 'This preset checks TypeScript files: `.ts`, `.tsx`, `.cts` and `.mts`.',
     preset: { linter: 'eslint', config: typescript },
     longOptionSources: {
-      '@typescript-eslint/naming-convention':
-        'packages/lint-suite/src/lib/typescript-consistency.ts',
+      '@typescript-eslint/naming-convention': 'packages/lint-suite/src/lib/typescript-consistency.ts',
       'import-x/order': 'packages/lint-suite/src/lib/typescript-imports.ts'
     },
     samples: PAGE_SAMPLES.typescript,
@@ -59,8 +54,7 @@ export const PAGES: RulePage[] = [
   {
     id: 'angular',
     title: 'Angular',
-    intro:
-      'This preset checks Angular code in `.ts` files. It also makes inline templates available to the `angularTemplate` preset.',
+    intro: 'This preset checks Angular code in `.ts` files. It also makes inline templates available to the `angularTemplate` preset.',
     preset: { linter: 'eslint', config: angular },
     longOptionSources: {},
     samples: PAGE_SAMPLES.angular,
@@ -87,8 +81,7 @@ export const PAGES: RulePage[] = [
   {
     id: 'vitest',
     title: 'Vitest',
-    intro:
-      'This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.test.js`.',
+    intro: 'This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.test.js`.',
     preset: { linter: 'eslint', config: vitest },
     longOptionSources: {},
     samples: PAGE_SAMPLES.vitest,
@@ -115,8 +108,7 @@ export const PAGES: RulePage[] = [
   {
     id: 'storybook',
     title: 'Storybook',
-    intro:
-      'This preset checks Storybook stories and the `.storybook/main` file.',
+    intro: 'This preset checks Storybook stories and the `.storybook/main` file.',
     preset: { linter: 'eslint', config: storybook },
     longOptionSources: {},
     samples: PAGE_SAMPLES.storybook,
@@ -125,8 +117,7 @@ export const PAGES: RulePage[] = [
   {
     id: 'boundaries',
     title: 'Boundaries',
-    intro:
-      'This preset checks imports in JavaScript and TypeScript files, and each `package.json`.',
+    intro: 'This preset checks imports in JavaScript and TypeScript files, and each `package.json`.',
     preset: { linter: 'eslint', config: boundaries },
     longOptionSources: {
       'boundaries/dependencies': 'packages/lint-suite/src/lib/boundaries.ts'
@@ -137,8 +128,7 @@ export const PAGES: RulePage[] = [
   {
     id: 'stylelint',
     title: 'Stylelint',
-    intro:
-      'This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components.',
+    intro: 'This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components.',
     preset: { linter: 'stylelint', config: stylelint },
     longOptionSources: {
       'order/properties-order': 'packages/lint-suite/src/stylelint.ts'

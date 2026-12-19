@@ -2,12 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import {
-  classMatcher,
-  resolveSelectors,
-  selectorClasses,
-  selectorTemplateClasses
-} from './selector-classes.ts';
+import { classMatcher, resolveSelectors, selectorClasses, selectorTemplateClasses } from './selector-classes.ts';
 
 test('keeps selectors unchanged when there is no parent', () => {
   assert.deepEqual(resolveSelectors(['.a', '.b'], []), ['.a', '.b']);
@@ -48,20 +43,11 @@ test('replaces every nesting marker with the parent selector', () => {
   const selectors = ['&__el', '&--mod', '&.other', '&:hover', '& > .x', '&-s'];
   const resolved = resolveSelectors(selectors, ['.panel']);
 
-  assert.deepEqual(resolved, [
-    '.panel__el',
-    '.panel--mod',
-    '.panel.other',
-    '.panel:hover',
-    '.panel > .x',
-    '.panel-s'
-  ]);
+  assert.deepEqual(resolved, ['.panel__el', '.panel--mod', '.panel.other', '.panel:hover', '.panel > .x', '.panel-s']);
 });
 
 test('replaces a trailing nesting marker in place', () => {
-  assert.deepEqual(resolveSelectors(['.wrapper &'], ['.panel']), [
-    '.wrapper .panel'
-  ]);
+  assert.deepEqual(resolveSelectors(['.wrapper &'], ['.panel']), ['.wrapper .panel']);
 });
 
 test('descends a selector without a nesting marker', () => {
@@ -69,10 +55,7 @@ test('descends a selector without a nesting marker', () => {
 });
 
 test('expands every parent of a selector list', () => {
-  assert.deepEqual(resolveSelectors(['&__x'], ['.a', '.b']), [
-    '.a__x',
-    '.b__x'
-  ]);
+  assert.deepEqual(resolveSelectors(['&__x'], ['.a', '.b']), ['.a__x', '.b__x']);
 });
 
 test('collects plain class names of a selector', () => {
@@ -123,9 +106,7 @@ test('matches a name accepted by one of the patterns', () => {
 });
 
 test('reads the class of an already resolved nested selector', () => {
-  assert.deepEqual(selectorTemplateClasses('.panel__header'), [
-    'panel__header'
-  ]);
+  assert.deepEqual(selectorTemplateClasses('.panel__header'), ['panel__header']);
 });
 
 test('skips the arguments of a host pseudo-class', () => {

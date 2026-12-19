@@ -2,10 +2,7 @@ import type { DummyRuleMap, OxlintConfig, OxlintOverride } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
 import type { ResolvedOxlintConfig } from '../common/oxlint-config.type.ts';
-import {
-  lintsFile,
-  resolveOxlintConfig
-} from './resolve-oxlint-config.util.ts';
+import { lintsFile, resolveOxlintConfig } from './resolve-oxlint-config.util.ts';
 
 const EMPTY_RESOLVED: ResolvedOxlintConfig = {
   rules: {},
@@ -83,14 +80,11 @@ describe('FEATURE: resolve oxlint config the way oxlint scopes rules', () => {
       }
     );
 
-    it.each(['a.mini.js', 'a.MIN.js', 'min.js', 'b-min-c.ts', 'a.min/b.js'])(
-      'WHEN the file is %s THEN it is linted',
-      (fileName) => {
-        const linted = lintsFile(`src/${fileName}`);
+    it.each(['a.mini.js', 'a.MIN.js', 'min.js', 'b-min-c.ts', 'a.min/b.js'])('WHEN the file is %s THEN it is linted', (fileName) => {
+      const linted = lintsFile(`src/${fileName}`);
 
-        expect(linted).toBe(true);
-      }
-    );
+      expect(linted).toBe(true);
+    });
   });
 
   describe('GIVEN root ignorePatterns, an aliased override key and a rule of a plugin that is not enabled', () => {
@@ -128,8 +122,7 @@ describe('FEATURE: resolve oxlint config the way oxlint scopes rules', () => {
 
   describe('GIVEN an override with a rule key without a plugin prefix', () => {
     it('WHEN a file it does not match is resolved THEN it still throws naming the key and its place', () => {
-      const resolve = (): ResolvedOxlintConfig =>
-        resolveOxlintConfig(bareOverrideRoot, 'src/a.ts');
+      const resolve = (): ResolvedOxlintConfig => resolveOxlintConfig(bareOverrideRoot, 'src/a.ts');
 
       expect(resolve).toThrow("Bare rule name 'no-null' in overrides[0].rules");
     });

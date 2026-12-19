@@ -17,9 +17,7 @@ const isResolvable = (specifier: string): boolean => {
 
   if (isEmpty) return false;
 
-  const isSkipped = SKIPPED_PREFIXES.some((prefix) =>
-    specifier.startsWith(prefix)
-  );
+  const isSkipped = SKIPPED_PREFIXES.some((prefix) => specifier.startsWith(prefix));
 
   if (isSkipped) return false;
 
@@ -46,12 +44,7 @@ const candidatesOf = (path: string): string[] => {
 
   const partial = join(dirname(path), `_${basename(path)}.scss`);
 
-  return [
-    `${path}.scss`,
-    partial,
-    join(path, 'index.scss'),
-    join(path, '_index.scss')
-  ];
+  return [`${path}.scss`, partial, join(path, 'index.scss'), join(path, '_index.scss')];
 };
 
 /**
@@ -59,10 +52,7 @@ const candidatesOf = (path: string): string[] => {
  * the parse: a partial created after the `@use` was written must show up
  * without the importer changing.
  */
-export const resolveStylesheetImport = (
-  specifier: string,
-  directory: string
-): string | null => {
+export const resolveStylesheetImport = (specifier: string, directory: string): string | null => {
   const path = resolve(directory, specifier);
   const candidates = candidatesOf(path);
   const existing = candidates.find((candidate) => existsSync(candidate));

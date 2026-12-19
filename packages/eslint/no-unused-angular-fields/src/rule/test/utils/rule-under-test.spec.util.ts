@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 
-import {
-  LINTER_CONFIG_STUB,
-  LINTER_LANGUAGE_OPTIONS_STUB
-} from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
+import { LINTER_CONFIG_STUB, LINTER_LANGUAGE_OPTIONS_STUB } from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
 import { RuleTester } from 'eslint';
 import type { ESLint, Linter } from 'eslint';
 import { describe, test, vi } from 'vitest';
@@ -41,9 +38,7 @@ export const ruleTester = new RuleTester({
   languageOptions: LINTER_LANGUAGE_OPTIONS_STUB
 });
 
-const projectLanguageOptions = (
-  directory: string | undefined
-): Linter.LanguageOptions => {
+const projectLanguageOptions = (directory: string | undefined): Linter.LanguageOptions => {
   if (directory === undefined) {
     const localOptions: Linter.LanguageOptions = {};
 
@@ -61,10 +56,7 @@ const projectLanguageOptions = (
   return projectOptions;
 };
 
-const ruleOptionsFor = (
-  analysis: Analysis | undefined,
-  options: Record<string, boolean> | undefined
-): LintRuleOptions => {
+const ruleOptionsFor = (analysis: Analysis | undefined, options: Record<string, boolean> | undefined): LintRuleOptions => {
   if (analysis === undefined) {
     const localOptions: LintRuleOptions = { ...options };
 
@@ -76,11 +68,7 @@ const ruleOptionsFor = (
   return projectOptions;
 };
 
-export const lintConfig = ({
-  analysis,
-  directory,
-  options
-}: LintConfigOptions): Linter.Config => {
+export const lintConfig = ({ analysis, directory, options }: LintConfigOptions): Linter.Config => {
   const directoryOptions = projectLanguageOptions(directory);
   const languageOptions: Linter.LanguageOptions = {
     ...LINTER_CONFIG_STUB.languageOptions,

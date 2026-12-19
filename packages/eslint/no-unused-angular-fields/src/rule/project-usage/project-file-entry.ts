@@ -1,11 +1,7 @@
 import type { Node, SourceFile, Type, TypeChecker } from 'typescript';
 
 import { collectAngularTemplateReads } from './angular/angular-template-reads.ts';
-import type {
-  FileEntry,
-  ProjectIndex,
-  TemplateReads
-} from './common/project-index.type.ts';
+import type { FileEntry, ProjectIndex, TemplateReads } from './common/project-index.type.ts';
 import type { ReadSink } from './common/project-usage.type.ts';
 import { hasDanglingImport } from './typescript/typescript-dangling-imports.ts';
 import { collectTypeScriptReads } from './typescript/typescript-reads.ts';
@@ -17,12 +13,7 @@ const failureText = (error: unknown): string => {
   return String(error);
 };
 
-const collectFileReads = (
-  index: ProjectIndex,
-  sourceFile: SourceFile,
-  checker: TypeChecker,
-  sink: ReadSink
-): TemplateReads => {
+const collectFileReads = (index: ProjectIndex, sourceFile: SourceFile, checker: TypeChecker, sink: ReadSink): TemplateReads => {
   try {
     collectTypeScriptReads(sourceFile, checker, sink, index.candidateNames);
 
@@ -38,10 +29,7 @@ const collectFileReads = (
   } catch (error) {
     const errorMessage = failureText(error);
 
-    sink.addFallbackNames(
-      index.candidateNames,
-      `${sourceFile.fileName}: indexing failed (${errorMessage})`
-    );
+    sink.addFallbackNames(index.candidateNames, `${sourceFile.fileName}: indexing failed (${errorMessage})`);
 
     const noTemplateReads: TemplateReads = {
       templateVersions: [],
@@ -70,11 +58,7 @@ const addDanglingFallback = (
   sink.addFallbackNames(names, reason);
 };
 
-export const computeEntry = (
-  index: ProjectIndex,
-  sourceFile: SourceFile,
-  checker: TypeChecker
-): FileEntry => {
+export const computeEntry = (index: ProjectIndex, sourceFile: SourceFile, checker: TypeChecker): FileEntry => {
   const declarations = new Set<Node>();
   const dependencies = new Set<SourceFile>();
   const fallbackNames = new Set<string>();

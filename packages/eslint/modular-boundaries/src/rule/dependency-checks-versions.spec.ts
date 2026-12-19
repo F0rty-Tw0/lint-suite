@@ -4,12 +4,7 @@ import type { RuleTester } from 'eslint';
 import { afterAll, describe } from 'vitest';
 
 import type { DependencyChecksOptions } from './common/dependency-checks.type.ts';
-import {
-  jsonRuleTester,
-  packageCase,
-  rule,
-  writeInstalled
-} from './test/utils/dependency-checks-under-test.spec.util.ts';
+import { jsonRuleTester, packageCase, rule, writeInstalled } from './test/utils/dependency-checks-under-test.spec.util.ts';
 import { copyFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 
 type Entries = Record<string, string>;
@@ -45,11 +40,7 @@ const devCode = (spec: string, name = 'is-odd'): string => {
   return manifest('devDependencies', { [name]: spec });
 };
 
-const libCase = (
-  title: string,
-  code: string,
-  options: DependencyChecksOptions = {}
-): RuleTester.ValidTestCase => {
+const libCase = (title: string, code: string, options: DependencyChecksOptions = {}): RuleTester.ValidTestCase => {
   return packageCase(title, LIB, code, options);
 };
 
@@ -63,12 +54,7 @@ const invalidCase = (
   return testCase;
 };
 
-const mismatchError = (
-  code: string,
-  spec: string,
-  installed: string,
-  name = 'is-odd'
-): RuleTester.TestCaseError => {
+const mismatchError = (code: string, spec: string, installed: string, name = 'is-odd'): RuleTester.TestCaseError => {
   const suggested = `^${installed}`;
   const output = code.replace(`"${spec}"`, `"${suggested}"`);
   const suggestionData = { suggested };
@@ -87,10 +73,7 @@ const mismatchError = (
   return error;
 };
 
-const catalogError = (
-  spec: string,
-  catalog: string
-): RuleTester.TestCaseError => {
+const catalogError = (spec: string, catalog: string): RuleTester.TestCaseError => {
   const data = { name: 'is-odd', spec, catalog };
   const error: RuleTester.TestCaseError = {
     messageId: 'missingCatalogEntry',
@@ -100,11 +83,7 @@ const catalogError = (
   return error;
 };
 
-const preferError = (
-  name: string,
-  catalogSpec: string,
-  spec = '^1.0.0'
-): RuleTester.TestCaseError => {
+const preferError = (name: string, catalogSpec: string, spec = '^1.0.0'): RuleTester.TestCaseError => {
   const data = { name, spec, catalogSpec };
   const error: RuleTester.TestCaseError = { messageId: 'preferCatalog', data };
 
@@ -122,42 +101,15 @@ const valid: RuleTester.ValidTestCase[] = [
     nested.file(LIB_JSON),
     devCode('catalog:default')
   ),
-  libCase(
-    'GIVEN an installed version in range THEN valid',
-    devCode('^1.0.0', 'is-even')
-  ),
-  libCase(
-    'GIVEN * with a prerelease installed THEN valid',
-    devCode('*', 'beta-pkg')
-  ),
-  libCase(
-    'GIVEN a >= range a prerelease installed satisfies THEN valid',
-    devCode('>=2', 'beta-pkg')
-  ),
-  libCase(
-    'GIVEN an installed version that is not semver THEN valid',
-    devCode('^1.0.0', 'odd-version')
-  ),
-  libCase(
-    'GIVEN no installed version THEN valid',
-    devCode('^1.0.0', 'is-number')
-  ),
-  libCase(
-    'GIVEN a mismatched peerDependency THEN valid',
-    manifest('peerDependencies', { 'is-odd': '^1.0.0' })
-  ),
-  libCase(
-    'GIVEN catalog, workspace and other specs THEN valid',
-    manifest('devDependencies', OTHER_KINDS)
-  ),
-  libCase(
-    'GIVEN catalog: with the default listing the name THEN valid',
-    devCode('catalog:', 'zod')
-  ),
-  libCase(
-    'GIVEN a cataloged raw range in peerDependencies THEN valid',
-    manifest('peerDependencies', { 'left-pad': '^1.0.0' })
-  ),
+  libCase('GIVEN an installed version in range THEN valid', devCode('^1.0.0', 'is-even')),
+  libCase('GIVEN * with a prerelease installed THEN valid', devCode('*', 'beta-pkg')),
+  libCase('GIVEN a >= range a prerelease installed satisfies THEN valid', devCode('>=2', 'beta-pkg')),
+  libCase('GIVEN an installed version that is not semver THEN valid', devCode('^1.0.0', 'odd-version')),
+  libCase('GIVEN no installed version THEN valid', devCode('^1.0.0', 'is-number')),
+  libCase('GIVEN a mismatched peerDependency THEN valid', manifest('peerDependencies', { 'is-odd': '^1.0.0' })),
+  libCase('GIVEN catalog, workspace and other specs THEN valid', manifest('devDependencies', OTHER_KINDS)),
+  libCase('GIVEN catalog: with the default listing the name THEN valid', devCode('catalog:', 'zod')),
+  libCase('GIVEN a cataloged raw range in peerDependencies THEN valid', manifest('peerDependencies', { 'left-pad': '^1.0.0' })),
   libCase('GIVEN checkVersionMismatches off THEN valid', devCode('^1.0.0'), {
     checkVersionMismatches: false
   }),
@@ -193,30 +145,15 @@ const invalid: RuleTester.InvalidTestCase[] = [
     null,
     [unusedOnly]
   ),
-  invalidCase(
-    libCase(
-      'GIVEN an installed version out of range THEN versionMismatch',
-      mismatchCode
-    ),
-    null,
-    [mismatchError(mismatchCode, '^1.0.0', '2.1.0')]
-  ),
-  invalidCase(
-    libCase(
-      'GIVEN catalog:dev without the name THEN missingCatalogEntry',
-      devCode('catalog:dev')
-    ),
-    null,
-    [catalogError('catalog:dev', 'dev')]
-  ),
-  invalidCase(
-    libCase(
-      'GIVEN an unknown catalog THEN missingCatalogEntry',
-      devCode('catalog:nope')
-    ),
-    null,
-    [catalogError('catalog:nope', 'nope')]
-  ),
+  invalidCase(libCase('GIVEN an installed version out of range THEN versionMismatch', mismatchCode), null, [
+    mismatchError(mismatchCode, '^1.0.0', '2.1.0')
+  ]),
+  invalidCase(libCase('GIVEN catalog:dev without the name THEN missingCatalogEntry', devCode('catalog:dev')), null, [
+    catalogError('catalog:dev', 'dev')
+  ]),
+  invalidCase(libCase('GIVEN an unknown catalog THEN missingCatalogEntry', devCode('catalog:nope')), null, [
+    catalogError('catalog:nope', 'nope')
+  ]),
   invalidCase(
     libCase(
       'GIVEN catalog: in peerDependencies without the name THEN missingCatalogEntry',
@@ -226,40 +163,22 @@ const invalid: RuleTester.InvalidTestCase[] = [
     [catalogError('catalog:', 'default')]
   ),
   invalidCase(
-    libCase(
-      'GIVEN a raw range the default catalog lists THEN preferCatalog',
-      devCode('^1.0.0', 'left-pad')
-    ),
+    libCase('GIVEN a raw range the default catalog lists THEN preferCatalog', devCode('^1.0.0', 'left-pad')),
     devCode('catalog:', 'left-pad'),
     [preferError('left-pad', 'catalog:')]
   ),
   invalidCase(
-    libCase(
-      'GIVEN a raw range only dev lists THEN preferCatalog',
-      devCode('^1.0.0', 'vitest')
-    ),
+    libCase('GIVEN a raw range only dev lists THEN preferCatalog', devCode('^1.0.0', 'vitest')),
     devCode('catalog:dev', 'vitest'),
     [preferError('vitest', 'catalog:dev')]
   ),
-  invalidCase(
-    libCase(
-      'GIVEN a raw range dev and build list THEN preferCatalog without a fix',
-      devCode('^1.0.0', 'rxjs')
-    ),
-    null,
-    [preferError('rxjs', "catalog:dev' or 'catalog:build")]
-  ),
-  invalidCase(
-    libCase(
-      'GIVEN a mismatched cataloged raw range THEN both are reported',
-      bothCode
-    ),
-    devCode('catalog:', 'zod'),
-    [
-      mismatchError(bothCode, '^3.0.0', '4.0.0', 'zod'),
-      preferError('zod', 'catalog:', '^3.0.0')
-    ]
-  )
+  invalidCase(libCase('GIVEN a raw range dev and build list THEN preferCatalog without a fix', devCode('^1.0.0', 'rxjs')), null, [
+    preferError('rxjs', "catalog:dev' or 'catalog:build")
+  ]),
+  invalidCase(libCase('GIVEN a mismatched cataloged raw range THEN both are reported', bothCode), devCode('catalog:', 'zod'), [
+    mismatchError(bothCode, '^3.0.0', '4.0.0', 'zod'),
+    preferError('zod', 'catalog:', '^3.0.0')
+  ])
 ];
 
 describe('FEATURE: dependency-checks versions and catalogs', (): void => {

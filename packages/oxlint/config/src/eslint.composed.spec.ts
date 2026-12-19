@@ -55,8 +55,7 @@ const userOverridePass: ParityPass = {
 };
 
 const scopedUserPass: ParityPass = {
-  title:
-    'user: recommended + ignorePatterns + aliased rule keys turned off for scripts',
+  title: 'user: recommended + ignorePatterns + aliased rule keys turned off for scripts',
   eslint: eslintRecommended,
   oxlint: defineLintSuiteConfig(recommended, scopedUserConfig),
   typeAware: false
@@ -70,12 +69,7 @@ const reincludedMinifiedPass: ParityPass = {
 };
 
 const parityPassList = parityPasses();
-const KEPT_PASSES: ParityPass[] = [
-  ...parityPassList,
-  userOverridePass,
-  scopedUserPass,
-  reincludedMinifiedPass
-];
+const KEPT_PASSES: ParityPass[] = [...parityPassList, userOverridePass, scopedUserPass, reincludedMinifiedPass];
 
 const ANGULAR_PASS_TITLE = 'pass 3: recommended + angular';
 
@@ -101,11 +95,7 @@ const scriptsOnlyMaxLines: OxlintConfig = {
   overrides: [scriptsMaxLines]
 };
 
-const scriptsMaxLinesOxlint = defineLintSuiteConfig(
-  recommended,
-  angular,
-  scriptsOnlyMaxLines
-);
+const scriptsMaxLinesOxlint = defineLintSuiteConfig(recommended, angular, scriptsOnlyMaxLines);
 
 describe('FEATURE: oxlintOverlap over the composed lint-suite configs', () => {
   describe('GIVEN each composed lint-suite config', () => {
@@ -127,17 +117,14 @@ describe('FEATURE: oxlintOverlap over the composed lint-suite configs', () => {
         expect(both.length).toBeGreaterThan(0);
       });
 
-      it.each(OVERLAP_SAMPLES)(
-        'WHEN the overlap is appended THEN %s has no rule enabled in both tools',
-        async (sample) => {
-          const eslint = pass.eslint;
-          const oxlint = pass.oxlint;
+      it.each(OVERLAP_SAMPLES)('WHEN the overlap is appended THEN %s has no rule enabled in both tools', async (sample) => {
+        const eslint = pass.eslint;
+        const oxlint = pass.oxlint;
 
-          const both = await enabledAfterOverlap(eslint, oxlint, sample);
+        const both = await enabledAfterOverlap(eslint, oxlint, sample);
 
-          expect(both).toStrictEqual([]);
-        }
-      );
+        expect(both).toStrictEqual([]);
+      });
     });
   });
 
@@ -161,11 +148,7 @@ describe('FEATURE: oxlintOverlap over the composed lint-suite configs', () => {
     it('WHEN the overlap is appended THEN every rule ESLint enables on scripts/a.html still runs in ESLint or oxlint', async () => {
       const oxlint = scriptsMaxLinesOxlint;
 
-      const lost = await lostAfterOverlap(
-        angularEslint,
-        oxlint,
-        'scripts/a.html'
-      );
+      const lost = await lostAfterOverlap(angularEslint, oxlint, 'scripts/a.html');
 
       expect(lost).toStrictEqual([]);
     });

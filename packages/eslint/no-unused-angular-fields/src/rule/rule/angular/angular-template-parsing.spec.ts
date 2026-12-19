@@ -5,16 +5,9 @@ import type { RuleTester } from 'eslint';
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
 import { component } from '../../test/utils/component-source.spec.util.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-project.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from '../../test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
 
-const externalComponentFilename = join(
-  fixtureDirectory('external-template'),
-  'external.component.ts'
-);
+const externalComponentFilename = join(fixtureDirectory('external-template'), 'external.component.ts');
 
 const acceptsInlineTemplateFieldRead: RuleTester.ValidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,
@@ -36,12 +29,9 @@ const acceptsExternalTemplateFieldRead: RuleTester.ValidTestCase = {
 const acceptsHostExpressionFieldReads: RuleTester.ValidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,
   name: 'accepts fields read by host property and event expressions',
-  code: component(
-    `protected title = 'used'; protected callback = () => undefined;`,
-    {
-      metadata: `template: '', host: { '[attr.title]': 'title', '(click)': 'callback()' }`
-    }
-  )
+  code: component(`protected title = 'used'; protected callback = () => undefined;`, {
+    metadata: `template: '', host: { '[attr.title]': 'title', '(click)': 'callback()' }`
+  })
 };
 
 const acceptsInlineTemplateMethodRead: RuleTester.ValidTestCase = {

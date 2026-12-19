@@ -1,11 +1,7 @@
 import type { OxlintConfig } from 'oxlint';
 
 import { BUILT_IN_PLUGINS } from '../common/oxlint-plugins.const.ts';
-import {
-  ESLINT_PLUGIN_PACKAGE_PREFIX,
-  PLUGIN_PREFIX_ALIASES,
-  TS_EXTENSION_RULES
-} from '../common/rule-name.const.ts';
+import { ESLINT_PLUGIN_PACKAGE_PREFIX, PLUGIN_PREFIX_ALIASES, TS_EXTENSION_RULES } from '../common/rule-name.const.ts';
 
 const ESLINT_PLUGIN = 'eslint';
 const TYPESCRIPT_PLUGIN = 'typescript';
@@ -55,9 +51,7 @@ export const pluginOfRuleKey = (key: string): string => {
   return key.slice(0, slashIndex);
 };
 
-export const canonicalRules = (
-  rules: Readonly<Record<string, unknown>> | undefined
-): Record<string, unknown> => {
+export const canonicalRules = (rules: Readonly<Record<string, unknown>> | undefined): Record<string, unknown> => {
   const canonical: Record<string, unknown> = {};
 
   for (const [key, entry] of Object.entries(rules ?? {})) {
@@ -71,20 +65,14 @@ export const canonicalRules = (
 
 const isBareRuleName = (key: string): boolean => !key.includes('/');
 
-const assertPrefixedKeys = (
-  rules: Readonly<Record<string, unknown>> | undefined,
-  location: string
-): void => {
+const assertPrefixedKeys = (rules: Readonly<Record<string, unknown>> | undefined, location: string): void => {
   const keys = Object.keys(rules ?? {});
   const bareKey = keys.find(isBareRuleName);
 
   if (bareKey !== undefined) throw bareNameError(bareKey, location);
 };
 
-export const assertPrefixedRuleKeys = (
-  config: OxlintConfig,
-  path = ''
-): void => {
+export const assertPrefixedRuleKeys = (config: OxlintConfig, path = ''): void => {
   const extended = config.extends ?? [];
   const overrides = config.overrides ?? [];
 

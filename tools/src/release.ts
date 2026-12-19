@@ -30,9 +30,7 @@ const publicProjects = (): string[] => {
   const configuration = readJsonFile<NxJsonConfiguration>('nx.json');
   const projects = configuration.release?.projects;
 
-  if (!Array.isArray(projects)) {
-    throw new Error('Configure the public release projects in nx.json.');
-  }
+  if (!Array.isArray(projects)) throw new Error('Configure the public release projects in nx.json.');
 
   return projects;
 };
@@ -42,14 +40,9 @@ const currentProjects = (): string[] => {
   const successful = tagCommit('release/success');
   const head = git('rev-parse', 'HEAD');
 
-  if (!current || current !== head) {
-    throw new Error(
-      'Check out release/current before retrying its publication.'
-    );
-  }
+  if (!current || current !== head) throw new Error('Check out release/current before retrying its publication.');
 
-  if (current === successful)
-    throw new Error('The current release is already complete.');
+  if (current === successful) throw new Error('The current release is already complete.');
 
   const tags = git('tag', '--points-at', head).split('\n');
   const belongsToRelease = (project: string): boolean => {
@@ -59,8 +52,7 @@ const currentProjects = (): string[] => {
   };
   const projects = publicProjects().filter(belongsToRelease);
 
-  if (projects.length === 0)
-    throw new Error('No package tags exist at release/current.');
+  if (projects.length === 0) throw new Error('No package tags exist at release/current.');
 
   return projects.sort();
 };
@@ -91,8 +83,7 @@ const affectedProjects = (base: string | undefined): string[] => {
     return value.every((name: unknown): boolean => typeof name === 'string');
   };
 
-  if (!isProjectList(selected))
-    throw new Error('Nx returned an invalid project list.');
+  if (!isProjectList(selected)) throw new Error('Nx returned an invalid project list.');
 
   return selected.sort();
 };
@@ -105,19 +96,12 @@ const readBump = (value: string | undefined): ReleaseBump => {
   throw new Error('Expected patch, minor, or major.');
 };
 
-const runPreparation = async (
-  command: 'plan' | 'prepare',
-  value: string | undefined
-): Promise<void> => {
+const runPreparation = async (command: 'plan' | 'prepare', value: string | undefined): Promise<void> => {
   const bump = readBump(value);
   const current = tagCommit('release/current');
   const successful = tagCommit('release/success');
 
-  if (current && current !== successful) {
-    throw new Error(
-      'An unfinished release exists. Run the publish-current workflow first.'
-    );
-  }
+  if (current && current !== successful) throw new Error('An unfinished release exists. Run the publish-current workflow first.');
 
   const projects = affectedProjects(successful);
 
@@ -130,8 +114,7 @@ const runPreparation = async (
   if (command === 'prepare') {
     const changes = git('status', '--porcelain');
 
-    if (changes)
-      throw new Error('Release preparation requires a clean checkout.');
+    if (changes) throw new Error('Release preparation requires a clean checkout.');
   }
 
   if (projects.length > 0) {
@@ -167,9 +150,7 @@ const run = async (): Promise<void> => {
   }
 
   if (command !== 'plan' && command !== 'prepare') {
-    throw new Error(
-      'Usage: node tools/src/release.ts <plan|prepare> [patch|minor|major]'
-    );
+    throw new Error('Usage: node tools/src/release.ts <plan|prepare> [patch|minor|major]');
   }
 
   await runPreparation(command, value);

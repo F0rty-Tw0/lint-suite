@@ -3,14 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { baseLimits } from './base-limits.ts';
 
-const SOURCE_CAP = [
-  'error',
-  { max: 150, skipBlankLines: true, skipComments: true }
-];
-const SPEC_CAP = [
-  'error',
-  { max: 300, skipBlankLines: true, skipComments: true }
-];
+const SOURCE_CAP = ['error', { max: 150, skipBlankLines: true, skipComments: true }];
+const SPEC_CAP = ['error', { max: 300, skipBlankLines: true, skipComments: true }];
 
 describe('FEATURE: baseLimits', () => {
   describe('GIVEN a source file', () => {

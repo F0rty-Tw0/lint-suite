@@ -30,10 +30,7 @@ const memberNameOf = (member: ClassElement): string | null => {
 };
 
 /** Members the class declares itself under `name`, without the type checker. */
-export const ownMembersNamed = (
-  declaration: ClassLikeDeclaration,
-  name: string
-): ClassElement[] => {
+export const ownMembersNamed = (declaration: ClassLikeDeclaration, name: string): ClassElement[] => {
   const isNamed = (member: ClassElement): boolean => {
     return memberNameOf(member) === name;
   };

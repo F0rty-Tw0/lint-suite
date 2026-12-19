@@ -1,9 +1,6 @@
 import type { RuleTester } from 'eslint';
 
-export const missingReadonly = (
-  name: string,
-  output: string
-): RuleTester.TestCaseError => {
+export const missingReadonly = (name: string, output: string): RuleTester.TestCaseError => {
   const data = { name };
   const addReadonly: RuleTester.SuggestionOutput = {
     messageId: 'addReadonly',
@@ -20,10 +17,7 @@ export const missingReadonly = (
   return error;
 };
 
-export const readonlyArray = (
-  replacement: string,
-  output: string
-): RuleTester.TestCaseError => {
+export const readonlyArray = (replacement: string, output: string): RuleTester.TestCaseError => {
   const data = { replacement };
   const useMutableArray: RuleTester.SuggestionOutput = {
     messageId: 'useMutableArray',

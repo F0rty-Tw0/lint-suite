@@ -28,10 +28,7 @@ const inlineObjectType: RuleTester.TestCaseError = {
 };
 
 const oneError: RuleTester.TestCaseError[] = [inlineObjectType];
-const twoErrors: RuleTester.TestCaseError[] = [
-  inlineObjectType,
-  inlineObjectType
-];
+const twoErrors: RuleTester.TestCaseError[] = [inlineObjectType, inlineObjectType];
 
 const valid: RuleTester.ValidTestCase[] = [
   {

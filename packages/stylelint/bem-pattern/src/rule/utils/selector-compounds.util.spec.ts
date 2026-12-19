@@ -17,14 +17,11 @@ describe('FEATURE: selector compounds', () => {
   });
 
   describe('GIVEN a placeholder', () => {
-    it.each(['%base', '.card%base'])(
-      'WHEN the selector is %s THEN nothing fails',
-      (selector) => {
-        const failing = failingCompounds(selector, isTableClass);
+    it.each(['%base', '.card%base'])('WHEN the selector is %s THEN nothing fails', (selector) => {
+      const failing = failingCompounds(selector, isTableClass);
 
-        expect(failing).toStrictEqual([]);
-      }
-    );
+      expect(failing).toStrictEqual([]);
+    });
   });
 
   describe('GIVEN a comment inside a compound', () => {
@@ -32,14 +29,11 @@ describe('FEATURE: selector compounds', () => {
       ['.card/* x */.table', ['.card.table']],
       ['.table/* .card */:hover', []],
       ['/* x */.table', []]
-    ])(
-      'WHEN the selector is %s THEN the comment is left out',
-      (selector, expected) => {
-        const failing = failingCompounds(selector, isTableClass);
+    ])('WHEN the selector is %s THEN the comment is left out', (selector, expected) => {
+      const failing = failingCompounds(selector, isTableClass);
 
-        expect(failing).toStrictEqual(expected);
-      }
-    );
+      expect(failing).toStrictEqual(expected);
+    });
   });
 
   describe('GIVEN a selector that cannot be parsed', () => {

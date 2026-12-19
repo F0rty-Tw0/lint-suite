@@ -2,10 +2,7 @@ import { projectRuleTester } from '@lint-suite/rule-test-support/utils/project-r
 
 import { fixtureDirectory } from '../../test/utils/fixture-project.spec.util.ts';
 import { rule, ruleName } from '../../test/utils/rule-under-test.spec.util.ts';
-import {
-  memberError,
-  projectInvalidCase
-} from '../test/utils/project-analysis-case.spec.util.ts';
+import { memberError, projectInvalidCase } from '../test/utils/project-analysis-case.spec.util.ts';
 
 const discoveryDirectory = fixtureDirectory('project-discovery');
 const discoveryTester = projectRuleTester(discoveryDirectory);
@@ -18,10 +15,7 @@ const constantExportAsCase = projectInvalidCase(
   [unreadConstantError]
 );
 
-const missingFromTemplateError = memberError(
-  'unusedField',
-  'missingFromTemplate'
-);
+const missingFromTemplateError = memberError('unusedField', 'missingFromTemplate');
 const constantTemplateUrlCase = projectInvalidCase(
   'reports a member missing from a template whose templateUrl is a constant',
   discoveryDirectory,

@@ -33,14 +33,11 @@ describe('FEATURE: rxjs', () => {
   });
 
   describe('GIVEN a TypeScript or JavaScript file', () => {
-    it.each(['src/a.ts', 'src/a.js'])(
-      'WHEN %s is resolved THEN no-sharereplay allows config',
-      (file) => {
-        const resolved = resolveOxlintConfig(rxjs, file);
-        const entry = resolved.rules['@smarttools/rxjs/no-sharereplay'];
+    it.each(['src/a.ts', 'src/a.js'])('WHEN %s is resolved THEN no-sharereplay allows config', (file) => {
+      const resolved = resolveOxlintConfig(rxjs, file);
+      const entry = resolved.rules['@smarttools/rxjs/no-sharereplay'];
 
-        expect(entry).toStrictEqual(['error', { allowConfig: true }]);
-      }
-    );
+      expect(entry).toStrictEqual(['error', { allowConfig: true }]);
+    });
   });
 });

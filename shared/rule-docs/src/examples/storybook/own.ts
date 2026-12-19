@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const STORYBOOK_OWN_EXAMPLES: RuleExample[] = [
   {
     rule: 'storybook/csf-component',
-    summary:
-      'Set `component` in the default export. Storybook uses it to create the controls and the table of inputs.',
+    summary: 'Set `component` in the default export. Storybook uses it to create the controls and the table of inputs.',
     wrong: `export default {
   title: 'Forms/Button'
 };

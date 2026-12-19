@@ -1,23 +1,14 @@
 import type { RuleTester } from 'eslint';
 
-import {
-  missingBaseError,
-  rule,
-  ruleName,
-  ruleTester
-} from './test/utils/rule-under-test.spec.util.ts';
+import { missingBaseError, rule, ruleName, ruleTester } from './test/utils/rule-under-test.spec.util.ts';
 
 const tableError = missingBaseError('table--big', 'table');
 const rowError = missingBaseError('table__row--active', 'table__row');
 const stackedError = missingBaseError('table--big--wide', 'table');
-const hyphenatedError = missingBaseError(
-  'my-table__row--is-open',
-  'my-table__row'
-);
+const hyphenatedError = missingBaseError('my-table__row--is-open', 'my-table__row');
 const nestedElementError = missingBaseError('a__b__c--d', 'a__b__c');
 const messageError: RuleTester.TestCaseError = {
-  message:
-    "Class 'table__row--active' is a modifier, but its base class 'table__row' is missing on this element."
+  message: "Class 'table__row--active' is a modifier, but its base class 'table__row' is missing on this element."
 };
 
 const valid: RuleTester.ValidTestCase[] = [

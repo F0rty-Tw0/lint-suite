@@ -6,13 +6,11 @@ type Options = [MaxConditionOperandsOptions];
 type MessageIds = 'tooManyOperands';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Limit the number of operands in an if statement condition to keep it readable'
+  description: 'Limit the number of operands in an if statement condition to keep it readable'
 };
 
 const messages: Record<MessageIds, string> = {
-  tooManyOperands:
-    'This condition has {{ count }} operands; extract it into a named const when it exceeds {{ max }}.'
+  tooManyOperands: 'This condition has {{ count }} operands; extract it into a named const when it exceeds {{ max }}.'
 };
 
 const maxSchema: JSONSchema.JSONSchema4 = { type: 'integer', minimum: 1 };
@@ -37,8 +35,7 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/max-condition-operands#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/max-condition-operands#readme'
 );
 
 const countOperands = (node: TSESTree.Expression): number => {

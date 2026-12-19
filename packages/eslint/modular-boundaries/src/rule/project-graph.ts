@@ -1,17 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import type {
-  Project,
-  RawGraph,
-  WorkspaceModel
-} from './common/modular-boundaries.type.ts';
+import type { Project, RawGraph, WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { readSpecifiers } from './source-specifiers.ts';
-import {
-  breadthFirstParents,
-  pathBetween,
-  prunedAdjacency,
-  reverseAdjacency
-} from './utils/project-adjacency.util.ts';
+import { breadthFirstParents, pathBetween, prunedAdjacency, reverseAdjacency } from './utils/project-adjacency.util.ts';
 import { resolveTarget } from './utils/resolve-target.util.ts';
 import { projectForFile } from './workspace-model.ts';
 
@@ -24,18 +15,12 @@ type PrunedGraph = {
 const graphs = new WeakMap<WorkspaceModel, RawGraph>();
 const prunedGraphs = new WeakMap<RawGraph, Map<string, PrunedGraph>>();
 
-const edgeTargets = (
-  model: WorkspaceModel,
-  file: string,
-  source: Project,
-  specifiers: string[]
-): Project[] => {
+const edgeTargets = (model: WorkspaceModel, file: string, source: Project, specifiers: string[]): Project[] => {
   const targets: Project[] = [];
 
   for (const specifier of specifiers) {
     const target = resolveTarget(specifier, file, model, undefined);
-    const isOtherProject =
-      target.kind === 'project' && target.project !== source;
+    const isOtherProject = target.kind === 'project' && target.project !== source;
 
     if (isOtherProject) targets.push(target.project);
   }
@@ -111,10 +96,7 @@ export const projectGraphFor = (model: WorkspaceModel): RawGraph => {
   return cached;
 };
 
-const prunedGraphFor = (
-  model: WorkspaceModel,
-  ignored: [string, string][]
-): PrunedGraph => {
+const prunedGraphFor = (model: WorkspaceModel, ignored: [string, string][]): PrunedGraph => {
   const graph = projectGraphFor(model);
   const key = JSON.stringify(ignored);
   const byKey = prunedGraphs.get(graph) ?? new Map<string, PrunedGraph>();
@@ -135,12 +117,7 @@ const prunedGraphFor = (
 };
 
 /** Whether `target` reaches `source` once the ignored pairs' edges are removed. */
-export const reachesSource = (
-  model: WorkspaceModel,
-  ignored: [string, string][],
-  target: Project,
-  source: Project
-): boolean => {
+export const reachesSource = (model: WorkspaceModel, ignored: [string, string][], target: Project, source: Project): boolean => {
   const pruned = prunedGraphFor(model, ignored);
   const memo = pruned.reachersBySource.get(source);
 
@@ -155,12 +132,7 @@ export const reachesSource = (
 };
 
 /** Project ids on a shortest path from `from` to `to` in the pruned graph ([] if unreachable). */
-export const shortestProjectPath = (
-  model: WorkspaceModel,
-  ignored: [string, string][],
-  from: Project,
-  to: Project
-): string[] => {
+export const shortestProjectPath = (model: WorkspaceModel, ignored: [string, string][], from: Project, to: Project): string[] => {
   const pruned = prunedGraphFor(model, ignored);
   const parents = breadthFirstParents(pruned.adjacency, from);
 

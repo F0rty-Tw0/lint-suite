@@ -1,10 +1,4 @@
-import {
-  mkdirSync,
-  renameSync,
-  symlinkSync,
-  utimesSync,
-  writeFileSync
-} from 'node:fs';
+import { mkdirSync, renameSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -27,10 +21,7 @@ import {
 import { reportedMembers } from './lint-messages.spec.util.ts';
 import { lintConfig } from './rule-under-test.spec.util.ts';
 
-const angularCore = join(
-  import.meta.dirname,
-  '../../../../../../../node_modules/@angular/core'
-);
+const angularCore = join(import.meta.dirname, '../../../../../../../node_modules/@angular/core');
 
 export const templateSettled = async (): Promise<void> => sleep(300);
 
@@ -49,10 +40,7 @@ const seedProject = (file: (name: string) => string): void => {
   writeFileSync(file('paths.ts'), paths('gallery.component.html'));
   writeFileSync(file('gallery.component.ts'), gallery);
   writeFileSync(file('gallery.component.html'), '<h1>{{ shown }}</h1>');
-  writeFileSync(
-    file('gallery-alt.component.html'),
-    '<h1>{{ shown }} {{ hidden }}</h1>'
-  );
+  writeFileSync(file('gallery-alt.component.html'), '<h1>{{ shown }} {{ hidden }}</h1>');
 };
 
 const restorePackageManifest = (projectDirectory: string): void => {
@@ -66,11 +54,7 @@ const linkAngularCore = (projectDirectory: string): void => {
   mkdirSync(join(projectDirectory, 'node_modules', '@angular'), {
     recursive: true
   });
-  symlinkSync(
-    angularCore,
-    join(projectDirectory, 'node_modules', '@angular', 'core'),
-    'junction'
-  );
+  symlinkSync(angularCore, join(projectDirectory, 'node_modules', '@angular', 'core'), 'junction');
 };
 
 export const createIncrementalProject = (): IncrementalProject => {

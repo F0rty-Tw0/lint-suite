@@ -65,9 +65,6 @@ describe('angularTemplate', () => {
     const versions = plugins.map((plugin) => plugin.meta?.version);
     const version = versions.join('+');
 
-    expect(config).toHaveProperty(
-      ['plugins', 'lint-suite-angular-template', 'meta', 'version'],
-      version
-    );
+    expect(config).toHaveProperty(['plugins', 'lint-suite-angular-template', 'meta', 'version'], version);
   });
 });

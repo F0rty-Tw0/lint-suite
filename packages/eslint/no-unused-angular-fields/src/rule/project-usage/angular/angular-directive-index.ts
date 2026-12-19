@@ -2,19 +2,9 @@ import { CssSelector, SelectorMatcher } from '@angular/compiler';
 
 import type { ClassLikeDeclaration } from 'typescript';
 
-import type {
-  AngularClass,
-  DirectiveIndex
-} from '../common/project-usage.type.ts';
+import type { AngularClass, DirectiveIndex } from '../common/project-usage.type.ts';
 
-const classShape = ({
-  component,
-  declaration,
-  exportAs,
-  hostDirectives,
-  name,
-  selector
-}: AngularClass): string => {
+const classShape = ({ component, declaration, exportAs, hostDirectives, name, selector }: AngularClass): string => {
   const fields = [
     declaration.getSourceFile().fileName,
     name,
@@ -50,11 +40,7 @@ const classKey = ({ declaration, name }: AngularClass): string => {
   return `${declaration.getSourceFile().fileName}\0${name}`;
 };
 
-const addSlot = (
-  slots: Slots,
-  angularClass: AngularClass,
-  holder: ClassLikeDeclaration[]
-): void => {
+const addSlot = (slots: Slots, angularClass: AngularClass, holder: ClassLikeDeclaration[]): void => {
   const key = classKey(angularClass);
   const holders = slots.get(key) ?? [];
 
@@ -62,9 +48,7 @@ const addSlot = (
   slots.set(key, holders);
 };
 
-export const buildDirectiveIndex = (
-  classes: Iterable<AngularClass>
-): DirectiveIndex => {
+export const buildDirectiveIndex = (classes: Iterable<AngularClass>): DirectiveIndex => {
   const byDeclaration = new Map<ClassLikeDeclaration, AngularClass>();
   const byExportAs = new Map<string, ClassLikeDeclaration[]>();
   const componentMatcher = new SelectorMatcher<ClassLikeDeclaration[]>();
@@ -106,11 +90,7 @@ export const buildDirectiveIndex = (
   return directiveIndex;
 };
 
-const repointHolders = (
-  holders: ClassLikeDeclaration[][],
-  previous: ClassLikeDeclaration,
-  next: ClassLikeDeclaration
-): void => {
+const repointHolders = (holders: ClassLikeDeclaration[][], previous: ClassLikeDeclaration, next: ClassLikeDeclaration): void => {
   for (const holder of holders) {
     const position = holder.indexOf(previous);
 
@@ -122,13 +102,8 @@ const repointHolders = (
  * Points the index at a re-parsed file's class declarations without
  * rebuilding it; only valid when the file's directive shape is unchanged.
  */
-export const replaceDeclarations = (
-  index: DirectiveIndex,
-  previous: Iterable<AngularClass>,
-  next: Iterable<AngularClass>
-): void => {
-  const slots =
-    slotsOf.get(index) ?? new Map<string, ClassLikeDeclaration[][]>();
+export const replaceDeclarations = (index: DirectiveIndex, previous: Iterable<AngularClass>, next: Iterable<AngularClass>): void => {
+  const slots = slotsOf.get(index) ?? new Map<string, ClassLikeDeclaration[][]>();
   const nextByKey = new Map<string, AngularClass>();
 
   for (const angularClass of next) {

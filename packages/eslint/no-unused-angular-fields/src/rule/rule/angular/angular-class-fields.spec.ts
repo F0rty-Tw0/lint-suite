@@ -7,25 +7,17 @@ import { test } from 'vitest';
 
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
 import { component } from '../../test/utils/component-source.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from '../../test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
 import { unusedFieldError } from '../../test/utils/unused-member-error.spec.util.ts';
 import type { ReportUnusedMembersOptions } from '../common/no-unused-angular-fields.type.ts';
 import { reportUnusedMembers } from './angular-class-fields.ts';
 import { addAngularImport } from './angular-imports.ts';
 
-const isImportDeclaration = (
-  node: TSESTree.ProgramStatement
-): node is TSESTree.ImportDeclaration => {
+const isImportDeclaration = (node: TSESTree.ProgramStatement): node is TSESTree.ImportDeclaration => {
   return node.type === TSESTree.AST_NODE_TYPES.ImportDeclaration;
 };
 
-const isClassDeclaration = (
-  node: TSESTree.ProgramStatement
-): node is TSESTree.ClassDeclarationWithName => {
+const isClassDeclaration = (node: TSESTree.ProgramStatement): node is TSESTree.ClassDeclarationWithName => {
   return node.type === TSESTree.AST_NODE_TYPES.ClassDeclaration;
 };
 
@@ -79,9 +71,7 @@ test('resolves inline template reads before project member lookup', () => {
 const skipsDynamicallyIndexedClasses: RuleTester.ValidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,
   name: 'skips classes the read visitor marked as dynamically indexed',
-  code: component(
-    `private value = ''; public read(key: string): unknown { return this[key]; }`
-  )
+  code: component(`private value = ''; public read(key: string): unknown { return this[key]; }`)
 };
 
 const reportsBothDemonstrationFields: RuleTester.InvalidTestCase = {
@@ -105,9 +95,6 @@ const reportsEveryAngularClassInFile: RuleTester.InvalidTestCase = {
 
 const valid: RuleTester.ValidTestCase[] = [skipsDynamicallyIndexedClasses];
 
-const invalid: RuleTester.InvalidTestCase[] = [
-  reportsBothDemonstrationFields,
-  reportsEveryAngularClassInFile
-];
+const invalid: RuleTester.InvalidTestCase[] = [reportsBothDemonstrationFields, reportsEveryAngularClassInFile];
 
 ruleTester.run(ruleName, rule, { valid, invalid });

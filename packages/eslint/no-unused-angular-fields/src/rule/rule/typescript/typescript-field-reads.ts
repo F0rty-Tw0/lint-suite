@@ -7,8 +7,7 @@ type TypeScriptExpressionWrapper =
   | TSESTree.TSSatisfiesExpression
   | TSESTree.TSTypeAssertion;
 
-type DestructuringNode =
-  TSESTree.AssignmentExpression | TSESTree.VariableDeclarator;
+type DestructuringNode = TSESTree.AssignmentExpression | TSESTree.VariableDeclarator;
 
 type DestructuringParts = {
   readonly pattern: TSESTree.BindingName | TSESTree.Expression;
@@ -23,15 +22,11 @@ const expressionWrapperTypes: ReadonlySet<TSESTree.AST_NODE_TYPES> = new Set([
   TSESTree.AST_NODE_TYPES.TSTypeAssertion
 ]);
 
-export const isTypeScriptExpressionWrapper = (
-  node: TSESTree.Node
-): node is TypeScriptExpressionWrapper => {
+export const isTypeScriptExpressionWrapper = (node: TSESTree.Node): node is TypeScriptExpressionWrapper => {
   return expressionWrapperTypes.has(node.type);
 };
 
-const unwrapTypeScriptExpression = (
-  node: TSESTree.Expression | null
-): TSESTree.Expression | null => {
+const unwrapTypeScriptExpression = (node: TSESTree.Expression | null): TSESTree.Expression | null => {
   let current = node;
 
   while (current && isTypeScriptExpressionWrapper(current)) {
@@ -47,9 +42,7 @@ export const isThisExpression = (node: TSESTree.Expression | null): boolean => {
   return unwrapped?.type === TSESTree.AST_NODE_TYPES.ThisExpression;
 };
 
-const destructuringParts = (
-  node: DestructuringNode
-): DestructuringParts | null => {
+const destructuringParts = (node: DestructuringNode): DestructuringParts | null => {
   if (node.type === TSESTree.AST_NODE_TYPES.VariableDeclarator) {
     const variableParts: DestructuringParts | null = {
       pattern: node.id,
@@ -71,16 +64,10 @@ const destructuringParts = (
   return null;
 };
 
-const propertyName = (
-  property: TSESTree.Property | TSESTree.RestElement
-): string | null => {
-  if (property.type !== TSESTree.AST_NODE_TYPES.Property || property.computed) {
-    return null;
-  }
+const propertyName = (property: TSESTree.Property | TSESTree.RestElement): string | null => {
+  if (property.type !== TSESTree.AST_NODE_TYPES.Property || property.computed) return null;
 
-  if (property.key.type === TSESTree.AST_NODE_TYPES.Identifier) {
-    return property.key.name;
-  }
+  if (property.key.type === TSESTree.AST_NODE_TYPES.Identifier) return property.key.name;
 
   const { value } = property.key;
 
@@ -89,16 +76,12 @@ const propertyName = (
   return value;
 };
 
-export const destructuredThisReads = (
-  node: DestructuringNode
-): string[] | null | undefined => {
+export const destructuredThisReads = (node: DestructuringNode): string[] | null | undefined => {
   const parts = destructuringParts(node);
 
   if (!parts) return undefined;
 
-  if (parts.pattern.type !== TSESTree.AST_NODE_TYPES.ObjectPattern) {
-    return undefined;
-  }
+  if (parts.pattern.type !== TSESTree.AST_NODE_TYPES.ObjectPattern) return undefined;
 
   const isThisSource = isThisExpression(parts.source);
 

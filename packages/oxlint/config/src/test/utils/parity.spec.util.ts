@@ -1,19 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { lintsFile } from '../../utils/resolve-oxlint-config.util.ts';
-import {
-  isEnabled,
-  normalizeSeverity,
-  toEslintRuleNames,
-  toOxlintRuleName
-} from '../../utils/rule-name.util.ts';
+import { isEnabled, normalizeSeverity, toEslintRuleNames, toOxlintRuleName } from '../../utils/rule-name.util.ts';
 import { TYPE_AWARE_ONLY_CAUSE } from '../common/parity.const.ts';
 import type { ParityInput } from '../common/parity.type.ts';
-import {
-  globalsDiff,
-  pluginDiff,
-  settingsDiff
-} from './environment-diff.spec.util.ts';
+import { globalsDiff, pluginDiff, settingsDiff } from './environment-diff.spec.util.ts';
 import { appliesToSample } from './missing-scope.spec.util.ts';
 import { enabledRules, mismatch } from './parity-message.spec.util.ts';
 
@@ -37,11 +28,7 @@ const isExpectedMissing = (input: ParityInput, rule: string): boolean => {
   return !input.typeAware;
 };
 
-const compareRule = (
-  input: ParityInput,
-  rule: string,
-  eslintEntry: unknown
-): string[] => {
+const compareRule = (input: ParityInput, rule: string, eslintEntry: unknown): string[] => {
   const oxlintName = toOxlintRuleName(rule);
   const oxlintEntry = input.oxlint.rules[oxlintName];
   const eslintSeverity = normalizeSeverity(eslintEntry);

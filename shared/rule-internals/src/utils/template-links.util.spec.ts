@@ -5,16 +5,10 @@ import { test } from 'vitest';
 import { linkedStylesheetHrefs } from './template-links.util.ts';
 
 test('reads relative stylesheet hrefs in document order', () => {
-  const templateLines = [
-    '<link rel="stylesheet" href="../shared/index.css" />',
-    '<link rel="stylesheet" href="theme.css">'
-  ];
+  const templateLines = ['<link rel="stylesheet" href="../shared/index.css" />', '<link rel="stylesheet" href="theme.css">'];
   const template = templateLines.join('\n');
 
-  assert.deepEqual(linkedStylesheetHrefs(template), [
-    '../shared/index.css',
-    'theme.css'
-  ]);
+  assert.deepEqual(linkedStylesheetHrefs(template), ['../shared/index.css', 'theme.css']);
 });
 
 test('skips root-relative, protocol-relative, and absolute URLs', () => {

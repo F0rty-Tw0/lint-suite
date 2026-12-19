@@ -3,11 +3,7 @@ import { join } from 'node:path';
 
 import { test } from 'vitest';
 
-import type {
-  DepConstraint,
-  Project,
-  WorkspaceModel
-} from './common/modular-boundaries.type.ts';
+import type { DepConstraint, Project, WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { constraintsFor } from './load-constraints.ts';
 import { findConstraintViolation } from './utils/edge-constraints.util.ts';
 
@@ -189,10 +185,7 @@ test('a rebuilt model gets a fresh ConstraintSet', (): void => {
   assert.deepEqual(after.constraints, before.constraints);
 });
 
-const configModel = (
-  rootTurbo: unknown,
-  moonWorkspace?: unknown
-): WorkspaceModel => {
+const configModel = (rootTurbo: unknown, moonWorkspace?: unknown): WorkspaceModel => {
   const base = modelOf([web, api, bare]);
   const configured: WorkspaceModel = { ...base, rootTurbo, moonWorkspace };
 
@@ -261,12 +254,7 @@ test('translated constraints follow ESLint ones: turbo, then moon', (): void => 
   const origins = set.constraints.map((constraint) => constraint.origin);
   const matches = set.constraints.map((constraint) => constraint.match.anyOf);
 
-  assert.deepEqual(origins, [
-    'eslint',
-    'turbo.json',
-    'turbo.json',
-    '.moon/workspace.yml'
-  ]);
+  assert.deepEqual(origins, ['eslint', 'turbo.json', 'turbo.json', '.moon/workspace.yml']);
   assert.deepEqual(matches[1], ['type:ui']);
   assert.deepEqual([...set.eslintSourceMatched], [web]);
 });

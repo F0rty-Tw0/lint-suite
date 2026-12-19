@@ -48,16 +48,13 @@ describe('FEATURE: component style literals', () => {
       expect(slices).toStrictEqual([String.raw`.a {\n}`]);
     });
 
-    it.each(['`.a { color: ${red}; }`', 'SHARED', '[SHARED]'])(
-      'WHEN styles is %s THEN nothing is found',
-      (value) => {
-        const text = component(`styles: ${value}`);
+    it.each(['`.a { color: ${red}; }`', 'SHARED', '[SHARED]'])('WHEN styles is %s THEN nothing is found', (value) => {
+      const text = component(`styles: ${value}`);
 
-        const slices = slicesOf(text);
+      const slices = slicesOf(text);
 
-        expect(slices).toStrictEqual([]);
-      }
-    );
+      expect(slices).toStrictEqual([]);
+    });
   });
 
   describe('GIVEN a file without component styles', () => {

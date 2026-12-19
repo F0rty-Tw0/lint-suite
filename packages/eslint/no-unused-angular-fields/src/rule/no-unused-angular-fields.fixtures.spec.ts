@@ -46,11 +46,7 @@ const tsFiles = (directory: string): string[] => {
   return tsNames.sort();
 };
 
-const lintFixtures = (
-  directory: string,
-  linter: Linter,
-  config: (options: Record<string, boolean>) => Linter.Config
-): void => {
+const lintFixtures = (directory: string, linter: Linter, config: (options: Record<string, boolean>) => Linter.Config): void => {
   test.each(tsFiles(directory))('%s', (file) => {
     const filename = join(directory, file);
     const code = readFileSync(filename, 'utf8');
@@ -124,11 +120,7 @@ test('project fixture index builds', () => {
   probeLinter.verify(readFileSync(filename, 'utf8'), probeConfig, { filename });
 
   assert.ok(program, 'parser services must expose a program');
-  assert.notEqual(
-    projectUsage(program, filename),
-    null,
-    'project index must build'
-  );
+  assert.notEqual(projectUsage(program, filename), null, 'project index must build');
 });
 
 describe('project', () => {

@@ -1,9 +1,6 @@
 import { basename, extname } from 'node:path';
 
-import {
-  flattenDiagnosticMessageText,
-  parseConfigFileTextToJson
-} from 'typescript';
+import { flattenDiagnosticMessageText, parseConfigFileTextToJson } from 'typescript';
 import { parse } from 'yaml';
 
 import type { ParseResult, Parser } from '../common/modular-boundaries.type.ts';

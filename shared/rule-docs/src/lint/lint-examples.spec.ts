@@ -6,13 +6,7 @@ import type { Linter } from 'eslint';
 import type { Config } from 'stylelint';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type {
-  ExampleReport,
-  PageId,
-  PagePreset,
-  RuleExample,
-  RulePage
-} from '../common/rule-docs.type.ts';
+import type { ExampleReport, PageId, PagePreset, RuleExample, RulePage } from '../common/rule-docs.type.ts';
 import { RULE_EXAMPLE_STUB } from '../test/stubs/rule-docs.stub.ts';
 import { pageOf } from '../test/utils/page-of.spec.util.ts';
 import { lintExamples } from './lint-examples.ts';
@@ -47,11 +41,7 @@ const onlyWrongReported = (example: RuleExample): SideOutcome[] => {
   ];
 };
 
-const exampleOf = (
-  rule: string,
-  wrong: RuleExample['wrong'],
-  right: RuleExample['right']
-): RuleExample => {
+const exampleOf = (rule: string, wrong: RuleExample['wrong'], right: RuleExample['right']): RuleExample => {
   const example: RuleExample = { rule, wrong, right };
 
   return example;
@@ -79,12 +69,10 @@ const toPromise = exampleOf(
 const uninstalledAddon = exampleOf(
   'storybook/no-uninstalled-addons',
   {
-    '.storybook/main.ts':
-      "export default { addons: ['@storybook/addon-dosc'] };\n"
+    '.storybook/main.ts': "export default { addons: ['@storybook/addon-dosc'] };\n"
   },
   {
-    '.storybook/main.ts':
-      "export default { addons: ['@storybook/addon-docs'] };\n"
+    '.storybook/main.ts': "export default { addons: ['@storybook/addon-docs'] };\n"
   }
 );
 
@@ -103,8 +91,7 @@ const layerImport = exampleOf(
 const workspace = {
   'pnpm-workspace.yaml': "packages:\n  - 'libs/*'\n  - 'apps/*'\n",
   'apps/web/package.json': '{ "name": "web", "tags": ["type:app"] }\n',
-  'libs/ui/package.json':
-    '{ "name": "ui", "tags": ["type:lib"], "dependencies": { "web": "workspace:*" } }\n'
+  'libs/ui/package.json': '{ "name": "ui", "tags": ["type:lib"], "dependencies": { "web": "workspace:*" } }\n'
 };
 
 const projectImport = exampleOf(
@@ -112,14 +99,12 @@ const projectImport = exampleOf(
   {
     ...workspace,
     'apps/web/title.ts': "export const title = 'Shop';\n",
-    'libs/ui/header.ts':
-      "import { title } from 'web';\n\nexport const header = title;\n"
+    'libs/ui/header.ts': "import { title } from 'web';\n\nexport const header = title;\n"
   },
   {
     ...workspace,
     'libs/ui/title.ts': "export const title = 'Shop';\n",
-    'libs/ui/header.ts':
-      "import { title } from './title';\n\nexport const header = title;\n"
+    'libs/ui/header.ts': "import { title } from './title';\n\nexport const header = title;\n"
   }
 );
 
@@ -127,8 +112,7 @@ const unusedClass = exampleOf(
   'lint-suite/no-unused-classes',
   {
     'card.component.html': '<p class="card">Hi</p>\n',
-    'card.component.scss':
-      '.card {\n  color: red;\n}\n\n.ghost {\n  color: red;\n}\n'
+    'card.component.scss': '.card {\n  color: red;\n}\n\n.ghost {\n  color: red;\n}\n'
   },
   {
     'card.component.html': '<p class="card">Hi</p>\n',
@@ -145,9 +129,7 @@ const eslintPresetWith = (rules: Linter.RulesRecord): PagePreset => {
   return preset;
 };
 
-const stylelintPresetWith = (
-  rules: NonNullable<Config['rules']>
-): PagePreset => {
+const stylelintPresetWith = (rules: NonNullable<Config['rules']>): PagePreset => {
   const config: Config = { rules };
   const preset: PagePreset = { linter: 'stylelint', config };
 
@@ -163,38 +145,29 @@ const wrongStylelintOption = stylelintPresetWith({ 'color-named': 'maybe' });
 describe('FEATURE: lint examples', () => {
   describe('GIVEN examples with a Wrong and a Right side', () => {
     it.each<[string, PageId, RuleExample[]]>([
-      [
-        'two typed entries with the same name',
-        'typescript',
-        [floatingPromise, sameNameInAnotherEntry]
-      ],
+      ['two typed entries with the same name', 'typescript', [floatingPromise, sameNameInAnotherEntry]],
       ['a typed rule on a package import', 'rxjs', [toPromise]],
       ['a file in a dot folder', 'storybook', [uninstalledAddon]],
       ['files in two layers', 'boundaries', [layerImport]],
       ['projects of a workspace', 'boundaries', [projectImport]],
       ['a stylesheet with a template', 'stylelint', [unusedClass]],
       ['a JSON file', 'json', [RULE_EXAMPLE_STUB]]
-    ])(
-      'WHEN %s are linted THEN only Wrong reports its own rule',
-      async (_title, id, examples) => {
-        const page = pageOf(id);
+    ])('WHEN %s are linted THEN only Wrong reports its own rule', async (_title, id, examples) => {
+      const page = pageOf(id);
 
-        const reports = await lintExamples(page, examples);
+      const reports = await lintExamples(page, examples);
 
-        const outcomes = reports.map(outcomeOf);
+      const outcomes = reports.map(outcomeOf);
 
-        expect(outcomes).toStrictEqual(examples.flatMap(onlyWrongReported));
-      }
-    );
+      expect(outcomes).toStrictEqual(examples.flatMap(onlyWrongReported));
+    });
 
     it('WHEN a rule reports THEN the message starts with the rule', async () => {
       const page = pageOf('json');
 
       const [wrong] = await lintExamples(page, [RULE_EXAMPLE_STUB]);
 
-      expect(wrong?.messages).toStrictEqual([
-        'json/no-duplicate-keys: Duplicate key "a" found.'
-      ]);
+      expect(wrong?.messages).toStrictEqual(['json/no-duplicate-keys: Duplicate key "a" found.']);
     });
   });
 
@@ -227,19 +200,16 @@ describe('FEATURE: lint examples', () => {
       ['typescript', 'const = 1;\n', 'const one = 1;\n'],
       ['stylelint', 'a {', 'a {}\n'],
       ['stylelint', 'a[ {}\n', 'a {}\n']
-    ])(
-      'WHEN the %s page has %j THEN only that side has a parse error',
-      async (id, wrong, right) => {
-        const page = pageOf(id);
-        const example: RuleExample = { ...RULE_EXAMPLE_STUB, wrong, right };
+    ])('WHEN the %s page has %j THEN only that side has a parse error', async (id, wrong, right) => {
+      const page = pageOf(id);
+      const example: RuleExample = { ...RULE_EXAMPLE_STUB, wrong, right };
 
-        const reports = await lintExamples(page, [example]);
+      const reports = await lintExamples(page, [example]);
 
-        const parseErrors = reports.map(({ hasParseError }) => hasParseError);
+      const parseErrors = reports.map(({ hasParseError }) => hasParseError);
 
-        expect(parseErrors).toStrictEqual([true, false]);
-      }
-    );
+      expect(parseErrors).toStrictEqual([true, false]);
+    });
   });
 
   describe('GIVEN a preset with a broken rule setting', () => {
@@ -258,28 +228,15 @@ describe('FEATURE: lint examples', () => {
 
     it.each<[string, PageId, PagePreset, string]>([
       ['an unknown ESLint rule', 'typescript', unknownEslintRule, 'missing'],
-      [
-        'an unknown Stylelint rule',
-        'stylelint',
-        unknownStylelintRule,
-        'missing-rule'
-      ],
-      [
-        'a wrong Stylelint option',
-        'stylelint',
-        wrongStylelintOption,
-        'color-named'
-      ]
-    ])(
-      'WHEN it sets %s THEN linting rejects',
-      async (_title, id, preset, name) => {
-        const page = pageWith(id, preset);
+      ['an unknown Stylelint rule', 'stylelint', unknownStylelintRule, 'missing-rule'],
+      ['a wrong Stylelint option', 'stylelint', wrongStylelintOption, 'color-named']
+    ])('WHEN it sets %s THEN linting rejects', async (_title, id, preset, name) => {
+      const page = pageWith(id, preset);
 
-        const linting = lintExamples(page, [emptyExample]);
+      const linting = lintExamples(page, [emptyExample]);
 
-        await expect(linting).rejects.toThrow(name);
-      }
-    );
+      await expect(linting).rejects.toThrow(name);
+    });
 
     it('WHEN linting rejects THEN the working directory is the old one', async () => {
       const page = pageWith('typescript', unknownEslintRule);

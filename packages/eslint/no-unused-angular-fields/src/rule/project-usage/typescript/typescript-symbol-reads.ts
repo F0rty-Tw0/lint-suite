@@ -1,11 +1,4 @@
-import {
-  SymbolFlags,
-  isBigIntLiteral,
-  isIdentifier,
-  isNumericLiteral,
-  isPrivateIdentifier,
-  isStringLiteralLike
-} from 'typescript';
+import { SymbolFlags, isBigIntLiteral, isIdentifier, isNumericLiteral, isPrivateIdentifier, isStringLiteralLike } from 'typescript';
 import type { PropertyName, Symbol, Type, TypeChecker } from 'typescript';
 
 import type { ReadSink } from '../common/project-usage.type.ts';
@@ -19,11 +12,7 @@ const aliasTarget = (checker: TypeChecker, symbol: Symbol): Symbol => {
   return checker.getAliasedSymbol(symbol);
 };
 
-export const addSymbolDeclarations = (
-  checker: TypeChecker,
-  symbol: Symbol,
-  sink: ReadSink
-): void => {
+export const addSymbolDeclarations = (checker: TypeChecker, symbol: Symbol, sink: ReadSink): void => {
   const resolved = aliasTarget(checker, symbol);
 
   for (const declaration of resolved.declarations ?? []) {
@@ -31,13 +20,8 @@ export const addSymbolDeclarations = (
   }
 };
 
-export const allPropertySymbols = (
-  checker: TypeChecker,
-  type: Type
-): Symbol[] => {
-  const symbols = new Set(
-    checker.getPropertiesOfType(checker.getApparentType(type))
-  );
+export const allPropertySymbols = (checker: TypeChecker, type: Type): Symbol[] => {
+  const symbols = new Set(checker.getPropertiesOfType(checker.getApparentType(type)));
   const isUnionOrIntersection = type.isUnionOrIntersection();
 
   if (isUnionOrIntersection) {
@@ -51,22 +35,13 @@ export const allPropertySymbols = (
   return [...symbols];
 };
 
-const namedPropertySymbols = (
-  checker: TypeChecker,
-  type: Type,
-  names: string[] | null
-): Symbol[] => {
+const namedPropertySymbols = (checker: TypeChecker, type: Type, names: string[] | null): Symbol[] => {
   if (names === null) return allPropertySymbols(checker, type);
 
   return names.flatMap((name) => symbolsForName(checker, type, name));
 };
 
-export const addNamedProperties = (
-  checker: TypeChecker,
-  type: Type,
-  names: string[] | null,
-  sink: ReadSink
-): Symbol[] => {
+export const addNamedProperties = (checker: TypeChecker, type: Type, names: string[] | null, sink: ReadSink): Symbol[] => {
   sink.addType(type);
 
   const symbols = namedPropertySymbols(checker, type, names);
@@ -102,21 +77,13 @@ export const literalPropertyNames = (type: Type): string[] | null => {
   return names;
 };
 
-export const propertyName = (
-  checker: TypeChecker,
-  node: PropertyName
-): string[] | null => {
+export const propertyName = (checker: TypeChecker, node: PropertyName): string[] | null => {
   const isIdentifierName = isIdentifier(node);
   const isPrivateName = isPrivateIdentifier(node);
   const isStringName = isStringLiteralLike(node);
   const isNumericName = isNumericLiteral(node);
   const isBigIntName = isBigIntLiteral(node);
-  const isLiteralName =
-    isIdentifierName ||
-    isPrivateName ||
-    isStringName ||
-    isNumericName ||
-    isBigIntName;
+  const isLiteralName = isIdentifierName || isPrivateName || isStringName || isNumericName || isBigIntName;
 
   if (isLiteralName) return [node.text];
 

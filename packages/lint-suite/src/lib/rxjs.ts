@@ -31,16 +31,7 @@ import { defineConfig } from 'eslint/config';
  */
 export const rxjs = defineConfig([
   {
-    files: [
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts'
-    ],
+    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     languageOptions: {
       parserOptions: {
         projectService: true
@@ -49,16 +40,7 @@ export const rxjs = defineConfig([
     extends: [rxjsEslint.configs.recommended]
   },
   {
-    files: [
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts'
-    ],
+    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     rules: {
       '@smarttools/rxjs/prefer-observer': 'error',
       '@smarttools/rxjs/finnish': 'warn',

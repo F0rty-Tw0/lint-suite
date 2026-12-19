@@ -74,10 +74,7 @@ describe('FEATURE: storybook', () => {
         const rule = 'storybook/no-uninstalled-addons';
         const entry = ruleAt(storybook, file, rule);
 
-        expect(entry).toStrictEqual([
-          'error',
-          { packageJsonLocation: '', ignore: [] }
-        ]);
+        expect(entry).toStrictEqual(['error', { packageJsonLocation: '', ignore: [] }]);
       }
     );
   });

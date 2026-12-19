@@ -2,12 +2,7 @@ import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import { HOISTABLE_PARENTS } from '../common/no-call-in-condition.const.ts';
-import type {
-  CallReporter,
-  HoistTarget,
-  MessageIds,
-  RuleContext
-} from '../common/no-call-in-condition.type.ts';
+import type { CallReporter, HoistTarget, MessageIds, RuleContext } from '../common/no-call-in-condition.type.ts';
 import { isExemptCall } from './call-exemptions.util.ts';
 import { calleeName } from './condition-calls.util.ts';
 
@@ -15,21 +10,14 @@ type Suggestions = TSESLint.SuggestionReportDescriptor<MessageIds>[];
 
 const INDENT_PATTERN = /^[\t ]*/u;
 
-const statementIndent = (
-  statement: HoistTarget,
-  sourceCode: TSESLint.SourceCode
-): string => {
+const statementIndent = (statement: HoistTarget, sourceCode: TSESLint.SourceCode): string => {
   const line = sourceCode.lines[statement.loc.start.line - 1] ?? '';
   const indent = INDENT_PATTERN.exec(line)?.[0];
 
   return indent ?? '';
 };
 
-const suggestionsOf = (
-  call: TSESTree.CallExpression,
-  statement: HoistTarget,
-  sourceCode: TSESLint.SourceCode
-): Suggestions => {
+const suggestionsOf = (call: TSESTree.CallExpression, statement: HoistTarget, sourceCode: TSESLint.SourceCode): Suggestions => {
   const empty: Suggestions = [];
   const isHoistable = HOISTABLE_PARENTS.has(statement.parent.type);
 

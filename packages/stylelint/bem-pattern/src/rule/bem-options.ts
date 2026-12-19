@@ -48,10 +48,7 @@ const hasListValues = (secondary: unknown): boolean => {
   return entries.every(isListOrForeign);
 };
 
-export const optionDescriptions = (
-  primary: true,
-  secondary: RuleOptions | undefined
-): OptionDescription[] => {
+export const optionDescriptions = (primary: true, secondary: RuleOptions | undefined): OptionDescription[] => {
   const primaryOptions = { actual: primary, possible: [true] };
   const secondaryOptions = {
     actual: secondary,
@@ -67,9 +64,7 @@ export const optionDescriptions = (
   return [primaryOptions, secondaryOptions, listOptions];
 };
 
-export const withDefaults = (
-  secondary: RuleOptions | undefined
-): Required<RuleOptions> => {
+export const withDefaults = (secondary: RuleOptions | undefined): Required<RuleOptions> => {
   const {
     prefixes = [],
     include = [],

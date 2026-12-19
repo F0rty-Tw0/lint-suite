@@ -42,8 +42,7 @@ export class Price {
   },
   {
     rule: '@angular-eslint/use-injectable-provided-in',
-    summary:
-      "Set `providedIn` in `@Injectable()`, usually to `'root'`, so a service that nothing uses is left out of the build.",
+    summary: "Set `providedIn` in `@Injectable()`, usually to `'root'`, so a service that nothing uses is left out of the build.",
     wrong: `import { Injectable } from '@angular/core';
 
 @Injectable()
@@ -57,8 +56,7 @@ export class CartStorage {}
   },
   {
     rule: '@angular-eslint/prefer-signal-model',
-    summary:
-      'Use one `model()` instead of an `input()` and an `output()` with the same name plus `Change`.',
+    summary: 'Use one `model()` instead of an `input()` and an `output()` with the same name plus `Change`.',
     wrong: `import { Component, input, output } from '@angular/core';
 
 @Component({
@@ -92,8 +90,7 @@ export class Quantity {
   },
   {
     rule: '@angular-eslint/no-uncalled-signals',
-    summary:
-      'Call a signal to get its value before you test or compare it. The signal itself is a function, so it is always truthy.',
+    summary: 'Call a signal to get its value before you test or compare it. The signal itself is a function, so it is always truthy.',
     wrong: `import { signal } from '@angular/core';
 
 const isOpen = signal(false);
@@ -162,8 +159,7 @@ export class Clock implements OnInit {
   },
   {
     rule: '@angular-eslint/no-async-lifecycle-method',
-    summary:
-      'Do not make a lifecycle method `async`, because Angular does not wait for it. Move the async work into its own method.',
+    summary: 'Do not make a lifecycle method `async`, because Angular does not wait for it. Move the async work into its own method.',
     wrong: `import { Component, signal, type OnInit } from '@angular/core';
 
 @Component({ selector: 'app-terms', template: '{{ text() }}' })
@@ -222,8 +218,7 @@ export class Search {
   },
   {
     rule: '@angular-eslint/prefer-output-emitter-ref',
-    summary:
-      'Create outputs with the `output()` function instead of `@Output()` and `EventEmitter`.',
+    summary: 'Create outputs with the `output()` function instead of `@Output()` and `EventEmitter`.',
     wrong: `import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
@@ -247,8 +242,7 @@ export class Search {
   },
   {
     rule: '@angular-eslint/sort-lifecycle-methods',
-    summary:
-      'Write the lifecycle methods of a component in the order Angular calls them, such as `ngOnInit` before `ngOnDestroy`.',
+    summary: 'Write the lifecycle methods of a component in the order Angular calls them, such as `ngOnInit` before `ngOnDestroy`.',
     wrong: `import { Component, type OnDestroy, type OnInit } from '@angular/core';
 
 @Component({ selector: 'app-dialog', template: '<ng-content />' })
@@ -278,8 +272,7 @@ export class Dialog implements OnInit, OnDestroy {
   },
   {
     rule: '@angular-eslint/computed-must-return',
-    summary:
-      'Return a value from the function you pass to `computed()`. Without `return`, the signal is always `undefined`.',
+    summary: 'Return a value from the function you pass to `computed()`. Without `return`, the signal is always `undefined`.',
     wrong: `import { computed, signal } from '@angular/core';
 
 const prices = signal([5, 10]);
@@ -324,8 +317,7 @@ export const addOne = (): void => {
   },
   {
     rule: '@angular-eslint/no-duplicates-in-metadata-arrays',
-    summary:
-      'List each entry only once in arrays such as `imports` and `providers`.',
+    summary: 'List each entry only once in arrays such as `imports` and `providers`.',
     wrong: `import { Component } from '@angular/core';
 
 import { CartItem } from './cart-item';
@@ -351,8 +343,7 @@ export class Cart {}
   },
   {
     rule: '@angular-eslint/no-lifecycle-call',
-    summary:
-      'Do not call lifecycle methods such as `ngOnInit()` yourself. Move the shared code into its own method and call that.',
+    summary: 'Do not call lifecycle methods such as `ngOnInit()` yourself. Move the shared code into its own method and call that.',
     wrong: `import { Component, signal, type OnInit } from '@angular/core';
 
 @Component({
@@ -415,8 +406,7 @@ export class LockScroll implements OnInit {
   },
   {
     rule: '@angular-eslint/relative-url-prefix',
-    summary:
-      'Start the paths in `templateUrl` and `styleUrl` with `./` or `../`.',
+    summary: 'Start the paths in `templateUrl` and `styleUrl` with `./` or `../`.',
     wrong: {
       'x.ts': `import { Component } from '@angular/core';
 
@@ -438,8 +428,7 @@ export class Cart {}
   },
   {
     rule: '@angular-eslint/use-component-selector',
-    summary:
-      'Give every component a `selector`, also the ones you open only through a route.',
+    summary: 'Give every component a `selector`, also the ones you open only through a route.',
     wrong: `import { Component } from '@angular/core';
 
 @Component({ template: '<h1>Checkout</h1>' })
@@ -453,8 +442,7 @@ export class Checkout {}
   },
   {
     rule: '@angular-eslint/no-developer-preview',
-    summary:
-      'Do not use functions and types that Angular marks as developer preview, because any release may change them.',
+    summary: 'Do not use functions and types that Angular marks as developer preview, because any release may change them.',
     wrong: `import {
   type ApplicationConfig,
   provideCheckNoChangesConfig,
@@ -481,8 +469,7 @@ export const appConfig: ApplicationConfig = {
   },
   {
     rule: '@angular-eslint/no-experimental',
-    summary:
-      'Do not use functions and types that are marked as experimental, because any release may change or remove them.',
+    summary: 'Do not use functions and types that are marked as experimental, because any release may change or remove them.',
     wrong: `import { Component, debounced, signal } from '@angular/core';
 
 @Component({

@@ -23,13 +23,7 @@ describe('FEATURE: typescript', () => {
     });
 
     it('WHEN its parts are read THEN overrides come last', () => {
-      const parts = [
-        typescriptRecommended,
-        typescriptSafety,
-        typescriptConsistency,
-        typescriptImports,
-        typescriptOverrides
-      ];
+      const parts = [typescriptRecommended, typescriptSafety, typescriptConsistency, typescriptImports, typescriptOverrides];
 
       expect(typescript.extends).toStrictEqual(parts);
     });

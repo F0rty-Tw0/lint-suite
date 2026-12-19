@@ -1,11 +1,7 @@
 import type { Linter, RuleTester } from 'eslint';
 
 import { UTIL_FILE } from './test/common/util-purity.const.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from './test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from './test/utils/rule-under-test.spec.util.ts';
 
 const newDateData = { name: 'new Date()' };
 const newDateError: RuleTester.TestCaseError = {

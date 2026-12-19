@@ -3,10 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ResolvedOxlintConfig } from '../../common/oxlint-config.type.ts';
 import type { EslintSampleConfig, ParityInput } from '../common/parity.type.ts';
 import { RESOLVED_OXLINT_CONFIG_STUB } from '../stubs/oxlint-config.stub.ts';
-import {
-  ESLINT_SAMPLE_CONFIG_STUB,
-  PARITY_INPUT_STUB
-} from '../stubs/parity.stub.ts';
+import { ESLINT_SAMPLE_CONFIG_STUB, PARITY_INPUT_STUB } from '../stubs/parity.stub.ts';
 import { globalsDiff } from './environment-diff.spec.util.ts';
 
 const inputWith = (
@@ -34,10 +31,7 @@ const inputWith = (
 describe('FEATURE: globalsDiff', () => {
   describe('GIVEN ESLint flags and the matching oxlint strings', () => {
     it('WHEN they are compared THEN there is no diff', () => {
-      const input = inputWith(
-        { window: false, location: true },
-        { window: 'readonly', location: 'writable' }
-      );
+      const input = inputWith({ window: false, location: true }, { window: 'readonly', location: 'writable' });
 
       const diffs = globalsDiff(input);
 
@@ -47,10 +41,7 @@ describe('FEATURE: globalsDiff', () => {
 
   describe('GIVEN ESLint legacy spellings', () => {
     it('WHEN they are compared THEN readable and writeable match readonly and writable', () => {
-      const input = inputWith(
-        { window: 'readable', location: 'writeable' },
-        { window: 'readonly', location: 'writable' }
-      );
+      const input = inputWith({ window: 'readable', location: 'writeable' }, { window: 'readonly', location: 'writable' });
 
       const diffs = globalsDiff(input);
 
@@ -64,9 +55,7 @@ describe('FEATURE: globalsDiff', () => {
 
       const diffs = globalsDiff(input);
 
-      expect(diffs).toStrictEqual([
-        '[pass] src/a.js globals: 1 names differ (location)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.js globals: 1 names differ (location)']);
     });
   });
 
@@ -76,9 +65,7 @@ describe('FEATURE: globalsDiff', () => {
 
       const diffs = globalsDiff(input);
 
-      expect(diffs).toStrictEqual([
-        '[pass] src/a.js globals: 1 names differ (window)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.js globals: 1 names differ (window)']);
     });
   });
 

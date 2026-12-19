@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ruleName } from './bem-pattern.ts';
-import {
-  lintStylesheet,
-  reportedTexts
-} from './test/utils/lint-stylesheet.spec.util.ts';
+import { lintStylesheet, reportedTexts } from './test/utils/lint-stylesheet.spec.util.ts';
 
 const rangesOf = async (selector: string): Promise<string[]> => {
   const code = `${selector} { color: red; }`;
@@ -63,14 +60,11 @@ describe('FEATURE: bem-pattern selector positions', () => {
       ['.table:not(.card):is(#{$a-long-variable-name}) .card', '1:48-1:53'],
       [".table[title='#{$a}'] .card", '1:23-1:28'],
       ['.card:nth-child(#{$n})', '1:1-1:6']
-    ])(
-      'WHEN the selector %s is interpolated THEN it is at %s',
-      async (selector, at) => {
-        const ranges = await rangesOf(selector);
+    ])('WHEN the selector %s is interpolated THEN it is at %s', async (selector, at) => {
+      const ranges = await rangesOf(selector);
 
-        expect(ranges).toStrictEqual([at]);
-      }
-    );
+      expect(ranges).toStrictEqual([at]);
+    });
 
     it('WHEN the rule is nested THEN it is at the nested selector', async () => {
       const ranges = await rangesOf('.table {\n  &__row,\n  & a {} }\n.table');
@@ -99,9 +93,7 @@ describe('FEATURE: bem-pattern selector positions', () => {
     });
 
     it('WHEN a longer name follows inside the rule THEN the problem stays at the nested rule', async () => {
-      const ranges = await rangesOf(
-        '.table {\n  &-row {\n    > .table-rows {} } }\n.table'
-      );
+      const ranges = await rangesOf('.table {\n  &-row {\n    > .table-rows {} } }\n.table');
 
       expect(ranges).toStrictEqual(['2:3-2:8', '3:7-3:18']);
     });
@@ -109,17 +101,13 @@ describe('FEATURE: bem-pattern selector positions', () => {
 
   describe('GIVEN a comment that disables the rule', () => {
     it('WHEN it is on the line before THEN nothing is reported', async () => {
-      const texts = await reportedTexts(
-        `.table {}\n/* stylelint-disable-next-line ${ruleName} */\n.card {}`
-      );
+      const texts = await reportedTexts(`.table {}\n/* stylelint-disable-next-line ${ruleName} */\n.card {}`);
 
       expect(texts).toStrictEqual([]);
     });
 
     it('WHEN it is on the second line of a list, with the part THEN nothing is reported', async () => {
-      const texts = await reportedTexts(
-        `.table__row,\n.table a { /* stylelint-disable-line ${ruleName} */ }`
-      );
+      const texts = await reportedTexts(`.table__row,\n.table a { /* stylelint-disable-line ${ruleName} */ }`);
 
       expect(texts).toStrictEqual([]);
     });

@@ -25,8 +25,6 @@ describe('angular', () => {
     const filePath = join(import.meta.dirname, 'angular.spec.ts');
     const ruleIds = await reportedRuleIds(eslint, code, filePath);
 
-    expect(ruleIds).toContain(
-      '@angular-eslint/reactive-context-must-read-signal'
-    );
+    expect(ruleIds).toContain('@angular-eslint/reactive-context-must-read-signal');
   });
 });

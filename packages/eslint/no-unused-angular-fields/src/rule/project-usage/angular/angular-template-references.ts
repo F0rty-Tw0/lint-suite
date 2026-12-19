@@ -27,16 +27,10 @@ const referenceTargets = (
 
     targets = [...exportedTargets];
   } else if (owner instanceof TmplAstElement) {
-    directives.componentMatcher.match(
-      createCssSelectorFromNode(owner),
-      (_selector, declarations) => targets.push(...declarations)
-    );
+    directives.componentMatcher.match(createCssSelectorFromNode(owner), (_selector, declarations) => targets.push(...declarations));
   }
 
-  const hostDirectiveInScope =
-    scope?.some(
-      (declaration) => directives.byDeclaration.get(declaration)?.hostDirectives
-    ) ?? false;
+  const hostDirectiveInScope = scope?.some((declaration) => directives.byDeclaration.get(declaration)?.hostDirectives) ?? false;
   const scoped = scope !== null && !hostDirectiveInScope;
 
   if (!scoped) return targets;

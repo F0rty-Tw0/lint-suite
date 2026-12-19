@@ -1,36 +1,14 @@
-import {
-  forEachChild,
-  isClassLike,
-  isElementAccessExpression,
-  isPropertyAccessExpression
-} from 'typescript';
-import type {
-  ElementAccessExpression,
-  Node,
-  PropertyAccessExpression,
-  SourceFile,
-  TypeChecker
-} from 'typescript';
+import { forEachChild, isClassLike, isElementAccessExpression, isPropertyAccessExpression } from 'typescript';
+import type { ElementAccessExpression, Node, PropertyAccessExpression, SourceFile, TypeChecker } from 'typescript';
 
 import type { CandidateNames, ReadSink } from '../common/project-usage.type.ts';
-import {
-  isThisExpression,
-  ownMembersNamed,
-  thisClassOf
-} from '../utils/class-members.util.ts';
+import { isThisExpression, ownMembersNamed, thisClassOf } from '../utils/class-members.util.ts';
 import { collectAngularInterfaceMethods } from './typescript-angular-interface-methods.ts';
 import { collectDestructuringReads } from './typescript-destructuring-reads.ts';
-import {
-  addNamedProperties,
-  addSymbolDeclarations,
-  literalPropertyNames
-} from './typescript-symbol-reads.ts';
+import { addNamedProperties, addSymbolDeclarations, literalPropertyNames } from './typescript-symbol-reads.ts';
 import { isWriteOnly } from './typescript-write-targets.ts';
 
-const addOwnMemberRead = (
-  node: PropertyAccessExpression,
-  sink: ReadSink
-): boolean => {
+const addOwnMemberRead = (node: PropertyAccessExpression, sink: ReadSink): boolean => {
   const isThisAccess = isThisExpression(node.expression);
 
   if (!isThisAccess) return false;

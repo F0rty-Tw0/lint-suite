@@ -76,10 +76,7 @@ export const typescriptTypeAware: OxlintConfig = {
         ],
         'typescript/no-array-delete': 'error',
         'typescript/no-base-to-string': 'error',
-        'typescript/no-confusing-void-expression': [
-          'error',
-          { ignoreArrowShorthand: true, ignoreVoidOperator: true }
-        ],
+        'typescript/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true, ignoreVoidOperator: true }],
         'typescript/no-duplicate-type-constituents': 'error',
         'typescript/no-floating-promises': ['error', { ignoreVoid: true }],
         'typescript/no-for-in-array': 'error',
@@ -108,10 +105,7 @@ export const typescriptTypeAware: OxlintConfig = {
         'typescript/promise-function-async': 'error',
         'typescript/require-await': 'error',
         'typescript/restrict-plus-operands': 'error',
-        'typescript/restrict-template-expressions': [
-          'error',
-          { allowBoolean: true, allowNumber: true }
-        ],
+        'typescript/restrict-template-expressions': ['error', { allowBoolean: true, allowNumber: true }],
         'typescript/return-await': ['error', 'in-try-catch'],
         'typescript/switch-exhaustiveness-check': 'error',
         'typescript/unbound-method': ['error', { ignoreStatic: true }]

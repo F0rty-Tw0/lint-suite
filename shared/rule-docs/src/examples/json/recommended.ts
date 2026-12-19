@@ -3,8 +3,7 @@ import type { RuleExample } from '../../common/rule-docs.type.ts';
 export const JSON_RECOMMENDED_EXAMPLES: RuleExample[] = [
   {
     rule: 'json/no-duplicate-keys',
-    summary:
-      'Use each key only once in an object. `JSON.parse` keeps the last value and drops the others without an error.',
+    summary: 'Use each key only once in an object. `JSON.parse` keeps the last value and drops the others without an error.',
     wrong: `{
   "scripts": {
     "test": "vitest",

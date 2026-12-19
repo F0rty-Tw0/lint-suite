@@ -68,8 +68,4 @@ import { baseRecommended } from './base-recommended.ts';
  * - `class-methods-use-this`: NGXS `@Action` handlers are class methods that work through `ctx: StateContext` and the
  *   action argument, so most never use `this`.
  */
-export const base = defineConfig([
-  ...baseRecommended,
-  ...basePractices,
-  ...baseLimits
-]);
+export const base = defineConfig([...baseRecommended, ...basePractices, ...baseLimits]);

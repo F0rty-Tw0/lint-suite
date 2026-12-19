@@ -6,16 +6,9 @@ import type {
 } from './common/dependency-checks.type.ts';
 import { sectionObject } from './declared-entries.ts';
 import { typesPackageName } from './utils/external-imports.util.ts';
-import {
-  editFixer,
-  memberRemoval,
-  objectRanges
-} from './utils/json-member-edits.util.ts';
+import { editFixer, memberRemoval, objectRanges } from './utils/json-member-edits.util.ts';
 
-const CHECKED_SECTIONS: DependencySection[] = [
-  'dependencies',
-  'optionalDependencies'
-];
+const CHECKED_SECTIONS: DependencySection[] = ['dependencies', 'optionalDependencies'];
 
 type UnusedData = {
   readonly name: string;
@@ -23,11 +16,7 @@ type UnusedData = {
 };
 
 /** The suggestion removing the entry; none when no removal edit exists. */
-const removalSuggestions = (
-  check: DependencyCheck,
-  entry: DeclaredEntry,
-  data: UnusedData
-): DependencyChecksSuggestion[] => {
+const removalSuggestions = (check: DependencyCheck, entry: DeclaredEntry, data: UnusedData): DependencyChecksSuggestion[] => {
   const object = sectionObject(check.root, entry.section);
 
   if (object === undefined) return [];

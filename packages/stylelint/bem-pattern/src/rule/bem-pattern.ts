@@ -74,11 +74,7 @@ const keyframeRules = (root: Root): Set<Rule> => {
   return rules;
 };
 
-const reportFileName = (
-  root: Root,
-  result: PostcssResult,
-  name: string
-): void => {
+const reportFileName = (root: Root, result: PostcssResult, name: string): void => {
   const node = root.first;
 
   if (node === undefined) return;
@@ -107,9 +103,7 @@ const checkSelectors = (root: Root, context: CheckContext): void => {
   const skipped = keyframeRules(root);
   const visit = (rule: Rule, resolved: string[], parents: string[]): void => {
     const isInKeyframes = skipped.has(rule);
-    const isOnlySteps = rule.selectors.every((each) =>
-      KEYFRAME_STEP.test(each)
-    );
+    const isOnlySteps = rule.selectors.every((each) => KEYFRAME_STEP.test(each));
 
     if (isInKeyframes || isOnlySteps) return;
 
@@ -150,10 +144,7 @@ const checkProperties = (root: Root, context: CheckContext): void => {
   root.walkDecls(CUSTOM_PROPERTY, check);
 };
 
-const bemPattern = (
-  primary: true,
-  secondary: RuleOptions | undefined
-): StylesheetWalker => {
+const bemPattern = (primary: true, secondary: RuleOptions | undefined): StylesheetWalker => {
   const walk = (root: Root, result: PostcssResult): void => {
     const descriptions = optionDescriptions(primary, secondary);
     const isValid = utils.validateOptions(result, ruleName, ...descriptions);

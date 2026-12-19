@@ -1,10 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import type {
-  ExampleReport,
-  RuleExample,
-  RulePage
-} from '../common/rule-docs.type.ts';
+import type { ExampleReport, RuleExample, RulePage } from '../common/rule-docs.type.ts';
 import { lintExamples } from '../lint/lint-examples.ts';
 import { PAGES } from '../pages/pages.const.ts';
 import { ownedRulesOf } from '../test/utils/owned-rules.spec.util.ts';
@@ -14,9 +10,7 @@ const examplesOf = async (page: RulePage): Promise<RuleExample[]> => {
   const owned = await ownedRulesOf(page);
   const names = new Set(owned.map(({ rule }) => rule));
 
-  return RULE_EXAMPLES[page.preset.linter].filter(({ rule }) =>
-    names.has(rule)
-  );
+  return RULE_EXAMPLES[page.preset.linter].filter(({ rule }) => names.has(rule));
 };
 
 const wrongProblemOf = (report: ExampleReport): string | null => {

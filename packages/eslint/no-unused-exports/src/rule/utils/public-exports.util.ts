@@ -1,14 +1,8 @@
 import { STAR_NAME } from '../common/no-unused-exports.const.ts';
-import type {
-  PublicExports,
-  UsageContext
-} from '../common/no-unused-exports.type.ts';
+import type { PublicExports, UsageContext } from '../common/no-unused-exports.type.ts';
 import { markUsage } from './export-usage.util.ts';
 
-export const publicExports = (
-  context: UsageContext,
-  entryFiles: string[]
-): PublicExports => {
+export const publicExports = (context: UsageContext, entryFiles: string[]): PublicExports => {
   const index: PublicExports = new Map();
 
   for (const entryFile of entryFiles) {

@@ -83,8 +83,7 @@ test('reads nothing from an attribute binding on a class attribute', () => {
 });
 
 test('reads the classes of a routerLinkActive attribute and binding', () => {
-  const template =
-    '<a routerLinkActive="r-a r-b" [routerLinkActive]="\'r-c\'"></a>';
+  const template = '<a routerLinkActive="r-a r-b" [routerLinkActive]="\'r-c\'"></a>';
 
   assert.deepEqual(namesOf(template), ['r-a', 'r-b', 'r-c']);
 });

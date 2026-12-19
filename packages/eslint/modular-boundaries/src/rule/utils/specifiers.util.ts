@@ -10,12 +10,7 @@ import {
   isStringLiteralLike,
   preProcessFile
 } from 'typescript';
-import type {
-  CallExpression,
-  Expression,
-  FileReference,
-  Node
-} from 'typescript';
+import type { CallExpression, Expression, FileReference, Node } from 'typescript';
 
 /**
  * A `require.resolve` or `import.meta.resolve` mention in the text, whitespace
@@ -80,10 +75,7 @@ export const extractSpecifiers = (text: string): string[] => {
  * calls count: text inside strings and comments is not code. Variable and
  * substituted template arguments are skipped. `path` picks the script kind.
  */
-export const extractResolvedSpecifiers = (
-  text: string,
-  path = 'source.ts'
-): string[] => {
+export const extractResolvedSpecifiers = (text: string, path = 'source.ts'): string[] => {
   const mentionsResolve = RESOLVE_CALL.test(text);
 
   if (!mentionsResolve) return [];

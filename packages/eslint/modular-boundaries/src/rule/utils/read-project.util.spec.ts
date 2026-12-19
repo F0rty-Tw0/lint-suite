@@ -2,16 +2,9 @@ import assert from 'node:assert/strict';
 
 import { onTestFinished, test } from 'vitest';
 
-import type {
-  DiscoveredRoot,
-  Project,
-  ProjectRead
-} from '../common/modular-boundaries.type.ts';
+import type { DiscoveredRoot, Project, ProjectRead } from '../common/modular-boundaries.type.ts';
 import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
-import {
-  copyFixtureWorkspace,
-  writeTempWorkspace
-} from '../test/utils/fixture-workspace.spec.util.ts';
+import { copyFixtureWorkspace, writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { readProject } from './read-project.util.ts';
 
 const fixture = (name: string): FixtureWorkspace => {
@@ -40,22 +33,14 @@ const discoveredRoot = (root: string, moonId?: string): DiscoveredRoot => {
   return withMoonId;
 };
 
-const readAt = (
-  workspace: FixtureWorkspace,
-  path: string,
-  moonId?: string
-): ProjectRead => {
+const readAt = (workspace: FixtureWorkspace, path: string, moonId?: string): ProjectRead => {
   const root = workspace.file(path);
   const discovered = discoveredRoot(root, moonId);
 
   return readProject(workspace.directory, discovered, new Map());
 };
 
-const projectAt = (
-  workspace: FixtureWorkspace,
-  path: string,
-  moonId?: string
-): Project => {
+const projectAt = (workspace: FixtureWorkspace, path: string, moonId?: string): Project => {
   const { project, errors } = readAt(workspace, path, moonId);
 
   assert.deepEqual(errors, []);
@@ -100,16 +85,7 @@ test('moon.yml id wins over the folder name', (): void => {
 test('tags are the union of project.json, nx.tags, top-level tags, turbo.json, moon.yml and npm:* tags', (): void => {
   const workspace = fixture('nx');
   const project = projectAt(workspace, 'libs/shell');
-  const expected = [
-    'moon:y',
-    'npm:public',
-    'npm:ui',
-    'owner:core',
-    'scope:web',
-    'turbo:x',
-    'type:app',
-    'type:feature'
-  ];
+  const expected = ['moon:y', 'npm:public', 'npm:ui', 'owner:core', 'scope:web', 'turbo:x', 'type:app', 'type:feature'];
 
   assert.deepEqual(project.tags.toSorted(), expected);
 });

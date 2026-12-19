@@ -20,17 +20,12 @@ export const runOxlint = (cwd: string, args: string[]): OxlintRun => {
   const { stdout, stderr } = result;
   const run: OxlintRun = { status, stdout, stderr };
 
-  if (result.error !== undefined) {
-    throw new Error(`oxlint did not run: ${stderr}`, { cause: result.error });
-  }
+  if (result.error !== undefined) throw new Error(`oxlint did not run: ${stderr}`, { cause: result.error });
 
   return run;
 };
 
-export const parseRunOutput = <Parsed>(
-  run: OxlintRun,
-  parse: (stdout: string) => Parsed
-): Parsed => {
+export const parseRunOutput = <Parsed>(run: OxlintRun, parse: (stdout: string) => Parsed): Parsed => {
   try {
     return parse(run.stdout);
   } catch (error) {

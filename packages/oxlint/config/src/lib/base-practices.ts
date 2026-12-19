@@ -1,9 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 
-import {
-  ESLINT_JS_PLUGIN,
-  STYLISTIC_PLUGIN
-} from '../common/js-plugin.const.ts';
+import { ESLINT_JS_PLUGIN, STYLISTIC_PLUGIN } from '../common/js-plugin.const.ts';
 
 export const basePractices: OxlintConfig = {
   jsPlugins: [STYLISTIC_PLUGIN, ESLINT_JS_PLUGIN],
@@ -20,29 +17,12 @@ export const basePractices: OxlintConfig = {
       {
         blankLine: 'always',
         prev: '*',
-        next: [
-          'for',
-          'if',
-          'return',
-          'throw',
-          'switch',
-          'try',
-          'class',
-          'function'
-        ]
+        next: ['for', 'if', 'return', 'throw', 'switch', 'try', 'class', 'function']
       }
     ],
-    'eslint-js/spaced-comment': [
-      'error',
-      'always',
-      { block: { exceptions: ['*'], balanced: false } }
-    ],
+    'eslint-js/spaced-comment': ['error', 'always', { block: { exceptions: ['*'], balanced: false } }],
     'eslint/eqeqeq': ['error', 'always', { null: 'ignore' }],
-    'eslint/grouped-accessor-pairs': [
-      'error',
-      'getBeforeSet',
-      { enforceForTSTypes: false }
-    ],
+    'eslint/grouped-accessor-pairs': ['error', 'getBeforeSet', { enforceForTSTypes: false }],
     'eslint/max-depth': ['warn', 4],
     'eslint/max-params': ['warn', 4],
     'eslint/no-alert': 'error',
@@ -72,14 +52,8 @@ export const basePractices: OxlintConfig = {
     'eslint/no-useless-concat': 'error',
     'eslint/no-var': 'error',
     'eslint/object-shorthand': ['error', 'always'],
-    'eslint/prefer-arrow-callback': [
-      'error',
-      { allowNamedFunctions: false, allowUnboundThis: true }
-    ],
-    'eslint/prefer-const': [
-      'error',
-      { destructuring: 'all', ignoreReadBeforeAssign: false }
-    ],
+    'eslint/prefer-arrow-callback': ['error', { allowNamedFunctions: false, allowUnboundThis: true }],
+    'eslint/prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: false }],
     'eslint/prefer-template': 'error',
     'eslint/radix': 'error',
     'eslint/sort-imports': [
@@ -92,10 +66,6 @@ export const basePractices: OxlintConfig = {
         memberSyntaxSortOrder: ['none', 'all', 'multiple', 'single']
       }
     ],
-    'eslint/yoda': [
-      'error',
-      'never',
-      { exceptRange: false, onlyEquality: false }
-    ]
+    'eslint/yoda': ['error', 'never', { exceptRange: false, onlyEquality: false }]
   }
 };

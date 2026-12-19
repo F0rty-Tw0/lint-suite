@@ -17,8 +17,7 @@ const MODULE_SOURCE_TYPES: ReadonlySet<string> = new Set([
   AST_NODE_TYPES.TSImportEqualsDeclaration
 ]);
 
-const isModuleSource = (node: TSESTree.Node): node is ModuleSourceNode =>
-  MODULE_SOURCE_TYPES.has(node.type);
+const isModuleSource = (node: TSESTree.Node): node is ModuleSourceNode => MODULE_SOURCE_TYPES.has(node.type);
 
 const unwrapStatement = (statement: TSESTree.Node): TSESTree.Node => {
   if (statement.type !== AST_NODE_TYPES.ExpressionStatement) return statement;

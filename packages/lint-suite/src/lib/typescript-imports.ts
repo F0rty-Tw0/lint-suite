@@ -19,14 +19,7 @@ export const typescriptImports = defineConfig([
       'import-x/order': [
         'error',
         {
-          groups: [
-            'builtin',
-            'external',
-            'internal',
-            ['parent', 'sibling'],
-            'index',
-            'unknown'
-          ],
+          groups: ['builtin', 'external', 'internal', ['parent', 'sibling'], 'index', 'unknown'],
           pathGroups,
           pathGroupsExcludedImportTypes: ['builtin'],
           'newlines-between': 'always',

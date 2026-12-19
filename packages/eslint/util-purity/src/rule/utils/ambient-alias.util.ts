@@ -9,19 +9,15 @@ type ReferenceIdentifier = Reference['identifier'];
 
 const { AST_NODE_TYPES } = TSESTree;
 
-const isImplicitGlobal = (variable: Variable): boolean =>
-  variable.defs.length === 0;
+const isImplicitGlobal = (variable: Variable): boolean => variable.defs.length === 0;
 
 const referencesOf = (variable: Variable): Reference[] => variable.references;
 
-const isValueReference = (reference: Reference): boolean =>
-  reference.isValueReference;
+const isValueReference = (reference: Reference): boolean => reference.isValueReference;
 
-const identifierOf = (reference: Reference): ReferenceIdentifier =>
-  reference.identifier;
+const identifierOf = (reference: Reference): ReferenceIdentifier => reference.identifier;
 
-const isIdentifier = (node: ReferenceIdentifier): node is TSESTree.Identifier =>
-  node.type === AST_NODE_TYPES.Identifier;
+const isIdentifier = (node: ReferenceIdentifier): node is TSESTree.Identifier => node.type === AST_NODE_TYPES.Identifier;
 
 const isMemberObject = (identifier: TSESTree.Identifier): boolean => {
   const { parent } = identifier;
@@ -62,12 +58,8 @@ const isBareValue = (identifier: TSESTree.Identifier): boolean => {
   return isBare;
 };
 
-export const ambientAliases = (
-  globalScope: TSESLint.Scope.Scope,
-  names: ReadonlySet<string>
-): TSESTree.Identifier[] => {
-  const isAmbientName = (identifier: TSESTree.Identifier): boolean =>
-    names.has(identifier.name);
+export const ambientAliases = (globalScope: TSESLint.Scope.Scope, names: ReadonlySet<string>): TSESTree.Identifier[] => {
+  const isAmbientName = (identifier: TSESTree.Identifier): boolean => names.has(identifier.name);
   const implicitGlobals = globalScope.variables.filter(isImplicitGlobal);
   const resolved = implicitGlobals.flatMap(referencesOf);
   const references = [...globalScope.through, ...resolved];

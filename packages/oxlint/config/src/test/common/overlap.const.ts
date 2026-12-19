@@ -14,10 +14,7 @@ const CONSOLE_OXLINT_RULES: DummyRuleMap = { 'eslint/no-console': 'error' };
 
 export const CONSOLE_OXLINT: OxlintConfig = { rules: CONSOLE_OXLINT_RULES };
 
-export const OVERLAP_SAMPLES: string[] = [
-  ...PARITY_SAMPLES,
-  'src/a.component.ts'
-];
+export const OVERLAP_SAMPLES: string[] = [...PARITY_SAMPLES, 'src/a.component.ts'];
 
 export const KEPT_SAMPLES: string[] = [
   ...OVERLAP_SAMPLES,

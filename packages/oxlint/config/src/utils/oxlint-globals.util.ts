@@ -1,8 +1,6 @@
 import type { OxlintGlobals } from 'oxlint';
 
-export const toOxlintGlobals = (
-  flags: Readonly<Record<string, boolean>>
-): OxlintGlobals => {
+export const toOxlintGlobals = (flags: Readonly<Record<string, boolean>>): OxlintGlobals => {
   const result: OxlintGlobals = {};
 
   for (const [name, flag] of Object.entries(flags)) {

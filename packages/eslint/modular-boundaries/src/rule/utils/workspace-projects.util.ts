@@ -14,12 +14,7 @@ import { readProject } from './read-project.util.ts';
  * Discovers and reads every project, then drops duplicate ids and package names.
  * Discovery, manifest and duplicate errors are appended to `errors`.
  */
-export const readWorkspaceProjects = (
-  root: string,
-  listing: WorkspaceListing,
-  readSet: ReadSet,
-  errors: ConfigError[]
-): Project[] => {
+export const readWorkspaceProjects = (root: string, listing: WorkspaceListing, readSet: ReadSet, errors: ConfigError[]): Project[] => {
   const discovered = discoverProjectRoots(root, listing, readSet);
   const toRead = (entry: DiscoveredRoot): ProjectRead => {
     return readProject(root, entry, readSet);

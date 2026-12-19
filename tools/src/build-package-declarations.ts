@@ -3,15 +3,9 @@ import { dirname, resolve } from 'node:path';
 
 import ts from 'typescript';
 
-import {
-  declarationPath,
-  rewrittenDeclaration
-} from './build-package-declaration-path.ts';
+import { declarationPath, rewrittenDeclaration } from './build-package-declaration-path.ts';
 import { ownPrivateSources } from './build-package-private-sources.ts';
-import type {
-  BuildPackageContext,
-  PackageDependencyMap
-} from './common/build-package.type.ts';
+import type { BuildPackageContext, PackageDependencyMap } from './common/build-package.type.ts';
 
 const umbrellaPaths = (context: BuildPackageContext): ts.MapLike<string[]> => {
   const runtimeDependencies = context.manifest.dependencies ?? {};
@@ -37,10 +31,7 @@ const umbrellaPaths = (context: BuildPackageContext): ts.MapLike<string[]> => {
   return paths;
 };
 
-const declarationCompilerOptions = (
-  context: BuildPackageContext,
-  parsed: ts.ParsedCommandLine
-): ts.CompilerOptions => {
+const declarationCompilerOptions = (context: BuildPackageContext, parsed: ts.ParsedCommandLine): ts.CompilerOptions => {
   const packageOptions: ts.CompilerOptions = {
     ...parsed.options,
     composite: false,
@@ -66,29 +57,19 @@ const declarationCompilerOptions = (
   return umbrellaOptions;
 };
 
-const parsedPackageConfig = (
-  context: BuildPackageContext
-): ts.ParsedCommandLine => {
+const parsedPackageConfig = (context: BuildPackageContext): ts.ParsedCommandLine => {
   const configPath = resolve(context.packageRoot, 'tsconfig.lib.json');
-  const readSource = (path: string): string | undefined =>
-    ts.sys.readFile(path);
+  const readSource = (path: string): string | undefined => ts.sys.readFile(path);
   const config = ts.readConfigFile(configPath, readSource);
 
   if (config.error) {
-    const message = ts.flattenDiagnosticMessageText(
-      config.error.messageText,
-      '\n'
-    );
+    const message = ts.flattenDiagnosticMessageText(config.error.messageText, '\n');
 
     throw new Error(message);
   }
 
   const configDirectory = dirname(configPath);
-  const parsed = ts.parseJsonConfigFileContent(
-    config.config,
-    ts.sys,
-    configDirectory
-  );
+  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, configDirectory);
 
   return parsed;
 };
@@ -96,33 +77,19 @@ const parsedPackageConfig = (
 const declarationProgram = (context: BuildPackageContext): ts.Program => {
   const parsed = parsedPackageConfig(context);
   const options = declarationCompilerOptions(context, parsed);
-  const ambientDeclarations = parsed.fileNames.filter((file): boolean =>
-    file.endsWith('.d.ts')
-  );
+  const ambientDeclarations = parsed.fileNames.filter((file): boolean => file.endsWith('.d.ts'));
   const roots = [...context.entryPoints, ...ambientDeclarations];
   const resolvedProgram = ts.createProgram(roots, options);
-  const sources = ownPrivateSources(
-    resolvedProgram,
-    context.sourceRoot,
-    context.privateRoot
-  );
+  const sources = ownPrivateSources(resolvedProgram, context.sourceRoot, context.privateRoot);
 
   if (sources.length === 0) return resolvedProgram;
 
-  const program = ts.createProgram(
-    [...roots, ...sources],
-    options,
-    undefined,
-    resolvedProgram
-  );
+  const program = ts.createProgram([...roots, ...sources], options, undefined, resolvedProgram);
 
   return program;
 };
 
-const reportedPreEmitErrors = (
-  context: BuildPackageContext,
-  program: ts.Program
-): boolean => {
+const reportedPreEmitErrors = (context: BuildPackageContext, program: ts.Program): boolean => {
   const diagnostics = ts.getPreEmitDiagnostics(program);
 
   if (diagnostics.length === 0) return false;
@@ -140,19 +107,14 @@ const reportedPreEmitErrors = (
   return true;
 };
 
-const writeDeclarationFile = async (
-  destination: string,
-  text: string
-): Promise<void> => {
+const writeDeclarationFile = async (destination: string, text: string): Promise<void> => {
   const directory = dirname(destination);
 
   await mkdir(directory, { recursive: true });
   await writeFile(destination, text);
 };
 
-export const emitPackageDeclarations = async (
-  context: BuildPackageContext
-): Promise<boolean> => {
+export const emitPackageDeclarations = async (context: BuildPackageContext): Promise<boolean> => {
   const program = declarationProgram(context);
   const hasPreEmitErrors = reportedPreEmitErrors(context, program);
 
@@ -167,12 +129,7 @@ export const emitPackageDeclarations = async (
     if (!source || !isDeclaration) return;
 
     const destination = declarationPath(context, source.fileName);
-    const rewritten = rewrittenDeclaration(
-      context,
-      destination,
-      fileName,
-      text
-    );
+    const rewritten = rewrittenDeclaration(context, destination, fileName, text);
     const write = writeDeclarationFile(destination, rewritten);
 
     pending.push(write);

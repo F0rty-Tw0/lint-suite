@@ -12,10 +12,7 @@ import type {
   UsageContext
 } from './common/no-unused-exports.type.ts';
 import { diskResolver } from './disk-resolver.ts';
-import {
-  buildAggregate,
-  updateAggregate
-} from './utils/aggregate-update.util.ts';
+import { buildAggregate, updateAggregate } from './utils/aggregate-update.util.ts';
 import { fileChanges, isIncremental } from './utils/file-changes.util.ts';
 import { moduleEdges } from './utils/module-edges.util.ts';
 import { publicExports } from './utils/public-exports.util.ts';
@@ -46,10 +43,7 @@ const projectKey = (program: Program): string => {
  * Programs while the text is unchanged. A file with a dangling import is
  * re-read on every Program: its target may have appeared since.
  */
-const fileEdges = (
-  sourceFile: SourceFile,
-  resolution: ModuleResolution
-): FileEdges => {
+const fileEdges = (sourceFile: SourceFile, resolution: ModuleResolution): FileEdges => {
   const cached = FILE_EDGES.get(sourceFile);
   const isCached = cached !== undefined;
   const isSettled = isCached && cached.dangling.length === 0;
@@ -65,8 +59,7 @@ const fileEdges = (
 
 const programEdges = (program: Program): Map<string, FileEdges> => {
   const checker = program.getTypeChecker();
-  const isExternal: IsExternalFile = (sourceFile) =>
-    program.isSourceFileFromExternalLibrary(sourceFile);
+  const isExternal: IsExternalFile = (sourceFile) => program.isSourceFileFromExternalLibrary(sourceFile);
   const onDisk = diskResolver(program);
   const resolution: ModuleResolution = { checker, isExternal, onDisk };
   const byFile = new Map<string, FileEdges>();
@@ -84,10 +77,7 @@ const programEdges = (program: Program): Map<string, FileEdges> => {
   return byFile;
 };
 
-const nextAggregate = (
-  byFile: Map<string, FileEdges>,
-  previous: Aggregate | undefined
-): Aggregate => {
+const nextAggregate = (byFile: Map<string, FileEdges>, previous: Aggregate | undefined): Aggregate => {
   if (!previous) return buildAggregate(byFile);
 
   const changes = fileChanges(previous.byFile, byFile);
@@ -116,12 +106,8 @@ export const exportIndex = (program: Program): Aggregate => {
   return aggregate;
 };
 
-export const publicExportIndex = (
-  aggregate: Aggregate,
-  isEntry: GlobMatcher
-): PublicExports => {
-  const byMatcher =
-    PUBLIC.get(aggregate) ?? new WeakMap<GlobMatcher, PublicExports>();
+export const publicExportIndex = (aggregate: Aggregate, isEntry: GlobMatcher): PublicExports => {
+  const byMatcher = PUBLIC.get(aggregate) ?? new WeakMap<GlobMatcher, PublicExports>();
   const cached = byMatcher.get(isEntry);
 
   if (cached) return cached;

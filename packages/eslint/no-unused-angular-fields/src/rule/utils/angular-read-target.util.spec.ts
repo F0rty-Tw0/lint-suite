@@ -27,13 +27,7 @@ test('accepts a property read', () => {
 });
 
 test('accepts a safe property read', () => {
-  const node = new SafePropertyRead(
-    span,
-    sourceSpan,
-    sourceSpan,
-    receiver,
-    'name'
-  );
+  const node = new SafePropertyRead(span, sourceSpan, sourceSpan, receiver, 'name');
 
   assert.equal(isReadTarget(node), true);
 });

@@ -1,12 +1,7 @@
 import type { OxlintConfig, OxlintOverride } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
-import {
-  enabledBuiltInPlugins,
-  isRulePluginEnabled,
-  overrideRunnableRules,
-  runnableRules
-} from './oxlint-plugins.util.ts';
+import { enabledBuiltInPlugins, isRulePluginEnabled, overrideRunnableRules, runnableRules } from './oxlint-plugins.util.ts';
 
 type PluginTreeCase = {
   readonly tree: string;
@@ -59,14 +54,11 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
         config: vitestOverEmpty,
         expected: ['eslint', 'unicorn', 'typescript', 'oxc', 'vitest']
       }
-    ])(
-      'WHEN the tree has $tree THEN the enabled plugins match',
-      ({ config, expected }) => {
-        const plugins = enabledBuiltInPlugins(config);
+    ])('WHEN the tree has $tree THEN the enabled plugins match', ({ config, expected }) => {
+      const plugins = enabledBuiltInPlugins(config);
 
-        expect(plugins).toStrictEqual(expected);
-      }
-    );
+      expect(plugins).toStrictEqual(expected);
+    });
   });
 
   describe('GIVEN the enabled plugins eslint and typescript', () => {
@@ -78,14 +70,11 @@ describe('FEATURE: oxlint plugins, probed with --print-config on oxlint 1.88', (
       ['unicorn/no-null', false],
       ['import/no-self-import', false],
       ['local/one-line-guard', true]
-    ])(
-      'WHEN %s is checked THEN its plugin is enabled is %s',
-      (key, expected) => {
-        const isEnabled = isRulePluginEnabled(key, plugins);
+    ])('WHEN %s is checked THEN its plugin is enabled is %s', (key, expected) => {
+      const isEnabled = isRulePluginEnabled(key, plugins);
 
-        expect(isEnabled).toBe(expected);
-      }
-    );
+      expect(isEnabled).toBe(expected);
+    });
 
     it('WHEN a rules record is filtered THEN only rules of enabled or JS plugins remain', () => {
       const rules = {

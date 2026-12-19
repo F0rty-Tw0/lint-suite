@@ -9,12 +9,8 @@ const eslint = new ESLint({
   overrideConfig: [...base, ...typescript]
 });
 
-const rulesFor = async (
-  file: string
-): Promise<ESLint.CalculatedConfig['rules']> => {
-  const config = (await eslint.calculateConfigForFile(
-    file
-  )) as ESLint.CalculatedConfig;
+const rulesFor = async (file: string): Promise<ESLint.CalculatedConfig['rules']> => {
+  const config = (await eslint.calculateConfigForFile(file)) as ESLint.CalculatedConfig;
 
   return config.rules;
 };

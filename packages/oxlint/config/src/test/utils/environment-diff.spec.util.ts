@@ -1,9 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import {
-  ALWAYS_ON_PLUGINS,
-  DEFAULT_PLUGINS
-} from '../../common/oxlint-plugins.const.ts';
+import { ALWAYS_ON_PLUGINS, DEFAULT_PLUGINS } from '../../common/oxlint-plugins.const.ts';
 import { DROPPED_SETTINGS_PREFIX } from '../common/parity.const.ts';
 import type { ParityInput } from '../common/parity.type.ts';
 import { enabledRules, mismatch } from './parity-message.spec.util.ts';
@@ -33,12 +30,7 @@ const normalizeGlobal = (value: unknown): unknown => {
 
 export const pluginDiff = (input: ParityInput): string[] => {
   const diffs: string[] = [];
-  const loaded = [
-    ...ALWAYS_ON_PLUGINS,
-    ...DEFAULT_PLUGINS,
-    ...input.oxlint.plugins,
-    ...input.oxlint.jsPlugins
-  ];
+  const loaded = [...ALWAYS_ON_PLUGINS, ...DEFAULT_PLUGINS, ...input.oxlint.plugins, ...input.oxlint.jsPlugins];
   const oxlintRules = enabledRules(input.oxlint.rules);
 
   for (const [oxlintRule] of oxlintRules) {

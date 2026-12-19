@@ -1,11 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 
-import {
-  ACTION_FILES,
-  SPEC_FILES,
-  STORIES_FILES,
-  STUB_FILES
-} from '../common/file-globs.const.ts';
+import { ACTION_FILES, SPEC_FILES, STORIES_FILES, STUB_FILES } from '../common/file-globs.const.ts';
 
 export const typescriptOverrides: OxlintConfig = {
   overrides: [

@@ -1,18 +1,11 @@
 import { dirname } from 'node:path';
 
-import {
-  createFileCache,
-  readCached
-} from '@lint-suite/rule-internals/file-cache.ts';
+import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
 import { classMatcher } from '@lint-suite/rule-internals/selector-classes.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { parse } from 'postcss-scss';
 
-import type {
-  StylesheetClasses,
-  StylesheetEntry,
-  StylesheetSource
-} from '../common/no-unstyled-classes.type.ts';
+import type { StylesheetClasses, StylesheetEntry, StylesheetSource } from '../common/no-unstyled-classes.type.ts';
 import { collectStylesheet } from './stylesheet-collection.ts';
 import { resolveStylesheetImport } from './stylesheet-imports.ts';
 
@@ -52,12 +45,7 @@ const inlineEntry = (source: string, path: string): StylesheetEntry => {
   return entry;
 };
 
-const collectImports = (
-  entry: StylesheetEntry,
-  directory: string,
-  chain: StylesheetEntry[],
-  visited: Set<string>
-): void => {
+const collectImports = (entry: StylesheetEntry, directory: string, chain: StylesheetEntry[], visited: Set<string>): void => {
   for (const specifier of entry.imports) {
     const imported = resolveStylesheetImport(specifier, directory);
 
@@ -82,11 +70,7 @@ const entryOf = (source: StylesheetSource): StylesheetEntry => {
   return inlineEntry(source.source, source.path);
 };
 
-const collectChain = (
-  source: StylesheetSource,
-  chain: StylesheetEntry[],
-  visited: Set<string>
-): void => {
+const collectChain = (source: StylesheetSource, chain: StylesheetEntry[], visited: Set<string>): void => {
   if (source.kind === 'file') {
     const isVisited = visited.has(source.path);
 
@@ -119,10 +103,7 @@ const mergeChain = (chain: StylesheetEntry[]): StylesheetClasses => {
   return classes;
 };
 
-const isCurrentChain = (
-  cached: MergedChain | undefined,
-  chain: StylesheetEntry[]
-): cached is MergedChain => {
+const isCurrentChain = (cached: MergedChain | undefined, chain: StylesheetEntry[]): cached is MergedChain => {
   if (cached === undefined) return false;
 
   if (cached.chain.length !== chain.length) return false;
@@ -140,9 +121,7 @@ const keyOf = (sources: StylesheetSource[]): string => {
   return sources.map(sourceKey).join('\n');
 };
 
-export const stylesheetClasses = (
-  sources: StylesheetSource[]
-): StylesheetClasses => {
+export const stylesheetClasses = (sources: StylesheetSource[]): StylesheetClasses => {
   const chain: StylesheetEntry[] = [];
   const visited = new Set<string>();
 

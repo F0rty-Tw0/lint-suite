@@ -5,11 +5,7 @@ import { readJsonFile } from '@nx/devkit';
 import { isMap, parseDocument } from 'yaml';
 import type { Document } from 'yaml';
 
-import type {
-  BuildPackageContext,
-  PackageDependencyMap,
-  PackageManifest
-} from './common/build-package.type.ts';
+import type { BuildPackageContext, PackageDependencyMap, PackageManifest } from './common/build-package.type.ts';
 
 const materializedDependencies = (
   context: BuildPackageContext,
@@ -28,22 +24,18 @@ const materializedDependencies = (
       const catalogName = specifier.slice('catalog:'.length);
       const version: unknown = workspace.getIn(['catalogs', catalogName, name]);
 
-      if (typeof version !== 'string') {
-        throw new Error(`Missing catalog value for ${name}: ${specifier}`);
-      }
+      if (typeof version !== 'string') throw new Error(`Missing catalog value for ${name}: ${specifier}`);
 
       materialized[name] = version;
     } else if (isWorkspace) {
       const dependencyRoot = context.publicPackageRoots[name];
 
-      if (!dependencyRoot)
-        throw new Error(`Private dependency leaked: ${name}`);
+      if (!dependencyRoot) throw new Error(`Private dependency leaked: ${name}`);
 
       const path = join(dependencyRoot, 'package.json');
       const manifest = readJsonFile<PackageManifest>(path);
 
-      if (manifest.private)
-        throw new Error(`Private dependency leaked: ${name}`);
+      if (manifest.private) throw new Error(`Private dependency leaked: ${name}`);
 
       materialized[name] = manifest.version;
     } else {
@@ -54,16 +46,9 @@ const materializedDependencies = (
   return materialized;
 };
 
-const publishedManifest = (
-  context: BuildPackageContext,
-  workspace: Document
-): PackageManifest => {
+const publishedManifest = (context: BuildPackageContext, workspace: Document): PackageManifest => {
   const manifest = { ...context.manifest };
-  const fields = [
-    'dependencies',
-    'peerDependencies',
-    'optionalDependencies'
-  ] as const;
+  const fields = ['dependencies', 'peerDependencies', 'optionalDependencies'] as const;
 
   delete manifest.devDependencies;
   delete manifest.scripts;
@@ -73,11 +58,7 @@ const publishedManifest = (
     const dependencies = manifest[field];
 
     if (dependencies) {
-      manifest[field] = materializedDependencies(
-        context,
-        dependencies,
-        workspace
-      );
+      manifest[field] = materializedDependencies(context, dependencies, workspace);
     }
   }
 
@@ -101,17 +82,14 @@ const publishedManifest = (
   return manifest;
 };
 
-export const writePublishedManifest = async (
-  context: BuildPackageContext
-): Promise<void> => {
+export const writePublishedManifest = async (context: BuildPackageContext): Promise<void> => {
   const source = await readFile('pnpm-workspace.yaml', 'utf8');
   const workspace = parseDocument(source);
   const error = workspace.errors[0];
 
   if (error) throw error;
 
-  if (!isMap(workspace.contents))
-    throw new Error('Expected workspace configuration.');
+  if (!isMap(workspace.contents)) throw new Error('Expected workspace configuration.');
 
   const manifest = publishedManifest(context, workspace);
   const text = `${JSON.stringify(manifest, null, 2)}\n`;

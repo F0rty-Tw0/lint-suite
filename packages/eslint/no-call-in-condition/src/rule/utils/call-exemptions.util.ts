@@ -1,8 +1,5 @@
 import { ASTUtils, TSESTree } from '@typescript-eslint/utils';
-import type {
-  ParserServicesWithTypeInformation,
-  TSESLint
-} from '@typescript-eslint/utils';
+import type { ParserServicesWithTypeInformation, TSESLint } from '@typescript-eslint/utils';
 import type { Signature } from 'typescript';
 
 import type { CallExemptions } from '../common/no-call-in-condition.type.ts';
@@ -25,9 +22,7 @@ const hasPredicateReturn = (node: TSESTree.Node): boolean => {
   return returned === TSESTree.AST_NODE_TYPES.TSTypePredicate;
 };
 
-const declaredFunction = (
-  definition: TSESLint.Scope.Definition
-): TSESTree.Node | undefined => {
+const declaredFunction = (definition: TSESLint.Scope.Definition): TSESTree.Node | undefined => {
   const { node } = definition;
 
   if (node.type !== TSESTree.AST_NODE_TYPES.VariableDeclarator) return node;
@@ -47,10 +42,7 @@ const isThisSignalRead = (call: TSESTree.CallExpression): boolean => {
   return callee.object.type === TSESTree.AST_NODE_TYPES.ThisExpression;
 };
 
-const isScopePredicate = (
-  callee: TSESTree.Node,
-  scopeOf: () => TSESLint.Scope.Scope
-): boolean => {
+const isScopePredicate = (callee: TSESTree.Node, scopeOf: () => TSESLint.Scope.Scope): boolean => {
   if (callee.type !== TSESTree.AST_NODE_TYPES.Identifier) return false;
 
   const scope = scopeOf();
@@ -66,10 +58,7 @@ const isScopePredicate = (
   return hasPredicateReturn(declaration);
 };
 
-const isCheckerPredicate = (
-  callee: TSESTree.Expression,
-  services: ParserServicesWithTypeInformation
-): boolean => {
+const isCheckerPredicate = (callee: TSESTree.Expression, services: ParserServicesWithTypeInformation): boolean => {
   const checker = services.program.getTypeChecker();
   const calleeType = services.getTypeAtLocation(callee);
   const signatures = calleeType.getCallSignatures();
@@ -82,10 +71,7 @@ const isCheckerPredicate = (
   return signatures.some(isPredicateSignature);
 };
 
-const isAllowedName = (
-  callee: TSESTree.Expression,
-  allowed: RegExp[]
-): boolean => {
+const isAllowedName = (callee: TSESTree.Expression, allowed: RegExp[]): boolean => {
   const name = calleeName(callee);
 
   if (name === undefined) return false;
@@ -93,10 +79,7 @@ const isAllowedName = (
   return allowed.some((pattern) => pattern.test(name));
 };
 
-export const isExemptCall = (
-  call: TSESTree.CallExpression,
-  exemptions: CallExemptions
-): boolean => {
+export const isExemptCall = (call: TSESTree.CallExpression, exemptions: CallExemptions): boolean => {
   const isSignalRead = isThisSignalRead(call);
 
   if (isSignalRead) return true;

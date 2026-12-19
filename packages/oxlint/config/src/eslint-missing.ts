@@ -14,10 +14,7 @@ import { defineLintSuiteConfig } from './utils/define-lint-suite-config.util.ts'
 
 type LintSuitePreset = typeof lintSuite.recommended;
 
-const mirror = (
-  preset: LintSuitePreset,
-  oxlint: OxlintConfig
-): LintSuitePreset => {
+const mirror = (preset: LintSuitePreset, oxlint: OxlintConfig): LintSuitePreset => {
   const config = defineLintSuiteConfig(oxlint);
   const overlap = oxlintOverlap(config);
   const mirrored = [...preset, ...overlap];
@@ -29,19 +26,13 @@ const mirror = (
  * The `lint-suite/eslint` `recommended` preset with every rule the oxlint `recommended` preset runs turned off, for
  * those files only. Use it in ESLint next to the oxlint `recommended` preset, so each rule runs in one tool.
  */
-export const recommended: LintSuitePreset = mirror(
-  lintSuite.recommended,
-  oxlintRecommended
-);
+export const recommended: LintSuitePreset = mirror(lintSuite.recommended, oxlintRecommended);
 
 /**
  * The `lint-suite/eslint` `angular` preset with every rule the oxlint `angular` preset runs turned off, for those files
  * only. Use it in ESLint next to the oxlint `angular` preset; add {@link angularTemplate} for `.html` templates.
  */
-export const angular: LintSuitePreset = mirror(
-  lintSuite.angular,
-  oxlintAngular
-);
+export const angular: LintSuitePreset = mirror(lintSuite.angular, oxlintAngular);
 
 /**
  * The `lint-suite/eslint` `rxjs` preset with the rules the oxlint `rxjs` preset runs turned off. ESLint keeps the
@@ -53,10 +44,7 @@ export const rxjs: LintSuitePreset = mirror(lintSuite.rxjs, oxlintRxjs);
  * The `lint-suite/eslint` `storybook` preset with every rule the oxlint `storybook` preset runs turned off, for those
  * files only. Use it in ESLint next to the oxlint `storybook` preset.
  */
-export const storybook: LintSuitePreset = mirror(
-  lintSuite.storybook,
-  oxlintStorybook
-);
+export const storybook: LintSuitePreset = mirror(lintSuite.storybook, oxlintStorybook);
 
 /**
  * The `lint-suite/eslint` `vitest` preset with every rule the oxlint `vitest` preset runs turned off, for those files
@@ -68,10 +56,7 @@ export const vitest: LintSuitePreset = mirror(lintSuite.vitest, oxlintVitest);
  * The `lint-suite/eslint` `playwright` preset with every rule the oxlint `playwright` preset runs turned off, for those
  * files only. Use it in ESLint next to the oxlint `playwright` preset.
  */
-export const playwright: LintSuitePreset = mirror(
-  lintSuite.playwright,
-  oxlintPlaywright
-);
+export const playwright: LintSuitePreset = mirror(lintSuite.playwright, oxlintPlaywright);
 
 /**
  * The `lint-suite/eslint` `angularTemplate` preset, unchanged: oxlint does not lint `.html` Angular templates.

@@ -36,10 +36,7 @@ export const ruleName = `${pluginName}/no-modifier-without-base`;
 
 export const ruleTester = new RuleTester({ languageOptions });
 
-export const missingBaseError = (
-  name: string,
-  base: string
-): RuleTester.TestCaseError => {
+export const missingBaseError = (name: string, base: string): RuleTester.TestCaseError => {
   const data = { name, base };
   const error: RuleTester.TestCaseError = { messageId: 'missingBase', data };
 

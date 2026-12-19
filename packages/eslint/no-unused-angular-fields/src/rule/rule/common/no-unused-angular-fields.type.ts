@@ -1,7 +1,6 @@
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
-export type AngularClassNode =
-  TSESTree.ClassDeclaration | TSESTree.ClassExpression;
+export type AngularClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression;
 
 export type AngularImport = string | null;
 
@@ -15,14 +14,9 @@ export type RuleOptions = {
 
 export type MessageIds = 'unusedField' | 'unusedMethod';
 
-export type RuleContext = Readonly<
-  TSESLint.RuleContext<MessageIds, [RuleOptions]>
->;
+export type RuleContext = Readonly<TSESLint.RuleContext<MessageIds, [RuleOptions]>>;
 
-export type ReportContext = Pick<
-  RuleContext,
-  'filename' | 'report' | 'sourceCode'
->;
+export type ReportContext = Pick<RuleContext, 'filename' | 'report' | 'sourceCode'>;
 
 export type ProjectMemberUsed = (node: TSESTree.ClassElement) => boolean;
 

@@ -1,91 +1,40 @@
 import type { RuleTester } from 'eslint';
 
 import { missingReadonly } from './test/utils/readonly-type-properties-cases.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from './test/utils/readonly-type-properties-tester.spec.util.ts';
+import { rule, ruleName, ruleTester } from './test/utils/readonly-type-properties-tester.spec.util.ts';
 
 const primitiveErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'name',
-    `type A = { readonly name: string; count: number; ok: boolean };`
-  ),
-  missingReadonly(
-    'count',
-    `type A = { name: string; readonly count: number; ok: boolean };`
-  ),
-  missingReadonly(
-    'ok',
-    `type A = { name: string; count: number; readonly ok: boolean };`
-  )
+  missingReadonly('name', `type A = { readonly name: string; count: number; ok: boolean };`),
+  missingReadonly('count', `type A = { name: string; readonly count: number; ok: boolean };`),
+  missingReadonly('ok', `type A = { name: string; count: number; readonly ok: boolean };`)
 ];
 const onlyPrimitiveErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'name',
-    `type A = { roles: string[]; role: Role; readonly name: string };`
-  )
+  missingReadonly('name', `type A = { roles: string[]; role: Role; readonly name: string };`)
 ];
-const kindErrors: RuleTester.TestCaseError[] = [
-  missingReadonly('kind', `type A = { readonly kind: 'a' | 'b' };`)
-];
+const kindErrors: RuleTester.TestCaseError[] = [missingReadonly('kind', `type A = { readonly kind: 'a' | 'b' };`)];
 const nullableErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'id',
-    `type A = { readonly id: string | null; label?: string | undefined };`
-  ),
-  missingReadonly(
-    'label',
-    `type A = { id: string | null; readonly label?: string | undefined };`
-  )
+  missingReadonly('id', `type A = { readonly id: string | null; label?: string | undefined };`),
+  missingReadonly('label', `type A = { id: string | null; readonly label?: string | undefined };`)
 ];
 const exoticErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'big',
-    'type A = { readonly big: bigint; sym: symbol; tpl: `id-${string}` };'
-  ),
-  missingReadonly(
-    'sym',
-    'type A = { big: bigint; readonly sym: symbol; tpl: `id-${string}` };'
-  ),
-  missingReadonly(
-    'tpl',
-    'type A = { big: bigint; sym: symbol; readonly tpl: `id-${string}` };'
-  )
+  missingReadonly('big', 'type A = { readonly big: bigint; sym: symbol; tpl: `id-${string}` };'),
+  missingReadonly('sym', 'type A = { big: bigint; readonly sym: symbol; tpl: `id-${string}` };'),
+  missingReadonly('tpl', 'type A = { big: bigint; sym: symbol; readonly tpl: `id-${string}` };')
 ];
-const nestedErrors: RuleTester.TestCaseError[] = [
-  missingReadonly('name', `type A = { item: { readonly name: string } };`)
-];
+const nestedErrors: RuleTester.TestCaseError[] = [missingReadonly('name', `type A = { item: { readonly name: string } };`)];
 const interfaceErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'name',
-    `interface A { readonly name: string; roles: string[] }`
-  )
+  missingReadonly('name', `interface A { readonly name: string; roles: string[] }`)
 ];
 const parameterErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'a',
-    `function f(opts: { readonly a: string; list: number[] }): void {}`
-  )
+  missingReadonly('a', `function f(opts: { readonly a: string; list: number[] }): void {}`)
 ];
-const stringKeyErrors: RuleTester.TestCaseError[] = [
-  missingReadonly("'my-key'", `type A = { readonly 'my-key': string };`)
-];
+const stringKeyErrors: RuleTester.TestCaseError[] = [missingReadonly("'my-key'", `type A = { readonly 'my-key': string };`)];
 const computedKeyErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'Symbol.iterator',
-    `type A = { readonly [Symbol.iterator]: number };`
-  )
+  missingReadonly('Symbol.iterator', `type A = { readonly [Symbol.iterator]: number };`)
 ];
-const mixedErrors: RuleTester.TestCaseError[] = [
-  missingReadonly('b', `type A = { readonly a: string; readonly b: string };`)
-];
+const mixedErrors: RuleTester.TestCaseError[] = [missingReadonly('b', `type A = { readonly a: string; readonly b: string };`)];
 const assignedErrors: RuleTester.TestCaseError[] = [
-  missingReadonly(
-    'n',
-    `type S = { readonly n: number }; const s: S = { n: 1 }; s.n = 2;`
-  )
+  missingReadonly('n', `type S = { readonly n: number }; const s: S = { n: 1 }; s.n = 2;`)
 ];
 
 const valid: RuleTester.ValidTestCase[] = [

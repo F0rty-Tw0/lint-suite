@@ -1,11 +1,6 @@
 import type { RuleTester } from 'eslint';
 
-import {
-  rule,
-  ruleName,
-  ruleTester,
-  unexpectedClassError
-} from './test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester, unexpectedClassError } from './test/utils/rule-under-test.spec.util.ts';
 
 const nestedError = unexpectedClassError('a__b__c');
 

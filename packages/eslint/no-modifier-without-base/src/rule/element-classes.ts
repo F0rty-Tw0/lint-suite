@@ -14,13 +14,7 @@ import type { ElementClasses } from './common/no-modifier-without-base.type.ts';
 
 const WHITESPACE = /\s+/u;
 const STATIC_NG_CLASS = 'ngClass';
-const CLASS_VALUE_KEYS = [
-  'class',
-  'attr.class',
-  'ngClass',
-  'className',
-  'classList'
-];
+const CLASS_VALUE_KEYS = ['class', 'attr.class', 'ngClass', 'className', 'classList'];
 
 const isClassValue = (input: TmplAstBoundAttribute): boolean => {
   const key = input.keySpan.details ?? input.name;

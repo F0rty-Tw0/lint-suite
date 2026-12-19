@@ -2,19 +2,11 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import {
-  fixtureDirectory,
-  fixtureFile
-} from '../test/utils/fixture-template.spec.util.ts';
-import {
-  componentStylesheets,
-  stylesheetFiles
-} from './component-stylesheets.ts';
+import { fixtureDirectory, fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
+import { componentStylesheets, stylesheetFiles } from './component-stylesheets.ts';
 
 test('reads styleUrls declared by the component metadata', () => {
-  const sources = componentStylesheets(
-    fixtureFile('metadata', 'hero.component.html')
-  );
+  const sources = componentStylesheets(fixtureFile('metadata', 'hero.component.html'));
   const paths = sources.map((source) => source.path);
 
   assert.deepEqual(paths, [
@@ -25,23 +17,14 @@ test('reads styleUrls declared by the component metadata', () => {
 });
 
 test('reads a single styleUrl declared by the component metadata', () => {
-  const sources = componentStylesheets(
-    fixtureFile('flat', 'card.component.html')
-  );
+  const sources = componentStylesheets(fixtureFile('flat', 'card.component.html'));
 
-  assert.deepEqual(sources, [
-    { kind: 'file', path: fixtureFile('flat', 'card.component.scss') }
-  ]);
+  assert.deepEqual(sources, [{ kind: 'file', path: fixtureFile('flat', 'card.component.scss') }]);
 });
 
 test('reads inline styles as a source anchored at the component file', () => {
-  const sources = componentStylesheets(
-    fixtureFile('inline-styles-only', 'banner.component.html')
-  );
-  const componentPath = fixtureFile(
-    'inline-styles-only',
-    'banner.component.ts'
-  );
+  const sources = componentStylesheets(fixtureFile('inline-styles-only', 'banner.component.html'));
+  const componentPath = fixtureFile('inline-styles-only', 'banner.component.ts');
   const kinds = sources.map((source) => source.kind);
   const paths = sources.map((source) => source.path);
 
@@ -70,7 +53,5 @@ test('keeps only the declared paths that exist on disk', () => {
   const directory = fixtureDirectory('global');
   const paths = ['./styles.scss', './absent.scss'];
 
-  assert.deepEqual(stylesheetFiles(paths, directory), [
-    { kind: 'file', path: fixtureFile('global', 'styles.scss') }
-  ]);
+  assert.deepEqual(stylesheetFiles(paths, directory), [{ kind: 'file', path: fixtureFile('global', 'styles.scss') }]);
 });

@@ -4,11 +4,7 @@ import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
 import { parser } from 'typescript-eslint';
 
-import type {
-  LintMessage,
-  LintedFile,
-  PageId
-} from '../common/rule-docs.type.ts';
+import type { LintMessage, LintedFile, PageId } from '../common/rule-docs.type.ts';
 
 const parserOptions = { projectService: true };
 
@@ -37,11 +33,7 @@ const messageOf = (message: Linter.LintMessage): LintMessage => {
 };
 
 /** Rejects when the preset sets a rule that does not exist or gives it wrong options, as ESLint itself does. */
-export const lintEslintPage = async (
-  folder: string,
-  id: PageId,
-  preset: Linter.Config[]
-): Promise<LintedFile[]> => {
+export const lintEslintPage = async (folder: string, id: PageId, preset: Linter.Config[]): Promise<LintedFile[]> => {
   const eslint = new ESLint({
     cwd: folder,
     overrideConfigFile: true,

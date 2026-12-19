@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { oxlintOverlap } from './eslint.ts';
 import { CONSOLE_ON } from './test/common/overlap.const.ts';
-import {
-  MINIFIED_GLOBS,
-  OXLINT_GLOBS
-} from './test/common/oxlint-globs.const.ts';
+import { MINIFIED_GLOBS, OXLINT_GLOBS } from './test/common/oxlint-globs.const.ts';
 import { eslintConfigFor } from './test/utils/eslint-sample-config.spec.util.ts';
 import { consoleSeverity } from './test/utils/overlap.spec.util.ts';
 import { normalizeSeverity } from './utils/rule-name.util.ts';
@@ -67,14 +64,11 @@ describe('FEATURE: oxlintOverlap override order', () => {
     it.each([
       ['scripts/a.ts', 'error'],
       ['scripts/keep/a.ts', 'off']
-    ])(
-      'WHEN ESLint evaluates %s THEN no-console is %s',
-      async (sample, severity) => {
-        const actual = await consoleSeverity(config, sample);
+    ])('WHEN ESLint evaluates %s THEN no-console is %s', async (sample, severity) => {
+      const actual = await consoleSeverity(config, sample);
 
-        expect(actual).toBe(severity);
-      }
-    );
+      expect(actual).toBe(severity);
+    });
   });
 
   describe('GIVEN an override rule that a later override turns off', () => {

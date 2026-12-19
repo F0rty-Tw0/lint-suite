@@ -1,15 +1,7 @@
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
-import type {
-  ParserServicesWithTypeInformation,
-  TSESLint,
-  TSESTree
-} from '@typescript-eslint/utils';
+import type { ParserServicesWithTypeInformation, TSESLint, TSESTree } from '@typescript-eslint/utils';
 
-import type {
-  FileEdges,
-  MessageIds,
-  RuleContext
-} from './common/no-unused-exports.type.ts';
+import type { FileEdges, MessageIds, RuleContext } from './common/no-unused-exports.type.ts';
 import { exportIndex, publicExportIndex } from './export-index.ts';
 import { exportNodes } from './utils/export-nodes.util.ts';
 
@@ -37,13 +29,7 @@ const reportModule = (context: RuleContext, node: TSESTree.Program): void => {
   context.report(report);
 };
 
-const reportNames = ({
-  context,
-  edges,
-  node,
-  publicNames,
-  used
-}: NameReportOptions): void => {
+const reportNames = ({ context, edges, node, publicNames, used }: NameReportOptions): void => {
   const nodes = exportNodes(node);
   const uniqueExports = new Set(edges.exports);
 
@@ -65,12 +51,7 @@ const reportNames = ({
   }
 };
 
-export const reportUnusedExports = ({
-  context,
-  isEntry,
-  node,
-  services
-}: ReportOptions): void => {
+export const reportUnusedExports = ({ context, isEntry, node, services }: ReportOptions): void => {
   const sourceFile = services.esTreeNodeToTSNodeMap.get(node);
   const aggregate = exportIndex(services.program);
   const edges = aggregate.byFile.get(sourceFile.fileName);

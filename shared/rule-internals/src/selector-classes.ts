@@ -1,20 +1,14 @@
 import selectorParser from 'postcss-selector-parser';
 import type { Node, Root } from 'postcss-selector-parser';
 
-import type {
-  ClassMatcher,
-  SelectorClasses
-} from './common/class-usage.type.ts';
+import type { ClassMatcher, SelectorClasses } from './common/class-usage.type.ts';
 
 type SelectorClassNode = { readonly value: string };
 
 const INTERPOLATION_TOKEN = 'zzinterpzz';
 const PARENT_TOKEN = 'zzparentzz';
 const UNKNOWN_PARENT_SELECTOR = `.${PARENT_TOKEN}`;
-const UNKNOWN_PARTS = new RegExp(
-  `${INTERPOLATION_TOKEN}|${PARENT_TOKEN}`,
-  'gu'
-);
+const UNKNOWN_PARTS = new RegExp(`${INTERPOLATION_TOKEN}|${PARENT_TOKEN}`, 'gu');
 const INTERPOLATION = /#\{[^}]*\}/gu;
 const DEEP_COMBINATORS = new Set(['/deep/', '>>>']);
 const HOST_PSEUDOS = new Set([':host', ':host-context']);
@@ -44,10 +38,7 @@ const withParent = (selector: string, parent: string): string => {
   return `${parent} ${selector}`;
 };
 
-export const resolveSelectors = (
-  selectors: string[],
-  parents: string[]
-): string[] => {
+export const resolveSelectors = (selectors: string[], parents: string[]): string[] => {
   const hasParents = parents.length > 0;
 
   if (!hasParents) return selectors.map(withoutParent);
@@ -162,10 +153,7 @@ export const selectorTemplateClasses = (selector: string): string[] => {
   return [...uniqueNames];
 };
 
-export const classMatcher = (
-  exact: Set<string>,
-  patterns: RegExp[]
-): ClassMatcher => {
+export const classMatcher = (exact: Set<string>, patterns: RegExp[]): ClassMatcher => {
   const matches = (name: string): boolean => {
     const isExact = exact.has(name);
 

@@ -10,23 +10,11 @@ import {
 import type { OxlintConfig } from 'oxlint';
 import type { CompatibleConfigArray } from 'typescript-eslint';
 
-import {
-  angular,
-  playwright,
-  recommended,
-  rxjs,
-  storybook,
-  typescriptTypeAware,
-  vitest
-} from '../../index.ts';
+import { angular, playwright, recommended, rxjs, storybook, typescriptTypeAware, vitest } from '../../index.ts';
 import { defineLintSuiteConfig } from '../../utils/define-lint-suite-config.util.ts';
 import type { ParityPass } from '../common/parity.type.ts';
 
-const recommendedWith = (
-  name: string,
-  eslint: CompatibleConfigArray,
-  oxlint: OxlintConfig
-): ParityPass => {
+const recommendedWith = (name: string, eslint: CompatibleConfigArray, oxlint: OxlintConfig): ParityPass => {
   const pass: ParityPass = {
     title: `pass 3: recommended + ${name}`,
     eslint: [...eslintRecommended, ...eslint],

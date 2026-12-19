@@ -1,12 +1,4 @@
-import {
-  Lexer,
-  ParseLocation,
-  ParseSourceFile,
-  ParseSourceSpan,
-  Parser,
-  R3TargetBinder,
-  parseTemplate
-} from '@angular/compiler';
+import { Lexer, ParseLocation, ParseSourceFile, ParseSourceSpan, Parser, R3TargetBinder, parseTemplate } from '@angular/compiler';
 import type { ASTWithSource, DirectiveMeta } from '@angular/compiler';
 
 import { readFileSync, statSync } from 'node:fs';
@@ -22,20 +14,13 @@ const externalTemplates = new Map<string, ExternalTemplateCache>();
 const parser = new Parser(new Lexer());
 const templateBinder = new R3TargetBinder<DirectiveMeta>(null);
 
-export const templateReads = (
-  template: string,
-  filename: string
-): Set<string> | null => {
+export const templateReads = (template: string, filename: string): Set<string> | null => {
   try {
     const result = parseTemplate(template, filename);
 
     if (result.errors?.length) return null;
 
-    return collectAngularExpressionReads(
-      result.nodes,
-      templateBinder.bind({ template: result.nodes }),
-      false
-    );
+    return collectAngularExpressionReads(result.nodes, templateBinder.bind({ template: result.nodes }), false);
   } catch {
     return null;
   }
@@ -59,21 +44,13 @@ export const externalTemplateReads = (filename: string): Set<string> | null => {
   }
 };
 
-const parseExpression = (
-  expression: string,
-  span: ParseSourceSpan,
-  action: boolean
-): ASTWithSource => {
+const parseExpression = (expression: string, span: ParseSourceSpan, action: boolean): ASTWithSource => {
   if (action) return parser.parseAction(expression, span, 0);
 
   return parser.parseBinding(expression, span, 0);
 };
 
-export const expressionReads = (
-  expression: string,
-  filename: string,
-  action: boolean
-): Set<string> | null => {
+export const expressionReads = (expression: string, filename: string, action: boolean): Set<string> | null => {
   try {
     const file = new ParseSourceFile(expression, filename);
     const start = new ParseLocation(file, 0, 0, 0);

@@ -2,11 +2,7 @@ import type { RuleTester } from 'eslint';
 
 import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-options.stub.ts';
 import { component } from '../../test/utils/component-source.spec.util.ts';
-import {
-  rule,
-  ruleName,
-  ruleTester
-} from '../../test/utils/rule-under-test.spec.util.ts';
+import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
 import { unusedFieldError } from '../../test/utils/unused-member-error.spec.util.ts';
 
 const exemptsOutputFromObservableWithoutOption: RuleTester.ValidTestCase = {
@@ -40,11 +36,10 @@ const exemptsComponentRefTypedField: RuleTester.ValidTestCase = {
         }`
 };
 
-const exemptsComponentRefTypedFieldUnderShadowingValue: RuleTester.ValidTestCase =
-  {
-    options: LOCAL_ANALYSIS_OPTIONS_STUB,
-    name: 'exempts unread fields typed with an Angular ComponentRef import despite an enclosing same-named value',
-    code: `import { Component } from '@angular/core';
+const exemptsComponentRefTypedFieldUnderShadowingValue: RuleTester.ValidTestCase = {
+  options: LOCAL_ANALYSIS_OPTIONS_STUB,
+  name: 'exempts unread fields typed with an Angular ComponentRef import despite an enclosing same-named value',
+  code: `import { Component } from '@angular/core';
         import type { ComponentRef } from '@angular/core';
         function createComponent() {
           const ComponentRef = undefined;
@@ -53,7 +48,7 @@ const exemptsComponentRefTypedFieldUnderShadowingValue: RuleTester.ValidTestCase
           }
           return TestComponent;
         }`
-  };
+};
 
 const reportsUnreadSignalBindings: RuleTester.InvalidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,
@@ -84,29 +79,22 @@ const reportsUnreadSignalQueries: RuleTester.InvalidTestCase = {
         private readonly contents = contentChildren<unknown>('content');`,
     {
       metadata: `template: ''`,
-      imports:
-        'Component, viewChild, viewChildren, contentChild, contentChildren'
+      imports: 'Component, viewChild, viewChildren, contentChild, contentChildren'
     }
   ),
-  errors: [
-    unusedFieldError('view'),
-    unusedFieldError('views'),
-    unusedFieldError('content'),
-    unusedFieldError('contents')
-  ]
+  errors: [unusedFieldError('view'), unusedFieldError('views'), unusedFieldError('content'), unusedFieldError('contents')]
 };
 
-const reportsNamespaceSignalOutputWithNgOnChanges: RuleTester.InvalidTestCase =
-  {
-    options: LOCAL_ANALYSIS_OPTIONS_STUB,
-    name: 'reports an unread namespace-imported signal output of a class declaring ngOnChanges',
-    code: `import * as ng from '@angular/core';
+const reportsNamespaceSignalOutputWithNgOnChanges: RuleTester.InvalidTestCase = {
+  options: LOCAL_ANALYSIS_OPTIONS_STUB,
+  name: 'reports an unread namespace-imported signal output of a class declaring ngOnChanges',
+  code: `import * as ng from '@angular/core';
         @ng.Component({ template: '' }) class TestComponent {
           readonly changed = ng.output<string>();
           ngOnChanges(): void {}
         }`,
-    errors: [unusedFieldError('changed')]
-  };
+  errors: [unusedFieldError('changed')]
+};
 
 const reportsLocalComponentRefTypedField: RuleTester.InvalidTestCase = {
   options: LOCAL_ANALYSIS_OPTIONS_STUB,

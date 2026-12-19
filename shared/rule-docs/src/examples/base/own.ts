@@ -1,9 +1,6 @@
 import type { RuleExample } from '../../common/rule-docs.type.ts';
 
-const numberedLines = (
-  count: number,
-  lineOf: (position: number) => string
-): string => {
+const numberedLines = (count: number, lineOf: (position: number) => string): string => {
   const lines = Array.from({ length: count }, (_, index) => lineOf(index + 1));
 
   return lines.join('\n');
@@ -19,15 +16,9 @@ ${numberedLines(80, (position) => `  order${position}: 'Order text ${position}',
 };
 `;
 
-const CART_ROUTES = numberedLines(
-  30,
-  (position) => `  router.add('/cart/step-${position}');`
-);
+const CART_ROUTES = numberedLines(30, (position) => `  router.add('/cart/step-${position}');`);
 
-const ORDER_ROUTES = numberedLines(
-  30,
-  (position) => `  router.add('/orders/page-${position}');`
-);
+const ORDER_ROUTES = numberedLines(30, (position) => `  router.add('/orders/page-${position}');`);
 
 const LONG_CONDITION_PARTS = [
   "total > 100 && (country === 'Germany' || country === 'Austria' ||",
@@ -39,8 +30,7 @@ const LONG_CONDITION = LONG_CONDITION_PARTS.join(' ');
 export const BASE_OWN_EXAMPLES: RuleExample[] = [
   {
     rule: 'no-param-reassign',
-    summary:
-      'Do not assign a new value to a parameter. Put the new value in a constant with its own name.',
+    summary: 'Do not assign a new value to a parameter. Put the new value in a constant with its own name.',
     wrong: `export const greet = (name: string): string => {
   name = name.trim();
 
@@ -56,8 +46,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-alert',
-    summary:
-      'Show messages and questions in the page instead of using `alert`, `confirm` or `prompt`, which block the whole page.',
+    summary: 'Show messages and questions in the page instead of using `alert`, `confirm` or `prompt`, which block the whole page.',
     wrong: `export const showSaved = (): void => {
   alert('Order saved');
 };
@@ -69,8 +58,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-console',
-    summary:
-      'Remove `console.log` and other debug output before you commit. Only `console.warn` and `console.error` are allowed.',
+    summary: 'Remove `console.log` and other debug output before you commit. Only `console.warn` and `console.error` are allowed.',
     wrong: `export const parsePrice = (text: string): number => {
   console.log('price', text);
 
@@ -85,8 +73,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-debugger',
-    summary:
-      'Remove `debugger` statements before you commit. They stop the program when the developer tools are open.',
+    summary: 'Remove `debugger` statements before you commit. They stop the program when the developer tools are open.',
     wrong: `export const addTax = (price: number): number => {
   debugger;
 
@@ -100,8 +87,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'eqeqeq',
-    summary:
-      'Compare with `===` and `!==`. `==` and `!=` convert the values first, so `0 == ""` is true.',
+    summary: 'Compare with `===` and `!==`. `==` and `!=` convert the values first, so `0 == ""` is true.',
     wrong: `export const isEmpty = (count: number): boolean => count == 0;
 `,
     right: `export const isEmpty = (count: number): boolean => count === 0;
@@ -110,8 +96,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'curly',
-    summary:
-      'Put braces around the body of an `if`, `else` or loop when the body is not on the same line.',
+    summary: 'Put braces around the body of an `if`, `else` or loop when the body is not on the same line.',
     wrong: `export const discountOf = (total: number): number => {
   if (total > 100)
     return 10;
@@ -148,8 +133,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-var',
-    summary:
-      'Use `const` or `let` instead of `var`. A `var` is also visible outside the block it is written in.',
+    summary: 'Use `const` or `let` instead of `var`. A `var` is also visible outside the block it is written in.',
     wrong: `export var pageSize = 20;
 `,
     right: `export const pageSize = 20;
@@ -210,8 +194,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-nested-ternary',
-    summary:
-      'Do not put a ternary (`a ? b : c`) inside another one. Use `if` statements with an early `return`.',
+    summary: 'Do not put a ternary (`a ? b : c`) inside another one. Use `if` statements with an early `return`.',
     wrong: `export const sizeOf = (weight: number): string => {
   return weight > 20 ? 'large' : weight > 5 ? 'medium' : 'small';
 };
@@ -227,8 +210,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-useless-assignment',
-    summary:
-      'Do not assign a value that is replaced or dropped before anything reads it.',
+    summary: 'Do not assign a value that is replaced or dropped before anything reads it.',
     wrong: `export const labelOf = (isPaid: boolean): string => {
   let label = '';
 
@@ -254,8 +236,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'no-else-return',
-    summary:
-      'Leave out `else` and `else if` after an `if` that returns. The code below runs only when the `if` did not return.',
+    summary: 'Leave out `else` and `else if` after an `if` that returns. The code below runs only when the `if` did not return.',
     wrong: `export const shippingOf = (total: number): number => {
   if (total > 100) {
     return 0;
@@ -297,8 +278,7 @@ export const BASE_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'yoda',
-    summary:
-      'In a comparison, write the variable first and the fixed value second.',
+    summary: 'In a comparison, write the variable first and the fixed value second.',
     wrong: `export const isPaid = (status: string): boolean => 'paid' === status;
 `,
     right: `export const isPaid = (status: string): boolean => status === 'paid';
@@ -333,8 +313,7 @@ export const shipsTo = (country: string): boolean => {
   },
   {
     rule: 'max-depth',
-    summary:
-      'Do not nest blocks such as `if` and `for` more than 4 deep. Move the inner part into its own function.',
+    summary: 'Do not nest blocks such as `if` and `for` more than 4 deep. Move the inner part into its own function.',
     wrong: `export const unpaidIds = (regions: Region[]): string[] => {
   const ids: string[] = [];
 
@@ -370,8 +349,7 @@ export const unpaidIds = (regions: Region[]): string[] => {
   },
   {
     rule: 'max-lines-per-function',
-    summary:
-      'Keep a function at 50 lines or fewer. Move parts of a longer one into functions with their own names.',
+    summary: 'Keep a function at 50 lines or fewer. Move parts of a longer one into functions with their own names.',
     wrong: `export function addRoutes(router: Router): void {
 ${CART_ROUTES}
 ${ORDER_ROUTES}
@@ -394,8 +372,7 @@ ${ORDER_ROUTES}
   },
   {
     rule: 'max-params',
-    summary:
-      'Give a function at most 4 parameters. Pass one object when it needs more values.',
+    summary: 'Give a function at most 4 parameters. Pass one object when it needs more values.',
     wrong: `export const addressOf = (
   name: string,
   street: string,
@@ -421,8 +398,7 @@ export const addressOf = (address: Address): string => {
   },
   {
     rule: 'no-lonely-if',
-    summary:
-      'Write `else if` when an `else` block holds nothing but an `if` statement.',
+    summary: 'Write `else if` when an `else` block holds nothing but an `if` statement.',
     wrong: `export const showStock = (label: HTMLElement, count: number): void => {
   if (count > 10) {
     label.textContent = 'In stock';
@@ -444,8 +420,7 @@ export const addressOf = (address: Address): string => {
   },
   {
     rule: 'grouped-accessor-pairs',
-    summary:
-      'Write the getter and the setter of a property next to each other, the getter first.',
+    summary: 'Write the getter and the setter of a property next to each other, the getter first.',
     wrong: `export class Cart {
   private items = 0;
 
@@ -473,8 +448,7 @@ export const addressOf = (address: Address): string => {
   },
   {
     rule: 'class-methods-use-this',
-    summary:
-      'Move a method that does not use `this` out of the class and make it a function.',
+    summary: 'Move a method that does not use `this` out of the class and make it a function.',
     wrong: `export class Cart {
   private total = 0;
 
@@ -500,8 +474,7 @@ export class Cart {
   },
   {
     rule: 'no-underscore-dangle',
-    summary:
-      'Do not start or end a name with `_`. Mark a class member as `private` instead.',
+    summary: 'Do not start or end a name with `_`. Mark a class member as `private` instead.',
     wrong: `export class Counter {
   private _count = 0;
 
@@ -522,8 +495,7 @@ export class Cart {
   },
   {
     rule: 'max-len',
-    summary:
-      'Keep a line at 135 characters or fewer. Split a longer one over several lines.',
+    summary: 'Keep a line at 135 characters or fewer. Split a longer one over several lines.',
     wrong: `export const isShippingFree = (total: number, country: string): boolean => ${LONG_CONDITION};
 `,
     right: `const FREE_COUNTRIES = ['Germany', 'Austria', 'Switzerland', 'Luxembourg'];
@@ -578,8 +550,7 @@ export const priceOf = (net: number, isTaxFree: boolean): number => {
   },
   {
     rule: 'max-lines',
-    summary:
-      'Keep a file at 150 lines or fewer. Split a longer one by topic into several files.',
+    summary: 'Keep a file at 150 lines or fewer. Split a longer one by topic into several files.',
     wrong: {
       'texts.ts': `${CART_TEXTS}
 ${ORDER_TEXTS}`

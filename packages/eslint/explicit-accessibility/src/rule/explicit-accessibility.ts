@@ -1,11 +1,7 @@
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import {
-  accessibilities,
-  defaultOptions,
-  meta
-} from './common/explicit-accessibility.const.ts';
+import { accessibilities, defaultOptions, meta } from './common/explicit-accessibility.const.ts';
 import type {
   Accessibility,
   AutoFix,
@@ -17,8 +13,7 @@ import type {
 } from './common/explicit-accessibility.type.ts';
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/explicit-accessibility#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/explicit-accessibility#readme'
 );
 
 const isPrivateMember = (node: Member): boolean => {
@@ -34,32 +29,22 @@ const isConstructor = (node: Member): boolean => {
 };
 
 const reportTarget = (node: Member): TSESTree.Node => {
-  if (node.type !== TSESTree.AST_NODE_TYPES.TSParameterProperty) {
-    return node.key;
-  }
+  if (node.type !== TSESTree.AST_NODE_TYPES.TSParameterProperty) return node.key;
 
   const { parameter } = node;
 
-  if (parameter.type === TSESTree.AST_NODE_TYPES.AssignmentPattern) {
-    return parameter.left;
-  }
+  if (parameter.type === TSESTree.AST_NODE_TYPES.AssignmentPattern) return parameter.left;
 
   return parameter;
 };
 
-const memberName = (
-  target: TSESTree.Node,
-  sourceCode: TSESLint.SourceCode
-): string => {
+const memberName = (target: TSESTree.Node, sourceCode: TSESLint.SourceCode): string => {
   if (target.type === TSESTree.AST_NODE_TYPES.Identifier) return target.name;
 
   return sourceCode.getText(target);
 };
 
-const modifierToken = (
-  node: Member,
-  sourceCode: TSESLint.SourceCode
-): TSESTree.Token | null => {
+const modifierToken = (node: Member, sourceCode: TSESLint.SourceCode): TSESTree.Token | null => {
   const lastDecorator = node.decorators.at(-1);
 
   if (!lastDecorator) return sourceCode.getFirstToken(node);
@@ -67,11 +52,7 @@ const modifierToken = (
   return sourceCode.getTokenAfter(lastDecorator);
 };
 
-const insertModifier = (
-  node: Member,
-  accessibility: Accessibility,
-  sourceCode: TSESLint.SourceCode
-): Fix => {
+const insertModifier = (node: Member, accessibility: Accessibility, sourceCode: TSESLint.SourceCode): Fix => {
   const token = modifierToken(node, sourceCode);
 
   if (!token) return () => null;
@@ -83,11 +64,7 @@ const insertModifier = (
   return (fixer) => fixer.insertTextBefore(token, text);
 };
 
-const autoFixOf = (
-  node: Member,
-  accessibility: FixAccessibility,
-  sourceCode: TSESLint.SourceCode
-): AutoFix => {
+const autoFixOf = (node: Member, accessibility: FixAccessibility, sourceCode: TSESLint.SourceCode): AutoFix => {
   if (accessibility === 'none') {
     const noAutoFix: AutoFix = {};
 
@@ -125,9 +102,7 @@ const suggestionsOf = (
     return accessibility !== fixAccessibility;
   };
 
-  const suggestionFor = (
-    accessibility: Accessibility
-  ): TSESLint.SuggestionReportDescriptor<MessageIds> => {
+  const suggestionFor = (accessibility: Accessibility): TSESLint.SuggestionReportDescriptor<MessageIds> => {
     return suggestionOf(node, accessibility, sourceCode);
   };
 
@@ -149,9 +124,7 @@ export default createRule<Options, MessageIds>({
       const target = reportTarget(node);
       const isConstructorMember = isConstructor(node);
       const usesPublic = isConstructorMember && defaultAccessibility !== 'none';
-      const fixAccessibility: FixAccessibility = usesPublic
-        ? 'public'
-        : defaultAccessibility;
+      const fixAccessibility: FixAccessibility = usesPublic ? 'public' : defaultAccessibility;
       const autoFix = autoFixOf(node, fixAccessibility, sourceCode);
       const name = memberName(target, sourceCode);
       const data = { name };

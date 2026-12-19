@@ -6,10 +6,7 @@ import { TYPE_AWARE_ONLY_CAUSE } from '../common/parity.const.ts';
 import type { EslintSampleConfig, ParityInput } from '../common/parity.type.ts';
 import { MISSING_TABLE_STUB } from '../stubs/missing.stub.ts';
 import { RESOLVED_OXLINT_CONFIG_STUB } from '../stubs/oxlint-config.stub.ts';
-import {
-  ESLINT_SAMPLE_CONFIG_STUB,
-  PARITY_INPUT_STUB
-} from '../stubs/parity.stub.ts';
+import { ESLINT_SAMPLE_CONFIG_STUB, PARITY_INPUT_STUB } from '../stubs/parity.stub.ts';
 import { parityDiff } from './parity.spec.util.ts';
 
 const NEEDS_TYPE_INFO_CAUSE = 'Needs type info, no oxlint path';
@@ -71,9 +68,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toStrictEqual([
-        '[pass] src/a.ts no-console: missing (expected eslint/no-console)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: missing (expected eslint/no-console)']);
     });
   });
 
@@ -87,9 +82,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toStrictEqual([
-        '[pass] src/a.ts no-console: severity (eslint error, oxlint warn)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: severity (eslint error, oxlint warn)']);
     });
   });
 
@@ -103,9 +96,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toStrictEqual([
-        '[pass] src/a.ts no-console: options (eslint [{"allow":["warn"]}], oxlint [])'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: options (eslint [{"allow":["warn"]}], oxlint [])']);
     });
 
     it('WHEN the rule is an option deviation THEN nothing is reported', () => {
@@ -159,9 +150,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toStrictEqual([
-        '[pass] src/a.ts no-console: missing (expected eslint/no-console)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts no-console: missing (expected eslint/no-console)']);
     });
   });
 
@@ -188,9 +177,7 @@ describe('FEATURE: parityDiff', () => {
 
       const diffs = parityDiff(input);
 
-      expect(diffs).toStrictEqual([
-        '[pass] src/a.ts eslint/no-console: reverse (enabled in oxlint, no enabled ESLint counterpart)'
-      ]);
+      expect(diffs).toStrictEqual(['[pass] src/a.ts eslint/no-console: reverse (enabled in oxlint, no enabled ESLint counterpart)']);
     });
   });
 });

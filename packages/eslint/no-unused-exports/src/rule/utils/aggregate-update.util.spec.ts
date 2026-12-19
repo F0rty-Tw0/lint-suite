@@ -2,16 +2,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import type {
-  Aggregate,
-  FileChange,
-  FileEdges,
-  ImportEdge
-} from '../common/no-unused-exports.type.ts';
-import {
-  byFileStub,
-  fileEdgesStub
-} from '../test/utils/file-edges.spec.util.ts';
+import type { Aggregate, FileChange, FileEdges, ImportEdge } from '../common/no-unused-exports.type.ts';
+import { byFileStub, fileEdgesStub } from '../test/utils/file-edges.spec.util.ts';
 import { buildAggregate, updateAggregate } from './aggregate-update.util.ts';
 
 const usedImport: ImportEdge = { target: 'used.ts', names: ['usedValue'] };
@@ -22,11 +14,7 @@ const used = fileEdgesStub({
   declared: new Set(['usedValue'])
 });
 
-const usageOf = (
-  aggregate: Aggregate,
-  fileName: string,
-  name: string
-): number => {
+const usageOf = (aggregate: Aggregate, fileName: string, name: string): number => {
   return aggregate.usage.get(fileName)?.get(name) ?? 0;
 };
 
@@ -34,10 +22,7 @@ const consumerOf = (imports: ImportEdge[]): FileEdges => {
   return fileEdgesStub({ fileName: 'consumer.ts', imports });
 };
 
-const changeOf = (
-  before: FileEdges,
-  after: FileEdges | undefined
-): FileChange => {
+const changeOf = (before: FileEdges, after: FileEdges | undefined): FileChange => {
   const change: FileChange = { fileName: before.fileName, before, after };
 
   return change;
@@ -99,9 +84,7 @@ test('forgets a removed file and its contributions', () => {
 
 test('tracks the files a star import may expand', () => {
   const starImport: ImportEdge = { target: 'used.ts', names: ['*'] };
-  const aggregate = buildAggregate(
-    byFileStub([used, consumerOf([starImport])])
-  );
+  const aggregate = buildAggregate(byFileStub([used, consumerOf([starImport])]));
 
   assert.equal(aggregate.starTouched.get('used.ts'), 1);
   assert.equal(usageOf(aggregate, 'used.ts', 'usedValue'), 1);

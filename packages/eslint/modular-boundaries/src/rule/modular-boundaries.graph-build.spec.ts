@@ -12,10 +12,7 @@ vi.mock('./utils/specifiers.util.ts', { spy: true });
 
 // Each spy case lints its own fresh copy: a copy graphed by an earlier case hides a wrong build behind cached
 // specifiers and the per-model graph cache, so the spy would read 0 vacuously.
-const specifierParsesFor = (
-  code: string,
-  options: RuleOptions = {}
-): number => {
+const specifierParsesFor = (code: string, options: RuleOptions = {}): number => {
   const workspace = copyFixtureWorkspace('cycles');
   const file = workspace.file('packages/a/src/index.ts');
   const spy = vi.mocked(extractSpecifiers);

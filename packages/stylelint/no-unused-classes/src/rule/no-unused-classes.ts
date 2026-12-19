@@ -38,21 +38,12 @@ const meta: RuleMeta = {
 
 const isString = (value: unknown): boolean => typeof value === 'string';
 
-const validate = (
-  result: PostcssResult,
-  primary: true,
-  secondary: RuleOptions | undefined
-): boolean => {
+const validate = (result: PostcssResult, primary: true, secondary: RuleOptions | undefined): boolean => {
   const primaryOptions = { actual: primary, possible: [true] };
   const possible = { ignoreClassPatterns: [isString] };
   const secondaryOptions = { actual: secondary, possible, optional: true };
 
-  return utils.validateOptions(
-    result,
-    ruleName,
-    primaryOptions,
-    secondaryOptions
-  );
+  return utils.validateOptions(result, ruleName, primaryOptions, secondaryOptions);
 };
 
 const addNames = (selector: string, names: Set<string>): void => {
@@ -112,11 +103,7 @@ const ruleClasses = (resolved: string[], parents: string[]): string[] => {
   return [...own];
 };
 
-const reportUnused = (
-  context: UnusedContext,
-  rule: Rule,
-  name: string
-): void => {
+const reportUnused = (context: UnusedContext, rule: Rule, name: string): void => {
   const isEmitted = context.emitted.has(name);
 
   if (!isEmitted) return;
@@ -147,10 +134,7 @@ const reportUnused = (
   utils.report(problem);
 };
 
-const noUnusedClasses = (
-  primary: true,
-  secondary: RuleOptions | undefined
-): StylesheetWalker => {
+const noUnusedClasses = (primary: true, secondary: RuleOptions | undefined): StylesheetWalker => {
   const walk = (root: Root, result: PostcssResult): void => {
     const isValid = validate(result, primary, secondary);
 

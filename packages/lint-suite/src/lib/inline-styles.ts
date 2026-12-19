@@ -1,14 +1,7 @@
 import type { StyleLiteral } from '@lint-suite/rule-internals/common/component-styles.type.ts';
 import { componentStyleLiterals } from '@lint-suite/rule-internals/component-styles.ts';
 import { Input, document } from 'postcss';
-import type {
-  Document,
-  Parser,
-  ProcessOptions,
-  Root,
-  Stringifier,
-  Syntax
-} from 'postcss';
+import type { Document, Parser, ProcessOptions, Root, Stringifier, Syntax } from 'postcss';
 import { parse as parseScss, stringify as stringifyScss } from 'postcss-scss';
 
 const TEMPLATE_QUOTE = '`';
@@ -51,11 +44,7 @@ const cutPadding = (root: Root, length: number): void => {
 const blank = (text: string): string => ' '.repeat(text.length);
 
 // Blank text in front of the literal keeps every position the one in the file.
-const parseLiteral = (
-  text: string,
-  literal: StyleLiteral,
-  options: ProcessOptions
-): Root => {
+const parseLiteral = (text: string, literal: StyleLiteral, options: ProcessOptions): Root => {
   const padding = text.slice(0, literal.start).replace(LINE_TEXT, blank);
   const styles = text.slice(literal.start, literal.end);
   const root = parseScss(`${padding}${styles}`, options);

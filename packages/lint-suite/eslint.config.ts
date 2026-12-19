@@ -3,11 +3,7 @@ import { defineConfig } from 'eslint/config';
 import { baseConfig } from '../../eslint.config.base.ts';
 
 // src/stylelint.ts resolves each preset through import.meta.resolve with a variable specifier.
-const ignoredDependencies = [
-  'stylelint-config-recess-order',
-  'stylelint-config-standard',
-  'stylelint-config-standard-scss'
-];
+const ignoredDependencies = ['stylelint-config-recess-order', 'stylelint-config-standard', 'stylelint-config-standard-scss'];
 
 const config = defineConfig(
   baseConfig,

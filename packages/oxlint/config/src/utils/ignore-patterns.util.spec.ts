@@ -13,14 +13,11 @@ describe('FEATURE: ignore patterns, probed with gitignore semantics on oxlint 1.
       ['x/gen', ['x/gen', 'x/gen/**']],
       ['*.gen.ts', ['**/*.gen.ts', '**/*.gen.ts/**']],
       ['!src/keep.ts', ['!src/keep.ts', '!src/keep.ts/**']]
-    ])(
-      'WHEN %s becomes ESLint ignores THEN they are %j',
-      (pattern, expected) => {
-        const ignores = toEslintIgnores([pattern]);
+    ])('WHEN %s becomes ESLint ignores THEN they are %j', (pattern, expected) => {
+      const ignores = toEslintIgnores([pattern]);
 
-        expect(ignores).toStrictEqual(expected);
-      }
-    );
+      expect(ignores).toStrictEqual(expected);
+    });
   });
 
   describe('GIVEN gen, /dist/, src/** and !src/keep.ts', () => {

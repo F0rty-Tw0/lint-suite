@@ -1,27 +1,9 @@
-import {
-  SymbolFlags,
-  canHaveDecorators,
-  getDecorators,
-  isCallExpression,
-  isImportDeclaration,
-  isStringLiteralLike
-} from 'typescript';
-import type {
-  ClassLikeDeclaration,
-  Declaration,
-  Expression,
-  Node,
-  Symbol
-} from 'typescript';
+import { SymbolFlags, canHaveDecorators, getDecorators, isCallExpression, isImportDeclaration, isStringLiteralLike } from 'typescript';
+import type { ClassLikeDeclaration, Declaration, Expression, Node, Symbol } from 'typescript';
 
 import type { DecoratorKind, Discovery } from '../common/project-usage.type.ts';
 
-const decoratorKinds: DecoratorKind[] = [
-  'Component',
-  'Directive',
-  'NgModule',
-  'Pipe'
-];
+const decoratorKinds: DecoratorKind[] = ['Component', 'Directive', 'NgModule', 'Pipe'];
 
 const isDecoratorKind = (name: string): name is DecoratorKind => {
   return decoratorKinds.some((kind) => kind === name);
@@ -42,10 +24,7 @@ const importedFromAngularCore = (declaration: Declaration): boolean => {
 
   while (current) {
     if (isImportDeclaration(current)) {
-      return (
-        isStringLiteralLike(current.moduleSpecifier) &&
-        current.moduleSpecifier.text === '@angular/core'
-      );
+      return isStringLiteralLike(current.moduleSpecifier) && current.moduleSpecifier.text === '@angular/core';
     }
 
     current = parentOf(current);
@@ -78,10 +57,7 @@ export const resolveAlias = (symbol: Symbol, discovery: Discovery): Symbol => {
   return current;
 };
 
-export const angularDecoratorKind = (
-  expression: Expression,
-  discovery: Discovery
-): DecoratorKind | null => {
+export const angularDecoratorKind = (expression: Expression, discovery: Discovery): DecoratorKind | null => {
   const unresolved = discovery.checker.getSymbolAtLocation(expression);
 
   if (!unresolved) return null;
@@ -103,10 +79,7 @@ export const angularDecoratorKind = (
   return name;
 };
 
-export const classDecoratorKind = (
-  declaration: ClassLikeDeclaration,
-  discovery: Discovery
-): DecoratorKind | null => {
+export const classDecoratorKind = (declaration: ClassLikeDeclaration, discovery: Discovery): DecoratorKind | null => {
   const hasDecorators = canHaveDecorators(declaration);
 
   if (!hasDecorators) return null;
@@ -116,10 +89,7 @@ export const classDecoratorKind = (
 
     if (!isDecoratorCall) continue;
 
-    const kind = angularDecoratorKind(
-      decorator.expression.expression,
-      discovery
-    );
+    const kind = angularDecoratorKind(decorator.expression.expression, discovery);
 
     if (kind !== null) return kind;
   }

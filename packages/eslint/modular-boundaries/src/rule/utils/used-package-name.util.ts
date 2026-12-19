@@ -1,7 +1,4 @@
-import type {
-  Project,
-  WorkspaceModel
-} from '../common/modular-boundaries.type.ts';
+import type { Project, WorkspaceModel } from '../common/modular-boundaries.type.ts';
 import { resolveTarget } from './resolve-target.util.ts';
 
 /**
@@ -9,20 +6,12 @@ import { resolveTarget } from './resolve-target.util.ts';
  * dropped) or another project's package name, never a self, relative, alias or
  * builtin import.
  */
-export const usedPackageName = (
-  specifier: string,
-  file: string,
-  model: WorkspaceModel,
-  owner: Project
-): string | undefined => {
+export const usedPackageName = (specifier: string, file: string, model: WorkspaceModel, owner: Project): string | undefined => {
   const target = resolveTarget(specifier, file, model, undefined);
 
   if (target.kind === 'npm') return target.name;
 
-  const isOtherPackage =
-    target.kind === 'project' &&
-    target.via === 'package' &&
-    target.project !== owner;
+  const isOtherPackage = target.kind === 'project' && target.via === 'package' && target.project !== owner;
 
   if (!isOtherPackage) return undefined;
 

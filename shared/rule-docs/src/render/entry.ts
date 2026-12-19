@@ -1,11 +1,6 @@
 import { extname } from 'node:path';
 
-import type {
-  ActiveRule,
-  ExampleFiles,
-  RuleExample,
-  RulePage
-} from '../common/rule-docs.type.ts';
+import type { ActiveRule, ExampleFiles, RuleExample, RulePage } from '../common/rule-docs.type.ts';
 import { firstSampleOf } from '../pages/first-sample.ts';
 import { renderSetting } from './options.ts';
 
@@ -64,13 +59,8 @@ const renderNamedFile = ([name, content]: [string, string]): string[] => {
   return [`\`${name}\``, ...blocks];
 };
 
-const renderFiles = (
-  files: string | ExampleFiles,
-  page: RulePage
-): string[] => {
-  if (typeof files !== 'string') {
-    return Object.entries(files).flatMap(renderNamedFile);
-  }
+const renderFiles = (files: string | ExampleFiles, page: RulePage): string[] => {
+  if (typeof files !== 'string') return Object.entries(files).flatMap(renderNamedFile);
 
   const sample = firstSampleOf(page);
 
@@ -92,11 +82,7 @@ const noteOf = ({ note }: RuleExample): string[] => {
 };
 
 /** The entry on the page that owns the rule. */
-export const renderEntry = (
-  active: ActiveRule,
-  example: RuleExample,
-  page: RulePage
-): string => {
+export const renderEntry = (active: ActiveRule, example: RuleExample, page: RulePage): string => {
   const parts = [
     `### \`${active.rule}\``,
     sentenceOf(active, example),
@@ -113,17 +99,9 @@ export const renderEntry = (
 };
 
 /** The entry on a later page, with a link to the page that owns the rule. */
-export const renderShortEntry = (
-  active: ActiveRule,
-  owner: RulePage,
-  page: RulePage
-): string => {
+export const renderShortEntry = (active: ActiveRule, owner: RulePage, page: RulePage): string => {
   const link = `${owner.id}.md#${ruleAnchor(active.rule)}`;
-  const parts = [
-    `### \`${active.rule}\``,
-    renderSetting(active, page),
-    `[Full entry on the ${owner.title} page](${link})`
-  ];
+  const parts = [`### \`${active.rule}\``, renderSetting(active, page), `[Full entry on the ${owner.title} page](${link})`];
 
   return parts.flat().join('\n\n');
 };

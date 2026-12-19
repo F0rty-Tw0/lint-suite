@@ -1,7 +1,4 @@
-import {
-  ESLINT_JS_RULES,
-  TS_EXTENSION_RULES
-} from '../common/rule-name.const.ts';
+import { ESLINT_JS_RULES, TS_EXTENSION_RULES } from '../common/rule-name.const.ts';
 import type { Severity } from '../common/rule-name.type.ts';
 
 const TS_PREFIX = '@typescript-eslint/';
@@ -14,11 +11,7 @@ const OXLINT_IMPORT_PREFIX = 'import/';
 const ERROR_VALUES: unknown[] = [2, 'error', 'deny'];
 const WARN_VALUES: unknown[] = [1, 'warn'];
 
-const replacePrefix = (
-  name: string,
-  prefix: string,
-  replacement: string
-): string => {
+const replacePrefix = (name: string, prefix: string, replacement: string): string => {
   const rest = name.slice(prefix.length);
 
   return `${replacement}${rest}`;

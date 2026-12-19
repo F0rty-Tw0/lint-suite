@@ -7,13 +7,11 @@ type Options = [];
 type MessageIds = 'chainReceiver' | 'extractReceiver';
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    'Require a call chain to start from a name, not an inline expression'
+  description: 'Require a call chain to start from a name, not an inline expression'
 };
 
 const messages: Record<MessageIds, string> = {
-  chainReceiver:
-    'Call chain starts from an inline expression; extract it to a named constant first.',
+  chainReceiver: 'Call chain starts from an inline expression; extract it to a named constant first.',
   extractReceiver: "Extract the receiver to a 'value' constant."
 };
 
@@ -26,8 +24,7 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 };
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/chain-receiver-name#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/chain-receiver-name#readme'
 );
 
 const UNNAMED_RECEIVER_TYPES = new Set([
@@ -45,10 +42,7 @@ type NonRootNode = Exclude<TSESTree.Node, TSESTree.Program>;
 const enclosingStatement = (node: NonRootNode): NonRootNode => {
   let current = node;
 
-  while (
-    current.parent.type !== TSESTree.AST_NODE_TYPES.BlockStatement &&
-    current.parent.type !== TSESTree.AST_NODE_TYPES.Program
-  ) {
+  while (current.parent.type !== TSESTree.AST_NODE_TYPES.BlockStatement && current.parent.type !== TSESTree.AST_NODE_TYPES.Program) {
     current = current.parent;
   }
 

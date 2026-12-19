@@ -53,50 +53,35 @@ test('reports a nested this chain and a computed this member', () => {
 });
 
 test('exempts an arrow const whose return type is a predicate', () => {
-  const lines = [
-    'const looksLikeFoo = (value: unknown): value is Foo => true;',
-    'if (looksLikeFoo(input)) {}'
-  ];
+  const lines = ['const looksLikeFoo = (value: unknown): value is Foo => true;', 'if (looksLikeFoo(input)) {}'];
   const code = lines.join('\n');
 
   assert.equal(isExempt(code), true);
 });
 
 test('exempts a function declaration returning a predicate', () => {
-  const lines = [
-    'function looksLikeFoo(value: unknown): value is Foo { return true; }',
-    'if (looksLikeFoo(input)) {}'
-  ];
+  const lines = ['function looksLikeFoo(value: unknown): value is Foo { return true; }', 'if (looksLikeFoo(input)) {}'];
   const code = lines.join('\n');
 
   assert.equal(isExempt(code), true);
 });
 
 test('exempts an ambient function declared with a predicate', () => {
-  const lines = [
-    'declare function looksLikeFoo(value: unknown): value is Foo;',
-    'if (looksLikeFoo(input)) {}'
-  ];
+  const lines = ['declare function looksLikeFoo(value: unknown): value is Foo;', 'if (looksLikeFoo(input)) {}'];
   const code = lines.join('\n');
 
   assert.equal(isExempt(code), true);
 });
 
 test('reports a same-file function returning a plain boolean', () => {
-  const lines = [
-    'const compute = (value: number): boolean => value > 0;',
-    'if (compute(input)) {}'
-  ];
+  const lines = ['const compute = (value: number): boolean => value > 0;', 'if (compute(input)) {}'];
   const code = lines.join('\n');
 
   assert.equal(isExempt(code), false);
 });
 
 test('reports a member callee that scope cannot resolve', () => {
-  const lines = [
-    'const guards = { looksLikeFoo: (value: unknown): value is Foo => true };',
-    'if (guards.looksLikeFoo(input)) {}'
-  ];
+  const lines = ['const guards = { looksLikeFoo: (value: unknown): value is Foo => true };', 'if (guards.looksLikeFoo(input)) {}'];
   const code = lines.join('\n');
 
   assert.equal(isExempt(code), false);

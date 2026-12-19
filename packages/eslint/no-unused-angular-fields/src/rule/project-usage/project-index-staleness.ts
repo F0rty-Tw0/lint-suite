@@ -1,12 +1,7 @@
 import type { Program, SourceFile } from 'typescript';
 
 import { templateFileIsCurrent } from './angular/angular-template-reads.ts';
-import type {
-  CurrentSourceFiles,
-  FileEntry,
-  ProjectIndex,
-  TemplateFileVersion
-} from './common/project-index.type.ts';
+import type { CurrentSourceFiles, FileEntry, ProjectIndex, TemplateFileVersion } from './common/project-index.type.ts';
 import { isSpecFile } from './utils/spec-file.util.ts';
 
 const typeScriptFilePattern = /\.(?:[cm]?ts|tsx)$/u;
@@ -31,11 +26,7 @@ export const indexableSourceFiles = (program: Program): SourceFile[] => {
   return sourceFiles.filter((sourceFile) => isIndexable(program, sourceFile));
 };
 
-const adjustCounts = <K>(
-  counts: Map<K, number>,
-  keys: Iterable<K>,
-  delta: number
-): void => {
+const adjustCounts = <K>(counts: Map<K, number>, keys: Iterable<K>, delta: number): void => {
   for (const key of keys) {
     const current = counts.get(key) ?? 0;
     const count = current + delta;
@@ -65,10 +56,7 @@ export const addEntry = (index: ProjectIndex, entry: FileEntry): void => {
   adjustCounts(index.fallbackNameCounts, entry.fallbackNames, 1);
 };
 
-export const dropEntries = (
-  index: ProjectIndex,
-  stale: (entry: FileEntry) => boolean
-): void => {
+export const dropEntries = (index: ProjectIndex, stale: (entry: FileEntry) => boolean): void => {
   for (const [fileName, entry] of index.entries) {
     const isStale = stale(entry);
 
@@ -81,11 +69,7 @@ export const currentSourceFiles = (program: Program): CurrentSourceFiles => {
   return new Set(program.getSourceFiles());
 };
 
-export const isReplaced = (
-  sourceFile: SourceFile,
-  dependencies: ReadonlySet<SourceFile>,
-  current: CurrentSourceFiles
-): boolean => {
+export const isReplaced = (sourceFile: SourceFile, dependencies: ReadonlySet<SourceFile>, current: CurrentSourceFiles): boolean => {
   const isCurrent = current.has(sourceFile);
 
   if (!isCurrent) return true;
@@ -99,10 +83,7 @@ export const isReplaced = (
   return false;
 };
 
-export const dropReplacedEntries = (
-  index: ProjectIndex,
-  current: CurrentSourceFiles
-): void => {
+export const dropReplacedEntries = (index: ProjectIndex, current: CurrentSourceFiles): void => {
   const isEntryReplaced = (entry: FileEntry): boolean => {
     return isReplaced(entry.sourceFile, entry.dependencies, current);
   };
@@ -110,10 +91,7 @@ export const dropReplacedEntries = (
   dropEntries(index, isEntryReplaced);
 };
 
-export const dropEntriesMentioning = (
-  index: ProjectIndex,
-  names: ReadonlySet<string>
-): void => {
+export const dropEntriesMentioning = (index: ProjectIndex, names: ReadonlySet<string>): void => {
   if (names.size === 0) return;
 
   if (index.entries.size === 0) return;
@@ -126,9 +104,7 @@ export const dropEntriesMentioning = (
   dropEntries(index, mentionsName);
 };
 
-const templateVersionChecker = (): ((
-  version: TemplateFileVersion
-) => boolean) => {
+const templateVersionChecker = (): ((version: TemplateFileVersion) => boolean) => {
   const checked = new Map<string, boolean>();
 
   return (version: TemplateFileVersion): boolean => {
@@ -149,10 +125,7 @@ export const hasStaleTemplate = (entry: FileEntry): boolean => {
   return !entry.templateVersions.every(templateFileIsCurrent);
 };
 
-export const dropStaleTemplateEntries = (
-  index: ProjectIndex,
-  force: boolean
-): void => {
+export const dropStaleTemplateEntries = (index: ProjectIndex, force: boolean): void => {
   const now = performance.now();
   const { checkedAt, duration } = index.templateCheck;
   const sinceLastCheck = now - checkedAt;

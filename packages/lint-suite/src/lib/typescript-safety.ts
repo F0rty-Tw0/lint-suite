@@ -2,10 +2,7 @@ import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
-import {
-  ENUM_RESTRICTION,
-  NAMESPACE_RESTRICTION
-} from './restricted-syntax.const.ts';
+import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from './restricted-syntax.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
 export const typescriptSafety = defineConfig([
@@ -78,11 +75,7 @@ export const typescriptSafety = defineConfig([
       'local/util-purity': 'error',
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/parameter-properties': 'error',
-      'no-restricted-syntax': [
-        'error',
-        ENUM_RESTRICTION,
-        NAMESPACE_RESTRICTION
-      ],
+      'no-restricted-syntax': ['error', ENUM_RESTRICTION, NAMESPACE_RESTRICTION],
       '@typescript-eslint/no-empty-function': 'error',
       '@typescript-eslint/no-unused-vars': 'error',
       '@typescript-eslint/no-use-before-define': 'error',
@@ -101,10 +94,7 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/prefer-nullish-coalescing': 'error',
       '@typescript-eslint/prefer-optional-chain': 'error',
-      '@typescript-eslint/no-floating-promises': [
-        'error',
-        { ignoreVoid: true }
-      ],
+      '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: true }],
       '@typescript-eslint/no-misused-promises': 'warn',
       '@typescript-eslint/promise-function-async': 'error',
       '@typescript-eslint/await-thenable': 'error',
@@ -114,30 +104,18 @@ export const typescriptSafety = defineConfig([
       '@typescript-eslint/no-array-delete': 'error',
       '@typescript-eslint/return-await': ['error', 'in-try-catch'],
       '@typescript-eslint/require-await': 'error',
-      '@typescript-eslint/restrict-template-expressions': [
-        'error',
-        { allowNumber: true, allowBoolean: true }
-      ],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true, allowBoolean: true }],
       '@typescript-eslint/restrict-plus-operands': 'error',
       '@typescript-eslint/prefer-as-const': 'error',
       '@typescript-eslint/no-shadow': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
-      '@typescript-eslint/no-unused-expressions': [
-        'error',
-        { allowShortCircuit: true, allowTernary: true }
-      ],
+      '@typescript-eslint/no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],
       '@typescript-eslint/no-useless-constructor': 'error',
       '@typescript-eslint/dot-notation': ['error', { allowKeywords: true }],
       '@typescript-eslint/no-unnecessary-condition': 'error',
-      '@typescript-eslint/no-confusing-void-expression': [
-        'error',
-        { ignoreArrowShorthand: true, ignoreVoidOperator: true }
-      ],
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true, ignoreVoidOperator: true }],
       '@typescript-eslint/no-dynamic-delete': 'error',
-      '@typescript-eslint/no-extraneous-class': [
-        'error',
-        { allowWithDecorator: true }
-      ],
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       '@typescript-eslint/no-invalid-void-type': 'error',
       '@typescript-eslint/unified-signatures': 'error',
       '@typescript-eslint/no-non-null-asserted-nullish-coalescing': 'error',

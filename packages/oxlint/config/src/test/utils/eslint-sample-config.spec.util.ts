@@ -15,10 +15,7 @@ const toRecord = (value: unknown): Readonly<Record<string, unknown>> => {
   return value;
 };
 
-export const eslintConfigFor = async (
-  config: CompatibleConfigArray,
-  sample: string
-): Promise<EslintSampleConfig> => {
+export const eslintConfigFor = async (config: CompatibleConfigArray, sample: string): Promise<EslintSampleConfig> => {
   const eslint = new ESLint({
     cwd: tmpdir(),
     overrideConfigFile: true,
@@ -35,10 +32,7 @@ export const eslintConfigFor = async (
   return sampleConfig;
 };
 
-export const eslintEnabledAcross = async (
-  passes: ParityPass[],
-  samples: string[]
-): Promise<Set<string>> => {
+export const eslintEnabledAcross = async (passes: ParityPass[], samples: string[]): Promise<Set<string>> => {
   const enabled = new Set<string>();
 
   for (const pass of passes) {

@@ -13,12 +13,7 @@ export const diskResolver = (program: Program): DiskResolver => {
 
   return (specifier) => {
     const containingFile = specifier.getSourceFile().fileName;
-    const { resolvedModule } = resolveModuleName(
-      specifier.text,
-      containingFile,
-      options,
-      sys
-    );
+    const { resolvedModule } = resolveModuleName(specifier.text, containingFile, options, sys);
 
     if (!resolvedModule) return undefined;
 

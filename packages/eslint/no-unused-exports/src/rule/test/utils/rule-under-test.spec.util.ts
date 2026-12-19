@@ -34,11 +34,7 @@ export const moduleError: RuleTester.TestCaseError = {
   messageId: 'unusedModule'
 };
 
-export const validCase = (
-  name: string,
-  directory: string,
-  file: string
-): RuleTester.ValidTestCase => {
+export const validCase = (name: string, directory: string, file: string): RuleTester.ValidTestCase => {
   const { code, filename } = fixtureCase(directory, file);
   const testCase: RuleTester.ValidTestCase = { name, code, filename };
 

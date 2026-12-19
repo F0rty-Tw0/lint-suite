@@ -1,8 +1,4 @@
-import type {
-  Constraint,
-  ConstraintSet,
-  Project
-} from '../../common/modular-boundaries.type.ts';
+import type { Constraint, ConstraintSet, Project } from '../../common/modular-boundaries.type.ts';
 import { compiledPatterns } from '../../utils/tag-patterns.util.ts';
 
 type ConstraintSetSpec = {
@@ -12,10 +8,7 @@ type ConstraintSetSpec = {
   eslintSourceMatched?: Project[];
 };
 
-export const projectStub = (
-  id: string,
-  overrides: Partial<Project> = {}
-): Project => {
+export const projectStub = (id: string, overrides: Partial<Project> = {}): Project => {
   const project: Project = {
     id,
     root: `/ws/${id}`,
@@ -29,9 +22,7 @@ export const projectStub = (
   return project;
 };
 
-export const constraintStub = (
-  overrides: Partial<Constraint> = {}
-): Constraint => {
+export const constraintStub = (overrides: Partial<Constraint> = {}): Constraint => {
   const constraint: Constraint = {
     side: 'source',
     match: {},
@@ -44,9 +35,7 @@ export const constraintStub = (
 };
 
 export const constraintSetStub = (spec: ConstraintSetSpec): ConstraintSet => {
-  const hasEslintConstraints = spec.constraints.some(
-    (constraint) => constraint.origin === 'eslint'
-  );
+  const hasEslintConstraints = spec.constraints.some((constraint) => constraint.origin === 'eslint');
   const sourceMatches = new Map(spec.sourceMatches);
   const targetMatches = new Map(spec.targetMatches);
   const eslintSourceMatched = new Set(spec.eslintSourceMatched);
@@ -66,10 +55,7 @@ export const constraintSetStub = (spec: ConstraintSetSpec): ConstraintSet => {
 };
 
 /** One source-side constraint matched by `source`, which also counts as ESLint-matched. */
-export const sourceConstraintSetStub = (
-  overrides: Partial<Constraint>,
-  source: Project
-): ConstraintSet => {
+export const sourceConstraintSetStub = (overrides: Partial<Constraint>, source: Project): ConstraintSet => {
   const constraint = constraintStub(overrides);
   const sourceMatches: [Project, Constraint[]][] = [[source, [constraint]]];
   const constraintSet = constraintSetStub({

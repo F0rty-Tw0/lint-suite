@@ -50,9 +50,7 @@ const hoistsLiteralSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'inlineReturnObject',
   output: `function f() {\n  const result = { a: 1 };\n\n  return result;\n}`
 };
-const hoistsLiteralErrors: RuleTester.TestCaseError[] = [
-  { ...inlineReturnObjectError, suggestions: [hoistsLiteralSuggestion] }
-];
+const hoistsLiteralErrors: RuleTester.TestCaseError[] = [{ ...inlineReturnObjectError, suggestions: [hoistsLiteralSuggestion] }];
 
 const hoistsEmptyLiteralSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'inlineReturnObject',
@@ -66,9 +64,7 @@ const arrowBlockReturnSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'inlineReturnObject',
   output: `const f = () => {\n  const result = { a: 1 };\n\n  return result;\n};`
 };
-const arrowBlockReturnErrors: RuleTester.TestCaseError[] = [
-  { ...inlineReturnObjectError, suggestions: [arrowBlockReturnSuggestion] }
-];
+const arrowBlockReturnErrors: RuleTester.TestCaseError[] = [{ ...inlineReturnObjectError, suggestions: [arrowBlockReturnSuggestion] }];
 
 const arrowExpressionBodySuggestion: RuleTester.SuggestionOutput = {
   messageId: 'inlineReturnObject',
@@ -90,17 +86,13 @@ const crlfReturnSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'inlineReturnObject',
   output: `function f() {\r\n  const result = { a: 1 };\r\n\r\n  return result;\r\n}`
 };
-const crlfReturnErrors: RuleTester.TestCaseError[] = [
-  { ...inlineReturnObjectError, suggestions: [crlfReturnSuggestion] }
-];
+const crlfReturnErrors: RuleTester.TestCaseError[] = [{ ...inlineReturnObjectError, suggestions: [crlfReturnSuggestion] }];
 
 const crlfArrowSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'inlineReturnObject',
   output: `a();\r\nconst f = () => {\r\n  const result = { a: 1 };\r\n\r\n  return result;\r\n};`
 };
-const crlfArrowErrors: RuleTester.TestCaseError[] = [
-  { ...inlineReturnObjectError, suggestions: [crlfArrowSuggestion] }
-];
+const crlfArrowErrors: RuleTester.TestCaseError[] = [{ ...inlineReturnObjectError, suggestions: [crlfArrowSuggestion] }];
 
 const invalid: RuleTester.InvalidTestCase[] = [
   {

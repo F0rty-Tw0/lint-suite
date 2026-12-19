@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { messages } from './bem-pattern.ts';
 import type { RuleOptions } from './common/bem-pattern.type.ts';
-import {
-  lintStylesheet,
-  reportedTexts
-} from './test/utils/lint-stylesheet.spec.util.ts';
+import { lintStylesheet, reportedTexts } from './test/utils/lint-stylesheet.spec.util.ts';
 
 describe('FEATURE: bem-pattern custom properties', () => {
   describe('GIVEN default options', () => {
@@ -31,9 +28,7 @@ describe('FEATURE: bem-pattern custom properties', () => {
     ])('WHEN the code is %s THEN %s is reported', async (code, name) => {
       const texts = await reportedTexts(code);
 
-      expect(texts).toStrictEqual([
-        messages.rejectedProperty(name, ['--table-'])
-      ]);
+      expect(texts).toStrictEqual([messages.rejectedProperty(name, ['--table-'])]);
     });
 
     it('WHEN the declaration is below its selector THEN the problem is at the declaration', async () => {
@@ -75,9 +70,7 @@ describe('FEATURE: bem-pattern custom properties', () => {
         ignoreCustomProperties: ['^--x']
       });
 
-      expect(texts).toStrictEqual([
-        messages.rejectedProperty('--mdc-x', ['--table-'])
-      ]);
+      expect(texts).toStrictEqual([messages.rejectedProperty('--mdc-x', ['--table-'])]);
     });
   });
 });

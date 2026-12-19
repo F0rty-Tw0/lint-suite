@@ -2,12 +2,7 @@ import { dirname, normalize } from 'node:path';
 
 import type { Program, SourceFile, TypeChecker } from 'typescript';
 
-import type {
-  FileEntry,
-  LazyChecker,
-  ProjectIndex,
-  TemplateFileVersion
-} from './common/project-index.type.ts';
+import type { FileEntry, LazyChecker, ProjectIndex, TemplateFileVersion } from './common/project-index.type.ts';
 import { computeEntry } from './project-file-entry.ts';
 import { reconcileClasses } from './project-index-classes.ts';
 import {
@@ -29,11 +24,7 @@ const lazyChecker = (program: Program): LazyChecker => {
 
 const isDangling = (entry: FileEntry): boolean => entry.dangling;
 
-const indexMissingEntries = (
-  index: ProjectIndex,
-  sourceFiles: Iterable<SourceFile>,
-  checker: LazyChecker
-): void => {
+const indexMissingEntries = (index: ProjectIndex, sourceFiles: Iterable<SourceFile>, checker: LazyChecker): void => {
   for (const sourceFile of sourceFiles) {
     const isEntryIndexed = index.entries.has(sourceFile.fileName);
 
@@ -43,11 +34,7 @@ const indexMissingEntries = (
   }
 };
 
-const reindexProgram = (
-  index: ProjectIndex,
-  program: Program,
-  checker: LazyChecker
-): void => {
+const reindexProgram = (index: ProjectIndex, program: Program, checker: LazyChecker): void => {
   const indexable = indexableSourceFiles(program);
   const current = currentSourceFiles(program);
 
@@ -63,11 +50,7 @@ const reindexProgram = (
   indexMissingEntries(index, indexable, checker);
 };
 
-const refreshTemplateEntries = (
-  index: ProjectIndex,
-  program: Program,
-  checker: LazyChecker
-): void => {
+const refreshTemplateEntries = (index: ProjectIndex, program: Program, checker: LazyChecker): void => {
   const entryCount = index.entries.size;
 
   dropStaleTemplateEntries(index, false);
@@ -79,11 +62,7 @@ const refreshTemplateEntries = (
   indexMissingEntries(index, indexableSourceFiles(program), checker);
 };
 
-const isLocalEntry = (
-  entry: FileEntry,
-  sourceFile: SourceFile,
-  directory: string
-): boolean => {
+const isLocalEntry = (entry: FileEntry, sourceFile: SourceFile, directory: string): boolean => {
   const isOwn = entry.sourceFile === sourceFile;
 
   if (isOwn) return true;
@@ -95,12 +74,7 @@ const isLocalEntry = (
   return entry.templateVersions.some(isNearby);
 };
 
-const refreshLocalEntries = (
-  index: ProjectIndex,
-  program: Program,
-  fileName: string,
-  checker: LazyChecker
-): void => {
+const refreshLocalEntries = (index: ProjectIndex, program: Program, fileName: string, checker: LazyChecker): void => {
   const sourceFile = program.getSourceFile(fileName);
 
   if (!sourceFile) return;
@@ -125,11 +99,7 @@ const refreshLocalEntries = (
   }
 };
 
-export const reconcile = (
-  index: ProjectIndex,
-  program: Program,
-  fileName: string
-): void => {
+export const reconcile = (index: ProjectIndex, program: Program, fileName: string): void => {
   const checker = lazyChecker(program);
   const isNewProgram = index.program !== program;
 

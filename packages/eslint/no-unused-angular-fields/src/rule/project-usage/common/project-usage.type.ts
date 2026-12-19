@@ -1,9 +1,4 @@
-import type {
-  PropertyRead,
-  SelectorMatcher,
-  TmplAstElement,
-  TmplAstTemplate
-} from '@angular/compiler';
+import type { PropertyRead, SelectorMatcher, TmplAstElement, TmplAstTemplate } from '@angular/compiler';
 
 import type {
   ArrayLiteralExpression,
@@ -33,8 +28,7 @@ export type ReadSink = {
 
 export type CandidateNames = ReadonlySet<string>;
 
-export type AssignmentPattern =
-  ArrayLiteralExpression | ObjectLiteralExpression;
+export type AssignmentPattern = ArrayLiteralExpression | ObjectLiteralExpression;
 
 export type DestructuringPattern = AssignmentPattern | BindingPattern;
 

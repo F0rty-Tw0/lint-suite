@@ -7,17 +7,9 @@ import { NATIVE_ROWS } from './test/common/missing-run.const.ts';
 import type { EslintRun } from './test/common/missing-run.type.ts';
 import { SMOKE_CONFIG, SMOKE_WORKSPACE } from './test/common/smoke.const.ts';
 import { fixtureDirectory } from './test/utils/fixture-directory.spec.util.ts';
-import {
-  oxlintRows,
-  rowsInBoth,
-  rowsUncovered,
-  runEslint
-} from './test/utils/missing-run.spec.util.ts';
+import { oxlintRows, rowsInBoth, rowsUncovered, runEslint } from './test/utils/missing-run.spec.util.ts';
 import { parseDiagnostics } from './test/utils/oxlint-report.spec.util.ts';
-import {
-  parseRunOutput,
-  runOxlint
-} from './test/utils/oxlint-run.spec.util.ts';
+import { parseRunOutput, runOxlint } from './test/utils/oxlint-run.spec.util.ts';
 
 const PLAIN: CompatibleConfigArray = [
   ...lintSuite.recommended,

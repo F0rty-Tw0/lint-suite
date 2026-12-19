@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vitest';
 
-import {
-  recordField,
-  stringArrayField,
-  stringField
-} from './manifest-fields.util.ts';
+import { recordField, stringArrayField, stringField } from './manifest-fields.util.ts';
 
 const NX_FIELD = { name: 'b' };
 

@@ -89,15 +89,14 @@ test.for([
   assert.deepEqual(namesOf(template), []);
 });
 
-test.for([
-  '<div class="${ B } a"></div>',
-  '<div class="{{ s }}${ B }"></div>',
-  `<div [class]="'\${ B }'"></div>`
-])('returns null for the TypeScript placeholder in %s', (template) => {
-  const classes = classesOf(template);
+test.for(['<div class="${ B } a"></div>', '<div class="{{ s }}${ B }"></div>', `<div [class]="'\${ B }'"></div>`])(
+  'returns null for the TypeScript placeholder in %s',
+  (template) => {
+    const classes = classesOf(template);
 
-  assert.equal(classes, null);
-});
+    assert.equal(classes, null);
+  }
+);
 
 test('does not read an Angular template literal as a TypeScript placeholder', () => {
   const template = '<div class="a" [class]="`x-${n}`"></div>';

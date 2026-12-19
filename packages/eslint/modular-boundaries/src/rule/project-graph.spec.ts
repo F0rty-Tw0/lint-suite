@@ -3,21 +3,10 @@ import { utimesSync, writeFileSync } from 'node:fs';
 
 import { onTestFinished, test, vi } from 'vitest';
 
-import type {
-  Project,
-  RawGraph,
-  WorkspaceModel
-} from './common/modular-boundaries.type.ts';
-import {
-  projectGraphFor,
-  reachesSource,
-  shortestProjectPath
-} from './project-graph.ts';
+import type { Project, RawGraph, WorkspaceModel } from './common/modular-boundaries.type.ts';
+import { projectGraphFor, reachesSource, shortestProjectPath } from './project-graph.ts';
 import type { FixtureWorkspace } from './test/common/fixture-workspace.type.ts';
-import {
-  copyFixtureWorkspace,
-  writeTempWorkspace
-} from './test/utils/fixture-workspace.spec.util.ts';
+import { copyFixtureWorkspace, writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 import { extractSpecifiers } from './utils/specifiers.util.ts';
 import { buildWorkspaceModel, workspaceModelFor } from './workspace-model.ts';
 
@@ -51,10 +40,7 @@ const cycles = (): Cycles => {
 
 const edgeIds = (graph: RawGraph): Record<string, string[]> => {
   const entries = [...graph.adjacency];
-  const toIds = ([source, targets]: [Project, Set<Project>]): [
-    string,
-    string[]
-  ] => {
+  const toIds = ([source, targets]: [Project, Set<Project>]): [string, string[]] => {
     const targetList = [...targets];
     const ids = targetList.map((target) => target.id);
 

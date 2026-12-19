@@ -25,10 +25,7 @@ describe('FEATURE: enabledEslintNames', () => {
     it('WHEN a rule has an ESLint and a TypeScript name THEN both are listed', () => {
       const names = enabledEslintNames({ 'eslint/no-shadow': 'error' });
 
-      expect(names).toStrictEqual([
-        'no-shadow',
-        '@typescript-eslint/no-shadow'
-      ]);
+      expect(names).toStrictEqual(['no-shadow', '@typescript-eslint/no-shadow']);
     });
 
     it('WHEN two rules map to one name THEN it is listed once', () => {
@@ -37,10 +34,7 @@ describe('FEATURE: enabledEslintNames', () => {
         'typescript/no-shadow': 'error'
       });
 
-      expect(names).toStrictEqual([
-        'no-shadow',
-        '@typescript-eslint/no-shadow'
-      ]);
+      expect(names).toStrictEqual(['no-shadow', '@typescript-eslint/no-shadow']);
     });
 
     it('WHEN a rule is from a JS plugin THEN its name is kept', () => {

@@ -23,8 +23,7 @@ const TYPE_SOURCE_SEGMENT = /\.(type|schema)(\.ts)?$/;
 const COMMON_BARREL = /(^|\/)common(\/index(\.ts)?)?$/;
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/type-placement#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/type-placement#readme'
 );
 
 const isExemptFile = (filename: string): boolean => {
@@ -63,8 +62,7 @@ const isInternalSource = (source: string, patterns: RegExp[]): boolean => {
 
 const isTypeDeclaration = (
   declaration: TSESTree.NamedExportDeclarations
-): declaration is
-  TSESTree.TSTypeAliasDeclaration | TSESTree.TSInterfaceDeclaration => {
+): declaration is TSESTree.TSTypeAliasDeclaration | TSESTree.TSInterfaceDeclaration => {
   const { type } = declaration;
 
   if (type === TSESTree.AST_NODE_TYPES.TSTypeAliasDeclaration) return true;
@@ -72,12 +70,8 @@ const isTypeDeclaration = (
   return type === TSESTree.AST_NODE_TYPES.TSInterfaceDeclaration;
 };
 
-const isConstVariableDeclaration = (
-  declaration: TSESTree.NamedExportDeclarations
-): boolean => {
-  if (declaration.type !== TSESTree.AST_NODE_TYPES.VariableDeclaration) {
-    return false;
-  }
+const isConstVariableDeclaration = (declaration: TSESTree.NamedExportDeclarations): boolean => {
+  if (declaration.type !== TSESTree.AST_NODE_TYPES.VariableDeclaration) return false;
 
   return declaration.kind === 'const';
 };
@@ -105,11 +99,7 @@ const report = (
   context.report(withData);
 };
 
-const handleExport = (
-  context: Readonly<RuleContext>,
-  node: TSESTree.ExportNamedDeclaration,
-  shape: FileShape
-): void => {
+const handleExport = (context: Readonly<RuleContext>, node: TSESTree.ExportNamedDeclaration, shape: FileShape): void => {
   if (node.declaration === null) return;
 
   const { declaration } = node;
@@ -133,11 +123,7 @@ const handleExport = (
   }
 };
 
-const handleTypeImport = (
-  context: Readonly<RuleContext>,
-  node: TSESTree.ImportDeclaration,
-  patterns: RegExp[]
-): void => {
+const handleTypeImport = (context: Readonly<RuleContext>, node: TSESTree.ImportDeclaration, patterns: RegExp[]): void => {
   const { value: source } = node.source;
   const isInternal = isInternalSource(source, patterns);
 
@@ -174,9 +160,7 @@ export default createRule<Options, MessageIds>({
       ExportNamedDeclaration(node): void {
         handleExport(context, node, shape);
       },
-      'ImportDeclaration[importKind="type"]'(
-        node: TSESTree.ImportDeclaration
-      ): void {
+      'ImportDeclaration[importKind="type"]'(node: TSESTree.ImportDeclaration): void {
         handleTypeImport(context, node, internalPatternRegexes);
       }
     };

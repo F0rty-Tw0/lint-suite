@@ -27,10 +27,7 @@ const userWithOverrides: OxlintConfig = {
   overrides: [theirs]
 };
 const presetWithOverrides: OxlintConfig = { overrides: [ours] };
-const composedWithOverrides = defineLintSuiteConfig(
-  presetWithOverrides,
-  userWithOverrides
-);
+const composedWithOverrides = defineLintSuiteConfig(presetWithOverrides, userWithOverrides);
 const composedWithUser = defineLintSuiteConfig(nestedMiddle, userConfig);
 
 describe('FEATURE: define lint suite config', () => {

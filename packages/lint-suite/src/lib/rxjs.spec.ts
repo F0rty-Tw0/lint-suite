@@ -25,17 +25,11 @@ describe('FEATURE: rxjs preset', () => {
       ['no-exposed-subjects', 2],
       ['no-cyclic-action', 2],
       ['no-subscribe-handlers', 1]
-    ])(
-      'WHEN the config is calculated THEN @smarttools/rxjs/%s has severity %i',
-      async (rule, severity) => {
-        const config: unknown = await eslint.calculateConfigForFile('x.ts');
+    ])('WHEN the config is calculated THEN @smarttools/rxjs/%s has severity %i', async (rule, severity) => {
+      const config: unknown = await eslint.calculateConfigForFile('x.ts');
 
-        expect(config).toHaveProperty(
-          ['rules', `@smarttools/rxjs/${rule}`, 0],
-          severity
-        );
-      }
-    );
+      expect(config).toHaveProperty(['rules', `@smarttools/rxjs/${rule}`, 0], severity);
+    });
     it.each(['no-async-subscribe', 'no-unsafe-takeuntil', 'finnish'])(
       'WHEN the config is calculated THEN rxjs/%s is not configured',
       async (rule) => {
@@ -54,13 +48,9 @@ describe('FEATURE: rxjs preset', () => {
     it.each(['no-ignored-subscription', 'no-subscribe-handlers'])(
       'WHEN the config is calculated THEN @smarttools/rxjs/%s is off',
       async (rule) => {
-        const config: unknown =
-          await eslint.calculateConfigForFile('x.spec.ts');
+        const config: unknown = await eslint.calculateConfigForFile('x.spec.ts');
 
-        expect(config).toHaveProperty(
-          ['rules', `@smarttools/rxjs/${rule}`, 0],
-          0
-        );
+        expect(config).toHaveProperty(['rules', `@smarttools/rxjs/${rule}`, 0], 0);
       }
     );
   });

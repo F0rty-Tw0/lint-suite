@@ -69,10 +69,7 @@ export const angular = defineConfig([
       // are dead.
       // Bad: private unused = 1; read nowhere
       // Good: delete it, or read it in the template
-      'lint-suite-angular/no-unused-angular-fields': [
-        'error',
-        { analysis: 'project' }
-      ],
+      'lint-suite-angular/no-unused-angular-fields': ['error', { analysis: 'project' }],
       '@angular-eslint/prefer-on-push-component-change-detection': 'error', // v22: flags only explicit opt-out of OnPush (omission now means OnPush)
       '@angular-eslint/prefer-signals': 'error',
       '@angular-eslint/use-injectable-provided-in': 'error',

@@ -2,21 +2,8 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import {
-  ModuleKind,
-  ModuleResolutionKind,
-  ScriptTarget,
-  createCompilerHost,
-  createProgram,
-  createSourceFile
-} from 'typescript';
-import type {
-  CompilerHost,
-  CompilerOptions,
-  Program,
-  ResolvedModuleWithFailedLookupLocations,
-  SourceFile
-} from 'typescript';
+import { ModuleKind, ModuleResolutionKind, ScriptTarget, createCompilerHost, createProgram, createSourceFile } from 'typescript';
+import type { CompilerHost, CompilerOptions, Program, ResolvedModuleWithFailedLookupLocations, SourceFile } from 'typescript';
 
 import { fixtureDirectory } from './fixture-project.spec.util.ts';
 
@@ -40,11 +27,7 @@ export const fixtureProgram = (name: string): Program => {
   return filesProgram(files);
 };
 
-export const fixtureSourceFile = (
-  program: Program,
-  name: string,
-  file: string
-): SourceFile => {
+export const fixtureSourceFile = (program: Program, name: string, file: string): SourceFile => {
   const path = join(fixtureDirectory(name), file);
   const sourceFile = program.getSourceFile(path);
 
@@ -57,23 +40,14 @@ const normalised = (path: string): string => {
   return path.replaceAll('\\', '/');
 };
 
-export const editedSourceFile = (
-  program: Program,
-  name: string,
-  file: string,
-  text: string
-): SourceFile => {
+export const editedSourceFile = (program: Program, name: string, file: string, text: string): SourceFile => {
   const original = fixtureSourceFile(program, name, file);
 
   return createSourceFile(original.fileName, text, ScriptTarget.ES2022, true);
 };
 
 /** A host that serves the previous Program's source file objects, like an editor's document registry. */
-const reusingHost = (
-  program: Program,
-  options: CompilerOptions,
-  edited: SourceFile | undefined
-): CompilerHost => {
+const reusingHost = (program: Program, options: CompilerOptions, edited: SourceFile | undefined): CompilerHost => {
   const host = createCompilerHost(options);
   const readSourceFile = host.getSourceFile.bind(host);
   const editedName = normalised(edited?.fileName ?? '');
@@ -110,16 +84,10 @@ const unresolved: ResolvedModuleWithFailedLookupLocations = {
  * A derived Program whose module resolution fails for every specifier, like
  * an editor's project service that never watched a new file appear.
  */
-export const staleProgram = (
-  program: Program,
-  rootFiles: string[]
-): Program => {
+export const staleProgram = (program: Program, rootFiles: string[]): Program => {
   const host = reusingHost(program, COMPILER_OPTIONS, undefined);
 
-  host.resolveModuleNameLiterals = (
-    literals
-  ): ResolvedModuleWithFailedLookupLocations[] =>
-    literals.map(() => unresolved);
+  host.resolveModuleNameLiterals = (literals): ResolvedModuleWithFailedLookupLocations[] => literals.map(() => unresolved);
 
   return createProgram(rootFiles, COMPILER_OPTIONS, host);
 };

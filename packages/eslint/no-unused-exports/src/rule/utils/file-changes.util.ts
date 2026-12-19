@@ -1,12 +1,6 @@
-import type {
-  FileChange,
-  FileEdges
-} from '../common/no-unused-exports.type.ts';
+import type { FileChange, FileEdges } from '../common/no-unused-exports.type.ts';
 
-export const fileChanges = (
-  before: Map<string, FileEdges>,
-  after: Map<string, FileEdges>
-): FileChange[] => {
+export const fileChanges = (before: Map<string, FileEdges>, after: Map<string, FileEdges>): FileChange[] => {
   const changes: FileChange[] = [];
 
   for (const [fileName, edges] of after) {
@@ -49,10 +43,7 @@ const hasSameExports = (change: FileChange): boolean => {
   return before.every((name, index) => name === after[index]);
 };
 
-export const isIncremental = (
-  changes: FileChange[],
-  starTouched: Map<string, number>
-): boolean => {
+export const isIncremental = (changes: FileChange[], starTouched: Map<string, number>): boolean => {
   for (const change of changes) {
     const wasBarrel = isBarrel(change.before);
     const isNowBarrel = isBarrel(change.after);

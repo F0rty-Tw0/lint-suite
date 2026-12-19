@@ -1,8 +1,5 @@
 import type { EslintFilePattern } from '../common/eslint-files.type.ts';
-import {
-  MINIFIED_MARKERS,
-  OXLINT_EXTENSIONS
-} from '../common/oxlint-files.const.ts';
+import { MINIFIED_MARKERS, OXLINT_EXTENSIONS } from '../common/oxlint-files.const.ts';
 
 const toEslintGlob = (pattern: string): string => {
   const hasSlash = pattern.includes('/');

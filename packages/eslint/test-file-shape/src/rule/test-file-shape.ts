@@ -17,12 +17,10 @@ import { isMockFile, mockExportListeners } from './mock-exports.ts';
 import { isStubFile, stubExportListeners } from './stub-exports.ts';
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/test-file-shape#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/test-file-shape#readme'
 );
 
-const isUnderTestingLib = (filename: string): boolean =>
-  filename.includes(TESTING_LIB_SEGMENT);
+const isUnderTestingLib = (filename: string): boolean => filename.includes(TESTING_LIB_SEGMENT);
 
 const misplacedFixtures = (filename: string): string | undefined => {
   const hasFixturesSegment = FIXTURES_SEGMENT.test(filename);
@@ -54,9 +52,7 @@ const misplacedShape = (filename: string): string | undefined => {
   const isSpecUtil = filename.endsWith('.spec.util.ts');
   const isPlacedSpecUtil = SPEC_UTIL_FILE_PATTERN.test(filename);
 
-  if (isSpecUtil && !isPlacedSpecUtil) {
-    return '.spec.util.ts outside test/utils/';
-  }
+  if (isSpecUtil && !isPlacedSpecUtil) return '.spec.util.ts outside test/utils/';
 
   return misplacedFixtures(filename);
 };

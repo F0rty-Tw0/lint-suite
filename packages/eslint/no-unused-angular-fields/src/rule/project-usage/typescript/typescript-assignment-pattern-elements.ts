@@ -6,17 +6,9 @@ import {
   isSpreadAssignment,
   isSpreadElement
 } from 'typescript';
-import type {
-  Expression,
-  ObjectLiteralElementLike,
-  TypeChecker
-} from 'typescript';
+import type { Expression, ObjectLiteralElementLike, TypeChecker } from 'typescript';
 
-import type {
-  AssignmentPattern,
-  DestructuringPattern,
-  PatternElementRead
-} from '../common/project-usage.type.ts';
+import type { AssignmentPattern, DestructuringPattern, PatternElementRead } from '../common/project-usage.type.ts';
 import { propertyName } from './typescript-symbol-reads.ts';
 
 const nestedPattern = (expression: Expression): DestructuringPattern | null => {
@@ -29,9 +21,7 @@ const nestedPattern = (expression: Expression): DestructuringPattern | null => {
   return expression;
 };
 
-const nestedPropertyPattern = (
-  property: ObjectLiteralElementLike
-): DestructuringPattern | null => {
+const nestedPropertyPattern = (property: ObjectLiteralElementLike): DestructuringPattern | null => {
   const isAssignment = isPropertyAssignment(property);
 
   if (!isAssignment) return null;
@@ -39,10 +29,7 @@ const nestedPropertyPattern = (
   return nestedPattern(property.initializer);
 };
 
-const arrayElementRead = (
-  element: Expression,
-  index: number
-): PatternElementRead | null => {
+const arrayElementRead = (element: Expression, index: number): PatternElementRead | null => {
   const isOmitted = isOmittedExpression(element);
 
   if (isOmitted) return null;
@@ -61,10 +48,7 @@ const arrayElementRead = (
   return read;
 };
 
-const propertyRead = (
-  property: ObjectLiteralElementLike,
-  checker: TypeChecker
-): PatternElementRead => {
+const propertyRead = (property: ObjectLiteralElementLike, checker: TypeChecker): PatternElementRead => {
   const isRestProperty = isSpreadAssignment(property);
 
   if (isRestProperty) {
@@ -89,10 +73,7 @@ const propertyRead = (
 };
 
 /** Reads made by every element of one destructuring assignment target. */
-export const assignmentPatternElements = (
-  pattern: AssignmentPattern,
-  checker: TypeChecker
-): PatternElementRead[] => {
+export const assignmentPatternElements = (pattern: AssignmentPattern, checker: TypeChecker): PatternElementRead[] => {
   const isArrayPattern = isArrayLiteralExpression(pattern);
 
   if (isArrayPattern) {

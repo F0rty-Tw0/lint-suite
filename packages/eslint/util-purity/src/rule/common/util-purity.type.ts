@@ -11,10 +11,4 @@ export type ModuleSourceNode =
 
 export type Options = [UtilPurityOptions];
 
-export type MessageIds =
-  | 'impureImport'
-  | 'moduleLet'
-  | 'moduleState'
-  | 'ambientAccess'
-  | 'nondeterministic'
-  | 'impureCall';
+export type MessageIds = 'impureImport' | 'moduleLet' | 'moduleState' | 'ambientAccess' | 'nondeterministic' | 'impureCall';

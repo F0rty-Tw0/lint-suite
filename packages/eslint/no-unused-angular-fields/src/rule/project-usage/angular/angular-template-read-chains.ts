@@ -1,10 +1,4 @@
-import type {
-  AST,
-  Binary,
-  TmplAstElement,
-  TmplAstReference,
-  TmplAstTemplate
-} from '@angular/compiler';
+import type { AST, Binary, TmplAstElement, TmplAstReference, TmplAstTemplate } from '@angular/compiler';
 import {
   Call,
   CombinedRecursiveAstVisitor,
@@ -17,20 +11,14 @@ import {
 } from '@angular/compiler';
 
 import { isReadTarget } from '../../utils/angular-read-target.util.ts';
-import type {
-  ReadChain,
-  ReadSegment,
-  ReferenceOwner
-} from '../common/project-usage.type.ts';
+import type { ReadChain, ReadSegment, ReferenceOwner } from '../common/project-usage.type.ts';
 
 type ChainStep = {
   readonly called: boolean;
   readonly next: PropertyRead | SafePropertyRead;
 };
 
-const isPropertyReadLike = (
-  node: AST
-): node is PropertyRead | SafePropertyRead => {
+const isPropertyReadLike = (node: AST): node is PropertyRead | SafePropertyRead => {
   const isPlainRead = node instanceof PropertyRead;
   const isSafeRead = node instanceof SafePropertyRead;
 
@@ -133,19 +121,13 @@ export class ReadCollector extends CombinedRecursiveAstVisitor {
     return undefined;
   }
 
-  public override visitPropertyRead(
-    node: PropertyRead,
-    context: unknown
-  ): unknown {
+  public override visitPropertyRead(node: PropertyRead, context: unknown): unknown {
     this.record(node);
 
     return super.visitPropertyRead(node, context);
   }
 
-  public override visitSafePropertyRead(
-    node: SafePropertyRead,
-    context: unknown
-  ): unknown {
+  public override visitSafePropertyRead(node: SafePropertyRead, context: unknown): unknown {
     this.record(node);
 
     return super.visitSafePropertyRead(node, context);

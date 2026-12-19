@@ -13,11 +13,7 @@ import {
   defaultOptions,
   meta
 } from './common/util-purity.const.ts';
-import type {
-  MessageIds,
-  ModuleSourceNode,
-  Options
-} from './common/util-purity.type.ts';
+import type { MessageIds, ModuleSourceNode, Options } from './common/util-purity.type.ts';
 import { ambientAliases } from './utils/ambient-alias.util.ts';
 import { runtimeModuleSource } from './utils/module-source.util.ts';
 import { isProductionUtilFile } from './utils/util-file.util.ts';
@@ -25,13 +21,10 @@ import { isProductionUtilFile } from './utils/util-file.util.ts';
 type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/util-purity#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/util-purity#readme'
 );
 
-const identifierName = (
-  node: TSESTree.Expression | TSESTree.PrivateIdentifier
-): string | undefined => {
+const identifierName = (node: TSESTree.Expression | TSESTree.PrivateIdentifier): string | undefined => {
   if (node.type !== TSESTree.AST_NODE_TYPES.Identifier) return undefined;
 
   return node.name;
@@ -72,10 +65,7 @@ const report = (
   context.report(withData);
 };
 
-const reportAmbient = (
-  context: Readonly<RuleContext>,
-  node: TSESTree.MemberExpression
-): void => {
+const reportAmbient = (context: Readonly<RuleContext>, node: TSESTree.MemberExpression): void => {
   const name = identifierName(node.object);
 
   if (name === undefined) return;
@@ -83,10 +73,7 @@ const reportAmbient = (
   report(context, node, 'ambientAccess', { name });
 };
 
-const reportNondeterministic = (
-  context: Readonly<RuleContext>,
-  node: TSESTree.MemberExpression
-): void => {
+const reportNondeterministic = (context: Readonly<RuleContext>, node: TSESTree.MemberExpression): void => {
   const name = memberName(node);
 
   if (name === undefined) return;
@@ -94,10 +81,7 @@ const reportNondeterministic = (
   report(context, node, 'nondeterministic', { name });
 };
 
-const reportCall = (
-  context: Readonly<RuleContext>,
-  node: TSESTree.CallExpression
-): void => {
+const reportCall = (context: Readonly<RuleContext>, node: TSESTree.CallExpression): void => {
   const name = identifierName(node.callee);
 
   if (name === undefined) return;
@@ -105,11 +89,7 @@ const reportCall = (
   report(context, node, 'impureCall', { name });
 };
 
-const reportSource = (
-  context: Readonly<RuleContext>,
-  node: ModuleSourceNode,
-  banned: Set<string>
-): void => {
+const reportSource = (context: Readonly<RuleContext>, node: ModuleSourceNode, banned: Set<string>): void => {
   const source = runtimeModuleSource(node);
 
   if (source === undefined) return;
@@ -121,10 +101,7 @@ const reportSource = (
   report(context, node, 'impureImport', { source });
 };
 
-const reportAliases = (
-  context: Readonly<RuleContext>,
-  program: TSESTree.Program
-): void => {
+const reportAliases = (context: Readonly<RuleContext>, program: TSESTree.Program): void => {
   const scope = context.sourceCode.getScope(program);
   const aliases = ambientAliases(scope, AMBIENT_REFERENCE_NAMES);
 

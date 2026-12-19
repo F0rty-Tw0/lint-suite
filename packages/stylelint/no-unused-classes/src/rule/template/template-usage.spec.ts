@@ -26,10 +26,7 @@ test('collects the static classes of a template file', () => {
 });
 
 test('collects the classes of every template of the stylesheet', () => {
-  const usage = templateUsage([
-    fileSource('shared', 'left.component.html'),
-    fileSource('shared', 'right.component.html')
-  ]);
+  const usage = templateUsage([fileSource('shared', 'left.component.html'), fileSource('shared', 'right.component.html')]);
 
   assert.equal(usage.has('left'), true);
   assert.equal(usage.has('right'), true);
@@ -50,9 +47,7 @@ test('collects the classes of an inline template', () => {
 });
 
 test('matches an interpolated class token as a pattern', () => {
-  const usage = templateUsage([
-    fileSource('interpolation', 'badge.component.html')
-  ]);
+  const usage = templateUsage([fileSource('interpolation', 'badge.component.html')]);
 
   assert.equal(usage.isDynamic, false);
   assert.equal(usage.has('badge'), true);

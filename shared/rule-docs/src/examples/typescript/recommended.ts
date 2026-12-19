@@ -23,8 +23,7 @@ import { drawChart } from 'old-charts';
   },
   {
     rule: '@typescript-eslint/no-duplicate-enum-values',
-    summary:
-      'Give every member of an `enum` its own value. Two members with the same value cannot be told apart.',
+    summary: 'Give every member of an `enum` its own value. Two members with the same value cannot be told apart.',
     wrong: `enum OrderStatus {
   open = 'open',
   paid = 'paid',
@@ -65,8 +64,7 @@ import { drawChart } from 'old-charts';
   },
   {
     rule: '@typescript-eslint/no-extra-non-null-assertion',
-    summary:
-      'Do not write `!` twice, or in front of `?.`. The extra `!` does nothing.',
+    summary: 'Do not write `!` twice, or in front of `?.`. The extra `!` does nothing.',
     wrong: `type Customer = { readonly name: string };
 
 declare const customer: Customer | undefined;
@@ -100,8 +98,7 @@ const name = customer?.name;
   },
   {
     rule: '@typescript-eslint/no-namespace',
-    summary:
-      'Do not group code in a `namespace`. A file is already a module: export from it directly.',
+    summary: 'Do not group code in a `namespace`. A file is already a module: export from it directly.',
     wrong: `export namespace Price {
   export const withTax = (price: number): number => price * 1.2;
 }
@@ -111,8 +108,7 @@ const name = customer?.name;
   },
   {
     rule: '@typescript-eslint/no-non-null-asserted-optional-chain',
-    summary:
-      'Do not write `!` after a `?.` chain. The chain can give `undefined`, so handle that case.',
+    summary: 'Do not write `!` after a `?.` chain. The chain can give `undefined`, so handle that case.',
     wrong: `type Customer = { readonly name: string };
 
 declare const customer: Customer | undefined;
@@ -140,8 +136,7 @@ const configPath = join('config', 'shop.json');
   },
   {
     rule: '@typescript-eslint/no-this-alias',
-    summary:
-      'Do not store `this` in a variable. Use an arrow function, which keeps the `this` of the code around it.',
+    summary: 'Do not store `this` in a variable. Use an arrow function, which keeps the `this` of the code around it.',
     wrong: `class Clock {
   private seconds = 0;
 
@@ -167,8 +162,7 @@ const configPath = join('config', 'shop.json');
   },
   {
     rule: '@typescript-eslint/no-unnecessary-type-constraint',
-    summary:
-      'Remove `extends unknown` and `extends any` from type parameters. Every type fits them, so they change nothing.',
+    summary: 'Remove `extends unknown` and `extends any` from type parameters. Every type fits them, so they change nothing.',
     wrong: `const firstOf = <Item extends unknown>(items: Item[]): Item | undefined => items[0];
 `,
     right: `const firstOf = <Item>(items: Item[]): Item | undefined => items[0];
@@ -195,8 +189,7 @@ class Cart {
   },
   {
     rule: '@typescript-eslint/no-unsafe-function-type',
-    summary:
-      'Do not use the type `Function`: it accepts any arguments and returns `any`. Write the parameters and the return type.',
+    summary: 'Do not use the type `Function`: it accepts any arguments and returns `any`. Write the parameters and the return type.',
     wrong: `const onSave = (callback: Function): void => {
   callback('saved');
 };
@@ -208,8 +201,7 @@ class Cart {
   },
   {
     rule: '@typescript-eslint/no-unused-expressions',
-    summary:
-      'Remove a statement that does nothing, or finish it. Often the `()` of a call or an assignment is missing.',
+    summary: 'Remove a statement that does nothing, or finish it. Often the `()` of a call or an assignment is missing.',
     wrong: `const closeDialog = (dialog: HTMLDialogElement): void => {
   dialog.close;
 };
@@ -221,8 +213,7 @@ class Cart {
   },
   {
     rule: '@typescript-eslint/no-unused-vars',
-    summary:
-      'Remove variables, imports, types and parameters that nothing uses.',
+    summary: 'Remove variables, imports, types and parameters that nothing uses.',
     wrong: `export const totalOf = (prices: number[]): number => {
   const count = prices.length;
 
@@ -245,8 +236,7 @@ class Cart {
   },
   {
     rule: '@typescript-eslint/prefer-as-const',
-    summary:
-      'Write `as const` to keep the exact value as the type, instead of writing the value a second time.',
+    summary: 'Write `as const` to keep the exact value as the type, instead of writing the value a second time.',
     wrong: `const sorting = { field: 'price', direction: 'asc' as 'asc' };
 `,
     right: `const sorting = { field: 'price', direction: 'asc' as const };
@@ -254,8 +244,7 @@ class Cart {
   },
   {
     rule: '@typescript-eslint/prefer-namespace-keyword',
-    summary:
-      'Declare a global object of a script with `namespace`, not with the old keyword `module`.',
+    summary: 'Declare a global object of a script with `namespace`, not with the old keyword `module`.',
     wrong: {
       'analytics.d.ts': `declare module Analytics {
   function track(event: string): void;
@@ -272,8 +261,7 @@ class Cart {
   },
   {
     rule: '@typescript-eslint/triple-slash-reference',
-    summary:
-      'Load other files and types with `import`, not with a `/// <reference>` comment.',
+    summary: 'Load other files and types with `import`, not with a `/// <reference>` comment.',
     wrong: `/// <reference path="./analytics.ts" />
 
 track('checkout');

@@ -3,17 +3,10 @@ import { basename, extname } from 'node:path';
 import type { ExternalPluginEntry, OxlintConfig, OxlintOverride } from 'oxlint';
 
 import type { ResolvedOxlintConfig } from '../common/oxlint-config.type.ts';
-import {
-  MINIFIED_MARKERS,
-  OXLINT_EXTENSIONS
-} from '../common/oxlint-files.const.ts';
+import { MINIFIED_MARKERS, OXLINT_EXTENSIONS } from '../common/oxlint-files.const.ts';
 import { isIgnoredPath } from './ignore-patterns.util.ts';
 import { matchesOverride, toPosixPath } from './override-match.util.ts';
-import {
-  enabledBuiltInPlugins,
-  overrideRunnableRules,
-  runnableRules
-} from './oxlint-plugins.util.ts';
+import { enabledBuiltInPlugins, overrideRunnableRules, runnableRules } from './oxlint-plugins.util.ts';
 import { assertPrefixedRuleKeys, canonicalRules } from './rule-key.util.ts';
 
 const EMPTY_RESOLVED: ResolvedOxlintConfig = {
@@ -63,9 +56,7 @@ export const assertNoExcludeFiles = (overrides: OxlintOverride[]): void => {
   if (hasExclusion) throw new Error('excludeFiles is not supported');
 };
 
-export const topLevelRules = (
-  config: OxlintConfig
-): Readonly<Record<string, unknown>> => {
+export const topLevelRules = (config: OxlintConfig): Readonly<Record<string, unknown>> => {
   const extended = config.extends ?? [];
   const merged: Record<string, unknown> = {};
 
@@ -101,10 +92,7 @@ export const lintsFile = (filePath: string): boolean => {
 };
 
 /** The rules, plugins, settings and globals of `config` plus its `matching` overrides, in order. */
-const mergedConfig = (
-  config: OxlintConfig,
-  matching: OxlintOverride[]
-): ResolvedOxlintConfig => {
+const mergedConfig = (config: OxlintConfig, matching: OxlintOverride[]): ResolvedOxlintConfig => {
   const rules: Record<string, unknown> = {};
   const globals: Record<string, unknown> = {};
   const plugins = treePlugins(config);
@@ -121,11 +109,7 @@ const mergedConfig = (
     const overrideJsPlugins = override.jsPlugins ?? [];
     const overrideAliases = overrideJsPlugins.map(aliasOf);
     const canonical = canonicalRules(override.rules);
-    const overrideRules = overrideRunnableRules(
-      canonical,
-      builtInPlugins,
-      override
-    );
+    const overrideRules = overrideRunnableRules(canonical, builtInPlugins, override);
 
     Object.assign(rules, overrideRules);
     Object.assign(globals, override.globals);
@@ -147,10 +131,7 @@ const mergedConfig = (
   return resolved;
 };
 
-export const resolveOxlintConfig = (
-  config: OxlintConfig,
-  filePath: string
-): ResolvedOxlintConfig => {
+export const resolveOxlintConfig = (config: OxlintConfig, filePath: string): ResolvedOxlintConfig => {
   const overrides = orderedOverrides(config);
 
   assertNoExcludeFiles(overrides);

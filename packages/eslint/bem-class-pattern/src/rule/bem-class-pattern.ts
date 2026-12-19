@@ -5,26 +5,19 @@ import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
-import type {
-  MessageIds,
-  RuleOptions,
-  TemplateParserServices
-} from './common/bem-class-pattern.type.ts';
+import type { MessageIds, RuleOptions, TemplateParserServices } from './common/bem-class-pattern.type.ts';
 import { isMisshapenClass } from './utils/misshapen-class.util.ts';
 
 type Options = [RuleOptions];
 
-const PARSER_REQUIRED =
-  "bem-class-pattern requires '@angular-eslint/template-parser'.";
+const PARSER_REQUIRED = "bem-class-pattern requires '@angular-eslint/template-parser'.";
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description:
-    "Enforce the BEM pattern 'block__element--modifier' for class names"
+  description: "Enforce the BEM pattern 'block__element--modifier' for class names"
 };
 
 const messages: Record<MessageIds, string> = {
-  unexpectedClass:
-    "Class '{{name}}' does not match the BEM pattern 'block__element--modifier'."
+  unexpectedClass: "Class '{{name}}' does not match the BEM pattern 'block__element--modifier'."
 };
 
 const stringItems: JSONSchema.JSONSchema4 = { type: 'string' };
@@ -61,13 +54,10 @@ const ruleDefaults: RuleOptions = {
 const defaultOptions: Options = [ruleDefaults];
 
 const createRule = ESLintUtils.RuleCreator(
-  () =>
-    'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/bem-class-pattern#readme'
+  () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/bem-class-pattern#readme'
 );
 
-const isTemplateServices = (
-  services: object
-): services is TemplateParserServices => {
+const isTemplateServices = (services: object): services is TemplateParserServices => {
   if (!('convertNodeSourceSpanToLoc' in services)) return false;
 
   return typeof services.convertNodeSourceSpanToLoc === 'function';

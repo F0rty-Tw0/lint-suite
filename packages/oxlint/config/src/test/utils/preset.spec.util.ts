@@ -8,11 +8,7 @@ const specifierOf = (entry: ExternalPluginEntry): string => {
   return entry.specifier;
 };
 
-export const ruleAt = (
-  config: OxlintConfig,
-  file: string,
-  rule: string
-): unknown => {
+export const ruleAt = (config: OxlintConfig, file: string, rule: string): unknown => {
   const resolved = resolveOxlintConfig(config, file);
 
   return resolved.rules[rule];

@@ -32,11 +32,7 @@ const versionIn = (manifestPath: string): string | undefined => {
 };
 
 /** Version in the nearest `node_modules/<name>/package.json` from `projectRoot` up to the workspace root. */
-const nearestVersion = (
-  root: string,
-  projectRoot: string,
-  name: string
-): string | undefined => {
+const nearestVersion = (root: string, projectRoot: string, name: string): string | undefined => {
   let directory = projectRoot;
 
   for (;;) {
@@ -73,11 +69,7 @@ const cacheFor = (model: WorkspaceModel): VersionCache => {
  * found, it is unreadable or its version is not semver. Cached per model
  * until it is revalidated.
  */
-export const installedVersion = (
-  model: WorkspaceModel,
-  projectRoot: string,
-  name: string
-): string | undefined => {
+export const installedVersion = (model: WorkspaceModel, projectRoot: string, name: string): string | undefined => {
   const { versions } = cacheFor(model);
   const key = `${projectRoot}\0${name}`;
   const isCached = versions.has(key);

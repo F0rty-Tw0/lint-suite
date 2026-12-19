@@ -6,11 +6,7 @@
     "rootDir": "../..",
     "noEmit": true
   },
-  "include": [
-    "src/**/*.ts",
-    "*.config.ts",
-    "../../packages/lint-suite/src/types/*.d.ts"
-  ],
+  "include": ["src/**/*.ts", "*.config.ts", "../../packages/lint-suite/src/types/*.d.ts"],
   "exclude": ["**/fixtures/**"],
   "nx": {
     "addTypecheckTarget": false

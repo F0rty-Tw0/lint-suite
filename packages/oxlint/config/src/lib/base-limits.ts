@@ -13,24 +13,15 @@ export const baseLimits: OxlintConfig = {
       }
     ],
     'eslint/complexity': ['warn', 10],
-    'eslint/max-lines': [
-      'error',
-      { max: 150, skipBlankLines: true, skipComments: true }
-    ],
-    'eslint/max-lines-per-function': [
-      'warn',
-      { max: 50, skipBlankLines: true, skipComments: true }
-    ]
+    'eslint/max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
+    'eslint/max-lines-per-function': ['warn', { max: 50, skipBlankLines: true, skipComments: true }]
   },
   overrides: [
     {
       files: SPEC_FILES,
       rules: {
         'eslint/complexity': ['warn', { max: 3 }],
-        'eslint/max-lines': [
-          'error',
-          { max: 300, skipBlankLines: true, skipComments: true }
-        ],
+        'eslint/max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
         'eslint/max-lines-per-function': 'off'
       }
     },

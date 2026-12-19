@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  ActiveRule,
-  PageId,
-  SampleSetting
-} from '../common/rule-docs.type.ts';
+import type { ActiveRule, PageId, SampleSetting } from '../common/rule-docs.type.ts';
 import { PAGES } from '../pages/pages.const.ts';
 import { pageOf } from '../test/utils/page-of.spec.util.ts';
 import { activeRulesOf, uncoveredRulesOf } from './active-rules.ts';
@@ -40,42 +36,33 @@ describe('FEATURE: active rules', () => {
       ['storybook', 14],
       ['boundaries', 3],
       ['stylelint', 112]
-    ])(
-      'WHEN the %s rules are read THEN %i rules are on',
-      async (id, expected) => {
-        const page = pageOf(id);
+    ])('WHEN the %s rules are read THEN %i rules are on', async (id, expected) => {
+      const page = pageOf(id);
 
-        const activeRules = await activeRulesOf(page);
+      const activeRules = await activeRulesOf(page);
 
-        expect(activeRules).toHaveLength(expected);
-      }
-    );
+      expect(activeRules).toHaveLength(expected);
+    });
 
-    it.each(PAGES)(
-      'WHEN the $id samples are checked THEN they match every config object',
-      async (page) => {
-        const uncovered = await uncoveredRulesOf(page);
+    it.each(PAGES)('WHEN the $id samples are checked THEN they match every config object', async (page) => {
+      const uncovered = await uncoveredRulesOf(page);
 
-        expect(uncovered).toStrictEqual([]);
-      }
-    );
+      expect(uncovered).toStrictEqual([]);
+    });
   });
 
   describe('GIVEN a page with its first sample only', () => {
     it.each<[PageId, string]>([
       ['boundaries', 'modular-boundaries/dependency-checks'],
       ['stylelint', 'lint-suite/no-unused-classes']
-    ])(
-      'WHEN the %s samples are checked THEN the unmatched rule %s is listed',
-      async (id, rule) => {
-        const page = pageOf(id);
-        const samples = page.samples.slice(0, 1);
+    ])('WHEN the %s samples are checked THEN the unmatched rule %s is listed', async (id, rule) => {
+      const page = pageOf(id);
+      const samples = page.samples.slice(0, 1);
 
-        const uncovered = await uncoveredRulesOf({ ...page, samples });
+      const uncovered = await uncoveredRulesOf({ ...page, samples });
 
-        expect(uncovered).toContain(rule);
-      }
-    );
+      expect(uncovered).toContain(rule);
+    });
   });
 
   describe('GIVEN rules with and without default options', () => {
@@ -84,22 +71,16 @@ describe('FEATURE: active rules', () => {
       ['base', 'max-lines', false],
       ['stylelint', 'lint-suite/bem-pattern', true],
       ['stylelint', 'selector-class-pattern', false]
-    ])(
-      'WHEN the %s rule %s is read THEN hasDefaultOptions is %s',
-      async (id, rule, expected) => {
-        const active = await activeRuleOf(id, rule);
+    ])('WHEN the %s rule %s is read THEN hasDefaultOptions is %s', async (id, rule, expected) => {
+      const active = await activeRuleOf(id, rule);
 
-        expect(active.hasDefaultOptions).toBe(expected);
-      }
-    );
+      expect(active.hasDefaultOptions).toBe(expected);
+    });
   });
 
   describe('GIVEN a rule with another setting in some samples', () => {
     it('WHEN it is set for one sample only THEN that sample is named', async () => {
-      const active = await activeRuleOf(
-        'boundaries',
-        'modular-boundaries/dependency-checks'
-      );
+      const active = await activeRuleOf('boundaries', 'modular-boundaries/dependency-checks');
 
       expect(active.onlyIn).toBe('package.json');
     });
@@ -107,14 +88,11 @@ describe('FEATURE: active rules', () => {
     it.each<[PageId, string, string]>([
       ['boundaries', 'boundaries/dependencies', '*.stories.ts'],
       ['rxjs', '@smarttools/rxjs/no-ignored-subscription', '*.spec.ts']
-    ])(
-      'WHEN the %s preset turns %s off for %s THEN only that sample is off',
-      async (id, rule, label) => {
-        const active = await activeRuleOf(id, rule);
+    ])('WHEN the %s preset turns %s off for %s THEN only that sample is off', async (id, rule, label) => {
+      const active = await activeRuleOf(id, rule);
 
-        expect(active).toMatchObject({ onlyIn: null, others: [offIn(label)] });
-      }
-    );
+      expect(active).toMatchObject({ onlyIn: null, others: [offIn(label)] });
+    });
   });
 
   describe('GIVEN a page with extended configs', () => {
@@ -139,10 +117,7 @@ describe('FEATURE: active rules', () => {
     });
 
     it('WHEN the preset changes the options of an extended rule THEN the rule stays in its section', async () => {
-      const active = await activeRuleOf(
-        'boundaries',
-        'boundaries/dependencies'
-      );
+      const active = await activeRuleOf('boundaries', 'boundaries/dependencies');
 
       expect(active.section).toBe('eslint-plugin-boundaries `recommended`');
     });

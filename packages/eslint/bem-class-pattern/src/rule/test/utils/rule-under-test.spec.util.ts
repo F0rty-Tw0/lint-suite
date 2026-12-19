@@ -36,9 +36,7 @@ export const ruleName = `${pluginName}/bem-class-pattern`;
 
 export const ruleTester = new RuleTester({ languageOptions });
 
-export const unexpectedClassError = (
-  name: string
-): RuleTester.TestCaseError => {
+export const unexpectedClassError = (name: string): RuleTester.TestCaseError => {
   const data = { name };
   const error: RuleTester.TestCaseError = {
     messageId: 'unexpectedClass',

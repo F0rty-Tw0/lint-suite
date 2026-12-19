@@ -4,11 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
 
 import type { UsedPackages } from './common/dependency-checks.type.ts';
-import type {
-  Project,
-  Validation,
-  WorkspaceModel
-} from './common/modular-boundaries.type.ts';
+import type { Project, Validation, WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { readResolvedSpecifiers, readSpecifiers } from './source-specifiers.ts';
 import { toPosixPath } from './utils/posix-path.util.ts';
 import { usedPackageName } from './utils/used-package-name.util.ts';
@@ -34,12 +30,7 @@ const readSpecifierLists = (file: string): SpecifierLists => {
  * Adds `file` under each package it imports or resolves; returns the
  * specifier lists read.
  */
-const addFileUses = (
-  model: WorkspaceModel,
-  file: string,
-  owner: Project,
-  byName: Map<string, string[]>
-): SpecifierLists => {
+const addFileUses = (model: WorkspaceModel, file: string, owner: Project, byName: Map<string, string[]>): SpecifierLists => {
   const lists = readSpecifierLists(file);
   const specifiers = lists.flatMap((list) => list ?? []);
   const names = new Set<string>();
@@ -102,12 +93,7 @@ const isEntryChanged = (entry: Entry, model: WorkspaceModel): boolean => {
   return !isSameList || refs.some(isChangedRef);
 };
 
-const rebuilt = (
-  byKey: Map<string, Entry>,
-  key: string,
-  model: WorkspaceModel,
-  ignoredFiles: string[]
-): UsedPackages => {
+const rebuilt = (byKey: Map<string, Entry>, key: string, model: WorkspaceModel, ignoredFiles: string[]): UsedPackages => {
   const entry = buildEntry(model, ignoredFiles);
 
   byKey.set(key, entry);
@@ -121,10 +107,7 @@ const rebuilt = (
  * only), skipping `ignoredFiles` globs. Cached per model and `ignoredFiles`;
  * after revalidation, rebuilt only when source files or specifiers changed.
  */
-export const usedPackagesFor = (
-  model: WorkspaceModel,
-  ignoredFiles: string[]
-): UsedPackages => {
+export const usedPackagesFor = (model: WorkspaceModel, ignoredFiles: string[]): UsedPackages => {
   const key = JSON.stringify(ignoredFiles);
   const byKey = entries.get(model) ?? new Map<string, Entry>();
   const cached = byKey.get(key);

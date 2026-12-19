@@ -6,12 +6,7 @@ import tseslint from 'typescript-eslint';
 import { test } from 'vitest';
 
 import { parseCondition } from '../test/utils/parsed-condition.spec.util.ts';
-import {
-  calleeName,
-  conditionParts,
-  constFeed,
-  isFedConst
-} from './condition-calls.util.ts';
+import { calleeName, conditionParts, constFeed, isFedConst } from './condition-calls.util.ts';
 
 const calledNames = (code: string): (string | undefined)[] => {
   const { condition } = parseCondition(code);
@@ -92,10 +87,7 @@ test('has no name for a computed or expression callee', () => {
 });
 
 test('feeds the initializer of a boolean const', () => {
-  const lines = [
-    'const isNamed = check(entry) && entry.name;',
-    'if (isNamed) {}'
-  ];
+  const lines = ['const isNamed = check(entry) && entry.name;', 'if (isNamed) {}'];
   const code = lines.join('\n');
 
   assert.equal(feedInitType(code), TSESTree.AST_NODE_TYPES.LogicalExpression);
@@ -109,10 +101,7 @@ test('skips a const that already holds a bare call', () => {
 });
 
 test('skips a const that holds a nullish fallback value', () => {
-  const lines = [
-    "const severity = printed.get(name) ?? 'absent';",
-    'if (severity !== expected) {}'
-  ];
+  const lines = ["const severity = printed.get(name) ?? 'absent';", 'if (severity !== expected) {}'];
   const code = lines.join('\n');
 
   assert.equal(feedInitType(code), undefined);

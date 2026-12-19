@@ -19,9 +19,7 @@ const specifierOf = (node: TSESTree.Node): string | undefined => {
 };
 
 /** The AST nodes whose specifier is one import edge. */
-export const importEdgeListeners = (
-  visit: EdgeVisitor
-): TSESLint.RuleListener => {
+export const importEdgeListeners = (visit: EdgeVisitor): TSESLint.RuleListener => {
   const visitSource = (node: TSESTree.Node | null): void => {
     if (node === null) return;
 
@@ -32,17 +30,13 @@ export const importEdgeListeners = (
   const visitRequire = (node: TSESTree.CallExpression): void => {
     const { callee } = node;
     const [first] = node.arguments;
-    const isRequire =
-      callee.type === AST_NODE_TYPES.Identifier && callee.name === 'require';
+    const isRequire = callee.type === AST_NODE_TYPES.Identifier && callee.name === 'require';
 
     if (isRequire && first !== undefined) visitSource(first);
   };
-  const visitImportEquals = (
-    node: TSESTree.TSImportEqualsDeclaration
-  ): void => {
+  const visitImportEquals = (node: TSESTree.TSImportEqualsDeclaration): void => {
     const reference = node.moduleReference;
-    const isExternal =
-      reference.type === AST_NODE_TYPES.TSExternalModuleReference;
+    const isExternal = reference.type === AST_NODE_TYPES.TSExternalModuleReference;
 
     if (isExternal) visitSource(reference.expression);
   };

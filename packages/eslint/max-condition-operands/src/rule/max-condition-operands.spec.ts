@@ -23,10 +23,7 @@ const languageOptions: Linter.LanguageOptions = {
 
 const ruleTester = new RuleTester({ languageOptions });
 
-const tooManyOperandsError = (
-  count: number,
-  max: number
-): RuleTester.TestCaseError => {
+const tooManyOperandsError = (count: number, max: number): RuleTester.TestCaseError => {
   const data = { count, max };
   const error: RuleTester.TestCaseError = {
     messageId: 'tooManyOperands',

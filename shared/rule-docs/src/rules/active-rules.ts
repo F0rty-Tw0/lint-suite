@@ -1,25 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import type {
-  ActiveRule,
-  ExtendedConfig,
-  PresetReading,
-  RulePage,
-  SampleRules,
-  SampleSetting
-} from '../common/rule-docs.type.ts';
+import type { ActiveRule, ExtendedConfig, PresetReading, RulePage, SampleRules, SampleSetting } from '../common/rule-docs.type.ts';
 import { readEslintPreset, uncoveredEslintRules } from './eslint-rules.ts';
-import {
-  readStylelintPreset,
-  uncoveredStylelintRules
-} from './stylelint-rules.ts';
+import { readStylelintPreset, uncoveredStylelintRules } from './stylelint-rules.ts';
 
 const readPreset = async (page: RulePage): Promise<PresetReading> => {
   const { preset, samples } = page;
 
-  if (preset.linter === 'eslint') {
-    return readEslintPreset(preset.config, samples);
-  }
+  if (preset.linter === 'eslint') return readEslintPreset(preset.config, samples);
 
   return readStylelintPreset(preset.config, samples);
 };
@@ -29,10 +17,7 @@ const isOffSomewhere = (samples: SampleRules[], rule: string): boolean => {
 };
 
 /** Once the preset sets the rule to off for a sample, samples that never set it are left out. */
-const comparedSamples = (
-  samples: SampleRules[],
-  rule: string
-): SampleRules[] => {
+const comparedSamples = (samples: SampleRules[], rule: string): SampleRules[] => {
   const isOff = isOffSomewhere(samples, rule);
 
   if (!isOff) return samples;
@@ -52,11 +37,7 @@ const onlyLabelOf = (samples: SampleRules[], rule: string): string | null => {
   return first.label;
 };
 
-const activeRuleOf = (
-  rule: string,
-  reading: PresetReading,
-  extended: ExtendedConfig[]
-): ActiveRule[] => {
+const activeRuleOf = (rule: string, reading: PresetReading, extended: ExtendedConfig[]): ActiveRule[] => {
   const { samples, detailsOf } = reading;
   const compared = comparedSamples(samples, rule);
   const sampleSettings = compared.map(({ label, settings }): SampleSetting => {
@@ -68,9 +49,7 @@ const activeRuleOf = (
 
   if (!setting) return [];
 
-  const others = sampleSettings.filter(
-    (sample) => !isDeepStrictEqual(sample.setting, setting)
-  );
+  const others = sampleSettings.filter((sample) => !isDeepStrictEqual(sample.setting, setting));
   const section = extended.find(({ rules }) => rules.has(rule))?.title ?? null;
   const onlyIn = onlyLabelOf(samples, rule);
   const details = detailsOf(rule, setting);
@@ -106,9 +85,7 @@ export const activeRulesOf = async (page: RulePage): Promise<ActiveRule[]> => {
 export const uncoveredRulesOf = async (page: RulePage): Promise<string[]> => {
   const { preset, samples } = page;
 
-  if (preset.linter === 'eslint') {
-    return uncoveredEslintRules(preset.config, samples);
-  }
+  if (preset.linter === 'eslint') return uncoveredEslintRules(preset.config, samples);
 
   return uncoveredStylelintRules(preset.config, samples);
 };

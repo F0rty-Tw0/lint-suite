@@ -107,8 +107,7 @@ export const PLAYWRIGHT_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'playwright/no-export',
-    summary:
-      'Do not export anything from a test file. Move shared code to a file without tests and import it from there.',
+    summary: 'Do not export anything from a test file. Move shared code to a file without tests and import it from there.',
     wrong: {
       'login.e2e.ts': `import { expect, test } from '@playwright/test';
 
@@ -140,8 +139,7 @@ test.describe('Login', () => {
   },
   {
     rule: 'playwright/no-test-return-statement',
-    summary:
-      'Do not return a value from a test. Use `await` for the last assertion.',
+    summary: 'Do not return a value from a test. Use `await` for the last assertion.',
     wrong: `test.describe('Cart', () => {
   test('shows the empty cart', async ({ page }) => {
     await page.goto('/cart');
@@ -161,8 +159,7 @@ test.describe('Login', () => {
   },
   {
     rule: 'playwright/no-template-literal-title',
-    summary:
-      'Write titles as plain strings in quotes, without inserted values. Reports and `--grep` need titles that stay the same.',
+    summary: 'Write titles as plain strings in quotes, without inserted values. Reports and `--grep` need titles that stay the same.',
     wrong: `const PRODUCT = 'Blue mug';
 
 test.describe('Cart', () => {
@@ -185,8 +182,7 @@ test.describe('Cart', () => {
   },
   {
     rule: 'playwright/prefer-ending-with-an-expect',
-    summary:
-      'End every test with an `expect`, so that the result of the last action is checked too.',
+    summary: 'End every test with an `expect`, so that the result of the last action is checked too.',
     wrong: `test.describe('Checkout', () => {
   test('pays the order', async ({ page }) => {
     await expect(page.getByText('Total: €12.00')).toBeVisible();
@@ -205,8 +201,7 @@ test.describe('Cart', () => {
   },
   {
     rule: 'playwright/require-annotation-reason',
-    summary:
-      'Give `test.skip()` and `test.fixme()` a reason as the second argument, so that others know why the test does not run.',
+    summary: 'Give `test.skip()` and `test.fixme()` a reason as the second argument, so that others know why the test does not run.',
     wrong: `test.describe('Profile', () => {
   test('uploads a photo', async ({ page, browserName }) => {
     test.fixme(browserName === 'webkit');
@@ -248,8 +243,7 @@ test.describe('Cart', () => {
   },
   {
     rule: 'playwright/no-magic-timeouts',
-    summary:
-      'Give a timeout a name that says what the test waits for, or set it in `playwright.config.ts`.',
+    summary: 'Give a timeout a name that says what the test waits for, or set it in `playwright.config.ts`.',
     wrong: `test.describe('Reports', () => {
   test('creates the yearly report', async ({ page }) => {
     await page.getByRole('button', { name: 'Create report' }).click();

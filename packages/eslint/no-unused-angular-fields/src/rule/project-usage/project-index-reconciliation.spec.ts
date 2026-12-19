@@ -5,37 +5,18 @@ import { projectRuleTester } from '@lint-suite/rule-test-support/utils/project-r
 import { Linter } from 'eslint';
 import { afterAll, test } from 'vitest';
 
-import {
-  copyFixtureProject,
-  fixtureCase,
-  fixtureDirectory
-} from '../test/utils/fixture-project.spec.util.ts';
-import {
-  lintConfig,
-  rule,
-  ruleName
-} from '../test/utils/rule-under-test.spec.util.ts';
-import {
-  memberError,
-  projectInvalidCase
-} from './test/utils/project-analysis-case.spec.util.ts';
+import { copyFixtureProject, fixtureCase, fixtureDirectory } from '../test/utils/fixture-project.spec.util.ts';
+import { lintConfig, rule, ruleName } from '../test/utils/rule-under-test.spec.util.ts';
+import { memberError, projectInvalidCase } from './test/utils/project-analysis-case.spec.util.ts';
 
-type ReportedMessage = Pick<
-  Linter.LintMessage,
-  'message' | 'messageId' | 'ruleId'
->;
+type ReportedMessage = Pick<Linter.LintMessage, 'message' | 'messageId' | 'ruleId'>;
 
 const project = copyFixtureProject('cache-project');
 
 afterAll(project.dispose);
 
-const cacheComponent = fixtureCase(
-  project.directory,
-  'project-template-cache.component.ts'
-);
-const cacheTemplateFilename = project.file(
-  'project-template-cache.component.html'
-);
+const cacheComponent = fixtureCase(project.directory, 'project-template-cache.component.ts');
+const cacheTemplateFilename = project.file('project-template-cache.component.html');
 const cacheProjectConfig = lintConfig({
   analysis: 'project',
   directory: project.directory
@@ -45,11 +26,7 @@ const cacheVerifyOptions = { filename: cacheComponent.filename };
 const brokenProjectDirectory = fixtureDirectory('broken-project');
 const brokenProjectTester = projectRuleTester(brokenProjectDirectory);
 
-const reportedMessageOf = ({
-  message,
-  messageId,
-  ruleId
-}: Linter.LintMessage): ReportedMessage => {
+const reportedMessageOf = ({ message, messageId, ruleId }: Linter.LintMessage): ReportedMessage => {
   const reported: ReportedMessage = { message, messageId, ruleId };
 
   return reported;
@@ -66,27 +43,17 @@ test('invalidates project template usage after external template changes', () =>
   const linter = new Linter({ cwd: project.directory });
   const originalTemplate = readFileSync(cacheTemplateFilename, 'utf8');
   const originalStats = statSync(cacheTemplateFilename);
-  const changedTime = new Date(
-    Math.max(Date.now(), originalStats.mtimeMs) + 2_000
-  );
+  const changedTime = new Date(Math.max(Date.now(), originalStats.mtimeMs) + 2_000);
 
   try {
-    const cachedMessages = linter.verify(
-      cacheComponent.code,
-      cacheProjectConfig,
-      cacheVerifyOptions
-    );
+    const cachedMessages = linter.verify(cacheComponent.code, cacheProjectConfig, cacheVerifyOptions);
 
     assert.deepEqual(cachedMessages, []);
 
     writeFileSync(cacheTemplateFilename, '<p></p>');
     utimesSync(cacheTemplateFilename, changedTime, changedTime);
 
-    const changedMessages = linter.verify(
-      cacheComponent.code,
-      cacheProjectConfig,
-      cacheVerifyOptions
-    );
+    const changedMessages = linter.verify(cacheComponent.code, cacheProjectConfig, cacheVerifyOptions);
     const reportedMessages = changedMessages.map(reportedMessageOf);
 
     assert.deepEqual(reportedMessages, templateChangeMessages);

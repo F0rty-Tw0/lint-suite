@@ -25,14 +25,11 @@ describe('FEATURE: vitest', () => {
   });
 
   describe('GIVEN a spec file', () => {
-    it.each(['src/a.spec.ts', 'src/a.test.ts', 'src/a.spec.js'])(
-      'WHEN %s is read THEN max-nested-describe caps at three',
-      (file) => {
-        const entry = ruleAt(vitest, file, 'vitest/max-nested-describe');
+    it.each(['src/a.spec.ts', 'src/a.test.ts', 'src/a.spec.js'])('WHEN %s is read THEN max-nested-describe caps at three', (file) => {
+      const entry = ruleAt(vitest, file, 'vitest/max-nested-describe');
 
-        expect(entry).toStrictEqual(['error', { max: 3 }]);
-      }
-    );
+      expect(entry).toStrictEqual(['error', { max: 3 }]);
+    });
 
     it('WHEN prefer-strict-equal is read THEN it is a warning', () => {
       const rule = 'vitest/prefer-strict-equal';
@@ -50,13 +47,10 @@ describe('FEATURE: vitest', () => {
   });
 
   describe('GIVEN a non-spec file', () => {
-    it.each(['src/a.ts', 'src/a.e2e.ts'])(
-      'WHEN %s is read THEN vitest rules are absent',
-      (file) => {
-        const entry = ruleAt(vitest, file, 'vitest/valid-title');
+    it.each(['src/a.ts', 'src/a.e2e.ts'])('WHEN %s is read THEN vitest rules are absent', (file) => {
+      const entry = ruleAt(vitest, file, 'vitest/valid-title');
 
-        expect(entry).toBeUndefined();
-      }
-    );
+      expect(entry).toBeUndefined();
+    });
   });
 });
