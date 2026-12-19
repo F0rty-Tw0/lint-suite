@@ -316,6 +316,32 @@ export const addOne = (): void => {
 `
   },
   {
+    rule: '@angular-eslint/no-global-document',
+    summary:
+      'Use `inject(DOCUMENT)` instead of the global `document` in components, directives, pipes and services. The global does not exist when Angular renders on the server.',
+    wrong: `import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class PageTitle {
+  public set(title: string): void {
+    document.title = title;
+  }
+}
+`,
+    right: `import { DOCUMENT, Injectable, inject } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class PageTitle {
+  private readonly document = inject(DOCUMENT);
+
+  public set(title: string): void {
+    this.document.title = title;
+  }
+}
+`,
+    note: 'Code inside `afterNextRender()` or an `isPlatformBrowser()` check is reported too.'
+  },
+  {
     rule: '@angular-eslint/no-duplicates-in-metadata-arrays',
     summary: 'List each entry only once in arrays such as `imports` and `providers`.',
     wrong: `import { Component } from '@angular/core';

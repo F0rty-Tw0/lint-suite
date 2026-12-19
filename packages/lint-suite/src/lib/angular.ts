@@ -33,6 +33,8 @@ import globals from 'globals';
  * - `@angular-eslint/computed-must-return`: a `computed()` must return a value.
  * - `@angular-eslint/reactive-context-must-read-signal`: `computed()`, `linkedSignal()` and `effect()` must read at least
  *   one signal, or they never re-run.
+ * - `@angular-eslint/no-global-document`: Angular classes use `inject(DOCUMENT)` instead of the global `document`, which
+ *   does not exist during server-side rendering.
  * - `@angular-eslint/no-duplicates-in-metadata-arrays`: no duplicate entries in metadata arrays such as `imports` and
  *   `providers`.
  * - `@angular-eslint/no-lifecycle-call`: no manual calls to lifecycle hooks such as `this.ngOnInit()`.
@@ -79,6 +81,7 @@ export const angular = defineConfig([
       '@angular-eslint/sort-lifecycle-methods': 'warn', // Consistent lifecycle method ordering
       '@angular-eslint/computed-must-return': 'error', // Catch silent computed() bugs missing a return
       '@angular-eslint/reactive-context-must-read-signal': 'error', // v22.3: computed/linkedSignal/effect that reads no signal never re-runs
+      '@angular-eslint/no-global-document': 'error', // Not available during server-side rendering
       '@angular-eslint/no-duplicates-in-metadata-arrays': 'error', // Catch duplicate imports/providers in @Component/@NgModule
       '@angular-eslint/no-lifecycle-call': 'error', // Forbid manual this.ngOnInit() calls
       '@angular-eslint/require-lifecycle-on-prototype': 'error', // Lifecycle hooks must be methods, not arrow-fn fields

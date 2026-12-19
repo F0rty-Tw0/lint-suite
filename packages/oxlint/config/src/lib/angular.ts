@@ -43,6 +43,7 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  * - `@angular-eslint/prefer-output-emitter-ref` (warn): use `output()` (`OutputEmitterRef`) instead of `@Output()`.
  * - `@angular-eslint/sort-lifecycle-methods` (warn): declare lifecycle methods in the order Angular runs them.
  * - `@angular-eslint/computed-must-return`: `computed()` callbacks must return a value.
+ * - `@angular-eslint/no-global-document`: use `inject(DOCUMENT)` instead of the global `document` in Angular classes.
  * - `@angular-eslint/no-duplicates-in-metadata-arrays`: no duplicate entries in metadata arrays such as `imports`.
  * - `@angular-eslint/no-lifecycle-call`: no explicit calls to lifecycle methods.
  * - `@angular-eslint/require-lifecycle-on-prototype`: lifecycle methods must be defined on the prototype, not assigned on
@@ -90,6 +91,7 @@ export const angular: OxlintConfig = {
         '@angular-eslint/prefer-output-emitter-ref': 'warn',
         '@angular-eslint/sort-lifecycle-methods': 'warn',
         '@angular-eslint/computed-must-return': 'error',
+        '@angular-eslint/no-global-document': 'error',
         '@angular-eslint/no-duplicates-in-metadata-arrays': 'error',
         '@angular-eslint/no-lifecycle-call': 'error',
         '@angular-eslint/require-lifecycle-on-prototype': 'error',
