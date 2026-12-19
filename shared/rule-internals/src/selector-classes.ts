@@ -1,5 +1,5 @@
 import selectorParser from 'postcss-selector-parser';
-import type { Node } from 'postcss-selector-parser';
+import type { Node, Root } from 'postcss-selector-parser';
 
 import type {
   ClassMatcher,
@@ -63,19 +63,34 @@ export const resolveSelectors = (
   return resolved;
 };
 
+/** Parses a selector with SCSS interpolation; `null` when it cannot be parsed. */
+export const parseSelector = (selector: string): Root | null => {
+  const normalized = selector.replaceAll(INTERPOLATION, INTERPOLATION_TOKEN);
+
+  try {
+    return selectorParser().astSync(normalized);
+  } catch {
+    return null;
+  }
+};
+
+/** Tells whether parsed text holds interpolation or a parent that is not known. */
+export const hasUnknownPart = (text: string): boolean => {
+  return text.includes(INTERPOLATION_TOKEN) || text.includes(PARENT_TOKEN);
+};
+
 export const selectorClasses = (selector: string): SelectorClasses => {
   const exact: string[] = [];
   const patterns: string[] = [];
-  const normalized = selector.replaceAll(INTERPOLATION, INTERPOLATION_TOKEN);
+  const classes: SelectorClasses = { exact, patterns };
+  const root = parseSelector(selector);
 
   const collect = (node: SelectorClassNode): void => {
     const isBareParent = node.value === PARENT_TOKEN;
 
     if (isBareParent) return;
 
-    const hasInterpolation = node.value.includes(INTERPOLATION_TOKEN);
-    const hasUnknownParent = node.value.includes(PARENT_TOKEN);
-    const isDynamic = hasInterpolation || hasUnknownParent;
+    const isDynamic = hasUnknownPart(node.value);
 
     if (isDynamic) {
       patterns.push(classNamePattern(node.value));
@@ -86,22 +101,12 @@ export const selectorClasses = (selector: string): SelectorClasses => {
     exact.push(node.value);
   };
 
-  try {
-    const root = selectorParser().astSync(normalized);
-
-    root.walkClasses(collect);
-  } catch {
-    const empty: SelectorClasses = { exact: [], patterns: [] };
-
-    return empty;
-  }
-
-  const classes: SelectorClasses = { exact, patterns };
+  root?.walkClasses(collect);
 
   return classes;
 };
 
-const isBoundaryNode = (node: Node): boolean => {
+export const isBoundaryNode = (node: Node): boolean => {
   if (node.type === 'combinator') return DEEP_COMBINATORS.has(node.value);
 
   if (node.type !== 'pseudo') return false;
@@ -110,9 +115,7 @@ const isBoundaryNode = (node: Node): boolean => {
 };
 
 const addTemplateClass = (value: string, names: string[]): void => {
-  const hasInterpolation = value.includes(INTERPOLATION_TOKEN);
-  const hasUnknownParent = value.includes(PARENT_TOKEN);
-  const isDynamic = hasInterpolation || hasUnknownParent;
+  const isDynamic = hasUnknownPart(value);
 
   if (isDynamic) return;
 
@@ -148,15 +151,11 @@ const collectTemplateClasses = (nodes: Node[], names: string[]): boolean => {
 
 export const selectorTemplateClasses = (selector: string): string[] => {
   const names: string[] = [];
-  const normalized = selector.replaceAll(INTERPOLATION, INTERPOLATION_TOKEN);
+  const root = parseSelector(selector);
 
-  try {
-    const root = selectorParser().astSync(normalized);
+  if (root === null) return [];
 
-    for (const each of root.nodes) collectTemplateClasses(each.nodes, names);
-  } catch {
-    return [];
-  }
+  for (const each of root.nodes) collectTemplateClasses(each.nodes, names);
 
   const uniqueNames = new Set(names);
 

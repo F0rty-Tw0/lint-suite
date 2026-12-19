@@ -23,7 +23,7 @@ The suite includes custom rules for TypeScript code structure, unused exports, u
 - **Testing**: Vitest and Playwright configurations with best-practice rules
 - **Prettier**: Automatic disabling of formatting rules that conflict with Prettier (`eslint-config-prettier`)
 - **Prettier config**: Standalone formatting preset (subpath `lint-suite/prettier`) with the suite's house defaults and Angular/HTML overrides
-- **Stylelint**: Standalone SCSS/CSS preset (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement and `lint-suite/no-unused-classes`
+- **Stylelint**: Standalone SCSS/CSS preset (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`) and `lint-suite/no-unused-classes`
 - **Architecture**: Folder layer boundaries with `eslint-plugin-boundaries`, and workspace project boundaries by tag with `@lint-suite/eslint-modular-boundaries`
 - **Additional Support**: JSON (with comment support for tsconfig), Storybook CSF enforcement
 
@@ -35,7 +35,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 22 custom rules also have independently versioned scoped packages.
+All 23 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -59,7 +59,8 @@ export default [
 
 The [package catalog](https://github.com/F0rty-Tw0/lint-suite#standalone-custom-rules)
 lists every package and its rule key. Each ESLint rule key matches its
-package name without the `@lint-suite/eslint-` prefix. The Stylelint package is
+package name without the `@lint-suite/eslint-` prefix. The Stylelint packages are
+`@lint-suite/stylelint-bem-pattern`, with rule ID `lint-suite/bem-pattern`, and
 `@lint-suite/stylelint-no-unused-classes`, with rule ID
 `lint-suite/no-unused-classes`.
 
@@ -382,6 +383,40 @@ styled and bare `icon` does not.
 - A template with no stylesheet reports nothing. The same holds when the only
   stylesheet found fails to parse: with nothing to compare against, the rule has
   no opinion.
+
+### BEM pattern
+
+The `stylelint` preset enables `lint-suite/bem-pattern` with its default
+options. In a component stylesheet, every class and custom property must belong
+to the BEM block named after the file: `table.component.scss` may style
+`.table`, `.table__row` and `.table--big`, and declare `--table-gap`, but not
+`.card`.
+
+If your components have a prefix, such as `.sng-table`, set `prefixes` in an
+extra override after the preset's own:
+
+```js
+// stylelint.config.mjs
+import { stylelint } from 'lint-suite/stylelint';
+
+export default {
+  ...stylelint,
+  overrides: [
+    ...stylelint.overrides,
+    {
+      files: ['**/*.scss', '**/*.css'],
+      rules: {
+        'lint-suite/bem-pattern': [true, { prefixes: ['sng'] }]
+      }
+    }
+  ]
+};
+```
+
+This allows `.sng-table` and `--sng-table-gap`; `.table` and `--table-gap` still
+pass. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/bem-pattern/README.md)
+lists the checked files and all options.
 
 ### No unused classes
 
@@ -821,7 +856,7 @@ The Prettier preset is published with `prettier` as a peer dependency. The Style
 - Scoped to `**/*.scss` and `**/*.css` via an `overrides` entry (SCSS is a CSS superset; SCSS-only rules simply don't fire on `.css`)
 - Extends `stylelint-config-standard`, `stylelint-config-standard-scss`, and `stylelint-config-recess-order`
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
-- `plugin/selector-bem-pattern`: enforces BEM selectors, treats `*.component.scss`/`*.component.css` as implicit components, ignores `--mdc`/`--sys` custom properties
+- `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file; ignores `--mdc`/`--sys` custom properties (see [BEM pattern](#bem-pattern))
 - `lint-suite/no-unused-classes`: reports a class selector no template of the component uses (see [No unused classes](#no-unused-classes))
 - `no-descending-specificity`: disabled
 - `selector-no-unmatchable`: reports selectors that can never match, such as a pseudo-element inside `:is()`

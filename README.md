@@ -18,7 +18,7 @@ A comprehensive collection of ESLint Flat configurations for modern web applicat
 - **Testing**: Vitest and Playwright configurations with best-practice rules
 - **Prettier**: Automatic disabling of formatting rules that conflict with Prettier (`eslint-config-prettier`)
 - **Prettier config**: Standalone formatting preset (subpath `lint-suite/prettier`) with the suite's house defaults and Angular/HTML overrides
-- **Stylelint**: Standalone SCSS/CSS preset (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement
+- **Stylelint**: Standalone SCSS/CSS preset (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement with `lint-suite/bem-pattern`
 - **Architecture**: Folder layer boundaries with `eslint-plugin-boundaries`, and workspace project boundaries by tag with `@lint-suite/eslint-modular-boundaries`
 - **Additional Support**: JSON (with comment support for tsconfig), Storybook CSF enforcement
 
@@ -85,6 +85,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-util-purity](packages/eslint/util-purity/README.md)                           | `util-purity`                  |
 | [@lint-suite/eslint-no-unused-angular-fields](packages/eslint/no-unused-angular-fields/README.md) | `no-unused-angular-fields`     |
 | [@lint-suite/eslint-no-unstyled-classes](packages/eslint/no-unstyled-classes/README.md)           | `no-unstyled-classes`          |
+| [@lint-suite/stylelint-bem-pattern](packages/stylelint/bem-pattern/README.md)                     | `lint-suite/bem-pattern`       |
 | [@lint-suite/stylelint-no-unused-classes](packages/stylelint/no-unused-classes/README.md)         | `lint-suite/no-unused-classes` |
 
 The unused-exports and Angular instance-field rules need a configured
@@ -268,7 +269,7 @@ The Prettier preset is published with `prettier` as a peer dependency. The Style
 - Scoped to `**/*.scss` and `**/*.css` via an `overrides` entry (SCSS is a CSS superset; SCSS-only rules simply don't fire on `.css`)
 - Extends `stylelint-config-standard`, `stylelint-config-standard-scss`, and `stylelint-config-recess-order`
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
-- `plugin/selector-bem-pattern`: enforces BEM selectors, treats `*.component.scss`/`*.component.css` as implicit components, ignores `--mdc`/`--sys` custom properties
+- `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file; ignores `--mdc`/`--sys` custom properties (see [its README](packages/stylelint/bem-pattern/README.md))
 - `no-descending-specificity`: disabled
 
 ### prettier (format config)
