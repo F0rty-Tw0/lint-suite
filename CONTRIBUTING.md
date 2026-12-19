@@ -61,9 +61,8 @@ See the [Nx target defaults reference](https://nx.dev/docs/reference/nx-json#tar
 1. Update your fork to match the main repository
 2. Push your changes to your fork
 3. Create a pull request against the main repository
-4. Fill in the PR template with all required information
-5. Wait for a maintainer to review your PR
-6. Address any feedback from the review
+4. Wait for a maintainer to review your PR
+5. Address any feedback from the review
 
 ## Coding Standards
 
