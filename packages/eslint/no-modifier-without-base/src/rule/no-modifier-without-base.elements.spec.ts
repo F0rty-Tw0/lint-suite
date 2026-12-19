@@ -47,6 +47,10 @@ const valid: RuleTester.ValidTestCase[] = [
     code: '<div class="${BLOCK}__row table__row--on"></div>'
   },
   {
+    name: 'skips an element with a TypeScript placeholder next to an interpolation',
+    code: '<div class="table--big ${BLOCK}{{ suffix }}"></div>'
+  },
+  {
     name: 'skips an element with a TypeScript placeholder in a class binding',
     code: `<div class="table--big" [class]="'\${BLOCK}'"></div>`
   },

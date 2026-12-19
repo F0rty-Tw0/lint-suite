@@ -31,6 +31,8 @@ const CLASS_VALUE_KEYS = [
 ];
 // An inline template keeps the `${...}` of its TypeScript template literal.
 const PLACEHOLDER_START = '${';
+// Patterns are regular expression sources, so the placeholder is escaped there.
+const PATTERN_PLACEHOLDER_START = String.raw`\$\{`;
 
 const isClassValue = (input: TmplAstBoundAttribute): boolean => {
   const key = input.keySpan.details ?? input.name;
@@ -85,6 +87,10 @@ const hasPlaceholder = (name: string): boolean => {
   return name.includes(PLACEHOLDER_START);
 };
 
+const hasPatternPlaceholder = (pattern: string): boolean => {
+  return pattern.includes(PATTERN_PLACEHOLDER_START);
+};
+
 export const elementClasses = (node: TmplAstElement): ElementClasses | null => {
   const reportable = namedClasses(node);
   const names = staticNgClassNames(node);
@@ -117,6 +123,10 @@ export const elementClasses = (node: TmplAstElement): ElementClasses | null => {
   const hasUnknownName = names.some(hasPlaceholder);
 
   if (hasUnknownName) return null;
+
+  const hasUnknownPattern = patterns.some(hasPatternPlaceholder);
+
+  if (hasUnknownPattern) return null;
 
   const has = classMatcher(new Set(names), patterns.map(toRegExp));
   const classes: ElementClasses = { reportable, has };
