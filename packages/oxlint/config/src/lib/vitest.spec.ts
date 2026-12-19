@@ -38,6 +38,12 @@ describe('FEATURE: vitest', () => {
       expect(entry).toBe('warn');
     });
 
+    it.each(['vitest/no-duplicate-hooks', 'vitest/require-to-throw-message'])('WHEN %s is read THEN it is an error', (rule) => {
+      const entry = ruleAt(vitest, 'src/a.spec.ts', rule);
+
+      expect(entry).toBe('error');
+    });
+
     it('WHEN no-focused-tests is read THEN it carries no options', () => {
       const rule = 'vitest/no-focused-tests';
       const entry = ruleAt(vitest, 'src/a.spec.ts', rule);

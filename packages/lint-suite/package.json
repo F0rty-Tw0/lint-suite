@@ -50,6 +50,7 @@
     "@lint-suite/eslint-bem-class-pattern": "workspace:*",
     "@lint-suite/stylelint-bem-pattern": "workspace:*",
     "@lint-suite/stylelint-no-unused-classes": "workspace:*",
+    "@eslint-community/eslint-plugin-eslint-comments": "catalog:base",
     "@eslint/js": "catalog:javascript",
     "@eslint/json": "catalog:json",
     "@smarttools/eslint-plugin-rxjs": "catalog:rxjs",

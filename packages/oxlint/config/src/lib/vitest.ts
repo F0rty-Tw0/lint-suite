@@ -42,6 +42,8 @@ import { VITEST_FILES } from '../common/file-globs.const.ts';
  * - `vitest/prefer-mock-promise-shorthand`: use `mockResolvedValue` and `mockRejectedValue` instead of returning a
  *   promise from a mock.
  * - `vitest/require-awaited-expect-poll`: `expect.poll()` and `expect.element()` are awaited.
+ * - `vitest/no-duplicate-hooks`: at most one hook of each kind in a `describe` block.
+ * - `vitest/require-to-throw-message`: `toThrow()` states which error it expects.
  */
 export const vitest: OxlintConfig = {
   categories: { correctness: 'off' },
@@ -99,7 +101,9 @@ export const vitest: OxlintConfig = {
         'vitest/prefer-each': 'warn',
         'vitest/no-test-return-statement': 'error',
         'vitest/prefer-mock-promise-shorthand': 'error',
-        'vitest/require-awaited-expect-poll': 'error'
+        'vitest/require-awaited-expect-poll': 'error',
+        'vitest/no-duplicate-hooks': 'error',
+        'vitest/require-to-throw-message': 'error'
       }
     }
   ]

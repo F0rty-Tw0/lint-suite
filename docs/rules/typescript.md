@@ -963,7 +963,7 @@ A short arrow function such as `() => console.warn(email)` is allowed.
 
 Do not use anything marked `@deprecated`. The message repeats the reason its author gave.
 
-**Warning**
+**Error**
 
 **Wrong**
 
@@ -1273,7 +1273,7 @@ export type SearchState = {
 
 Do not pass an `async` function where nobody waits for its promise, such as `forEach`, and do not use a promise as a condition.
 
-**Warning**
+**Error**
 
 **Wrong**
 

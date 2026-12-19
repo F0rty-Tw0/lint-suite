@@ -26,11 +26,10 @@ describe('FEATURE: typescriptTypeAware', () => {
       expect(entry).toStrictEqual(['error', { ignoreVoid: true }]);
     });
 
-    it('WHEN typescript/no-misused-promises is read THEN it is a warning', () => {
-      const rule = 'typescript/no-misused-promises';
+    it.each(['typescript/no-misused-promises', 'typescript/no-deprecated'])('WHEN %s is read THEN it is an error', (rule) => {
       const entry = ruleAt(typescriptTypeAware, 'src/a.ts', rule);
 
-      expect(entry).toBe('warn');
+      expect(entry).toBe('error');
     });
 
     it('WHEN typescript/return-await is read THEN it is in-try-catch', () => {
