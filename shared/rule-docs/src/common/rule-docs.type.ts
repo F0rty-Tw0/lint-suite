@@ -111,3 +111,28 @@ export type PageEntry = {
   readonly section: ActiveRule['section'];
   readonly text: string;
 };
+
+export type ExampleSide = 'wrong' | 'right';
+
+export type LintMessage = {
+  /** `null` when the message belongs to no rule. */
+  readonly rule: string | null;
+  readonly text: string;
+  readonly isParseError: boolean;
+};
+
+export type LintedFile = {
+  /** Relative to the folder the linter ran in. */
+  readonly path: string;
+  readonly messages: LintMessage[];
+};
+
+export type ExampleReport = {
+  readonly rule: string;
+  readonly side: ExampleSide;
+  /** Messages of the example's own rule, over all its files. */
+  readonly ownReports: number;
+  readonly hasParseError: boolean;
+  /** Each message as `<rule>: <text>`. */
+  readonly messages: string[];
+};

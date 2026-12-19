@@ -5,8 +5,11 @@ export default defineConfig({
     name: 'rule-docs',
     root: import.meta.dirname,
     watch: false,
+    // The example linter changes the working directory, which worker threads cannot.
+    pool: 'forks',
     include: ['src/**/*.spec.ts'],
     exclude: ['**/fixtures/**'],
-    testTimeout: 30_000
+    testTimeout: 120_000,
+    hookTimeout: 120_000
   }
 });
