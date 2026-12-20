@@ -28,6 +28,76 @@ test('extractSpecifiers ignores import.meta.resolve and require.resolve', (): vo
   assert.deepEqual(extractSpecifiers(text), []);
 });
 
+test('extractSpecifiers ignores a method named require', (): void => {
+  const lines = [
+    "cache.require('a');",
+    "cache?.require('b');",
+    "this.cache\n  .require('c');",
+    "cache.\n  require('d');",
+    "cache.require(/* id */ 'e');"
+  ];
+
+  assert.deepEqual(extractSpecifiers(lines.join('\n')), []);
+});
+
+test('extractSpecifiers returns a bare require call after a dot', (): void => {
+  const lines = [
+    '// Load the polyfills.',
+    "require('a');",
+    "const all = [...require('b'),",
+    '  // Then the rest.',
+    "  require('c')];",
+    "cache.require('d');"
+  ];
+
+  assert.deepEqual(extractSpecifiers(lines.join('\n')), ['a', 'b', 'c']);
+});
+
+test('extractSpecifiers returns require calls on an object that loads modules', (): void => {
+  const lines = [
+    "module.require('a');",
+    "module!.require('b');",
+    "window.require('c');",
+    "globalThis.require('d');",
+    "require.main.require('e');",
+    "process.mainModule?.require('f');"
+  ];
+
+  assert.deepEqual(extractSpecifiers(lines.join('\n')), ['a', 'b', 'c', 'd', 'e', 'f']);
+});
+
+test.each([
+  '(window as any)',
+  '(globalThis as unknown as Loader)',
+  '(module satisfies Loader)',
+  '(window || global)',
+  'module.parent?',
+  'freeModule',
+  'iframe.contentWindow',
+  'document.defaultView',
+  'opener',
+  'window.top',
+  'self',
+  'remote',
+  'nw',
+  'import.meta'
+])('extractSpecifiers returns the require call on %s', (receiver): void => {
+  assert.deepEqual(extractSpecifiers(`${receiver}.require('a');`), ['a']);
+});
+
+test('extractSpecifiers ignores a method named require next to JSX', (): void => {
+  const text = "const view = <p>a {cache.require('a')}</p>; require('b');";
+
+  assert.deepEqual(extractSpecifiers(text, 'view.tsx'), ['b']);
+});
+
+test('extractSpecifiers reads a file with a deeply nested expression', (): void => {
+  const sum = Array.from({ length: 20_000 }, (): string => "'a'").join(' + ');
+  const text = `import 'a'; cache.require('b'); export const sum = ${sum};`;
+
+  assert.deepEqual(extractSpecifiers(text), ['a']);
+});
+
 test('extractResolvedSpecifiers returns import.meta.resolve literals in every quote style', (): void => {
   const lines = ["import.meta.resolve('a');", 'import.meta.resolve("b");', 'import.meta.resolve(`c`);'];
   const specifiers = extractResolvedSpecifiers(lines.join('\n'));

@@ -199,7 +199,7 @@ test('a source file outside every project contributes no edges', (): void => {
 
   const model = buildWorkspaceModel(workspace.directory);
   const graph = projectGraphFor(model);
-  const texts = vi.mocked(extractSpecifiers).mock.calls.flat();
+  const texts = vi.mocked(extractSpecifiers).mock.calls.map(([text]): string => text);
   const expected = { '@o/a': [], '@o/b': [] };
 
   assert.deepEqual(edgeIds(graph), expected);
