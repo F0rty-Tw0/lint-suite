@@ -1,3 +1,29 @@
+## 2.0.1 (2026-12-20)
+
+### 🧱 Updated Dependencies
+
+- Updated eslint-arrow-fits-line to 2.0.1
+- Updated eslint-chain-fits-line to 2.0.1
+- Updated eslint-chain-receiver-name to 2.0.1
+- Updated eslint-explicit-accessibility to 2.0.1
+- Updated eslint-max-condition-operands to 2.0.1
+- Updated eslint-modular-boundaries to 2.0.1
+- Updated eslint-no-call-in-condition to 2.0.1
+- Updated eslint-no-grouped-condition to 2.0.1
+- Updated eslint-no-inline-object-types to 2.0.1
+- Updated eslint-no-inline-return-object to 2.0.1
+- Updated eslint-no-nested-object-value to 2.0.1
+- Updated eslint-no-spread-expression to 2.0.1
+- Updated eslint-no-weak-optional-expect to 1.0.1
+- Updated eslint-one-line-guard to 2.0.1
+- Updated eslint-readonly-type-properties to 2.0.1
+- Updated eslint-ternary-branch-shape to 2.0.1
+- Updated eslint-test-file-shape to 2.0.1
+- Updated eslint-type-placement to 2.0.1
+- Updated eslint-util-purity to 2.0.1
+- Updated eslint-no-unused-angular-fields to 2.0.1
+- Updated lint-suite to 4.0.1
+
 # 2.0.0 (2026-12-19)
 
 ### 🚀 Features

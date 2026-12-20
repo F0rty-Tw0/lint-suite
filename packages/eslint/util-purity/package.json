@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-util-purity",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Disallow impure operations in utility modules",
   "type": "module",
   "license": "MIT",

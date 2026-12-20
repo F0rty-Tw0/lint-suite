@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-max-condition-operands",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Limit operands in if statement conditions",
   "type": "module",
   "license": "MIT",

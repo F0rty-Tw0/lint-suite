@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-bem-class-pattern",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Enforce the BEM pattern block__element--modifier for class names in Angular templates",
   "type": "module",
   "license": "MIT",

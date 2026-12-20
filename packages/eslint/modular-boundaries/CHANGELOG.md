@@ -1,3 +1,13 @@
+## 2.0.1 (2026-12-20)
+
+### 🩹 Fixes
+
+- **modular-boundaries:** 🐛 treat a config file under `src` as app code ([7c9eb16](https://github.com/F0rty-Tw0/lint-suite/commit/7c9eb16))
+
+### ❤️ Thank You
+
+- F0rty-Tw0
+
 # 2.0.0 (2026-12-19)
 
 ### 🚀 Features

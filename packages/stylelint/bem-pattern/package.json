@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/stylelint-bem-pattern",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Require BEM class names and custom properties in component stylesheets",
   "type": "module",
   "license": "MIT",

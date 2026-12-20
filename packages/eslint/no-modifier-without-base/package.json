@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-no-modifier-without-base",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Disallow BEM modifier classes in Angular templates on elements without the base class",
   "type": "module",
   "license": "MIT",
