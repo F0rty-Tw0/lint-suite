@@ -318,6 +318,9 @@ catalogs:
     stylelint-config-standard-scss:
       specifier: 18.0.0
       version: 18.0.0
+    stylelint-order:
+      specifier: 9.0.0
+      version: 9.0.0
     stylelint-scss:
       specifier: 7.5.0
       version: 7.5.0
@@ -1120,6 +1123,9 @@ importers:
       stylelint-config-standard-scss:
         specifier: catalog:stylelint
         version: 18.0.0(postcss@8.5.35)(stylelint@18.2.0)
+      stylelint-order:
+        specifier: catalog:stylelint
+        version: 9.0.0(stylelint@18.2.0)
       stylelint-scss:
         specifier: catalog:stylelint
         version: 7.5.0(stylelint@18.2.0)
