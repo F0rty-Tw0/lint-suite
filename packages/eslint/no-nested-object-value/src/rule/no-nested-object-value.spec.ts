@@ -65,6 +65,16 @@ const valid: RuleTester.ValidTestCase[] = [
     filename: '/x/eslint.config.ts'
   },
   {
+    name: 'exempts a .config.mts file by default',
+    code: `const o = { a: { b: 1 } };`,
+    filename: '/x/vitest.config.mts'
+  },
+  {
+    name: 'exempts a .config.cts file by default',
+    code: `const o = { a: { b: 1 } };`,
+    filename: '/x/vitest.config.cts'
+  },
+  {
     name: 'exempts a schema file by default',
     code: `const user = z.object({ name: z.string().min(1) });`,
     filename: '/x/user.schema.ts'
