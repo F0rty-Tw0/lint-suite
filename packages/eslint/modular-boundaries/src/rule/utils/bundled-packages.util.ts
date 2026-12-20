@@ -9,7 +9,7 @@ const PRIVATE_TAG = 'npm:private';
 
 const isPrivate = (project: Project): boolean => project.tags.includes(PRIVATE_TAG);
 
-/** Packages `project` imports from at least one file that is not a test or config file. */
+/** Packages `project` imports from at least one file that is not a test or tool config file. */
 const shippedPackages = (project: Project, usedByProject: UsedPackages): string[] => {
   const isShippedFile = (file: string): boolean => {
     const projectPath = toPosixPath(relative(project.root, file));

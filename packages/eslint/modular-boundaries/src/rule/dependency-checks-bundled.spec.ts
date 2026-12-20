@@ -12,6 +12,8 @@ const workspace = writeTempWorkspace({
   'packages/internals/package.json': '{ "name": "@ws/internals", "private": true }',
   'packages/internals/src/index.ts': "import 'left-pad';\nimport '@ws/deep';\n",
   'packages/internals/src/index.spec.ts': "import 'only-in-spec';\n",
+  'packages/internals/src/app.config.ts': "import 'only-in-app-config';\n",
+  'packages/internals/vite.config.ts': "import 'only-in-tool-config';\n",
   'packages/deep/package.json': '{ "name": "@ws/deep", "private": true }',
   'packages/deep/src/index.ts': "import 'is-odd';\nimport '@ws/internals';\n",
   'packages/public/package.json': '{ "name": "@ws/public" }',
@@ -87,6 +89,9 @@ const valid: RuleTester.ValidTestCase[] = [
   validCase('GIVEN the @types package of a dependency its private package imports THEN valid', 'published', {
     '@types/left-pad': '^1.3.0'
   }),
+  validCase('GIVEN a dependency only a config under src of its private package imports THEN valid', 'published', {
+    'only-in-app-config': '^1.0.0'
+  }),
   validCase('GIVEN a dependency of its private package left undeclared THEN it is not reported missing', 'published', {})
 ];
 
@@ -96,6 +101,9 @@ const invalid: RuleTester.InvalidTestCase[] = [
   unusedCase('GIVEN a private package imported only by a spec THEN the dependency is unused', 'spec-only', LEFT_PAD),
   unusedCase('GIVEN a dependency only the spec of a private package imports THEN it is unused', 'published', {
     'only-in-spec': '^1.0.0'
+  }),
+  unusedCase('GIVEN a dependency only a config outside src of a private package imports THEN it is unused', 'published', {
+    'only-in-tool-config': '^1.0.0'
   })
 ];
 

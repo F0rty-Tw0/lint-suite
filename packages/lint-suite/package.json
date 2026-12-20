@@ -72,6 +72,7 @@
     "stylelint-config-recess-order": "catalog:stylelint",
     "stylelint-config-standard": "catalog:stylelint",
     "stylelint-config-standard-scss": "catalog:stylelint",
+    "stylelint-order": "catalog:stylelint",
     "stylelint-scss": "catalog:stylelint",
     "typescript-eslint": "catalog:typescript"
   },

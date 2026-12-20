@@ -24,6 +24,7 @@ writeInstalled(pnpm, 'vite', '6.0.0');
 writeInstalled(pnpm, 'chai', '5.1.2');
 writeInstalled(pnpm, 'sinon', '19.0.2');
 writeInstalled(pnpm, 'rxjs', '7.8.1');
+writeInstalled(pnpm, 'pino', '10.3.1');
 writeInstalled(pnpm, 'resolved-plugin', 'garbage');
 
 afterAll((): void => {
@@ -36,7 +37,20 @@ const WEB = 'packages/web/package.json';
 const INDEX = 'packages/app/src/index.ts';
 const SUB = 'packages/app/src/sub.ts';
 const MAIN = 'packages/web/src/main.ts';
-const WEB_USED = ['@babel/core', 'chai', 'chalk', 'dayjs', 'esbuild', 'resolved-plugin', 'rxjs', 'sinon', 'vite', 'vitest', 'zod'];
+const WEB_USED = [
+  '@babel/core',
+  'chai',
+  'chalk',
+  'dayjs',
+  'esbuild',
+  'pino',
+  'resolved-plugin',
+  'rxjs',
+  'sinon',
+  'vite',
+  'vitest',
+  'zod'
+];
 const DEV = { eslint: '^9.0.0' };
 const ZOD = { zod: 'catalog:' };
 
@@ -201,6 +215,11 @@ const invalid: RuleTester.InvalidTestCase[] = [
     DEV_ONLY,
     withDev({ vite: '^6.0.0' })
   ]),
+  webCase(
+    'GIVEN pino used only in a config under src THEN it goes to dependencies',
+    { name: 'pino', file: 'packages/web/src/app.config.ts' },
+    [BASE, withDependency({ pino: '^10.3.1' })]
+  ),
   webCase('GIVEN chai used only under test/ THEN it goes to devDependencies', { name: 'chai', file: 'packages/web/test/a.ts' }, [
     DEV_ONLY,
     sectionsOf(ZOD, chaiFirst)

@@ -2,7 +2,7 @@ import type { ESLintUtils, JSONSchema, TSESLint } from '@typescript-eslint/utils
 
 import type { MessageIds, Options } from './no-nested-object-value.type.ts';
 
-const DEFAULT_CONFIG_FILES: string[] = ['**/*.config.{ts,js,mjs,cjs}', '**/eslint.config.*', '**/*.schema.ts'];
+const DEFAULT_CONFIG_FILES: string[] = ['**/*.config.{ts,mts,cts,js,mjs,cjs}', '**/eslint.config.*', '**/*.schema.ts'];
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description:

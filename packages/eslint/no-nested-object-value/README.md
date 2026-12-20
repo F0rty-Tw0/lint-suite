@@ -35,7 +35,7 @@ export default [
 `configFiles` defaults to:
 
 ```js
-['**/*.config.{ts,js,mjs,cjs}', '**/eslint.config.*', '**/*.schema.ts'];
+['**/*.config.{ts,mts,cts,js,mjs,cjs}', '**/eslint.config.*', '**/*.schema.ts'];
 ```
 
 Files matching one of these globs are exempt. Replace the list to use different filename exemptions:
@@ -48,7 +48,7 @@ rules: {
 
 ## Scope and exemptions
 
-Object literals used as decorator arguments are exempt. So are files matching `configFiles`, including the default `*.config.ts`, `eslint.config.*`, and `*.schema.ts` patterns. Empty objects and arrays, arrays without object-literal elements, member access, and a single non-chained call are also exempt. The rule offers a hoisting suggestion only when the property key is a non-computed identifier; string and computed keys are reported without a suggestion.
+Object literals used as decorator arguments are exempt. So are files matching `configFiles`, including the default `*.config.*` (TypeScript and JavaScript), `eslint.config.*`, and `*.schema.ts` patterns. Empty objects and arrays, arrays without object-literal elements, member access, and a single non-chained call are also exempt. The rule offers a hoisting suggestion only when the property key is a non-computed identifier; string and computed keys are reported without a suggestion.
 
 ## Examples
 
