@@ -11,7 +11,7 @@ const resolvedSpecifierCache = createFileCache<string[]>('modular-boundaries-res
  * `null` when the file cannot be read.
  */
 export const readSpecifiers = (file: string): string[] | null => {
-  return readCached(specifierCache, file, (text) => extractSpecifiers(text));
+  return readCached(specifierCache, file, extractSpecifiers);
 };
 
 /**
