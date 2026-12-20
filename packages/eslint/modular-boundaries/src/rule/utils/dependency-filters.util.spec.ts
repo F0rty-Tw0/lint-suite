@@ -60,6 +60,12 @@ describe('FEATURE: dependency filters', (): void => {
       assert.equal(isDevOnly, false);
     });
 
+    it('WHEN a config file is under a nested src THEN it is not dev-only', (): void => {
+      const isDevOnly = isDevOnlyFile('server/src/logger.config.ts');
+
+      assert.equal(isDevOnly, false);
+    });
+
     it('WHEN a spec of a config file is under src THEN it is dev-only', (): void => {
       const isDevOnly = isDevOnlyFile('src/logger.config.spec.ts');
 
