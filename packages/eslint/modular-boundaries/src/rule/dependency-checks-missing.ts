@@ -18,7 +18,7 @@ import { toPosixPath } from './utils/posix-path.util.ts';
 
 const NO_CATALOGS: Catalogs = { named: new Map() };
 
-/** `devDependencies` when every importer is a test or config file, else `dependencies`. */
+/** `devDependencies` when every importer is a test or tool config file, else `dependencies`. */
 const targetSection = (projectRoot: string, files: string[]): DependencySection => {
   const isDevOnly = (file: string): boolean => {
     const projectPath = toPosixPath(relative(projectRoot, file));

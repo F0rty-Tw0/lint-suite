@@ -2,7 +2,11 @@ import type { NameMatcher } from '../common/dependency-checks.type.ts';
 
 const REGEXP_SPECIALS = /[.+?^${}()|[\]\\]/gu;
 
-const DEV_ONLY_BASENAME = /\.(?:spec|test|config)\./u;
+const TEST_BASENAME = /\.(?:spec|test)\./u;
+
+const CONFIG_MARKER = '.config.';
+
+const SOURCE_DIRECTORY = 'src';
 
 const DEV_ONLY_DIRECTORIES = ['test', '__tests__'];
 
@@ -27,17 +31,21 @@ export const ignoredDependencyMatcher = (patterns: string[]): NameMatcher => {
 
 /**
  * Whether a file at `projectPath` (POSIX, relative to its project root) is a
- * test or config file: a `*.spec.*`, `*.test.*` or `*.config.*` basename, or a
- * `test` or `__tests__` directory segment.
+ * test or tool config file: a `*.spec.*` or `*.test.*` basename, a `test` or
+ * `__tests__` directory segment, or a `*.config.*` basename outside `src`.
+ * A config under `src`, such as Angular's `app.config.ts`, is app code.
  */
 export const isDevOnlyFile = (projectPath: string): boolean => {
   const segments = projectPath.split('/');
   const basename = segments.pop() ?? '';
-  const isDevBasename = DEV_ONLY_BASENAME.test(basename);
+  const isTestFile = TEST_BASENAME.test(basename);
+  const isConfigFile = basename.includes(CONFIG_MARKER);
+  const isInSource = segments.includes(SOURCE_DIRECTORY);
+  const isToolConfig = isConfigFile && !isInSource;
   const isTestDirectory = (segment: string): boolean => {
     return DEV_ONLY_DIRECTORIES.includes(segment);
   };
   const isInTestDirectory = segments.some(isTestDirectory);
 
-  return isDevBasename || isInTestDirectory;
+  return isTestFile || isToolConfig || isInTestDirectory;
 };

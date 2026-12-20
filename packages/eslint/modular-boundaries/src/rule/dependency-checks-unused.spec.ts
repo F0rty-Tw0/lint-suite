@@ -24,7 +24,20 @@ const APP_USED: [string, string][] = [
   ['@scope/pkg', '^1.0.0'],
   ['lodash', '^4.0.0']
 ];
-const WEB_USED = ['@babel/core', 'chai', 'chalk', 'dayjs', 'esbuild', 'resolved-plugin', 'rxjs', 'sinon', 'vite', 'vitest', 'zod'];
+const WEB_USED = [
+  '@babel/core',
+  'chai',
+  'chalk',
+  'dayjs',
+  'esbuild',
+  'pino',
+  'resolved-plugin',
+  'rxjs',
+  'sinon',
+  'vite',
+  'vitest',
+  'zod'
+];
 const UNUSED: [string, string] = ['is-odd', '^1.0.0'];
 
 const manifest = (sections: Sections, eol = '\n'): string => {
