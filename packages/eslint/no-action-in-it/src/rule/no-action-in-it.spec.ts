@@ -55,7 +55,13 @@ const ASSERTIONS = [
   'await vi.waitFor(() => { expect(total).toBe(1); });',
   'await vi.waitFor(async () => { await expect(load()).resolves.toBe(1); });',
   'await Promise.all([expect(a).resolves.toBe(1), expect(b).resolves.toBe(2)]);',
-  'await Promise.all(orders.map((order) => expect(order).resolves.toBe(1)));'
+  'await Promise.all(orders.map((order) => expect(order).resolves.toBe(1)));',
+  't.expect(total).toBe(1);',
+  'await ctx.expect(promise).resolves.toBe(1);',
+  'chai.expect(total).to.equal(1);',
+  'node.assert.equal(total, 1);',
+  'onTestFinished(() => { close(); });',
+  'onTestFailed(() => { print(order); });'
 ];
 
 const NOT_ACTIONS = [
@@ -97,7 +103,13 @@ const FROM_CONTEXT = [
   "it('saves', (context) => { context.skip(); });",
   "it('saves', ({ skip }) => { skip(isSlow); });",
   "it('saves', async ({ annotate }) => { await annotate('note'); });",
-  "it('saves', ({ expect }) => { expect(1).toBe(1); });"
+  "it('saves', ({ expect }) => { expect(1).toBe(1); });",
+  "it('saves', (context) => { context.expect(1).toBe(1); });",
+  "it('saves', ({ expect: check }) => { check(1).toBe(1); });",
+  "it('saves', ({ skip: leave }) => { leave(isSlow); });",
+  "it('saves', ({ annotate: note = print }) => { note('slow'); });",
+  "it('saves', ({ onTestFinished }) => { onTestFinished(() => { close(); }); });",
+  "it('saves', (context) => { context.onTestFailed(() => { print(order); }); });"
 ];
 
 const withOptions = (statement: string, options: object): RuleTester.ValidTestCase => {
@@ -154,7 +166,9 @@ const ACTIONS = [
   'assertion.run();',
   'sql`delete from orders`;',
   'orders.forEach((order) => { save(order); });',
-  'service.skip();'
+  'service.skip();',
+  'http.expectOne(url).request.abort();',
+  'service.onTestFinished();'
 ];
 
 const AWAITED = [
@@ -204,6 +218,8 @@ const TESTS_WITH_ACTION = [
   "test.only.each([1, 2])('saves %i', (id) => { save(id); });",
   "it.each`id\n${1}`('saves $id', ({ id }) => { save(id); });",
   "it.runIf(isLinux)('saves', () => { save(); });",
+  "it('saves', ({ order: skip }) => { skip(); });",
+  "it('saves', ({ store: expect }) => { expect.save(); });",
   "describe('orders', () => { it('saves', () => { save(); }); });"
 ];
 

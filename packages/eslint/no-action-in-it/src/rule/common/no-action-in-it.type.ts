@@ -15,6 +15,7 @@ export type AssertionCheck = (node: TSESTree.Node) => boolean;
 
 export type AssertionScope = {
   readonly patterns: RegExp[];
-  readonly contextNames: string[];
+  /** The names that the test takes from its context, each with its name there: `e` → `expect` for `{ expect: e }`. */
+  readonly contextNames: ReadonlyMap<string, string>;
   readonly visitorKeys: TSESLint.SourceCode.VisitorKeys;
 };

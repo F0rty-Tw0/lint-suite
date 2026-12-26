@@ -6,6 +6,7 @@ import { meta } from './common/no-action-in-it.const.ts';
 import type { AssertionCheck, AssertionScope, MessageIds, Options } from './common/no-action-in-it.type.ts';
 import { isAction, isAwaitedValue } from './utils/action.util.ts';
 import { isAssertionIn } from './utils/assertion.util.ts';
+import { contextNamesOf } from './utils/context-names.util.ts';
 import { testCallbackOf } from './utils/test-callback.util.ts';
 
 type RuleContext = Readonly<TSESLint.RuleContext<MessageIds, Options>>;
@@ -47,7 +48,7 @@ export default createRule<Options, MessageIds>({
         if (callback?.body.type !== TSESTree.AST_NODE_TYPES.BlockStatement) return;
 
         const declared = sourceCode.getDeclaredVariables(callback);
-        const contextNames = declared.map(({ name }) => name);
+        const contextNames = contextNamesOf(declared);
         const scope: AssertionScope = { patterns, contextNames, visitorKeys };
         const isAssertion: AssertionCheck = (each) => isAssertionIn(each, scope);
 

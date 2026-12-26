@@ -59,11 +59,12 @@ The rule looks at the statements directly in the function of an `it` or `test` c
 - An assignment, `count++`, `delete order.name` and `new Order()` without a variable.
 - A variable that takes its value from an `await`, such as `const order = await save()`.
 
-A call is an assertion when the first name of its chain or the name it calls matches `assertionPatterns`: `expect(a).toBe(1)`, `expect.soft(a).toBe(1)`, `page.assertVisible()`. These pass too:
+A call is an assertion when the first name of its chain or the name it calls matches `assertionPatterns`: `expect(a).toBe(1)`, `expect.soft(a).toBe(1)`, `page.assertVisible()`. A member named `expect` or `assert` counts anywhere in the chain: `t.expect(a).toBe(1)`, `chai.assert.equal(a, 1)`. These pass too:
 
 - A call whose inline callback asserts: `orders.forEach((order) => { expect(order.id).toBe(1); })` and `vi.waitFor(() => { expect(a).toBe(1); })`.
 - `Promise.all()` with assertions.
-- `skip()` and `annotate()` from the test context.
+- `skip()` and `annotate()` from the test context, also under another name: `({ skip: leave }) => { leave(); }`.
+- `onTestFinished()` and `onTestFailed()`. They register what runs after the test.
 
 ## Known limits
 

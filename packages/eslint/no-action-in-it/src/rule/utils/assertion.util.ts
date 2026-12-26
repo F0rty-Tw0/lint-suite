@@ -1,14 +1,42 @@
 import { TSESTree } from '@typescript-eslint/utils';
 
 import type { AssertionCheck, AssertionScope } from '../common/no-action-in-it.type.ts';
-import { isFunction, nameOf, rootOf } from './call-chain.util.ts';
+import { innerOf, isFunction, nameOf, rootOf } from './call-chain.util.ts';
 
-const CONTEXT_CALLS = ['annotate', 'skip'];
+const ASSERTION_MEMBERS = ['assert', 'expect'];
+const HOOK_CALLS = ['onTestFailed', 'onTestFinished'];
+const CONTEXT_CALLS = [...HOOK_CALLS, 'annotate', 'skip'];
 
-const calledNameOf = (node: TSESTree.Node): string => {
+/** The name that code uses for a node. A parameter goes by its name in the test context. */
+const resolvedNameOf = (node: TSESTree.Node, { contextNames }: AssertionScope): string => {
+  const name = nameOf(node) ?? '';
+
+  if (node.type !== TSESTree.AST_NODE_TYPES.Identifier) return name;
+
+  return contextNames.get(name) ?? name;
+};
+
+const calledNameOf = (node: TSESTree.Node, scope: AssertionScope): string => {
   if (node.type !== TSESTree.AST_NODE_TYPES.CallExpression) return '';
 
-  return nameOf(node.callee) ?? '';
+  return resolvedNameOf(node.callee, scope);
+};
+
+/**
+ * `t.expect(a).toBe(1)` and `chai.assert.equal(a, 1)`. Only these two names count in the middle of a chain:
+ * `http.expectOne(url).flush(order)` is an action.
+ */
+const hasAssertionMember = (node: TSESTree.Node, patterns: AssertionScope['patterns']): boolean => {
+  const name = nameOf(node) ?? '';
+  const isMember = node.type === TSESTree.AST_NODE_TYPES.MemberExpression;
+  const isAssertionName = ASSERTION_MEMBERS.includes(name);
+  const isAllowed = patterns.some((pattern) => pattern.test(name));
+
+  if (isMember && isAssertionName && isAllowed) return true;
+
+  const inner = innerOf(node);
+
+  return inner !== null && hasAssertionMember(inner, patterns);
 };
 
 const isNode = (value: unknown): value is TSESTree.Node => {
@@ -44,18 +72,24 @@ const isListOfAssertions = (node: TSESTree.Node, isAssertion: AssertionCheck): b
 /** Tells whether a call asserts: `expect(a).toBe(1)`, or a call whose inline callback holds such a call. */
 export const isAssertionIn = (node: TSESTree.Node, scope: AssertionScope): boolean => {
   const root = rootOf(node);
-  const rootName = nameOf(root) ?? '';
-  const calledName = calledNameOf(node);
+  const rootName = resolvedNameOf(root, scope);
+  const calledName = calledNameOf(node, scope);
   const isNamedAssertion = scope.patterns.some((pattern) => pattern.test(rootName) || pattern.test(calledName));
+  const isMemberAssertion = hasAssertionMember(node, scope.patterns);
 
-  if (isNamedAssertion) return true;
+  if (isNamedAssertion || isMemberAssertion) return true;
 
   if (node.type !== TSESTree.AST_NODE_TYPES.CallExpression) return false;
 
-  const isFromContext = scope.contextNames.includes(rootName);
+  const localName = nameOf(root) ?? '';
+  const isFromContext = scope.contextNames.has(localName);
   const isContextCall = CONTEXT_CALLS.includes(calledName);
+  const isHook = HOOK_CALLS.includes(calledName);
+  const isDirectCall = node.callee === root;
 
   if (isFromContext && isContextCall) return true;
+
+  if (isDirectCall && isHook) return true;
 
   const isAssertion: AssertionCheck = (each) => isAssertionIn(each, scope);
 
