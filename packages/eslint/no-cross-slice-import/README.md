@@ -69,6 +69,10 @@ The rule checks `import`, `import type`, `export … from`, `import('…')`, the
 - Path aliases and package names. Only relative imports are resolved.
 - An import such as `../books` when a file `books.ts` stands next to the folder `books/`: the import means the file.
 
+## Why not `eslint-plugin-boundaries`
+
+`eslint-plugin-boundaries` can forbid imports between folders that match a pattern. A pattern such as `src/*` also matches folders that are no slice, so you list the slices or the exceptions yourself. This rule looks at the disk: a folder with a layer folder is a slice, and nothing is checked while there is only one. It also knows `shell/`, and its message names both slices.
+
 ## Valid examples
 
 ```ts

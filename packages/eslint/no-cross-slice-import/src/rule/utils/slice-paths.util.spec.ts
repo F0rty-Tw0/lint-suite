@@ -8,7 +8,8 @@ describe('FEATURE: slice paths', () => {
       ['/shop/src/orders/feature/list.ts', '/shop/src/', 'orders'],
       ['/shop/src/app/orders/feature/list.ts', '/shop/src/app/', 'orders'],
       ['/src/shop/src/orders/feature/list.ts', '/src/shop/src/', 'orders'],
-      ['C:\\shop\\src\\orders\\feature\\list.ts', 'C:/shop/src/', 'orders']
+      ['C:\\shop\\src\\orders\\feature\\list.ts', 'C:/shop/src/', 'orders'],
+      ['\\\\server\\shop\\src\\orders\\feature\\list.ts', '//server/shop/src/', 'orders']
     ])('WHEN %s is read THEN its folder below %s is %s', (filename, container, name) => {
       const place = slicePlaceOf(filename);
 
@@ -30,6 +31,12 @@ describe('FEATURE: slice paths', () => {
       const path = importedPath('C:\\shop\\src\\orders\\feature\\list.ts', '../../users/index.ts');
 
       expect(path).toBe('C:/shop/src/users/index.ts');
+    });
+
+    it('WHEN the file is on a network share THEN the path keeps both slashes', () => {
+      const path = importedPath('\\\\server\\shop\\src\\orders\\feature\\list.ts', '../../users/index.ts');
+
+      expect(path).toBe('//server/shop/src/users/index.ts');
     });
   });
 

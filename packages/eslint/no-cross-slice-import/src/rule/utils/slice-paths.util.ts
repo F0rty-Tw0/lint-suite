@@ -21,8 +21,13 @@ export const slicePlaceOf = (filename: string): SlicePlace | undefined => {
 
 export const importedPath = (filename: string, source: string): string => {
   const folder = posix.dirname(withSlashes(filename));
+  const path = posix.join(folder, source);
+  const isNetworkShare = folder.startsWith('//');
 
-  return posix.join(folder, source);
+  if (!isNetworkShare) return path;
+
+  // `join` makes one slash of the two that start a network path.
+  return `/${path}`;
 };
 
 /** `undefined` for a path outside the container. */
