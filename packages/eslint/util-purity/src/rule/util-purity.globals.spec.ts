@@ -50,6 +50,21 @@ const browserReadCase = (name: string, code: string): RuleTester.InvalidTestCase
   return testCase;
 };
 
+const importedCallCase = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const error = callError(name);
+  const testCase: RuleTester.InvalidTestCase = {
+    name: `reports a call of the imported ${name}`,
+    filename: UTIL_FILE,
+    code,
+    errors: [error]
+  };
+
+  return testCase;
+};
+
+const randomIdData = { name: 'crypto.randomUUID' };
+const randomIdError: RuleTester.TestCaseError = { messageId: 'nondeterministic', data: randomIdData };
+
 const valid: RuleTester.ValidTestCase[] = [
   {
     name: 'allows new Date with an argument',
@@ -90,6 +105,21 @@ const valid: RuleTester.ValidTestCase[] = [
     name: 'allows calling a parameter named like an impure call',
     filename: UTIL_FILE,
     code: `const load = (fetch: Loader, url: string) => fetch(url);`
+  },
+  {
+    name: 'allows calling a local function named like an impure call',
+    filename: UTIL_FILE,
+    code: `const fetch = (id: string): string => id;\nfunction inject(name: string): string { return name; }\nconst load = (id: string): string => inject(fetch(id));`
+  },
+  {
+    name: 'allows calling an import from another module named like an impure call',
+    filename: UTIL_FILE,
+    code: `import { inject, timer } from './text.ts';\nconst load = (text: string): string => timer(inject(text));`
+  },
+  {
+    name: 'allows a parameter named like a source of random values',
+    filename: UTIL_FILE,
+    code: `const pick = (Math: Dice, Date: Clock): number[] => [Math.random(), Date.now(), new Date()];`
   },
   {
     name: 'allows browser types in type positions',
@@ -183,6 +213,17 @@ const invalid: RuleTester.InvalidTestCase[] = [
     filename: UTIL_FILE,
     code: `import { inject } from '@angular/core';\nconst books = () => inject(Books);`,
     errors: [injectError]
+  },
+  importedCallCase('timer', `import { timer } from 'rxjs';\nconst wait = () => timer(100);`),
+  importedCallCase('interval', `import { interval } from 'rxjs';\nconst ticks = () => interval(100);`),
+  importedCallCase('animationFrames', `import { animationFrames } from 'rxjs';\nconst frames = () => animationFrames();`),
+  importedCallCase('wait', `import { timer as wait } from 'rxjs';\nconst later = () => wait(100);`),
+  importedCallCase('setTimeout', `import { setTimeout } from 'node:timers';\nconst later = (run) => setTimeout(run, 1);`),
+  {
+    name: 'reports randomUUID of an imported crypto',
+    filename: UTIL_FILE,
+    code: `import crypto from 'node:crypto';\nconst id = () => crypto.randomUUID();`,
+    errors: [randomIdError]
   },
   browserReadCase('navigator', 'const language = () => navigator.language;'),
   browserReadCase('location', 'const path = () => location.pathname;'),

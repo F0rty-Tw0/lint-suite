@@ -1,11 +1,13 @@
 import { basename } from 'node:path';
 
-import { ASTUtils, ESLintUtils, TSESLint, TSESTree } from '@typescript-eslint/utils';
+import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
+import type { TSESLint } from '@typescript-eslint/utils';
 
 import {
   AMBIENT_GLOBAL_NAMES,
   AMBIENT_REFERENCE_NAMES,
   CALL_SELECTOR,
+  IMPURE_CALL_NAMES,
   MODULE_LET_SELECTOR,
   MODULE_SOURCE_SELECTOR,
   MODULE_STATE_SELECTOR,
@@ -16,6 +18,7 @@ import {
 import type { MessageIds, ModuleSourceNode, Options } from './common/util-purity.type.ts';
 import { ambientAliases, ambientMembers } from './utils/ambient-alias.util.ts';
 import { isConstantCollection } from './utils/constant-collection.util.ts';
+import { isDeclaredHere, isImpureCallee } from './utils/impure-callee.util.ts';
 import { runtimeModuleSource } from './utils/module-source.util.ts';
 import { isMisnamedUtilFile, isProductionUtilFile } from './utils/util-file.util.ts';
 
@@ -67,20 +70,16 @@ const report = (
 };
 
 const reportNondeterministic = (context: Readonly<RuleContext>, node: TSESTree.MemberExpression): void => {
+  const objectName = identifierName(node.object);
   const name = memberName(node);
 
-  if (name === undefined) return;
+  if (objectName === undefined || name === undefined) return;
+
+  const isShadowed = isDeclaredHere(objectName, context.sourceCode.getScope(node));
+
+  if (isShadowed) return;
 
   report(context, node, 'nondeterministic', { name });
-};
-
-/** A parameter named like an impure call is passed in by the caller, so calling it is pure. */
-const isParameter = (context: Readonly<RuleContext>, node: TSESTree.Node, name: string): boolean => {
-  const scope = context.sourceCode.getScope(node);
-  const variable = ASTUtils.findVariable(scope, name);
-  const definitions = variable?.defs ?? [];
-
-  return definitions.some((definition) => definition.type === TSESLint.Scope.DefinitionType.Parameter);
 };
 
 const reportCall = (context: Readonly<RuleContext>, node: TSESTree.CallExpression): void => {
@@ -88,9 +87,10 @@ const reportCall = (context: Readonly<RuleContext>, node: TSESTree.CallExpressio
 
   if (name === undefined) return;
 
-  const isPassedIn = isParameter(context, node, name);
+  const scope = context.sourceCode.getScope(node);
+  const isImpure = isImpureCallee(name, scope, IMPURE_CALL_NAMES);
 
-  if (isPassedIn) return;
+  if (!isImpure) return;
 
   report(context, node, 'impureCall', { name });
 };
@@ -175,7 +175,9 @@ export default createRule<Options, MessageIds>({
         reportNondeterministic(context, node);
       },
       [NEW_DATE_SELECTOR](node: TSESTree.NewExpression): void {
-        report(context, node, 'nondeterministic', { name: 'new Date()' });
+        const isShadowed = isDeclaredHere('Date', context.sourceCode.getScope(node));
+
+        if (!isShadowed) report(context, node, 'nondeterministic', { name: 'new Date()' });
       },
       [CALL_SELECTOR](node: TSESTree.CallExpression): void {
         reportCall(context, node);

@@ -107,7 +107,7 @@ const IMPURE_CALLS: string[] = [
   'require'
 ];
 
-const IMPURE_CALL_PATTERN = IMPURE_CALLS.join('|');
+export const IMPURE_CALL_NAMES: ReadonlySet<string> = new Set(IMPURE_CALLS);
 
 export const AMBIENT_REFERENCE_NAMES: ReadonlySet<string> = new Set([...AMBIENT_GLOBALS, ...IMPURE_CALLS]);
 
@@ -124,4 +124,4 @@ export const NONDETERMINISTIC_SELECTOR = NONDETERMINISTIC_SELECTORS.join(', ');
 
 export const NEW_DATE_SELECTOR = 'NewExpression[callee.name="Date"][arguments.length=0]';
 
-export const CALL_SELECTOR = `CallExpression[callee.name=/^(${IMPURE_CALL_PATTERN})$/]`;
+export const CALL_SELECTOR = 'CallExpression[callee.type="Identifier"]';

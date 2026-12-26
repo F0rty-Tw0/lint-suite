@@ -64,11 +64,19 @@ A configured `bannedModules` array replaces the default. A banned module is repo
 
 ## Checked files
 
-The rule checks every `.ts` file at any depth below a `utils/` folder, and every `*.util.ts` or `*.utils.ts` file anywhere. The `utils/` folder counts only below ESLint's working directory, so a repository checked out in a folder named `utils` is not affected.
+The rule checks every `.ts` file at any depth below a `utils/` folder, and every `*.util.ts` or `*.utils.ts` file anywhere. The `utils/` folder counts only below the `src` folder of the project, the nearest folder with a `project.json` or `package.json`. Without `src`, it counts below the project folder. So a library in `libs/utils` is not a `utils/` folder, and the working directory of ESLint changes nothing.
 
-Not checked: `index.ts`, `*.spec.ts`, `*.test.ts`, `*.stub.ts`, `*.mock.ts`, `*.stories.ts`, `*.config.ts`, `*.d.ts`, and all files below `test/`, `testing/`, `__tests__/` or `__mocks__/`. A `.spec.util.ts` file outside those folders is checked.
+Not checked:
+
+- `index.ts`, `public-api.ts`, `test-setup.ts`, `setup-vitest.ts`, `setup-jest.ts` and `setup-test.ts`.
+- `*.spec.ts`, `*.test.ts`, `*.e2e.ts`, `*.spec-d.ts`, `*.test-d.ts`, `*.stub.ts`, `*.mock.ts`, `*.fixture.ts`, `*.harness.ts`, `*.stories.ts`, `*.config.ts` and `*.d.ts`.
+- All files below `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`. A `.spec.util.ts` file outside those folders is checked.
 
 A checked file below `utils/` whose name does not end in `.util.ts` is reported once, on top of any impure code in it. Files in a `common/` folder below `utils/` may have other names, because they hold types and constants.
+
+## Names
+
+A call counts by where its name comes from. `inject` from `@angular/core`, `timer`, `interval` and `animationFrames` from `rxjs`, and the timers from `node:timers` are reported under any local name. A function with one of these names that the file declares or imports from elsewhere passes, and so does a parameter or variable named like a global, such as `history`.
 
 ## Examples
 

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 
-import { describe, test } from 'vitest';
+import { afterAll, describe, expect, it, test } from 'vitest';
 
+import { utilWorkspace } from '../test/utils/util-workspace.spec.util.ts';
 import { isMisnamedUtilFile, isProductionUtilFile } from './util-file.util.ts';
 
 const CWD = '/work/shop';
@@ -56,6 +58,33 @@ describe('FEATURE: isProductionUtilFile', () => {
       const isUtil = isProductionUtilFile('/work/shop/utils/a.js', CWD);
 
       assert.equal(isUtil, false);
+    });
+  });
+});
+
+describe('FEATURE: util files in a workspace', () => {
+  describe('GIVEN a checkout below a folder named test', () => {
+    const { root, dispose } = utilWorkspace();
+    const projectFolder = join(root, 'libs/utils');
+
+    afterAll(dispose);
+
+    it.each([
+      ['the workspace root', root],
+      ['the project folder', projectFolder]
+    ])('WHEN ESLint runs in %s THEN a *.util.ts file is checked', (_name, cwd) => {
+      const isUtil = isProductionUtilFile(join(projectFolder, 'src/lib/a.util.ts'), cwd);
+
+      expect(isUtil).toBe(true);
+    });
+
+    it.each([
+      ['the workspace root', root],
+      ['the project folder', projectFolder]
+    ])('WHEN ESLint runs in %s THEN the folder of the project is no utils folder', (_name, cwd) => {
+      const isMisnamed = isMisnamedUtilFile(join(projectFolder, 'src/lib/utils.module.ts'), cwd);
+
+      expect(isMisnamed).toBe(false);
     });
   });
 });

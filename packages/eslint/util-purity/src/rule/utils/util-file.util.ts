@@ -1,4 +1,5 @@
-import { relative } from 'node:path';
+import { TEST_FOLDER } from '@lint-suite/rule-internals/common/test-folder.const.ts';
+import { sourcePath, workspacePath } from '@lint-suite/rule-internals/file-path.ts';
 
 const UTILS_FOLDER = /(^|\/)utils\//;
 
@@ -8,46 +9,37 @@ const UTIL_FILE_SUFFIX = '.util.ts';
 
 const TYPESCRIPT_SUFFIX = '.ts';
 
-const EXEMPT_FILE = /(^|\/)index\.ts$|\.(spec|test|stub|mock|stories|config|d)\.ts$/;
+const EXEMPT_NAME = /(^|\/)(index|public-api|test-setup|setup-(jest|vitest|tests?))\.ts$/;
 
-const TEST_FOLDER = /\/(test|testing|__tests__|__mocks__)\//;
+const EXEMPT_SUFFIX = /\.(spec|test|e2e|spec-d|test-d|stub|mock|fixture|harness|stories|config|d)\.ts$/;
 
 const COMMON_FOLDER = /(^|\/)utils\/(.*\/)?common\//;
 
-/** `utils` above the working directory is part of the checkout's location, not of the project. */
-const projectPath = (filename: string, cwd: string): string => {
-  const path = relative(cwd, filename);
-
-  return path.replaceAll('\\', '/');
-};
-
-const isProductionFile = (filename: string): boolean => {
-  const posixPath = filename.replaceAll('\\', '/');
-  const isTypeScript = posixPath.endsWith(TYPESCRIPT_SUFFIX);
-  const isExempt = EXEMPT_FILE.test(posixPath);
-  const isUnderTest = TEST_FOLDER.test(posixPath);
-
-  return isTypeScript && !isExempt && !isUnderTest;
-};
+const isExemptFile = (path: string): boolean => EXEMPT_NAME.test(path) || EXEMPT_SUFFIX.test(path);
 
 /** A production file below a `utils/` folder at any depth, or a `*.util.ts` or `*.utils.ts` file anywhere. */
 export const isProductionUtilFile = (filename: string, cwd: string): boolean => {
-  const isProduction = isProductionFile(filename);
+  const path = sourcePath(filename, cwd);
+  const isInUtils = UTILS_FOLDER.test(path);
+  const isNamedUtil = UTIL_SUFFIX.test(path);
+  const isUtil = isInUtils || isNamedUtil;
+  const isTypeScript = path.endsWith(TYPESCRIPT_SUFFIX);
 
-  if (!isProduction) return false;
+  if (!isUtil || !isTypeScript) return false;
 
-  const path = projectPath(filename, cwd);
+  const isExempt = isExemptFile(path);
+  const isUnderTest = TEST_FOLDER.test(workspacePath(filename, cwd));
 
-  return UTILS_FOLDER.test(path) || UTIL_SUFFIX.test(path);
+  return !isExempt && !isUnderTest;
 };
 
 /** A production file below `utils/` whose name does not end in `.util.ts`; a `common/` folder in there holds types and constants. */
 export const isMisnamedUtilFile = (filename: string, cwd: string): boolean => {
-  const isProduction = isProductionFile(filename);
+  const isProductionUtil = isProductionUtilFile(filename, cwd);
 
-  if (!isProduction) return false;
+  if (!isProductionUtil) return false;
 
-  const path = projectPath(filename, cwd);
+  const path = sourcePath(filename, cwd);
   const isInUtils = UTILS_FOLDER.test(path);
   const isInCommon = COMMON_FOLDER.test(path);
   const isNamedUtil = path.endsWith(UTIL_FILE_SUFFIX);
