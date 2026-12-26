@@ -305,7 +305,7 @@ export const ORDER_STUB: Order = { id: 'A-17', total: 20 };
   {
     rule: 'local/type-placement',
     summary:
-      'Put exported types in a `common/*.type.ts` file and import them from there. Export only constants from a `*.const.ts` file.',
+      'Put exported types in a `common/*.type.ts` file and import them from there. Keep constants, functions and classes out of `*.type.ts` files. Export only constants from a `*.const.ts` file.',
     wrong: {
       'orders/order-label.ts': `export type Order = {
   readonly id: string;

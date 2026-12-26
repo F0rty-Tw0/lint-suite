@@ -4,6 +4,7 @@ import type { TSESLint } from '@typescript-eslint/utils';
 
 import { meta } from './common/type-placement.const.ts';
 import type { MessageIds, Options } from './common/type-placement.type.ts';
+import { isRuntimeValue } from './utils/runtime-value.util.ts';
 
 type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
 
@@ -30,10 +31,6 @@ const isExemptFile = (filename: string): boolean => {
   const isExemptSuffix = EXEMPT_FILE.test(filename);
 
   if (isExemptSuffix) return true;
-
-  const isStateTypeFile = STATE_TYPE_FILE.test(filename);
-
-  if (isStateTypeFile) return true;
 
   return filename.includes(FIXTURES_SEGMENT);
 };
@@ -112,8 +109,6 @@ const handleExport = (context: Readonly<RuleContext>, node: TSESTree.ExportNamed
 
       report(context, node, 'typeOutsideTypeFile', data);
     }
-  } else if (shape.isTypeFile) {
-    report(context, node, 'valueInTypeFile', undefined);
   }
 
   const isConstVar = isConstVariableDeclaration(declaration);
@@ -121,6 +116,14 @@ const handleExport = (context: Readonly<RuleContext>, node: TSESTree.ExportNamed
   if (shape.isConstFile && !isConstVar) {
     report(context, node, 'nonConstInConstFile', undefined);
   }
+};
+
+const handleTypeFile = (context: Readonly<RuleContext>, program: TSESTree.Program): void => {
+  const values = program.body.filter(isRuntimeValue);
+
+  values.forEach((value) => {
+    report(context, value, 'valueInTypeFile', undefined);
+  });
 };
 
 const handleTypeImport = (context: Readonly<RuleContext>, node: TSESTree.ImportDeclaration, patterns: RegExp[]): void => {
@@ -149,6 +152,18 @@ export default createRule<Options, MessageIds>({
       return noListeners;
     }
 
+    const isStateTypeFile = STATE_TYPE_FILE.test(filename);
+
+    if (isStateTypeFile) {
+      const valueListener: TSESLint.RuleListener = {
+        Program(node): void {
+          handleTypeFile(context, node);
+        }
+      };
+
+      return valueListener;
+    }
+
     const isTypeFile = filename.endsWith(TYPE_FILE_SUFFIX);
     const isConstFile = filename.endsWith(CONST_FILE_SUFFIX);
     const inCommon = filename.includes(COMMON_SEGMENT);
@@ -156,6 +171,9 @@ export default createRule<Options, MessageIds>({
     const internalPatternRegexes = internalPatterns.map(toRegExp);
 
     const listeners: TSESLint.RuleListener = {
+      Program(node): void {
+        if (isTypeFile) handleTypeFile(context, node);
+      },
       ExportNamedDeclaration(node): void {
         handleExport(context, node, shape);
       },

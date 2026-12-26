@@ -74,6 +74,12 @@ files anywhere. New reports:
 
 A module-level `Set` or `Map` that the file only reads is no longer reported.
 
+`local/type-placement` skipped `state.type.ts` files and missed values that a
+`*.type.ts` file does not export. It now reports every `const`, `let`,
+`function`, `class` and `enum` at the top level of a `*.type.ts` file.
+Migration: move the value to a `*.const.ts` file or beside the code that uses
+it. Declarations with `declare` pass.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

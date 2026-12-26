@@ -42,8 +42,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/ternary-branch-shape`: a ternary branch is a name, literal or plain member access.
  * - `local/test-file-shape`: no spec-support, helpers or `__mocks__` files; stubs, mocks and spec utils live under
  *   `test/`, and stubs are typed `UPPER_SNAKE_STUB: Type`.
- * - `local/type-placement`: exported types live in `common/*.type.ts`, `*.const.ts` files export only consts, and
- *   type-only imports come from `*.type.ts`, `*.schema.ts` or a common barrel.
+ * - `local/type-placement`: exported types live in `common/*.type.ts`, `*.type.ts` files hold no runtime values,
+ *   `*.const.ts` files export only consts, and type-only imports come from `*.type.ts`, `*.schema.ts` or a common barrel.
  * - `local/util-purity`: files in `utils/` are named `*.util.ts` and hold pure code: no fs, process, `Date.now()`,
  *   module-level `let`, or `Map` that changes.
  * - `@typescript-eslint/explicit-function-return-type`: functions and class methods declare their return type.

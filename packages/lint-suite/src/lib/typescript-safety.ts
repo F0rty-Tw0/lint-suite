@@ -63,8 +63,8 @@ export const typescriptSafety = defineConfig([
       // Bad: user.spec-helper.ts, common/stubs/user.stub.ts
       // Good: test/utils/user.spec.util.ts, test/stubs USER_STUB: User
       'local/test-file-shape': 'error',
-      // Exported types live in common/*.type.ts; type-only imports come from
-      // there.
+      // Exported types live in common/*.type.ts, which holds no runtime
+      // values; type-only imports come from there.
       // Bad: export type Order in order.ts
       // Good: export type Order in common/order.type.ts
       'local/type-placement': 'error',
