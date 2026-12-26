@@ -2,6 +2,7 @@ import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { base } from './base.ts';
+import { calculatedConfig } from './test/utils/calculated-config.spec.util.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 
 const NO_UNLIMITED_DISABLE = '@eslint-community/eslint-comments/no-unlimited-disable';
@@ -11,7 +12,7 @@ const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: base });
 
 describe('basePractices', () => {
   it.each(['x.js', 'x.ts', 'x.spec.ts'])('checks the disable comments in %s', async (file) => {
-    const config = (await eslint.calculateConfigForFile(file)) as ESLint.CalculatedConfig;
+    const config = await calculatedConfig(eslint, file);
 
     expect(config.rules?.[NO_UNLIMITED_DISABLE]).toStrictEqual([2]);
     expect(config.rules?.[REQUIRE_DESCRIPTION]).toStrictEqual([2, { ignore: ['eslint-enable', 'exported', 'global', 'globals'] }]);

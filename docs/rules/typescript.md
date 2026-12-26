@@ -662,8 +662,6 @@ Do not use `as` or `<Type>` to give a value another type, because TypeScript the
 
 **Error**
 
-Off in `*.spec.ts`, `*.stories.ts`, `*.e2e.ts`
-
 **Options**
 
 ```json
@@ -690,7 +688,7 @@ type LoginForm = { readonly email: string; readonly password: string };
 export const form: LoginForm = { email: '', password: '' };
 ```
 
-Wrong hides that `password` is missing.
+Wrong hides that `password` is missing. The rule is on in tests and stories too: give a stub or a mock its real type.
 
 [Rule documentation](https://typescript-eslint.io/rules/consistent-type-assertions/)
 
@@ -2763,6 +2761,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "TSEnumDeclaration[declare!=true]",
     "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   }
 ]
 ```
@@ -2778,6 +2780,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
     "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   }
 ]
 ```
@@ -2801,7 +2807,7 @@ type OrderStatus = 'open' | 'paid';
 const isPaid = (status: OrderStatus): boolean => status === 'paid';
 ```
 
-The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed.
+The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The Angular and Vitest presets add their own entries to this rule.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-syntax)
 

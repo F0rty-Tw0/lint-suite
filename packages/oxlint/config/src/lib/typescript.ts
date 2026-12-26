@@ -30,7 +30,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *
  * Safety:
  * - `eslint-js/no-restricted-syntax`: no `enum` or `namespace` declarations (the `declare` forms are allowed): they are
- *   not erasable syntax.
+ *   not erasable syntax. No `void firstValueFrom(...)` or `void lastValueFrom(...)`, unless `catchError` in the pipe or
+ *   `.catch()` handles the rejection.
  * - `eslint/no-shadow`: no declarations that shadow a variable from an outer scope.
  * - `eslint/no-unused-expressions`: no expressions without effect; short-circuit and ternary statements are allowed.
  * - `eslint/no-unused-vars`: no unused variables.
@@ -80,7 +81,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `typescript/unified-signatures`: no two overloads that a union or optional parameter could merge into one.
  *
  * Consistency:
- * - `typescript/consistent-type-assertions`: no `as` or angle-bracket type assertions, except `as const`.
+ * - `typescript/consistent-type-assertions`: no `as` or angle-bracket type assertions, except `as const`; the same in tests
+ *   and stories.
  * - `typescript/consistent-type-definitions`: define object types with `type`, not `interface`.
  * - `typescript/consistent-type-imports`: type-only imports go in a separate `import type` statement.
  *
@@ -95,14 +97,13 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `import/no-self-import`: a module must not import itself.
  *
  * Turned off (overrides):
- * - `eslint/no-empty-function` and `typescript/consistent-type-assertions` in spec, test and e2e files, `.ts` and `.js`.
+ * - `eslint/no-empty-function` in spec, test and e2e files, `.ts` and `.js`.
  * - In `.action.ts` and `.actions.ts` files, for NGXS action classes:
  *   - `typescript/parameter-properties`: actions carry their payload as constructor parameter properties.
  *   - `typescript/no-namespace`, and the namespace ban in `eslint-js/no-restricted-syntax`: NGXS groups related actions
- *     in a namespace (`export namespace TodoActions`). Enums stay banned.
+ *     in a namespace (`export namespace TodoActions`). The rest of the rule stays.
  *   - `typescript/no-extraneous-class`: an action without a payload is a class with only `static readonly type`.
  * - `typescript/no-inferrable-types` in `.stub.ts` files: `local/test-file-shape` requires typed stubs.
- * - `typescript/consistent-type-assertions` in `.stories.ts` files.
  */
 export const typescript: OxlintConfig = {
   categories: { correctness: 'off' },

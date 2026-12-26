@@ -3,11 +3,14 @@ import { join } from 'node:path';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
+import { calculatedConfig } from './test/utils/calculated-config.spec.util.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 import { ruleSeverity } from './test/utils/rule-severity.spec.util.ts';
 import { typescript } from './typescript.ts';
 
 const CLASS_INSTANCE = '@typescript-eslint/no-unsafe-class-instance-assignment';
+const RESTRICTED_SYNTAX = 'no-restricted-syntax';
+const TYPE_ASSERTIONS = '@typescript-eslint/consistent-type-assertions';
 const UNBOUND_METHOD = '@typescript-eslint/unbound-method';
 
 const eslint = new ESLint({
@@ -19,7 +22,7 @@ const eslint = new ESLint({
 const lintedPath = join(import.meta.dirname, 'typescript-safety.ts');
 
 const calculate = async (file: string): Promise<ESLint.CalculatedConfig> => {
-  return (await eslint.calculateConfigForFile(file)) as ESLint.CalculatedConfig;
+  return calculatedConfig(eslint, file);
 };
 
 describe('typescriptSafety', () => {
@@ -110,5 +113,30 @@ export const results = values.map(Rules.required);
 
     expect(ruleIds).not.toContain(UNBOUND_METHOD);
     expect(ruleIds).not.toContain(null);
+  });
+
+  it.each(['firstValueFrom(orders)', 'lastValueFrom(orders.pipe(map(String)))'])('reports void %s', async (call) => {
+    const ruleIds = await reportedRuleIds(eslint, `void ${call};\n`, lintedPath);
+
+    expect(ruleIds).toContain(RESTRICTED_SYNTAX);
+  });
+
+  it.each(['firstValueFrom(orders).catch(report)', 'firstValueFrom(orders.pipe(catchError(report)))', 'router.navigate([])'])(
+    'does not report void %s',
+    async (call) => {
+      const ruleIds = await reportedRuleIds(eslint, `void ${call};\n`, lintedPath);
+
+      expect(ruleIds).not.toContain(RESTRICTED_SYNTAX);
+    }
+  );
+
+  it('allows as const and reports every other assertion in a test file', async () => {
+    const code = "export const statuses = ['open'] as const;\n\nexport const count = JSON.parse('1') as number;\n";
+    const specPath = join(import.meta.dirname, 'typescript-safety.spec.ts');
+    const [result] = await eslint.lintText(code, { filePath: specPath });
+    const messages = result?.messages ?? [];
+    const assertions = messages.filter((message) => message.ruleId === TYPE_ASSERTIONS);
+
+    expect(assertions.map((message) => message.line)).toStrictEqual([3]);
   });
 });

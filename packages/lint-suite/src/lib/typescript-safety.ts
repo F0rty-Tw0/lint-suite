@@ -1,8 +1,8 @@
+import { TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
-import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from './restricted-syntax.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
 export const typescriptSafety = defineConfig([
@@ -77,7 +77,9 @@ export const typescriptSafety = defineConfig([
       'local/util-purity': 'error',
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/parameter-properties': 'error',
-      'no-restricted-syntax': ['error', ENUM_RESTRICTION, NAMESPACE_RESTRICTION],
+      // No enum, no namespace, no voided firstValueFrom() or lastValueFrom().
+      // Bad: void firstValueFrom(orders$)   Good: await firstValueFrom(orders$)
+      'no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS],
       '@typescript-eslint/no-empty-function': 'error',
       '@typescript-eslint/no-unused-vars': 'error',
       '@typescript-eslint/no-use-before-define': 'error',

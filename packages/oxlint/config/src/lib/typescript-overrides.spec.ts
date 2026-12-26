@@ -31,12 +31,12 @@ describe('FEATURE: typescriptOverrides', () => {
     });
   });
 
-  describe('GIVEN a story file', () => {
-    it('WHEN typescript/consistent-type-assertions is read THEN it is off', () => {
+  describe('GIVEN a file that is only used by tests or stories', () => {
+    it.each(['src/a.spec.ts', 'src/a.stories.ts'])('WHEN type assertions are read for %s THEN nothing turns them off', (file) => {
       const rule = 'typescript/consistent-type-assertions';
-      const entry = ruleAt(typescriptOverrides, 'src/a.stories.ts', rule);
+      const entry = ruleAt(typescriptOverrides, file, rule);
 
-      expect(entry).toBe('off');
+      expect(entry).toBeUndefined();
     });
   });
 
