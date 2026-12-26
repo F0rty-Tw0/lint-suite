@@ -100,6 +100,54 @@ use of the package: it asks for the missing entry and no longer calls an
 existing one unused. Migration: declare the package; `eslint --fix` adds it in
 a pnpm workspace.
 
+### Layers, tests and Angular code
+
+These presets, and their Oxlint counterparts, report more. This is breaking.
+
+`boundaries`, and so `recommended`:
+
+- `boundaries/dependencies` finds the layers from the workspace root, so
+  `eslint .` in a project folder reports the same as a run in the root.
+- `test` and `config` (or `configs`) are layers now. Production code that imports
+  from `test` is reported, and so is an `index.ts` outside `test` that exports a
+  stub, a mock or anything below `test`. Migration: import test code by its own
+  path, and only in tests.
+
+`typescript`, and so `recommended`:
+
+- `as` and `<T>` assertions are errors in specs, e2e tests, stories, stubs and
+  mocks too. Only `as const` is allowed. Migration: type the value, or check it
+  at runtime.
+- `void firstValueFrom(…)` and `void lastValueFrom(…)` are errors, because they
+  drop the error of the promise. Migration: add a `.catch()`, or `catchError` in
+  the pipe.
+
+`vitest`:
+
+- A test whose last statement only checks that a variable is defined or truthy.
+  Migration: check its value.
+- `expect` inside a `subscribe` or `addEventListener` callback, which may never
+  run. Migration: collect the value and check it after the callback.
+- Chained `TestBed.override…()` calls. Migration: write one statement per call.
+
+`angular`:
+
+- `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`,
+  `CSS` and the three observers, outside tests, workers and `main.ts`. They do
+  not exist during server-side rendering. Migration: use
+  `inject(DOCUMENT).defaultView`.
+- A `handleError` parameter of an `ErrorHandler` that is not typed as `unknown`.
+- An input, output or model after another field, and a field after the
+  constructor.
+- Route guard and resolver types, such as `CanActivateFn`, outside a `feature` or
+  `feature-*` folder.
+
+`vitest` and `angular` now set `no-restricted-syntax`, with the entries of
+`typescript` included. `angular` also sets `no-restricted-globals` and
+`@typescript-eslint/no-restricted-types`. ESLint replaces the options of a rule
+instead of merging them, so your own entry for one of these three rules has to
+repeat what you want to keep. In Oxlint, put `vitest` after `angular`.
+
 ### Commented-out code
 
 Three presets now report a comment that holds code. This is breaking. Migration:

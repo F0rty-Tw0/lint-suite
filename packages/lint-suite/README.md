@@ -118,7 +118,7 @@ export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vite
 
 `recommended` already ends with `prettier`. The composable configs above are rule-only, so appending them after `recommended` is safe — but if a config you add re-enables a formatting rule, append `...prettier` again at the very end.
 
-Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax` with the entries of `typescript` plus its own, and ESLint replaces the options of a rule instead of merging them. For the same reason, an own `no-restricted-syntax` entry has to repeat the ones you want to keep; `eslint --print-config <file>` shows them.
+Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax` with the entries of `typescript` plus its own, and ESLint replaces the options of a rule instead of merging them. For the same reason, an own `no-restricted-syntax` entry has to repeat the ones you want to keep; `eslint --print-config <file>` shows them. The same goes for `no-restricted-globals` and `@typescript-eslint/no-restricted-types`, which `angular` sets.
 
 ## Available Configurations
 
