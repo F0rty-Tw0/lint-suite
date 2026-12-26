@@ -1,0 +1,100 @@
+# @lint-suite/eslint-no-cross-slice-import
+
+An ESLint rule for apps that are split into slices. It reports a file in one slice that imports from another slice, so that each slice can change on its own.
+
+## Compatibility
+
+Requires ESLint `^10.17.0` and TypeScript `>=6.0.3 <6.1.0`. The package is built and tested with Node.js 24.
+
+## Installation
+
+```sh
+pnpm add -D @lint-suite/eslint-no-cross-slice-import eslint@^10.17.0 typescript@~6.0.3 typescript-eslint@^8.69.0
+```
+
+## Configuration
+
+The plugin does not configure a parser. This flat config parses the TypeScript examples below:
+
+```js
+import plugin from '@lint-suite/eslint-no-cross-slice-import';
+import tseslint from 'typescript-eslint';
+
+export default [
+  {
+    files: ['**/*.ts'],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { 'no-cross-slice-import': plugin },
+    rules: { 'no-cross-slice-import/no-cross-slice-import': 'error' }
+  }
+];
+```
+
+## Options
+
+This rule has no options and needs no type information. It reads the folders from the disk and remembers them for 10 seconds.
+
+## What a slice is
+
+A slice is a folder directly below `src/` or `src/app/` that holds at least one layer folder: `feature`, `domain-logic`, `data-access` or `ui`. The rule starts to check when two slices stand next to each other.
+
+```text
+src/
+  orders/          slice
+    data-access/
+    feature/
+  users/           slice
+    ui/
+  formats/         no slice: it holds no layer folder
+  configs/
+  shell/           connects the slices
+  main.ts
+```
+
+These folders are never slices, even when they hold a layer folder: `app`, `common`, `config`, `configs`, `core`, `shared`, `shell`, `test`, `testing`, `utils` and the four layer folders themselves.
+
+| Import from                       | into a slice | into `shell/` | into any other folder |
+| --------------------------------- | ------------ | ------------- | --------------------- |
+| a slice                           | reported     | reported      | fine                  |
+| `shell/`                          | fine         | fine          | fine                  |
+| any other folder, or a file there | fine         | fine          | fine                  |
+
+The rule checks `import`, `import type`, `export … from` and `import('…')`.
+
+## What it does not check
+
+- Specs, tests, stories, and files below `test/` or `testing/`.
+- Path aliases and package names. Only relative imports are resolved.
+- An import such as `../books` when a file `books.ts` stands next to the folder `books/`: the import means the file.
+
+## Valid examples
+
+```ts
+// src/orders/feature/orders.routes.ts
+import { formatDate } from '../../formats/date';
+import { findOrders } from '../domain-logic/find-orders';
+```
+
+```ts
+// src/shell/server.ts
+import { ordersRoutes } from '../orders';
+import { usersRoutes } from '../users';
+```
+
+## Invalid examples
+
+```ts
+// src/orders/feature/orders.routes.ts
+import { findUser } from '../../users/data-access/users.db';
+```
+
+Move the shared code to a folder that is no slice, or let `shell/` pass `findUser` in.
+
+```ts
+// src/orders/feature/orders.routes.ts
+import { server } from '../../shell/server';
+```
+
+A slice does not know the app around it. Let `shell/` pass in what the slice needs.
+
+The named `noCrossSliceImportRule` export is for composed plugin registries.

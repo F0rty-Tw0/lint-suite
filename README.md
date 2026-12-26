@@ -75,6 +75,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-modular-boundaries](packages/eslint/modular-boundaries/README.md)             | `modular-boundaries`               |
 | [@lint-suite/eslint-no-action-in-it](packages/eslint/no-action-in-it/README.md)                   | `no-action-in-it`                  |
 | [@lint-suite/eslint-no-call-in-condition](packages/eslint/no-call-in-condition/README.md)         | `no-call-in-condition`             |
+| [@lint-suite/eslint-no-cross-slice-import](packages/eslint/no-cross-slice-import/README.md)       | `no-cross-slice-import`            |
 | [@lint-suite/eslint-no-commented-out-code](packages/eslint/no-commented-out-code/README.md)       | `no-commented-out-code`            |
 | [@lint-suite/eslint-no-grouped-condition](packages/eslint/no-grouped-condition/README.md)         | `no-grouped-condition`             |
 | [@lint-suite/eslint-no-inline-object-types](packages/eslint/no-inline-object-types/README.md)     | `no-inline-object-types`           |

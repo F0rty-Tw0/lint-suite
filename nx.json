@@ -130,6 +130,7 @@
       "eslint-modular-boundaries",
       "eslint-no-action-in-it",
       "eslint-no-call-in-condition",
+      "eslint-no-cross-slice-import",
       "eslint-no-commented-out-code",
       "eslint-no-grouped-condition",
       "eslint-no-inline-object-types",

@@ -1,0 +1,50 @@
+{
+  "name": "@lint-suite/eslint-no-cross-slice-import",
+  "version": "1.0.0",
+  "description": "Disallow imports from one feature slice into another",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/F0rty-Tw0/lint-suite.git",
+    "directory": "packages/eslint/no-cross-slice-import"
+  },
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "rule/**/*.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@typescript-eslint/utils": "catalog:typescript"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:base",
+    "typescript": "catalog:typescript-compatibility"
+  },
+  "devDependencies": {
+    "vitest": "catalog:dev",
+    "typescript-eslint": "catalog:dev"
+  },
+  "nx": {
+    "name": "eslint-no-cross-slice-import",
+    "sourceRoot": "packages/eslint/no-cross-slice-import/src",
+    "projectType": "library",
+    "targets": {
+      "typecheck": {}
+    }
+  }
+}
