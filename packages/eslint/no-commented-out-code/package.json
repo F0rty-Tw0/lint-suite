@@ -1,0 +1,51 @@
+{
+  "name": "@lint-suite/eslint-no-commented-out-code",
+  "version": "1.0.0",
+  "description": "Report commented-out code in TypeScript files and Angular templates",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/F0rty-Tw0/lint-suite.git",
+    "directory": "packages/eslint/no-commented-out-code"
+  },
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "rule/**/*.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@typescript-eslint/utils": "catalog:typescript"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:base",
+    "typescript": "catalog:typescript-compatibility"
+  },
+  "devDependencies": {
+    "vitest": "catalog:dev",
+    "angular-eslint": "catalog:dev",
+    "typescript-eslint": "catalog:dev"
+  },
+  "nx": {
+    "name": "eslint-no-commented-out-code",
+    "sourceRoot": "packages/eslint/no-commented-out-code/src",
+    "projectType": "library",
+    "targets": {
+      "typecheck": {}
+    }
+  }
+}
