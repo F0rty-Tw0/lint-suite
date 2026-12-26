@@ -327,7 +327,7 @@ export const orderLabel = (order: Order): string => \`\${order.id}: \${order.tot
   {
     rule: 'local/util-purity',
     summary:
-      'Make the result of a function in a `utils/*.util.ts` file depend only on its parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.',
+      'Name each file in a `utils/` folder `*.util.ts`, and make the result of its functions depend only on their parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.',
     wrong: {
       'orders/utils/is-overdue.util.ts': `export const isOverdue = (dueDate: Date): boolean => dueDate.getTime() < Date.now();
 `

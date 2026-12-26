@@ -56,6 +56,24 @@ passes when the value is missing, such as
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-weak-optional-expect/README.md)
 lists the matchers.
 
+### Custom rules that see more
+
+These rules of the `typescript` preset missed cases that they were meant to
+report. This is breaking.
+
+`local/util-purity` checked only files named `*.util.ts` directly in a `utils/`
+folder. It now checks every file at any depth below `utils/`, and `*.util.ts`
+files anywhere. New reports:
+
+- A file below `utils/` that is not named `*.util.ts`. Migration: rename it, or
+  move it out of `utils/`. `index.ts` and files in a `common/` folder below
+  `utils/` keep their names.
+- `navigator`, `location`, `history`, `CSS`, `matchMedia` and the three
+  observers `MutationObserver`, `ResizeObserver` and `IntersectionObserver`.
+  Migration: pass the value in as a parameter.
+
+A module-level `Set` or `Map` that the file only reads is no longer reported.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

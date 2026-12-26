@@ -67,8 +67,8 @@ const rules = {
  *   `UPPER_SNAKE_CASE_STUB` constants and mock factories end in `Mock`.
  * - `type-placement`: exported types live in `.type.ts` files under `common/`; `.type.ts` files export only types,
  *   `.const.ts` files only `const` declarations; internal `import type` statements target type modules.
- * - `util-purity`: `utils/` `.util.ts` files stay pure: no I/O, ambient state, nondeterminism, side effects or
- *   module-level mutable state.
+ * - `util-purity`: files in `utils/` are named `*.util.ts` and stay pure: no I/O, ambient state, nondeterminism,
+ *   side effects or module-level mutable state.
  */
 const plugin: ESLint.Plugin = { meta };
 

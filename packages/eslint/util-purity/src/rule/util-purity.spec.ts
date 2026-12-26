@@ -71,6 +71,11 @@ const valid: RuleTester.ValidTestCase[] = [
     code: `const limit = 10;`
   },
   {
+    name: 'allows a module-level let that only declares a type',
+    filename: UTIL_FILE,
+    code: `declare let counter: number;`
+  },
+  {
     name: 'allows a Map created inside a function body',
     filename: UTIL_FILE,
     code: `function build() {\n  const cache = new Map();\n  return cache;\n}`
@@ -142,9 +147,15 @@ const invalid: RuleTester.InvalidTestCase[] = [
     errors: [moduleLetError]
   },
   {
-    name: 'reports a module-level Map',
+    name: 'reports an exported module-level let',
     filename: UTIL_FILE,
-    code: `const cache = new Map();`,
+    code: `export let counter = 0;`,
+    errors: [moduleLetError]
+  },
+  {
+    name: 'reports a module-level Map the file fills',
+    filename: UTIL_FILE,
+    code: `const cache = new Map();\nexport const save = (key, value) => cache.set(key, value);`,
     errors: [moduleStateError]
   },
   {

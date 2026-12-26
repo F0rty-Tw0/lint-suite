@@ -68,9 +68,10 @@ export const typescriptSafety = defineConfig([
       // Bad: export type Order in order.ts
       // Good: export type Order in common/order.type.ts
       'local/type-placement': 'error',
-      // utils/*.util.ts hold pure code: no fs, process, Date.now, module-level
-      // let or Map. Files under test/ or testing/ are exempt.
-      // Bad: const cache = new Map(); at module level
+      // Files in utils/ are named *.util.ts and hold pure code: no fs, process,
+      // Date.now, module-level let or changing Map. Files under test/ or
+      // testing/ are exempt.
+      // Bad: const cache = new Map(); at module level, filled by a function
       // Good: pass the state in as an argument
       'local/util-purity': 'error',
       '@typescript-eslint/explicit-function-return-type': 'error',

@@ -1,6 +1,8 @@
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
+import { isInTypeQuery } from './type-query.util.ts';
+
 type Reference = TSESLint.Scope.Reference;
 
 type Variable = TSESLint.Scope.Variable;
@@ -19,12 +21,14 @@ const identifierOf = (reference: Reference): ReferenceIdentifier => reference.id
 
 const isIdentifier = (node: ReferenceIdentifier): node is TSESTree.Identifier => node.type === AST_NODE_TYPES.Identifier;
 
-const isMemberObject = (identifier: TSESTree.Identifier): boolean => {
+const memberOf = (identifier: TSESTree.Identifier): TSESTree.MemberExpression[] => {
   const { parent } = identifier;
 
-  if (parent.type !== AST_NODE_TYPES.MemberExpression) return false;
+  if (parent.type !== AST_NODE_TYPES.MemberExpression) return [];
 
-  return parent.object === identifier;
+  if (parent.object !== identifier) return [];
+
+  return [parent];
 };
 
 const isCallee = (identifier: TSESTree.Identifier): boolean => {
@@ -35,30 +39,17 @@ const isCallee = (identifier: TSESTree.Identifier): boolean => {
   return parent.callee === identifier;
 };
 
-const isInTypeQuery = (node: TSESTree.Node): boolean => {
-  const { parent } = node;
-
-  if (parent === undefined) return false;
-
-  if (parent.type === AST_NODE_TYPES.TSTypeQuery) return true;
-
-  if (parent.type !== AST_NODE_TYPES.TSQualifiedName) return false;
-
-  const inTypeQuery = isInTypeQuery(parent);
-
-  return inTypeQuery;
-};
-
 const isBareValue = (identifier: TSESTree.Identifier): boolean => {
-  const memberObject = isMemberObject(identifier);
+  const members = memberOf(identifier);
   const callee = isCallee(identifier);
   const typeQuery = isInTypeQuery(identifier);
-  const isBare = !memberObject && !callee && !typeQuery;
+  const isBare = members.length === 0 && !callee && !typeQuery;
 
   return isBare;
 };
 
-export const ambientAliases = (globalScope: TSESLint.Scope.Scope, names: ReadonlySet<string>): TSESTree.Identifier[] => {
+/** Value references to `names` that no binding in the file shadows. */
+const ambientIdentifiers = (globalScope: TSESLint.Scope.Scope, names: ReadonlySet<string>): TSESTree.Identifier[] => {
   const isAmbientName = (identifier: TSESTree.Identifier): boolean => names.has(identifier.name);
   const implicitGlobals = globalScope.variables.filter(isImplicitGlobal);
   const resolved = implicitGlobals.flatMap(referencesOf);
@@ -66,8 +57,21 @@ export const ambientAliases = (globalScope: TSESLint.Scope.Scope, names: Readonl
   const values = references.filter(isValueReference);
   const referenced = values.map(identifierOf);
   const identifiers = referenced.filter(isIdentifier);
-  const ambient = identifiers.filter(isAmbientName);
+
+  return identifiers.filter(isAmbientName);
+};
+
+export const ambientAliases = (globalScope: TSESLint.Scope.Scope, names: ReadonlySet<string>): TSESTree.Identifier[] => {
+  const ambient = ambientIdentifiers(globalScope, names);
   const aliases = ambient.filter(isBareValue);
 
   return aliases;
+};
+
+/** The member accesses on an ambient global, such as `process.env`. */
+export const ambientMembers = (globalScope: TSESLint.Scope.Scope, names: ReadonlySet<string>): TSESTree.MemberExpression[] => {
+  const ambient = ambientIdentifiers(globalScope, names);
+  const members = ambient.flatMap(memberOf);
+
+  return members;
 };

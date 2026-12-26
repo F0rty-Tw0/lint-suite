@@ -35,6 +35,20 @@ const fetchAliasError = aliasError('fetch');
 const setTimeoutAliasError = aliasError('setTimeout');
 const queueMicrotaskAliasError = aliasError('queueMicrotask');
 const globalThisAliasError = aliasError('globalThis');
+const matchMediaError = callError('matchMedia');
+const injectError = callError('inject');
+
+const browserReadCase = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const error = aliasError(name);
+  const testCase: RuleTester.InvalidTestCase = {
+    name: `reports ${name} in ${code}`,
+    filename: UTIL_FILE,
+    code,
+    errors: [error]
+  };
+
+  return testCase;
+};
 
 const valid: RuleTester.ValidTestCase[] = [
   {
@@ -61,6 +75,26 @@ const valid: RuleTester.ValidTestCase[] = [
     name: 'allows process in a qualified type query',
     filename: UTIL_FILE,
     code: `type Env = typeof process.env;`
+  },
+  {
+    name: 'allows a parameter named like an ambient global',
+    filename: UTIL_FILE,
+    code: `const labelOf = (location: { city: string }) => location.city;`
+  },
+  {
+    name: 'allows a local variable named like an ambient global',
+    filename: UTIL_FILE,
+    code: `const lastOf = (orders: string[]) => { const history = [...orders]; return history.at(-1); };`
+  },
+  {
+    name: 'allows calling a parameter named like an impure call',
+    filename: UTIL_FILE,
+    code: `const load = (fetch: Loader, url: string) => fetch(url);`
+  },
+  {
+    name: 'allows browser types in type positions',
+    filename: UTIL_FILE,
+    code: `const widthOf = (view: Window, observer: ResizeObserver, state: typeof navigator.onLine): Location => view.location;`
   }
 ];
 
@@ -137,7 +171,26 @@ const invalid: RuleTester.InvalidTestCase[] = [
     filename: UTIL_FILE,
     code: `const root = globalThis;`,
     errors: [globalThisAliasError]
-  }
+  },
+  {
+    name: 'reports a matchMedia call',
+    filename: UTIL_FILE,
+    code: `const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;`,
+    errors: [matchMediaError]
+  },
+  {
+    name: 'reports a call of an imported inject',
+    filename: UTIL_FILE,
+    code: `import { inject } from '@angular/core';\nconst books = () => inject(Books);`,
+    errors: [injectError]
+  },
+  browserReadCase('navigator', 'const language = () => navigator.language;'),
+  browserReadCase('location', 'const path = () => location.pathname;'),
+  browserReadCase('history', 'const back = () => history.back();'),
+  browserReadCase('CSS', `const hasGrid = () => CSS.supports('display', 'grid');`),
+  browserReadCase('MutationObserver', 'const watch = (react) => new MutationObserver(react);'),
+  browserReadCase('ResizeObserver', 'const watch = (react) => new ResizeObserver(react);'),
+  browserReadCase('IntersectionObserver', 'const watch = (react) => new IntersectionObserver(react);')
 ];
 
 ruleTester.run(ruleName, rule, { valid, invalid });

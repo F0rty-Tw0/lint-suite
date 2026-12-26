@@ -44,8 +44,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *   `test/`, and stubs are typed `UPPER_SNAKE_STUB: Type`.
  * - `local/type-placement`: exported types live in `common/*.type.ts`, `*.const.ts` files export only consts, and
  *   type-only imports come from `*.type.ts`, `*.schema.ts` or a common barrel.
- * - `local/util-purity`: `utils/*.util.ts` files hold pure code: no fs, process, `Date.now()`, or module-level `let` or
- *   `Map`.
+ * - `local/util-purity`: files in `utils/` are named `*.util.ts` and hold pure code: no fs, process, `Date.now()`,
+ *   module-level `let`, or `Map` that changes.
  * - `@typescript-eslint/explicit-function-return-type`: functions and class methods declare their return type.
  * - `@typescript-eslint/parameter-properties`: no constructor parameter properties; declare class fields explicitly.
  * - `no-restricted-syntax`: no `enum` or `namespace`, which are not erasable syntax; use literal unions, `as const`
