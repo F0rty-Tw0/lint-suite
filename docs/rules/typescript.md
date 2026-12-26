@@ -390,7 +390,7 @@ import { formatPrice } from './price';
 document.title = formatPrice(20);
 ```
 
-Files that are read from outside, such as `main.ts`, `index.ts`, `public-api.ts`, specs and stories, are not checked.
+Files that are read from outside, such as `main.ts`, `src/index.ts`, `public-api.ts`, specs and stories, are not checked. An `index.ts` in a deeper folder is.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unused-exports#readme)
 
@@ -536,7 +536,7 @@ Stubs belong in `test/stubs/`, mocks in `test/mocks/`, fixtures in `test/fixture
 
 ### `local/type-placement`
 
-Put exported types in a `common/*.type.ts` file and import them from there. Export only constants from a `*.const.ts` file.
+Put exported types in a `common/*.type.ts` file and import them from there. Keep constants, functions and classes out of `*.type.ts` files. Export only constants from a `*.const.ts` file.
 
 **Error**
 
@@ -578,7 +578,7 @@ A type that only its own file uses may stay there, without `export`.
 
 ### `local/util-purity`
 
-Make the result of a function in a `utils/*.util.ts` file depend only on its parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.
+Name each file in a `utils/` folder `*.util.ts`, and make the result of its functions depend only on their parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.
 
 **Error**
 

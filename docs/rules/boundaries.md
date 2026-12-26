@@ -77,7 +77,7 @@ packages:
 
 ### `modular-boundaries/modular-boundaries`
 
-Do not import a project with the tag `type:app` into another project. Move the shared code into a library.
+Do not import a project with the tag `type:app` into another project. Move the shared code into a library. Spell the tags exactly: `type:libb` instead of `type:lib` is reported too.
 
 **Error**
 
