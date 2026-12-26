@@ -9,6 +9,7 @@ import { BASE_OWN_EXAMPLES } from './base/own.ts';
 import { BASE_STYLISTIC_EXAMPLES } from './base/stylistic.ts';
 import { BOUNDARIES_OWN_EXAMPLES } from './boundaries/own.ts';
 import { BOUNDARIES_RECOMMENDED_EXAMPLES } from './boundaries/recommended.ts';
+import { FASTIFY_OWN_EXAMPLES } from './fastify/own.ts';
 import { JAVASCRIPT_OWN_EXAMPLES } from './javascript/own.ts';
 import { JAVASCRIPT_RECOMMENDED_EXAMPLES } from './javascript/recommended.ts';
 import { JSON_RECOMMENDED_EXAMPLES } from './json/recommended.ts';
@@ -51,6 +52,7 @@ export const RULE_EXAMPLES: RuleExamples = {
     ...VITEST_RECOMMENDED_EXAMPLES,
     ...PLAYWRIGHT_OWN_EXAMPLES,
     ...PLAYWRIGHT_RECOMMENDED_EXAMPLES,
+    ...FASTIFY_OWN_EXAMPLES,
     ...JSON_RECOMMENDED_EXAMPLES,
     ...STORYBOOK_OWN_EXAMPLES,
     ...STORYBOOK_RECOMMENDED_EXAMPLES,

@@ -18,6 +18,7 @@
     "rxjs",
     "vitest",
     "playwright",
+    "fastify",
     "stylelint",
     "prettier"
   ],
@@ -29,6 +30,7 @@
     "@lint-suite/eslint-chain-fits-line": "workspace:*",
     "@lint-suite/eslint-chain-receiver-name": "workspace:*",
     "@lint-suite/eslint-explicit-accessibility": "workspace:*",
+    "@lint-suite/eslint-fetch-needs-signal": "workspace:*",
     "@lint-suite/eslint-file-kind-placement": "workspace:*",
     "@lint-suite/eslint-max-condition-operands": "workspace:*",
     "@lint-suite/eslint-modular-boundaries": "workspace:*",

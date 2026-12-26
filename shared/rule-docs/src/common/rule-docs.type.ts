@@ -10,6 +10,7 @@ export type PageId =
   | 'rxjs'
   | 'vitest'
   | 'playwright'
+  | 'fastify'
   | 'json'
   | 'storybook'
   | 'boundaries'

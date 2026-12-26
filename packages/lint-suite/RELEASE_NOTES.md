@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Preset for Fastify servers
+
+The new preset `fastify` checks the production `.ts` files of a server on
+Fastify and Pino. It is not part of `recommended`, so nothing changes until you
+add it after `recommended`. It reports:
+
+- `local/fetch-needs-signal`, from the new package
+  `@lint-suite/eslint-fetch-needs-signal`: a `fetch()` without a `signal`.
+- `no-console`: every `console` call, also `console.warn` and `console.error`.
+- `no-restricted-properties`: `process.stdout` and `process.stderr`, and in
+  `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.
+- `no-restricted-syntax`: `response.status` as an argument of a new `HttpError`,
+  `ApiException` and the like, and an error logged under `e`, `error` or
+  `exception` instead of `err`.
+
 ### Stricter checks for disable comments, promises and tests
 
 These rules are new or stricter. All are at `error`, so existing code may get

@@ -1,0 +1,188 @@
+# Fastify
+
+<!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
+
+This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has two more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, and log an error as `{ err: error }`.
+
+- [Rules added by lint-suite](#rules-added-by-lint-suite)
+
+## Rules added by lint-suite
+
+### `local/fetch-needs-signal`
+
+Pass a `signal` to every `fetch()`. Without one, a server that does not answer keeps your request waiting.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const loadOrders = async (url: string): Promise<Response> => {
+  return fetch(url, { method: 'POST' });
+};
+```
+
+**Right**
+
+```ts
+export const loadOrders = async (url: string): Promise<Response> => {
+  return fetch(url, { method: 'POST', signal: AbortSignal.timeout(5000) });
+};
+```
+
+The rule follows a `const` in the same file. Options that come from somewhere else, such as a parameter or an import, are not reported.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/fetch-needs-signal#readme)
+
+### `no-console`
+
+**Error**
+
+[Full entry on the Base page](base.md#no-console)
+
+### `no-restricted-properties`
+
+Log with Pino instead of `process.stdout` and `process.stderr`. In `feature/` and `domain-logic/`, use `request.log` instead of `app.log`, `server.log` and `fastify.log`, so that each line carries the id of its request.
+
+**Error**
+
+Other options in `feature/**/*.ts`
+
+```json
+[
+  {
+    "object": "process",
+    "property": "stdout",
+    "message": "Log with Pino instead."
+  },
+  {
+    "object": "process",
+    "property": "stderr",
+    "message": "Log with Pino instead."
+  },
+  {
+    "object": "app",
+    "property": "log",
+    "message": "Use `request.log`, which knows the request."
+  },
+  {
+    "object": "server",
+    "property": "log",
+    "message": "Use `request.log`, which knows the request."
+  },
+  {
+    "object": "fastify",
+    "property": "log",
+    "message": "Use `request.log`, which knows the request."
+  }
+]
+```
+
+**Options**
+
+```json
+[
+  {
+    "object": "process",
+    "property": "stdout",
+    "message": "Log with Pino instead."
+  },
+  {
+    "object": "process",
+    "property": "stderr",
+    "message": "Log with Pino instead."
+  }
+]
+```
+
+**Wrong**
+
+`feature/send-order.ts`
+
+```ts
+import type { FastifyInstance } from 'fastify';
+
+export const addOrderRoute = (app: FastifyInstance): void => {
+  app.post('/orders', async (_request, reply) => {
+    app.log.info('Order sent');
+
+    return reply.code(204).send();
+  });
+};
+```
+
+**Right**
+
+`feature/send-order.ts`
+
+```ts
+import type { FastifyInstance } from 'fastify';
+
+export const addOrderRoute = (app: FastifyInstance): void => {
+  app.post('/orders', async (request, reply) => {
+    request.log.info('Order sent');
+
+    return reply.code(204).send();
+  });
+};
+```
+
+Outside these two folders, `app.log` is fine, for example to log that the server started.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-properties)
+
+### `no-restricted-syntax`
+
+**Error**
+
+Other options in `*.action.ts`
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": "NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"]).arguments, NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > :matches(ChainExpression, TSAsExpression).arguments > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"])",
+    "message": "Choose your own status, such as 502, instead of passing on the status of another server."
+  },
+  {
+    "selector": "CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal|child)$/]:matches([callee.object.name=/^(log|logger)$/], [callee.object.property.name=/^(log|logger)$/]) > ObjectExpression:first-child > Property[computed=false][key.name=/^(e|error|exception)$/]:matches([value.name=/^(?!(has|is|was|should|can|did|will|show|no|on|handle)[A-Z]|\\w*On[A-Z])(e|ex|err|cause|error|exception|\\w+(Error|Exception))$/], [value.typeAnnotation.typeName.name=/(Error|Exception)$/])",
+    "message": "Log the error as `{ err: error }`, because Pino prints an error only under the key `err`."
+  }
+]
+```
+
+**Options**
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
+    "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": "NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"]).arguments, NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > :matches(ChainExpression, TSAsExpression).arguments > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"])",
+    "message": "Choose your own status, such as 502, instead of passing on the status of another server."
+  },
+  {
+    "selector": "CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal|child)$/]:matches([callee.object.name=/^(log|logger)$/], [callee.object.property.name=/^(log|logger)$/]) > ObjectExpression:first-child > Property[computed=false][key.name=/^(e|error|exception)$/]:matches([value.name=/^(?!(has|is|was|should|can|did|will|show|no|on|handle)[A-Z]|\\w*On[A-Z])(e|ex|err|cause|error|exception|\\w+(Error|Exception))$/], [value.typeAnnotation.typeName.name=/(Error|Exception)$/])",
+    "message": "Log the error as `{ err: error }`, because Pino prints an error only under the key `err`."
+  }
+]
+```
+
+[Full entry on the TypeScript page](typescript.md#no-restricted-syntax)

@@ -81,6 +81,7 @@ export const extendedRules: Readonly<Record<PageId, ExtendedReader>> = {
   rxjs: eslintReader(['@smarttools/eslint-plugin-rxjs `recommended`', [rxjs.configs.recommended]]),
   vitest: eslintReader(['@vitest/eslint-plugin `recommended`', [vitest.configs.recommended]]),
   playwright: eslintReader(['eslint-plugin-playwright `flat/recommended`', [playwright.configs['flat/recommended']]]),
+  fastify: eslintReader(),
   json: eslintReader(['@eslint/json `recommended`', [json.configs.recommended]]),
   storybook: eslintReader(['eslint-plugin-storybook `flat/recommended`', storybookConfigs['flat/recommended']]),
   boundaries: eslintReader(['eslint-plugin-boundaries `recommended`', [boundaries.configs.recommended]]),

@@ -3,6 +3,7 @@ import {
   angularTemplate,
   base,
   boundaries,
+  fastify,
   javascript,
   json,
   playwright,
@@ -95,6 +96,16 @@ export const PAGES: RulePage[] = [
     longOptionSources: {},
     samples: PAGE_SAMPLES.playwright,
     extended: extendedRules.playwright
+  },
+  {
+    id: 'fastify',
+    title: 'Fastify',
+    intro:
+      'This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has two more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, and log an error as `{ err: error }`.',
+    preset: { linter: 'eslint', config: fastify },
+    longOptionSources: {},
+    samples: PAGE_SAMPLES.fastify,
+    extended: extendedRules.fastify
   },
   {
     id: 'json',

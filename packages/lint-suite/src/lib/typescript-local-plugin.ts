@@ -2,6 +2,7 @@ import { arrowFitsLineRule } from '@lint-suite/eslint-arrow-fits-line';
 import { chainFitsLineRule } from '@lint-suite/eslint-chain-fits-line';
 import { chainReceiverNameRule } from '@lint-suite/eslint-chain-receiver-name';
 import { explicitAccessibilityRule } from '@lint-suite/eslint-explicit-accessibility';
+import { fetchNeedsSignalRule } from '@lint-suite/eslint-fetch-needs-signal';
 import { fileKindPlacementRule } from '@lint-suite/eslint-file-kind-placement';
 import { maxConditionOperandsRule } from '@lint-suite/eslint-max-condition-operands';
 import { noActionInItRule } from '@lint-suite/eslint-no-action-in-it';
@@ -28,6 +29,7 @@ const rules = {
   'chain-fits-line': chainFitsLineRule,
   'chain-receiver-name': chainReceiverNameRule,
   'explicit-accessibility': explicitAccessibilityRule,
+  'fetch-needs-signal': fetchNeedsSignalRule,
   'file-kind-placement': fileKindPlacementRule,
   'max-condition-operands': maxConditionOperandsRule,
   'no-action-in-it': noActionInItRule,

@@ -1097,6 +1097,9 @@ importers:
       '@lint-suite/eslint-explicit-accessibility':
         specifier: workspace:*
         version: link:../eslint/explicit-accessibility
+      '@lint-suite/eslint-fetch-needs-signal':
+        specifier: workspace:*
+        version: link:../eslint/fetch-needs-signal
       '@lint-suite/eslint-file-kind-placement':
         specifier: workspace:*
         version: link:../eslint/file-kind-placement

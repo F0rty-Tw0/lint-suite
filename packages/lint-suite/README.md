@@ -21,6 +21,7 @@ The suite includes custom rules for TypeScript code structure, unused exports, u
 - **Code Style**: Formatting rules, line limits, and structural consistency
 - **Accessibility**: ARIA validation, keyboard events, and semantic HTML
 - **Testing**: Vitest and Playwright configurations with best-practice rules
+- **Servers**: Opt-in `fastify` preset for servers on Fastify and Pino
 - **Prettier**: Automatic disabling of formatting rules that conflict with Prettier (`eslint-config-prettier`)
 - **Prettier config**: Standalone formatting preset (subpath `lint-suite/prettier`) with the suite's house defaults and Angular/HTML overrides
 - **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`), `lint-suite/no-commented-out-code` and `lint-suite/no-unused-classes`
@@ -35,7 +36,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 30 custom rules also have independently versioned scoped packages.
+All 31 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -126,6 +127,50 @@ The syntax entries of `angular` and `vitest` read one file and no types. They do
 - A boolean without `is`, `has`, `should` or `can` in its name: `expect(open).toBeTruthy()` is reported. Write `toBe(true)`.
 - A last `toBeDefined()` that guards the next test. Move that check to a `beforeAll`, or check the value.
 
+### Fastify servers
+
+`fastify` holds the rules for a server on Fastify and Pino. It is not part of `recommended`. Add it after `recommended`, in the config of the server project:
+
+```js
+import { recommended, fastify, vitest } from 'lint-suite/eslint';
+
+export default [...recommended, ...fastify, ...vitest];
+```
+
+What it reports, and what to write instead:
+
+```ts
+// Wrong
+await fetch(url);
+throw new HttpError(response.status);
+request.log.error({ error }, 'Order failed');
+app.log.info('Order sent'); // in feature/ and domain-logic/
+console.error('Order failed');
+process.stdout.write('Order sent');
+
+// Right
+await fetch(url, { signal: AbortSignal.timeout(5000) });
+throw new HttpError(502);
+request.log.error({ err: error }, 'Order failed');
+request.log.info('Order sent');
+```
+
+When one config covers more projects, limit it to the server:
+
+```js
+import { defineConfig } from 'eslint/config';
+import { recommended, fastify } from 'lint-suite/eslint';
+
+export default defineConfig(...recommended, { files: ['apps/api/**/*.ts'], extends: [fastify] });
+```
+
+The preset sees only fixed names in `.ts` files, not in `.mts` and `.cts` files:
+
+- `new HttpError(status)` passes, and so does the status of a variable that is not called `response`.
+- `this.app.log` passes, and so does a `log` that a function takes out of its parameter.
+
+The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your own config sets one of them later for the same files, your list replaces the whole list of the preset.
+
 ## Available Configurations
 
 | Configuration                                                                                           | Description                                                                                                                                                     |
@@ -138,6 +183,7 @@ The syntax entries of `angular` and `vitest` read one file and no types. They do
 | [`rxjs`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                                                         |
 | [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                                                   |
 | [`playwright`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                                               |
+| [`fastify`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                                                                   |
 | [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                                           |
 | [`storybook`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                                                       |
 | [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                                                   |

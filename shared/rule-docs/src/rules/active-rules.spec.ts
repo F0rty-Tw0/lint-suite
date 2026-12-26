@@ -32,6 +32,7 @@ describe('FEATURE: active rules', () => {
       ['rxjs', 26],
       ['vitest', 35],
       ['playwright', 49],
+      ['fastify', 4],
       ['json', 4],
       ['storybook', 14],
       ['boundaries', 4],
