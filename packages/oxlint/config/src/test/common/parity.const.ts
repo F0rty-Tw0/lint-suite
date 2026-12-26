@@ -19,6 +19,9 @@ export const PARITY_SAMPLES: string[] = [
   'src/a.mock.ts',
   'src/a.spec.util.ts',
   'src/a.util.ts',
+  'src/a.routes.ts',
+  'src/utils/a.ts',
+  'src/app/a.ts',
   'src/main.ts',
   'src/feature/a.ts',
   'src/test/a.ts'

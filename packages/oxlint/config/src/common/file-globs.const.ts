@@ -20,6 +20,14 @@ export const STORYBOOK_MAIN_FILES: string[] = ['.storybook/main.{js,cjs,mjs,ts}'
 
 export const ANGULAR_FILES: string[] = ['**/*.ts'];
 
+export const ROUTES_FILES: string[] = ['**/*.routes.ts'];
+
+export const ANGULAR_TEST_FILES: string[] = [
+  '**/*.{spec,test,e2e,e2e-spec,stories,story,stub,mock}.ts',
+  '**/*.{spec,test,e2e,e2e-spec,stories,story,stub,mock}.*.ts',
+  '**/{test,tests,testing,e2e,__tests__,__mocks__}/**/*.ts'
+];
+
 export const VITEST_FILES: string[] = ['**/*.spec.ts', '**/*.spec.js', '**/*.test.ts', '**/*.test.js'];
 
 export const E2E_FILES: string[] = ['**/*.e2e.ts', '**/*.e2e.js'];

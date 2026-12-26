@@ -41,6 +41,14 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'apps/shell/src/orders.guard.ts'
   },
   {
+    rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/shell.routes.ts'
+  },
+  {
+    rule: 'no-cross-slice-import/no-cross-slice-import',
+    file: 'libs/shared/src/orders/feature/orders.ts'
+  },
+  {
     rule: '@stylistic/padding-line-between-statements',
     file: 'apps/shell/src/stylistic-padding-line.ts'
   },

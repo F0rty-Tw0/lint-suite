@@ -43,7 +43,7 @@ Add the layers you need next to each other, or start from `recommended`.
 | `base`                  | Practices, limits and stylistic rules for JS and TS files         |
 | `javascript`            | ESLint core rules                                                 |
 | `typescript`            | Type-free TypeScript rules, import rules, `local` plugin rules    |
-| `boundaries`            | `boundaries` and `modular-boundaries` rules with their settings   |
+| `boundaries`            | Import rules between layers, slices and workspace projects        |
 | `typescriptTypeAware`   | The 42 type-aware `typescript/*` rules. Add next to `recommended` |
 | `angular`               | Angular rules (opt-in)                                            |
 | `rxjs`                  | The 5 type-free rxjs rules (opt-in)                               |

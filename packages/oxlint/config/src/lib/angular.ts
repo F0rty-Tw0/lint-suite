@@ -10,9 +10,13 @@ import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
-import { ACTION_FILES, ANGULAR_FILES } from '../common/file-globs.const.ts';
+import { DEV_MODE_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION } from '../common/angular-restrictions.const.ts';
+import { ACTION_FILES, ANGULAR_FILES, ANGULAR_TEST_FILES, ROUTES_FILES } from '../common/file-globs.const.ts';
 import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
+
+// A later override replaces the list of an earlier one, so each list repeats the entries of `typescript`.
+const SYNTAX_RESTRICTIONS = [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS];
 
 const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
 
@@ -67,7 +71,9 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  * - `@angular-eslint/relative-url-prefix`: relative URLs such as `templateUrl` must start with `./` or `../`.
  * - `@angular-eslint/use-component-selector`: components must declare a `selector`.
  * - `eslint-js/no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand
- *   before the other fields; no field after the constructor. Repeats the entries of `typescript`, which this list replaces.
+ *   before the other fields; no field after the constructor. Except in tests and stories, `developmentMode` of
+ *   NGXS and `disabled` of its devtools plugin take their value from `isDevMode()`, and a `*.routes.ts` file with an
+ *   Angular route table holds no function. Repeats the entries of `typescript`, which this list replaces.
  * - `eslint/no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS`
  *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
  * - `typescript/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like) only below
@@ -124,13 +130,18 @@ export const angular: OxlintConfig = {
         '@angular-eslint/require-lifecycle-on-prototype': 'error',
         '@angular-eslint/relative-url-prefix': 'error',
         '@angular-eslint/use-component-selector': 'error',
-        'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS],
+        'eslint-js/no-restricted-syntax': ['error', ...SYNTAX_RESTRICTIONS],
         'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS],
         'typescript/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }]
       }
     },
+    {
+      files: ROUTES_FILES,
+      rules: { 'eslint-js/no-restricted-syntax': ['error', ...SYNTAX_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION] }
+    },
     { files: BROWSER_GLOBAL_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
     { files: guardFiles, rules: { 'typescript/no-restricted-types': 'off' } },
+    { files: ANGULAR_TEST_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS] } },
     { files: TEST_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS] } },
     { files: ACTION_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...ACTION_RESTRICTIONS] } }
   ]

@@ -1309,6 +1309,9 @@ importers:
       '@lint-suite/eslint-no-commented-out-code':
         specifier: workspace:*
         version: link:../../eslint/no-commented-out-code
+      '@lint-suite/eslint-no-cross-slice-import':
+        specifier: workspace:*
+        version: link:../../eslint/no-cross-slice-import
       '@lint-suite/eslint-no-grouped-condition':
         specifier: workspace:*
         version: link:../../eslint/no-grouped-condition

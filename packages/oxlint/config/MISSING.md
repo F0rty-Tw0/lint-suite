@@ -165,6 +165,17 @@ No native oxlint rule and no plugin from the closed JS plugin list. Comes back w
 | `vitest/no-conditional-in-test`     | none, the native rule of oxlint 1.98 also reports ternaries and `??` |
 | `vitest/prefer-vi-mocked`           | none, oxlint 1.98 has no native rule                                 |
 
+## Folder rules
+
+These rules are on in some folders and off for the tests in them. oxlint has `excludeFiles` for that, which `oxlintOverlap` does not support. ESLint keeps running them.
+
+| Rule                                       | Tracker | Files                                  |
+| ------------------------------------------ | ------- | -------------------------------------- |
+| `@typescript-eslint/no-restricted-imports` | none    | layer folders below `src/`             |
+| `no-restricted-globals`                    | none    | layer folders below `src/`             |
+| `no-restricted-imports`                    | none    | `src/app/`                             |
+| `no-restricted-properties`                 | none    | layer folders below `src/`, `src/app/` |
+
 ## Failed the smoke test
 
 Loaded as a JS plugin rule but failed under oxlint. Comes back with a fix in the plugin or in oxlint.

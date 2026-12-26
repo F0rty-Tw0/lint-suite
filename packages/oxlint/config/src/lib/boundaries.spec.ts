@@ -58,10 +58,10 @@ describe('FEATURE: boundaries', () => {
       expect(env).toBeUndefined();
     });
 
-    it('WHEN its JS plugin specifiers are read THEN all three plugins are file URLs', () => {
+    it('WHEN its JS plugin specifiers are read THEN all plugins are file URLs', () => {
       const flags = fileUrlFlags(boundaries);
 
-      expect(flags).toStrictEqual([true, true, true]);
+      expect(flags).toStrictEqual([true, true, true, true]);
     });
   });
 });
