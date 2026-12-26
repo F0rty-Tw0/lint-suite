@@ -5,6 +5,8 @@ import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
 
+import { localPlugin } from './typescript-local-plugin.ts';
+
 /**
  * Import boundaries between workspace projects and between feature-module layers (folders `feature/`, `ui/`,
  * `domain-logic/`, `data-access/`, `utils/`, `common/`, `config/`, `test/`) in JS and TS files; also checks each project's
@@ -26,6 +28,8 @@ import boundariesPlugin from 'eslint-plugin-boundaries';
  *   - `config` (also `configs`) may import every layer except test.
  *   - `test` may import every layer; only test files, stubs, mocks and test setup may import test.
  *   - A barrel (`index.ts`) outside `test` exports no stub, no mock and nothing below `test`.
+ * - `local/file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example. A file
+ *   outside the layer folders and a test file are not checked.
  *
  * Rules for `package.json`:
  * - `modular-boundaries/dependency-checks`: a project's `package.json` dependencies stay in step with its imports, the
@@ -39,6 +43,7 @@ export const boundaries = defineConfig([
     files: ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     plugins: {
       boundaries: boundariesPlugin,
+      local: localPlugin,
       'modular-boundaries': modularBoundariesPlugin
     },
     settings: {
@@ -68,6 +73,9 @@ export const boundaries = defineConfig([
           ]
         }
       ],
+      // The kind in a file name decides its layer folder.
+      // Bad: data-access/order.guard.ts   Good: feature/order.guard.ts
+      'local/file-kind-placement': 'error',
       ...boundariesPlugin.configs.recommended.rules,
       'boundaries/dependencies': [
         'error',

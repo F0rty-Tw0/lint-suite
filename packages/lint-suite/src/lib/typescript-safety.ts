@@ -28,6 +28,9 @@ export const typescriptSafety = defineConfig([
       // No call inside an if; type predicates and this.x() reads are exempt.
       // Bad: if (validate(o))   Good: const isValid = validate(o); if (isValid)
       'local/no-call-in-condition': 'error',
+      // No comment that holds code; prose and JSDoc examples are fine.
+      // Bad: // save(order);   Good: delete it, version control keeps it
+      'local/no-commented-out-code': 'error',
       // No parenthesised group with a different operator inside an if.
       // Bad: if (a && (b || c))   Good: const isBOrC = b || c; if (a && isBOrC)
       'local/no-grouped-condition': 'error',

@@ -535,6 +535,25 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/eslint/file-kind-placement:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      typescript-eslint:
+        specifier: catalog:dev
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/eslint/max-condition-operands:
     dependencies:
       '@typescript-eslint/utils':
@@ -591,6 +610,28 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/eslint/no-action-in-it:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      typescript-eslint:
+        specifier: catalog:dev
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/eslint/no-call-in-condition:
     dependencies:
       '@typescript-eslint/utils':
@@ -609,6 +650,28 @@ importers:
       '@lint-suite/rule-test-support':
         specifier: workspace:*
         version: link:../../../shared/rule-test-support
+      typescript-eslint:
+        specifier: catalog:dev
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/eslint/no-commented-out-code:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      angular-eslint:
+        specifier: catalog:dev
+        version: 22.8.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
       typescript-eslint:
         specifier: catalog:dev
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
@@ -1003,15 +1066,24 @@ importers:
       '@lint-suite/eslint-explicit-accessibility':
         specifier: workspace:*
         version: link:../eslint/explicit-accessibility
+      '@lint-suite/eslint-file-kind-placement':
+        specifier: workspace:*
+        version: link:../eslint/file-kind-placement
       '@lint-suite/eslint-max-condition-operands':
         specifier: workspace:*
         version: link:../eslint/max-condition-operands
       '@lint-suite/eslint-modular-boundaries':
         specifier: workspace:*
         version: link:../eslint/modular-boundaries
+      '@lint-suite/eslint-no-action-in-it':
+        specifier: workspace:*
+        version: link:../eslint/no-action-in-it
       '@lint-suite/eslint-no-call-in-condition':
         specifier: workspace:*
         version: link:../eslint/no-call-in-condition
+      '@lint-suite/eslint-no-commented-out-code':
+        specifier: workspace:*
+        version: link:../eslint/no-commented-out-code
       '@lint-suite/eslint-no-grouped-condition':
         specifier: workspace:*
         version: link:../eslint/no-grouped-condition
@@ -1063,6 +1135,9 @@ importers:
       '@lint-suite/stylelint-bem-pattern':
         specifier: workspace:*
         version: link:../stylelint/bem-pattern
+      '@lint-suite/stylelint-no-commented-out-code':
+        specifier: workspace:*
+        version: link:../stylelint/no-commented-out-code
       '@lint-suite/stylelint-no-unused-classes':
         specifier: workspace:*
         version: link:../stylelint/no-unused-classes
@@ -1160,15 +1235,24 @@ importers:
       '@lint-suite/eslint-explicit-accessibility':
         specifier: workspace:*
         version: link:../../eslint/explicit-accessibility
+      '@lint-suite/eslint-file-kind-placement':
+        specifier: workspace:*
+        version: link:../../eslint/file-kind-placement
       '@lint-suite/eslint-max-condition-operands':
         specifier: workspace:*
         version: link:../../eslint/max-condition-operands
       '@lint-suite/eslint-modular-boundaries':
         specifier: workspace:*
         version: link:../../eslint/modular-boundaries
+      '@lint-suite/eslint-no-action-in-it':
+        specifier: workspace:*
+        version: link:../../eslint/no-action-in-it
       '@lint-suite/eslint-no-call-in-condition':
         specifier: workspace:*
         version: link:../../eslint/no-call-in-condition
+      '@lint-suite/eslint-no-commented-out-code':
+        specifier: workspace:*
+        version: link:../../eslint/no-commented-out-code
       '@lint-suite/eslint-no-grouped-condition':
         specifier: workspace:*
         version: link:../../eslint/no-grouped-condition
@@ -1276,6 +1360,25 @@ importers:
       postcss-scss:
         specifier: catalog:styles
         version: 4.0.9(postcss@8.5.35)
+      stylelint:
+        specifier: catalog:stylelint
+        version: 18.2.0
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/stylelint/no-commented-out-code:
+    dependencies:
+      postcss:
+        specifier: catalog:styles
+        version: 8.5.35
+      postcss-scss:
+        specifier: catalog:styles
+        version: 4.0.9(postcss@8.5.35)
+    devDependencies:
+      eslint:
+        specifier: catalog:dev
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       stylelint:
         specifier: catalog:stylelint
         version: 18.2.0

@@ -11,6 +11,7 @@ import { recommended } from '../eslint.ts';
 import { boundaries } from './boundaries.ts';
 
 const RULE_ID = 'modular-boundaries/modular-boundaries';
+const FILE_KIND_ID = 'local/file-kind-placement';
 const DEPENDENCY_CHECKS_ID = 'modular-boundaries/dependency-checks';
 
 const workspaceEntry = (dependency: string): [string, string] => {
@@ -73,6 +74,13 @@ const reportedIds = async (project: string, code: string): Promise<(string | und
   return ruleMessages.map((message) => message.messageId);
 };
 
+const fileKindReports = async (path: string): Promise<number> => {
+  const [result] = await eslint.lintText('export {};', { filePath: join(workspace, 'packages/plain', path) });
+  const messages = result?.messages ?? [];
+
+  return messages.filter((message) => message.ruleId === FILE_KIND_ID).length;
+};
+
 const manifestMessages = async (overrideConfig: CompatibleConfigArray): Promise<Linter.LintMessage[]> => {
   const linter = new ESLint({
     cwd: manifestWorkspace,
@@ -111,6 +119,15 @@ describe('boundaries', () => {
     const ids = await reportedIds('plain', "import '@ws/web';");
 
     expect(ids).toStrictEqual([]);
+  });
+  it.each([
+    ['data-access/order.guard.js', 1],
+    ['feature/order.guard.js', 0],
+    ['order.guard.js', 0]
+  ])('checks the layer folder of %s', async (path, count) => {
+    const reports = await fileKindReports(path);
+
+    expect(reports).toBe(count);
   });
   it('reports a package.json dependency no source imports', async () => {
     const messages = await manifestMessages(boundaries);

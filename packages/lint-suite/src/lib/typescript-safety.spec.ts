@@ -139,4 +139,20 @@ export const results = values.map(Rules.required);
 
     expect(assertions.map((message) => message.line)).toStrictEqual([3]);
   });
+
+  it.each([
+    ['// save(order);', true],
+    ['// Saves the order.', false]
+  ])('checks whether the comment %s holds code', async (comment, isReported) => {
+    const ruleIds = await reportedRuleIds(eslint, `${comment}\nexport const total = 1;\n`, lintedPath);
+
+    expect(ruleIds.includes('local/no-commented-out-code')).toBe(isReported);
+  });
+
+  it('offers no-action-in-it and leaves it off', async () => {
+    const config = await calculate('x.spec.ts');
+
+    expect(config.plugins).toHaveProperty(['local', 'rules', 'no-action-in-it']);
+    expect(config.rules).not.toHaveProperty(['local/no-action-in-it']);
+  });
 });

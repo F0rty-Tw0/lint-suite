@@ -2,8 +2,11 @@ import { arrowFitsLineRule } from '@lint-suite/eslint-arrow-fits-line';
 import { chainFitsLineRule } from '@lint-suite/eslint-chain-fits-line';
 import { chainReceiverNameRule } from '@lint-suite/eslint-chain-receiver-name';
 import { explicitAccessibilityRule } from '@lint-suite/eslint-explicit-accessibility';
+import { fileKindPlacementRule } from '@lint-suite/eslint-file-kind-placement';
 import { maxConditionOperandsRule } from '@lint-suite/eslint-max-condition-operands';
+import { noActionInItRule } from '@lint-suite/eslint-no-action-in-it';
 import { noCallInConditionRule } from '@lint-suite/eslint-no-call-in-condition';
+import { noCommentedOutCodeRule } from '@lint-suite/eslint-no-commented-out-code';
 import { noGroupedConditionRule } from '@lint-suite/eslint-no-grouped-condition';
 import { noInlineObjectTypesRule } from '@lint-suite/eslint-no-inline-object-types';
 import { noInlineReturnObjectRule } from '@lint-suite/eslint-no-inline-return-object';
@@ -24,8 +27,11 @@ const rules = {
   'chain-fits-line': chainFitsLineRule,
   'chain-receiver-name': chainReceiverNameRule,
   'explicit-accessibility': explicitAccessibilityRule,
+  'file-kind-placement': fileKindPlacementRule,
   'max-condition-operands': maxConditionOperandsRule,
+  'no-action-in-it': noActionInItRule,
   'no-call-in-condition': noCallInConditionRule,
+  'no-commented-out-code': noCommentedOutCodeRule,
   'no-grouped-condition': noGroupedConditionRule,
   'no-inline-object-types': noInlineObjectTypesRule,
   'no-inline-return-object': noInlineReturnObjectRule,
@@ -41,16 +47,19 @@ const rules = {
 };
 /**
  * The `local` JS plugin: lint-suite's own code-shape rules bundled into one plugin for oxlint's `jsPlugins`. The
- * `typescript` and `vitest` presets load it and set its rules as `local/<rule>`.
+ * `typescript`, `vitest` and `boundaries` presets load it and set its rules as `local/<rule>`.
  *
  * Rules it provides:
  * - `arrow-fits-line`: an expression-bodied arrow's body must fit on one line; otherwise use a block with `return`.
  * - `chain-fits-line`: each call in a member-call chain stays on one line; keep the chain together or name a step.
  * - `chain-receiver-name`: name an inline computed value before reading a property of it or chaining on it.
  * - `explicit-accessibility`: class members state `public`, `private` or `protected`.
+ * - `file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example.
  * - `max-condition-operands`: limits the logical operands in an `if` condition (default 3).
+ * - `no-action-in-it`: an `it` or `test` block only asserts; the action runs before it. No preset sets it.
  * - `no-call-in-condition`: name the result of a non-predicate call before using it in an `if` condition; needs type
  *   information, so the `typescript` preset does not set it.
+ * - `no-commented-out-code`: no comment that holds code; words, directives and JSDoc examples are fine.
  * - `no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `no-inline-object-types`: object type literals only as the body of a named type alias.
  * - `no-inline-return-object`: name an object literal before returning it.

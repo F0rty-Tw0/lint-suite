@@ -53,6 +53,34 @@ Change the class in the template too. Classes that start with `is-`, `has-`, `js
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/bem-pattern#readme)
 
+### `lint-suite/no-commented-out-code`
+
+Delete styles instead of commenting them out. Version control keeps the old lines. A stylesheet with nothing but comments is reported too.
+
+**Error**
+
+**Wrong**
+
+```scss
+.card {
+  // padding: 8px;
+  gap: 8px;
+}
+```
+
+**Right**
+
+```scss
+.card {
+  // The list around the card sets the padding.
+  gap: 8px;
+}
+```
+
+Words, Stylelint directives, license headers and SassDoc comments are allowed.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/no-commented-out-code#readme)
+
 ### `lint-suite/no-unused-classes`
 
 Delete styles for a class that no template of the stylesheet uses, or use the class in a template.

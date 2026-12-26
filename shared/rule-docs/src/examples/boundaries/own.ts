@@ -13,6 +13,20 @@ const WEB_PACKAGE = `{
 
 export const BOUNDARIES_OWN_EXAMPLES: RuleExample[] = [
   {
+    rule: 'local/file-kind-placement',
+    summary:
+      'Put a file in the layer folder of its kind. The kind is the part of the name before `.ts`: a `.guard.ts` file belongs in `feature/`, a `.api.ts` file in `data-access/`, a `.util.ts` file in `utils/`.',
+    wrong: {
+      'orders/data-access/order.guard.ts': `export const canOpenOrder = (): boolean => true;
+`
+    },
+    right: {
+      'orders/feature/order.guard.ts': `export const canOpenOrder = (): boolean => true;
+`
+    },
+    note: 'A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option.'
+  },
+  {
     rule: 'modular-boundaries/dependency-checks',
     summary:
       'Keep the dependencies in the `package.json` of a project in step with its code: add packages it imports, remove packages it does not use, and match the installed versions and the pnpm catalogs.',

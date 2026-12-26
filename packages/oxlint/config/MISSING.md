@@ -135,6 +135,7 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@angular-eslint/template/use-track-by-function`           | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/valid-aria`                      | oxc RFC #21936, PR #24262 |         |
 | `lint-suite-angular-template/bem-class-pattern`            | oxc RFC #21936, PR #24262 |         |
+| `lint-suite-angular-template/no-commented-out-code`        | oxc RFC #21936, PR #24262 |         |
 | `lint-suite-angular-template/no-modifier-without-base`     | oxc RFC #21936, PR #24262 |         |
 | `lint-suite-angular-template/no-unstyled-classes`          | oxc RFC #21936, PR #24262 |         |
 | `max-lines`                                                | oxc RFC #21936, PR #24262 | `.html` |

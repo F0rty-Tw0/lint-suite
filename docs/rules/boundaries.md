@@ -9,6 +9,34 @@ This preset checks imports in JavaScript and TypeScript files, and each `package
 
 ## Rules added by lint-suite
 
+### `local/file-kind-placement`
+
+Put a file in the layer folder of its kind. The kind is the part of the name before `.ts`: a `.guard.ts` file belongs in `feature/`, a `.api.ts` file in `data-access/`, a `.util.ts` file in `utils/`.
+
+**Error**
+
+Off in `package.json`
+
+**Wrong**
+
+`orders/data-access/order.guard.ts`
+
+```ts
+export const canOpenOrder = (): boolean => true;
+```
+
+**Right**
+
+`orders/feature/order.guard.ts`
+
+```ts
+export const canOpenOrder = (): boolean => true;
+```
+
+A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/file-kind-placement#readme)
+
 ### `modular-boundaries/dependency-checks`
 
 Keep the dependencies in the `package.json` of a project in step with its code: add packages it imports, remove packages it does not use, and match the installed versions and the pnpm catalogs.

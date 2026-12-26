@@ -3,7 +3,7 @@ import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 
 import { BOUNDARIES_FILES, STORIES_FILES } from '../common/file-globs.const.ts';
-import { BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN } from '../common/js-plugin.const.ts';
+import { BOUNDARIES_PLUGIN, LOCAL_PLUGIN, MODULAR_BOUNDARIES_PLUGIN } from '../common/js-plugin.const.ts';
 
 const resolver = { typescript: { alwaysTryTypes: true } };
 const rules: DummyRuleMap = {
@@ -24,7 +24,8 @@ const rules: DummyRuleMap = {
       message: '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
       policies: BOUNDARY_POLICIES
     }
-  ]
+  ],
+  'local/file-kind-placement': 'error'
 };
 
 /**
@@ -44,13 +45,15 @@ const rules: DummyRuleMap = {
  *   `domain-logic`; `domain-logic` may import `data-access`; every layer may import its own type and `common`; every
  *   layer except `common` may import `utils`; `feature`, `domain-logic` and `data-access` may import `config`. Only test
  *   code may import from `test`, and a barrel exports no stub, no mock and nothing below `test`.
+ * - `local/file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example. A file
+ *   outside the layer folders and a test file are not checked.
  *
  * Turned off:
  * - `boundaries/dependencies` in `.stories.ts` files.
  */
 export const boundaries: OxlintConfig = {
   categories: { correctness: 'off' },
-  jsPlugins: [BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN],
+  jsPlugins: [BOUNDARIES_PLUGIN, LOCAL_PLUGIN, MODULAR_BOUNDARIES_PLUGIN],
   settings: {
     'boundaries/root-path': workspaceRoot(process.cwd()),
     'boundaries/elements': BOUNDARY_ELEMENTS,

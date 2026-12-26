@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 
 import bemClassPlugin from '@lint-suite/eslint-bem-class-pattern';
+import commentedCodePlugin from '@lint-suite/eslint-no-commented-out-code';
 import modifierPlugin from '@lint-suite/eslint-no-modifier-without-base';
 import unstyledPlugin from '@lint-suite/eslint-no-unstyled-classes';
 import { ESLint } from 'eslint';
@@ -10,6 +11,7 @@ import { angularTemplate } from './angular-template.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 
 const BEM_CLASS_RULE = 'lint-suite-angular-template/bem-class-pattern';
+const COMMENTED_CODE_RULE = 'lint-suite-angular-template/no-commented-out-code';
 const MODIFIER_RULE = 'lint-suite-angular-template/no-modifier-without-base';
 
 const eslint = new ESLint({
@@ -58,10 +60,26 @@ describe('angularTemplate', () => {
     expect(ruleIds).not.toContain(BEM_CLASS_RULE);
   });
 
-  it('carries the version of all three rule packages, so the ESLint cache sees an upgrade', async () => {
+  it('reports a comment that holds markup', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = '<!-- <app-order /> --><p>x</p>';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toContain(COMMENTED_CODE_RULE);
+  });
+
+  it('accepts a comment that names a tag', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = '<!-- The <main> of the page --><p>x</p>';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).not.toContain(COMMENTED_CODE_RULE);
+  });
+
+  it('carries the version of all four rule packages, so the ESLint cache sees an upgrade', async () => {
     const filePath = join(import.meta.dirname, 'x.component.html');
     const config: unknown = await eslint.calculateConfigForFile(filePath);
-    const plugins = [bemClassPlugin, modifierPlugin, unstyledPlugin];
+    const plugins = [bemClassPlugin, commentedCodePlugin, modifierPlugin, unstyledPlugin];
     const versions = plugins.map((plugin) => plugin.meta?.version);
     const version = versions.join('+');
 

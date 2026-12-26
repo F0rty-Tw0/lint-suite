@@ -204,6 +204,34 @@ Calls of type guards (`value is User`) and calls without arguments on `this`, su
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-call-in-condition#readme)
 
+### `local/no-commented-out-code`
+
+Delete code instead of commenting it out. Version control keeps the old lines.
+
+**Error**
+
+**Wrong**
+
+```ts
+const saveOrder = (id: number): string => {
+  // const total = sumOf(id);
+  return `Saved ${id}`;
+};
+```
+
+**Right**
+
+```ts
+const saveOrder = (id: number): string => {
+  // The total is not part of the message, because the server counts it.
+  return `Saved ${id}`;
+};
+```
+
+Words, lint directives, links, license headers and examples in JSDoc are allowed.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-commented-out-code#readme)
+
 ### `local/no-grouped-condition`
 
 Do not mix `&&` and `||` in one condition. Give the part in parentheses a name.

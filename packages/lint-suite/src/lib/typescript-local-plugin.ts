@@ -2,8 +2,11 @@ import { arrowFitsLineRule } from '@lint-suite/eslint-arrow-fits-line';
 import { chainFitsLineRule } from '@lint-suite/eslint-chain-fits-line';
 import { chainReceiverNameRule } from '@lint-suite/eslint-chain-receiver-name';
 import { explicitAccessibilityRule } from '@lint-suite/eslint-explicit-accessibility';
+import { fileKindPlacementRule } from '@lint-suite/eslint-file-kind-placement';
 import { maxConditionOperandsRule } from '@lint-suite/eslint-max-condition-operands';
+import { noActionInItRule } from '@lint-suite/eslint-no-action-in-it';
 import { noCallInConditionRule } from '@lint-suite/eslint-no-call-in-condition';
+import { noCommentedOutCodeRule } from '@lint-suite/eslint-no-commented-out-code';
 import { noGroupedConditionRule } from '@lint-suite/eslint-no-grouped-condition';
 import { noInlineObjectTypesRule } from '@lint-suite/eslint-no-inline-object-types';
 import { noInlineReturnObjectRule } from '@lint-suite/eslint-no-inline-return-object';
@@ -25,8 +28,11 @@ const rules = {
   'chain-fits-line': chainFitsLineRule,
   'chain-receiver-name': chainReceiverNameRule,
   'explicit-accessibility': explicitAccessibilityRule,
+  'file-kind-placement': fileKindPlacementRule,
   'max-condition-operands': maxConditionOperandsRule,
+  'no-action-in-it': noActionInItRule,
   'no-call-in-condition': noCallInConditionRule,
+  'no-commented-out-code': noCommentedOutCodeRule,
   'no-grouped-condition': noGroupedConditionRule,
   'no-inline-object-types': noInlineObjectTypesRule,
   'no-inline-return-object': noInlineReturnObjectRule,

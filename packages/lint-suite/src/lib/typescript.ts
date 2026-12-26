@@ -27,6 +27,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/max-condition-operands`: an `if` condition holds at most 3 operands joined by `&&` or `||`.
  * - `local/no-call-in-condition`: no call inside an `if` condition, or inside a compound `const` (`a && f()`, `!f()`)
  *   that feeds one; `const ok = f()` and `f() ?? x` are fine. Type predicates and `this.x()` reads are exempt.
+ * - `local/no-commented-out-code`: no comment that holds code; words, directives and JSDoc examples are fine.
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
  * - `local/no-inline-return-object`: never return an object literal inline; name it first. Fixes when the function declares

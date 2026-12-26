@@ -132,6 +132,21 @@ const errorOf = (user: User, cart: Cart): string | null => {
     note: 'Calls of type guards (`value is User`) and calls without arguments on `this`, such as `this.isOpen()`, are allowed.'
   },
   {
+    rule: 'local/no-commented-out-code',
+    summary: 'Delete code instead of commenting it out. Version control keeps the old lines.',
+    wrong: `const saveOrder = (id: number): string => {
+  // const total = sumOf(id);
+  return \`Saved \${id}\`;
+};
+`,
+    right: `const saveOrder = (id: number): string => {
+  // The total is not part of the message, because the server counts it.
+  return \`Saved \${id}\`;
+};
+`,
+    note: 'Words, lint directives, links, license headers and examples in JSDoc are allowed.'
+  },
+  {
     rule: 'local/no-grouped-condition',
     summary: 'Do not mix `&&` and `||` in one condition. Give the part in parentheses a name.',
     wrong: `type User = { readonly isActive: boolean; readonly isAdmin: boolean; readonly isOwner: boolean };

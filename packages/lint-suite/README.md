@@ -23,7 +23,7 @@ The suite includes custom rules for TypeScript code structure, unused exports, u
 - **Testing**: Vitest and Playwright configurations with best-practice rules
 - **Prettier**: Automatic disabling of formatting rules that conflict with Prettier (`eslint-config-prettier`)
 - **Prettier config**: Standalone formatting preset (subpath `lint-suite/prettier`) with the suite's house defaults and Angular/HTML overrides
-- **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`) and `lint-suite/no-unused-classes`
+- **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`), `lint-suite/no-commented-out-code` and `lint-suite/no-unused-classes`
 - **Architecture**: Folder layer boundaries with `eslint-plugin-boundaries`, and workspace project boundaries by tag with `@lint-suite/eslint-modular-boundaries`
 - **Additional Support**: JSON (with comment support for tsconfig), Storybook CSF enforcement
 
@@ -35,7 +35,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 26 custom rules also have independently versioned scoped packages.
+All 30 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -60,7 +60,9 @@ export default [
 The [package catalog](https://github.com/F0rty-Tw0/lint-suite#standalone-custom-rules)
 lists every package and its rule key. Each ESLint rule key matches its
 package name without the `@lint-suite/eslint-` prefix. The Stylelint packages are
-`@lint-suite/stylelint-bem-pattern`, with rule ID `lint-suite/bem-pattern`, and
+`@lint-suite/stylelint-bem-pattern`, with rule ID `lint-suite/bem-pattern`,
+`@lint-suite/stylelint-no-commented-out-code`, with rule ID
+`lint-suite/no-commented-out-code`, and
 `@lint-suite/stylelint-no-unused-classes`, with rule ID
 `lint-suite/no-unused-classes`.
 
@@ -120,21 +122,21 @@ Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax`
 
 ## Available Configurations
 
-| Configuration                                                                                           | Description                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`base`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                                               |
-| [`javascript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                                   |
-| [`typescript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                                              |
-| [`angular`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                                   |
-| [`angularTemplate`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular-template.md) | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base` and `bem-class-pattern` |
-| [`rxjs`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                                |
-| [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                          |
-| [`playwright`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                      |
-| [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                  |
-| [`storybook`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                              |
-| [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                          |
-| `prettier`                                                                                              | Disables rules that conflict with Prettier (use last)                                                                                  |
-| **`recommended`**                                                                                       | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                 |
+| Configuration                                                                                           | Description                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`base`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                                                                        |
+| [`javascript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                                                            |
+| [`typescript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                                                                       |
+| [`angular`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                                                            |
+| [`angularTemplate`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular-template.md) | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base`, `bem-class-pattern` and `no-commented-out-code` |
+| [`rxjs`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                                                         |
+| [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                                                   |
+| [`playwright`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                                               |
+| [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                                           |
+| [`storybook`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                                                       |
+| [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                                                   |
+| `prettier`                                                                                              | Disables rules that conflict with Prettier (use last)                                                                                                           |
+| **`recommended`**                                                                                       | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                                          |
 
 **Angular project analysis:** The `angular` preset enables `projectService:
 true` and project analysis for `lint-suite-angular/no-unused-angular-fields`.
@@ -714,6 +716,63 @@ per file.
 | `local/util-purity`     | A file below `utils/` not named `*.util.ts` (except `index.ts` and files in `utils/**/common/`). Inside `utils/` folders and `*.util.ts` files (excluding paths under `test/` or `testing/`): imports of `node:fs`, `child_process`, `os`, `process`, `http`, `net`, `worker_threads`; a module-level `let`; a module-level `new WeakMap/WeakSet`, or a `new Map/Set` that the file changes, exports without a readonly type or passes on; `process.*`, `globalThis`, `window`, `document`, `localStorage`, `sessionStorage`, `console`, `navigator`, `location`, `history`, `CSS`, `MutationObserver`, `ResizeObserver`, `IntersectionObserver`; `Date.now`, `Math.random`, `performance.now`, `crypto.randomUUID`; `setTimeout`, `setInterval`, `fetch`, `matchMedia`, `inject`, `require`. | `bannedModules`                                                                                                                                                                                                                                             |
 | `local/test-file-shape` | A file named `*.spec-support.ts`, `*.spec-helper.ts`, `*.test-utils.ts`, `*-fixture.ts`, or under `__mocks__/` / `helpers/` / `common/stubs/`; a `.stub.ts` outside `test/stubs/`, a `.mock.ts` outside `test/mocks/`, a `.spec.util.ts` outside `test/utils/`, or any `fixtures/` directory outside `test/fixtures/` (a dedicated `testing/` library is exempt from all of these); a `test/stubs/*.stub.ts` export not named `UPPER_SNAKE_STUB` or without a type annotation; a `test/mocks/*.mock.ts` export that is not a camelCase `...Mock` function with an explicit return type.                                                                                                                                                                                                       | none                                                                                                                                                                                                                                                        |
 
+### File kind placement
+
+The `boundaries` preset enables `local/file-kind-placement`. It reads the kind
+from the file name and compares it with the closest layer folder in the path:
+`data-access/order.guard.ts` is reported, `feature/order.guard.ts` passes. A
+file outside the layer folders and a test file are not checked.
+
+Change the folders of a kind, or turn a kind off with an empty list:
+
+```js
+{
+  files: ['**/*.ts'],
+  rules: {
+    'local/file-kind-placement': ['error', { kinds: { handler: ['domain-logic'], redirect: [] } }]
+  }
+}
+```
+
+The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md)
+lists the default folders of each kind.
+
+### No commented-out code
+
+Three presets report a comment that holds code:
+
+- `typescript`: `local/no-commented-out-code` for `//` and `/* */` comments.
+- `angularTemplate`: `lint-suite-angular-template/no-commented-out-code` for
+  HTML comments that hold tags or a control flow block.
+- `stylelint`: `lint-suite/no-commented-out-code` for CSS and SCSS comments, and
+  for a stylesheet that holds only comments.
+
+Words, lint directives, links, license headers and JSDoc or SassDoc comments
+pass. The rules have no options. The
+[ESLint package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-commented-out-code/README.md)
+and the
+[Stylelint package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/no-commented-out-code/README.md)
+list what counts as code.
+
+### No action in `it`
+
+`local/no-action-in-it` reports an action directly inside an `it` or `test`
+block, so that the block only asserts. The `typescript` preset registers the
+rule, but no preset enables it: it fits only a code base that acts in
+`beforeEach` or in the `describe` block. To enable it:
+
+```js
+{
+  files: ['**/*.spec.ts'],
+  rules: {
+    'local/no-action-in-it': 'error'
+  }
+}
+```
+
+The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-action-in-it/README.md)
+lists what counts as an action and both options.
+
 ### No unused exports
 
 The `typescript` preset enables `local/no-unused-exports`, which reports an
@@ -929,6 +988,7 @@ covers the later components in the same file.
 - Extends `stylelint-config-standard`, `stylelint-config-standard-scss`, and `stylelint-config-recess-order`
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
 - `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file, and in inline component styles; ignores `--mdc`/`--sys` custom properties (see [BEM pattern](#bem-pattern))
+- `lint-suite/no-commented-out-code`: reports comments that hold code and stylesheets that hold only comments (see [No commented-out code](#no-commented-out-code))
 - `lint-suite/no-unused-classes`: reports a class selector no template of the component uses (see [No unused classes](#no-unused-classes))
 - `no-descending-specificity`: disabled
 - `selector-no-unmatchable`: reports selectors that can never match, such as a pseudo-element inside `:is()`

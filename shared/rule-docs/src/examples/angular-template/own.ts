@@ -65,6 +65,17 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
     note: 'An element belongs to the block, not to another element, so the name does not repeat where it sits in the HTML.'
   },
   {
+    rule: 'lint-suite-angular-template/no-commented-out-code',
+    summary: 'Delete markup instead of commenting it out. Version control keeps the old lines.',
+    wrong: `<h1>Orders</h1>
+<!-- <app-order-filter /> -->
+`,
+    right: `<!-- The filter returns when the list has more than one page. -->
+<h1>Orders</h1>
+`,
+    note: 'A comment that only names a tag, such as `<!-- The <main> of the page -->`, is allowed.'
+  },
+  {
     rule: '@angular-eslint/template/prefer-template-literal',
     summary: 'Build text with a template literal instead of `+`.',
     wrong: `<p>{{ 'Hello ' + name() + '!' }}</p>

@@ -12,6 +12,12 @@ describe('FEATURE: boundaries', () => {
       expect(entry).toMatchObject(['error', { default: 'disallow' }]);
     });
 
+    it('WHEN file-kind-placement is read THEN it is an error', () => {
+      const entry = ruleAt(boundaries, 'src/a.ts', 'local/file-kind-placement');
+
+      expect(entry).toBe('error');
+    });
+
     it('WHEN its settings are resolved THEN the elements and the resolver are set', () => {
       const resolved = resolveOxlintConfig(boundaries, 'src/a.ts');
 
@@ -52,10 +58,10 @@ describe('FEATURE: boundaries', () => {
       expect(env).toBeUndefined();
     });
 
-    it('WHEN its JS plugin specifiers are read THEN both plugins are file URLs', () => {
+    it('WHEN its JS plugin specifiers are read THEN all three plugins are file URLs', () => {
       const flags = fileUrlFlags(boundaries);
 
-      expect(flags).toStrictEqual([true, true]);
+      expect(flags).toStrictEqual([true, true, true]);
     });
   });
 });

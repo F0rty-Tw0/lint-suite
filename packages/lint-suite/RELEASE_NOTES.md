@@ -100,6 +100,37 @@ use of the package: it asks for the missing entry and no longer calls an
 existing one unused. Migration: declare the package; `eslint --fix` adds it in
 a pnpm workspace.
 
+### Commented-out code
+
+Three presets now report a comment that holds code. This is breaking. Migration:
+delete the comment, or say in words what a reader should know.
+
+- `typescript` enables `local/no-commented-out-code` from
+  `@lint-suite/eslint-no-commented-out-code`. The `typescript` preset of
+  `@lint-suite/oxlint-config` enables it too.
+- `angularTemplate` enables `lint-suite-angular-template/no-commented-out-code`
+  from the same package, for HTML comments such as `<!-- <app-order /> -->`.
+- `stylelint` enables `lint-suite/no-commented-out-code` from
+  `@lint-suite/stylelint-no-commented-out-code`. It also reports a stylesheet, or
+  inline `styles`, with nothing but comments. Migration: delete the file and its
+  `styleUrl`.
+
+### File kinds in their layer folder
+
+The `boundaries` presets for ESLint and oxlint now enable
+`local/file-kind-placement` from `@lint-suite/eslint-file-kind-placement`. It
+reports a file whose kind does not fit its layer folder, such as
+`data-access/order.guard.ts`. This is breaking. Migration: move the file, or set
+the folders of the kind in the
+[`kinds` option](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md#options).
+
+### New rule for tests that act inside `it`
+
+`local/no-action-in-it` from `@lint-suite/eslint-no-action-in-it` reports an
+action inside an `it` or `test` block. No preset enables it. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-action-in-it/README.md)
+shows how to turn it on.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

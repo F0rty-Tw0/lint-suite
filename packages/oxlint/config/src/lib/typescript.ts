@@ -43,6 +43,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/chain-receiver-name`: name an inline computed value before reading a property of it or chaining on it.
  * - `local/explicit-accessibility`: class members state `public`, `private` or `protected`.
  * - `local/max-condition-operands`: at most 3 logical operands in an `if` condition.
+ * - `local/no-commented-out-code`: no comment that holds code; words, directives and JSDoc examples are fine.
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: object type literals only as the body of a named type alias.
  * - `local/no-inline-return-object`: name an object literal before returning it.
