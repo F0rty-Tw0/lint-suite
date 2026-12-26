@@ -1,11 +1,10 @@
-import { relative } from 'node:path';
-
+import { sourcePath, workspacePath } from '@lint-suite/rule-internals/file-path.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { meta } from './common/file-kind-placement.const.ts';
 import type { Layer, MessageIds, Options } from './common/file-kind-placement.type.ts';
-import { fileKindOf, isExemptFile, layerOf } from './utils/file-kind.util.ts';
+import { fileKindOf, isTestFile, layerOf } from './utils/file-kind.util.ts';
 
 const FILE_START = { line: 1, column: 0 };
 
@@ -23,14 +22,11 @@ export default createRule<Options, MessageIds>({
   name: 'file-kind-placement',
   meta,
   create(context, [{ kinds }]) {
-    const path = relative(context.cwd, context.filename).replaceAll('\\', '/');
+    const { cwd, filename } = context;
 
     const listeners: TSESLint.RuleListener = {
       Program(): void {
-        const isExempt = isExemptFile(path);
-
-        if (isExempt) return;
-
+        const path = sourcePath(filename, cwd);
         const actual = layerOf(path);
         const kind = fileKindOf(path, kinds);
 
@@ -40,6 +36,10 @@ export default createRule<Options, MessageIds>({
         const isPlaced = kind.layers.includes(actual);
 
         if (isTurnedOff || isPlaced) return;
+
+        const isTest = isTestFile(workspacePath(filename, cwd));
+
+        if (isTest) return;
 
         const data = { kind: kind.name, expected: folderList(kind.layers), actual };
 

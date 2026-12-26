@@ -47,7 +47,15 @@ const PLACED = [
   'src/orders/feature/utils/order.util.ts'
 ];
 
-const WITHOUT_LAYER = ['src/app.component.ts', 'src/orders/order.guard.ts', 'src/features/order.util.ts', 'order.util.ts'];
+const WITHOUT_LAYER = [
+  'libs/common/src/lib/button.component.ts',
+  'libs/common/src/lib/date.util.ts',
+  'libs/orders/data-access/src/lib/orders.guard.ts',
+  'src/app.component.ts',
+  'src/orders/order.guard.ts',
+  'src/features/order.util.ts',
+  'order.util.ts'
+];
 
 const TEST_FILES = [
   'src/orders/data-access/order.guard.spec.ts',
@@ -56,6 +64,7 @@ const TEST_FILES = [
   'src/orders/data-access/tests/order.util.ts',
   'src/orders/data-access/__tests__/order.util.ts',
   'src/orders/data-access/fixtures/order.util.ts',
+  'e2e/data-access/order.util.ts',
   'src/orders/data-access/order.spec.util.ts'
 ];
 
@@ -68,6 +77,7 @@ const OTHER_KINDS = [
   'src/orders/data-access/order.util.d.ts',
   'src/orders/data-access/guard.ts',
   'src/orders/data-access/util.component-list.ts',
+  'src/orders/domain-logic/order-loader.ts',
   'src/orders/data-access/index.ts',
   'src/orders/data-access/constructor.toString.ts'
 ];
@@ -127,6 +137,7 @@ const defaultInvalid = [
   reported('src/orders/feature/order.util.ts', 'util', "'utils/'", 'feature'),
   reported('src/orders/feature/order.util.tsx', 'util', "'utils/'", 'feature'),
   reported('src/orders/feature/open.order.util.ts', 'util', "'utils/'", 'feature'),
+  reported('libs/common/src/lib/ui/order.guard.ts', 'guard', "'feature/'", 'ui'),
   reported('src/feature/orders/common/order.guard.ts', 'guard', "'feature/'", 'common')
 ];
 

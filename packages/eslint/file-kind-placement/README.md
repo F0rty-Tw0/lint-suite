@@ -59,7 +59,7 @@ export default {
 
 ## What it checks
 
-- The path of the file from the working directory of ESLint. The code is not read.
+- The path of the file below the `src` folder of its project, the nearest folder with a `project.json` or `package.json`. Without `src`, the path below the project folder. So a library in `libs/common` is not a `common` layer, and the working directory of ESLint changes nothing. The code is not read.
 - The kind is the end of the file name before the extension. The longest known kind wins: `order.state.service.ts` is a `state.service`.
 - The folder is the layer folder closest to the file: `feature/common/order.guard.ts` is in `common`.
 
@@ -67,11 +67,12 @@ These files are not checked:
 
 - A file outside the layer folders, such as `src/app.component.ts`.
 - A file whose kind is not in the map, such as `order.service.ts` or `order.guard.stories.ts`.
-- A `.spec`, `.test`, `.e2e` or `.d.ts` file, and a file under `test/`, `tests/`, `__tests__/` or `fixtures/`.
+- A `.spec`, `.test`, `.e2e` or `.d.ts` file, and a file under `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`.
 
 ## Known limits
 
 - `type` is not in the default map, because `@lint-suite/eslint-type-placement` already reports a type outside `common/`. Without that rule, add `type: ['common']`.
+- The kind is read after a dot only. `order-loader.ts` has no kind, so it is not checked.
 - `const` is not in the default map, because constants sit in every layer.
 - There is no autofix: a move changes the imports of other files.
 

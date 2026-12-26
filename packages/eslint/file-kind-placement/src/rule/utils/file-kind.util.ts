@@ -1,14 +1,16 @@
+import { TEST_FOLDER } from '@lint-suite/rule-internals/common/test-folder.const.ts';
+
 import { LAYERS } from '../common/file-kind-placement.const.ts';
 import type { FileKind, FileKinds, Layer } from '../common/file-kind-placement.type.ts';
 
 const SCRIPT_EXTENSION = /\.[cm]?[jt]sx?$/;
-const EXEMPT_PATHS = [/(^|\/)(tests?|__tests__|fixtures)\//, /\.(spec|test|e2e)\./, /\.d\.[cm]?ts$/];
+const EXEMPT_PATHS = [TEST_FOLDER, /\.(spec|test|e2e)\.[^/]+$/, /\.d\.[cm]?ts$/];
 
 const isLayer = (folder: string): folder is Layer => {
   return LAYERS.some((layer) => layer === folder);
 };
 
-export const isExemptFile = (path: string): boolean => {
+export const isTestFile = (path: string): boolean => {
   return EXEMPT_PATHS.some((pattern) => pattern.test(path));
 };
 
