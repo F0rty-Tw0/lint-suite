@@ -78,6 +78,7 @@ Exports:
 
 - `recommended`, `angular`, `rxjs`, `vitest`, `playwright` and `storybook` hold the `lint-suite/eslint` preset of the same name, with the rules the same-named oxlint preset runs turned off.
 - `angularTemplate`, `json` and `prettier` are the same as in `lint-suite/eslint`. oxlint does not lint `.html` or `.json` files, and `prettier` only turns rules off.
+- `fastify` is the same as in `lint-suite/eslint` too, because oxlint has no `fastify` preset. Add it after `recommended`.
 
 There are no layer exports (`base`, `javascript`, `typescript`, `boundaries`). lint-suite and oxlint split rules across layers differently, so one mirrored layer would turn back on rules that oxlint already runs. Start from `recommended`.
 
@@ -94,6 +95,8 @@ import oxlintConfig from './oxlint.config.ts';
 
 export default [...recommended, ...oxlintOverlap(oxlintConfig)];
 ```
+
+Put `fastify` after the overlap: `[...recommended, ...oxlintOverlap(oxlintConfig), ...fastify]`. Before it, the overlap turns off `no-console` and `no-restricted-syntax`, and the stricter options of `fastify` run in neither tool. In this order a `console.log` in a server file can be reported by both tools.
 
 How the blocks are scoped:
 

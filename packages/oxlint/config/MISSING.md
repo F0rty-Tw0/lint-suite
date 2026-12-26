@@ -175,6 +175,8 @@ These rules are on in some folders and off for the tests in them. oxlint has `ex
 | `no-restricted-imports`                    | none    | `src/app/`                             |
 | `no-restricted-properties`                 | none    | layer folders below `src/`, `src/app/` |
 
+The `fastify` preset has no oxlint counterpart. Its rules run in ESLint: `local/fetch-needs-signal`, `no-console`, `no-restricted-properties` and `no-restricted-syntax`. The [README](README.md#turn-off-overlap-in-eslint-oxlintoverlap) says where to put it.
+
 ## Failed the smoke test
 
 Loaded as a JS plugin rule but failed under oxlint. Comes back with a fix in the plugin or in oxlint.
