@@ -186,7 +186,7 @@ The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your o
 | [`fastify`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                                                                   |
 | [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                                           |
 | [`storybook`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                                                       |
-| [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                                                   |
+| [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Import rules between folder layers, feature slices and tagged projects; files, servers and the environment stay in their folders                                |
 | `prettier`                                                                                              | Disables rules that conflict with Prettier (use last)                                                                                                           |
 | **`recommended`**                                                                                       | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                                          |
 
@@ -264,11 +264,21 @@ on `modular-boundaries/dependency-checks` for each workspace project's own
 `package.json` (the root manifest is skipped): missing, unused and mismatched
 dependencies, and pnpm catalog drift.
 
-The preset's constraints make `type:app` projects leaves: a project tagged
-`type:lib` or `type:app` cannot import a project tagged `type:app`. Untagged
-projects are unconstrained. A tag that looks like a typo of these two, such as
-`type:libb`, is reported at the import. Tag a project in `project.json` `tags`,
-`package.json` `nx.tags`, or a top-level `package.json` `tags` array:
+The preset's constraints say which tagged project may import which:
+
+| Tag              | May import only                  |
+| ---------------- | -------------------------------- |
+| `type:lib`       | `type:lib`                       |
+| `type:app`       | `type:lib`                       |
+| `layer:frontend` | `layer:frontend`, `layer:shared` |
+| `layer:backend`  | `layer:backend`, `layer:shared`  |
+| `layer:shared`   | `layer:shared`                   |
+
+A project with two of these tags follows both rows, and may not import a
+project without such a tag. Untagged projects, and projects with other tags
+only, may import anything. A tag that looks like a typo of a tag in the table,
+such as `type:libb`, is reported at the import. Tag a project in `project.json`
+`tags`, `package.json` `nx.tags`, or a top-level `package.json` `tags` array:
 
 ```json
 { "name": "@acme/web", "tags": ["type:app"] }
@@ -296,8 +306,11 @@ export default [
         'error',
         {
           depConstraints: [
-            { sourceTag: 'type:lib', notDependOnLibsWithTags: ['type:app'] },
-            { sourceTag: 'type:app', notDependOnLibsWithTags: ['type:app'] },
+            { sourceTag: 'type:lib', onlyDependOnLibsWithTags: ['type:lib'] },
+            { sourceTag: 'type:app', onlyDependOnLibsWithTags: ['type:lib'] },
+            { sourceTag: 'layer:frontend', onlyDependOnLibsWithTags: ['layer:frontend', 'layer:shared'] },
+            { sourceTag: 'layer:backend', onlyDependOnLibsWithTags: ['layer:backend', 'layer:shared'] },
+            { sourceTag: 'layer:shared', onlyDependOnLibsWithTags: ['layer:shared'] },
             { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] }
           ],
           checkUndeclaredDependencies: false
@@ -310,6 +323,15 @@ export default [
 
 With `eslint --cache`, a cycle created by editing one file is not reported in
 other, unchanged files until they are linted again.
+
+### Feature slices
+
+The `boundaries` config enables `no-cross-slice-import/no-cross-slice-import`
+from
+[`@lint-suite/eslint-no-cross-slice-import`](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme).
+A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
+`data-access/` or `ui/`) and stands beside another such folder in `src/` or
+`src/app/`. Slices do not import each other, and never import `shell/`.
 
 ### Unused Angular instance fields
 

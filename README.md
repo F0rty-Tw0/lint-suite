@@ -196,22 +196,22 @@ The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your o
 
 ## Available Configurations
 
-| Configuration                                       | Description                                                                                                            |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [`base`](docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                               |
-| [`javascript`](docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                   |
-| [`typescript`](docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                              |
-| [`angular`](docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                   |
-| [`angularTemplate`](docs/rules/angular-template.md) | HTML template rules with accessibility and performance                                                                 |
-| [`rxjs`](docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                |
-| [`vitest`](docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                          |
-| [`playwright`](docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                      |
-| [`fastify`](docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                          |
-| [`json`](docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                  |
-| [`storybook`](docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                              |
-| [`boundaries`](docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)          |
-| `prettier`                                          | Disables rules that conflict with Prettier (use last)                                                                  |
-| **`recommended`**                                   | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top** |
+| Configuration                                       | Description                                                                                                                      |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`base`](docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                                         |
+| [`javascript`](docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                             |
+| [`typescript`](docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                                        |
+| [`angular`](docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                             |
+| [`angularTemplate`](docs/rules/angular-template.md) | HTML template rules with accessibility and performance                                                                           |
+| [`rxjs`](docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                          |
+| [`vitest`](docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                    |
+| [`playwright`](docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                |
+| [`fastify`](docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                                    |
+| [`json`](docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                            |
+| [`storybook`](docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                        |
+| [`boundaries`](docs/rules/boundaries.md)            | Import rules between folder layers, feature slices and tagged projects; files, servers and the environment stay in their folders |
+| `prettier`                                          | Disables rules that conflict with Prettier (use last)                                                                            |
+| **`recommended`**                                   | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**           |
 
 ## Customization
 

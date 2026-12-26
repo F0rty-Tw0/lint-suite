@@ -205,6 +205,20 @@ action inside an `it` or `test` block. No preset enables it. The
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-action-in-it/README.md)
 shows how to turn it on.
 
+### Import rules for projects and slices
+
+`boundaries`, and so `recommended`, reports more imports. This is breaking.
+
+- `modular-boundaries/modular-boundaries` got a list of what each tag may
+  import. `type:lib` and `type:app` may import only `type:lib`;
+  `layer:frontend` and `layer:backend` may import their own layer and
+  `layer:shared`; `layer:shared` may import only itself. A project with one of
+  these tags can no longer import a project without it. Migration: tag every
+  project, or set `depConstraints` yourself.
+- `no-cross-slice-import/no-cross-slice-import` is new: a feature slice, such as
+  `src/orders/` with a `feature/` folder, imports from another slice. Migration:
+  move the shared code to `src/common/`.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

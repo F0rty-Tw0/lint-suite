@@ -12,6 +12,7 @@ import { boundaries } from './boundaries.ts';
 
 const RULE_ID = 'modular-boundaries/modular-boundaries';
 const FILE_KIND_ID = 'local/file-kind-placement';
+const CROSS_SLICE_ID = 'no-cross-slice-import/no-cross-slice-import';
 const DEPENDENCY_CHECKS_ID = 'modular-boundaries/dependency-checks';
 
 const workspaceEntry = (dependency: string): [string, string] => {
@@ -31,7 +32,16 @@ const files: Record<string, string> = {
   'packages/web/package.json': manifest('@ws/web', ['type:app'], ['@ws/ui']),
   'packages/admin/package.json': manifest('@ws/admin', ['type:app'], ['@ws/web']),
   'packages/ui/package.json': manifest('@ws/ui', ['type:lib'], ['@ws/web']),
-  'packages/plain/package.json': manifest('@ws/plain', [], ['@ws/web'])
+  'packages/plain/package.json': manifest('@ws/plain', [], ['@ws/web']),
+  'packages/client/package.json': manifest('@ws/client', ['layer:frontend'], ['@ws/server', '@ws/dates', '@ws/icons', '@ws/plain']),
+  'packages/icons/package.json': manifest('@ws/icons', ['layer:frontend', 'scope:icons'], []),
+  'packages/server/package.json': manifest('@ws/server', ['layer:backend'], ['@ws/client', '@ws/dates', '@ws/store']),
+  'packages/store/package.json': manifest('@ws/store', ['layer:backend'], []),
+  'packages/dates/package.json': manifest('@ws/dates', ['layer:shared'], ['@ws/client', '@ws/server', '@ws/words']),
+  'packages/words/package.json': manifest('@ws/words', ['layer:shared', 'scope:words'], ['@ws/dates']),
+  'packages/scoped/package.json': manifest('@ws/scoped', ['scope:orders'], ['@ws/web']),
+  'packages/web/src/orders/feature/orders.js': '',
+  'packages/web/src/books/feature/books.js': ''
 };
 
 const unusedDependencies = { 'left-pad': '^1.3.0' };
@@ -64,6 +74,14 @@ const eslint = new ESLint({
   overrideConfigFile: true,
   overrideConfig: boundaries
 });
+
+const sliceMessages = async (code: string): Promise<Linter.LintMessage[]> => {
+  const filePath = join(workspace, 'packages/web/src/orders/feature/orders.js');
+  const [result] = await eslint.lintText(code, { filePath });
+  const messages = result?.messages ?? [];
+
+  return messages.filter((message) => message.ruleId === CROSS_SLICE_ID);
+};
 
 const reportedIds = async (project: string, code: string): Promise<(string | undefined)[]> => {
   const filePath = join(workspace, 'packages', project, 'index.js');
@@ -108,7 +126,41 @@ describe('boundaries', () => {
   it.each(['ui', 'admin'])('reports a type:app import from %s', async (project) => {
     const ids = await reportedIds(project, "import '@ws/web';");
 
-    expect(ids).toStrictEqual(['notTagsConstraintViolation']);
+    expect(ids).toStrictEqual(['onlyTagsConstraintViolation']);
+  });
+  it.each([
+    ['client', 'server'],
+    ['client', 'plain'],
+    ['server', 'client'],
+    ['dates', 'client'],
+    ['dates', 'server']
+  ])('reports an import from %s to %s', async (project, target) => {
+    const ids = await reportedIds(project, `import '@ws/${target}';`);
+
+    expect(ids).toStrictEqual(['onlyTagsConstraintViolation']);
+  });
+  it.each([
+    ['client', 'icons'],
+    ['client', 'dates'],
+    ['server', 'store'],
+    ['server', 'dates'],
+    ['dates', 'words'],
+    ['words', 'dates'],
+    ['scoped', 'web']
+  ])('lets %s import %s', async (project, target) => {
+    const ids = await reportedIds(project, `import '@ws/${target}';`);
+
+    expect(ids).toStrictEqual([]);
+  });
+  it('reports an import from one slice into another', async () => {
+    const messages = await sliceMessages("import '../../books/feature/books.js';");
+
+    expect(messages).toHaveLength(1);
+  });
+  it('lets a slice import its own files', async () => {
+    const messages = await sliceMessages("import '../ui/table.js';");
+
+    expect(messages).toStrictEqual([]);
   });
   it('lets a type:app import a type:lib', async () => {
     const ids = await reportedIds('web', "import '@ws/ui';");

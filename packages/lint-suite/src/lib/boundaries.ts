@@ -1,10 +1,12 @@
 import jsonPlugin from '@eslint/json';
 import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
+import noCrossSliceImportPlugin from '@lint-suite/eslint-no-cross-slice-import';
 import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
 
+import { PROJECT_CONSTRAINTS } from './project-constraints.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
 /**
@@ -17,8 +19,13 @@ import { localPlugin } from './typescript-local-plugin.ts';
  * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md).
  *
  * Rules:
- * - `modular-boundaries/modular-boundaries`: workspace projects tagged `type:app` are leaves: no lib or app imports them.
- *   Untagged projects may import anything. A tag that looks like a typo of one of the preset's tags is reported.
+ * - `modular-boundaries/modular-boundaries`: which workspace project may import which, by tag. Untagged projects may import
+ *   anything, and a tag that looks like a typo of a tag below is reported:
+ *   - `type:lib` and `type:app` may import only `type:lib`.
+ *   - `layer:frontend` may import `layer:frontend` and `layer:shared`; `layer:backend` may import `layer:backend` and
+ *     `layer:shared`; `layer:shared` may import only `layer:shared`.
+ * - `no-cross-slice-import/no-cross-slice-import`: feature slices (folders with layer folders, side by side in `src/` or
+ *   `src/app/`) do not import each other, and never `shell/`.
  * - `boundaries/dependencies`: layer imports flow one way; anything not listed is disallowed:
  *   - `feature` may import feature, ui, domain-logic, utils, common, config.
  *   - `domain-logic` may import domain-logic, data-access, utils, common, config.
@@ -44,7 +51,8 @@ export const boundaries = defineConfig([
     plugins: {
       boundaries: boundariesPlugin,
       local: localPlugin,
-      'modular-boundaries': modularBoundariesPlugin
+      'modular-boundaries': modularBoundariesPlugin,
+      'no-cross-slice-import': noCrossSliceImportPlugin
     },
     settings: {
       // The patterns match paths below this folder. The default is the working directory, which hides the layers of a
@@ -59,23 +67,17 @@ export const boundaries = defineConfig([
       }
     },
     rules: {
-      // Workspace projects tagged type:app are leaves: no lib or app imports
-      // them. The '*' entry keeps untagged projects free to import.
+      // Projects tagged type:app are leaves; frontend and backend meet only in
+      // layer:shared.
       // Bad: libs/ui (type:lib) imports apps/web (type:app)
       // Good: move the shared code from apps/web into a type:lib project
-      'modular-boundaries/modular-boundaries': [
-        'error',
-        {
-          depConstraints: [
-            { sourceTag: 'type:lib', notDependOnLibsWithTags: ['type:app'] },
-            { sourceTag: 'type:app', notDependOnLibsWithTags: ['type:app'] },
-            { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] }
-          ]
-        }
-      ],
+      'modular-boundaries/modular-boundaries': ['error', { depConstraints: PROJECT_CONSTRAINTS }],
       // The kind in a file name decides its layer folder.
       // Bad: data-access/order.guard.ts   Good: feature/order.guard.ts
       'local/file-kind-placement': 'error',
+      // Feature slices side by side in src/ do not import each other.
+      // Bad: orders/ imports ../books/   Good: move the shared part to common/
+      'no-cross-slice-import/no-cross-slice-import': 'error',
       ...boundariesPlugin.configs.recommended.rules,
       'boundaries/dependencies': [
         'error',
