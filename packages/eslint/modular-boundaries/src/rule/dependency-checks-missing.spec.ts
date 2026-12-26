@@ -35,10 +35,12 @@ afterAll((): void => {
 const APP = 'packages/app/package.json';
 const WEB = 'packages/web/package.json';
 const INDEX = 'packages/app/src/index.ts';
+const ALIASED = 'packages/app/src/aliased.ts';
 const SUB = 'packages/app/src/sub.ts';
 const MAIN = 'packages/web/src/main.ts';
 const WEB_USED = [
   '@babel/core',
+  '@deps/lib',
   'chai',
   'chalk',
   'dayjs',
@@ -194,7 +196,7 @@ const invalid: RuleTester.InvalidTestCase[] = [
       manifest(sectionsOf(libMissing))
     ),
     manifest(sectionsOf(libFixed)),
-    { name: '@deps/lib', file: INDEX }
+    { name: '@deps/lib', file: ALIASED }
   ),
   invalidCase(
     packageCase('GIVEN a workspace package missing in npm THEN no fix', npm.file(APP), manifest(sectionsOf(npmLeftPad))),
@@ -229,6 +231,10 @@ const invalid: RuleTester.InvalidTestCase[] = [
     { name: 'sinon', file: 'packages/web/src/__tests__/b.ts' },
     [DEV_ONLY, withDev({ sinon: '^19.0.2' })]
   ),
+  webCase('GIVEN a workspace package imported only by alias THEN workspace:* is inserted', { name: '@deps/lib', file: MAIN }, [
+    BASE,
+    withDependency({ '@deps/lib': 'workspace:*' })
+  ]),
   webCase('GIVEN zod in the default catalog THEN catalog: is inserted', zod, [BASE, withDependency(ZOD)]),
   webCase('GIVEN checkCatalogs off THEN catalog: is still inserted', zod, [BASE, withDependency(ZOD)], catalogsOff),
   webCase('GIVEN esbuild in one named catalog THEN catalog:build is inserted', { name: 'esbuild', file: MAIN }, [

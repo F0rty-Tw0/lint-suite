@@ -20,9 +20,10 @@ const renderOptions = (rule: string, options: unknown[], page: RulePage): string
   const json = JSON.stringify(printed, null, 2);
   const lines = json.split('\n');
 
-  if (lines.length <= MAX_OPTION_LINES) return `\`\`\`json\n${json}\n\`\`\``;
-
   const source = page.longOptionSources[rule];
+  const isShort = lines.length <= MAX_OPTION_LINES;
+
+  if (isShort && !source) return `\`\`\`json\n${json}\n\`\`\``;
 
   if (!source) throw new Error(`${rule} has long options and no source on ${page.id}`);
 

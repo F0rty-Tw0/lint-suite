@@ -34,6 +34,30 @@ An element belongs to the block, not to another element, so the name does not re
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/bem-class-pattern#readme)
 
+### `lint-suite-angular-template/no-commented-out-code`
+
+Delete markup instead of commenting it out. Version control keeps the old lines.
+
+**Error**
+
+**Wrong**
+
+```html
+<h1>Orders</h1>
+<!-- <app-order-filter /> -->
+```
+
+**Right**
+
+```html
+<!-- The filter returns when the list has more than one page. -->
+<h1>Orders</h1>
+```
+
+A comment that only names a tag, such as `<!-- The <main> of the page -->`, is allowed.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-commented-out-code#readme)
+
 ### `lint-suite-angular-template/no-modifier-without-base`
 
 Put the base class next to its modifier on the same element. `menu__item--active` only changes a detail. The base styles come from `menu__item`.

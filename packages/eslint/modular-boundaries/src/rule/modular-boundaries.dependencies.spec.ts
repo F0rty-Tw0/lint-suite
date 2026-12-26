@@ -7,11 +7,13 @@ import { constraintOptions, invalidCase, rule, ruleName, ruleTester, validCase }
 
 const pnpm = copyFixtureWorkspace('pnpm-plain');
 const nx = copyFixtureWorkspace('nx');
+const deps = copyFixtureWorkspace('deps-pnpm');
 const broken = copyFixtureWorkspace('broken');
 
 afterAll((): void => {
   pnpm.dispose();
   nx.dispose();
+  deps.dispose();
   broken.dispose();
 });
 
@@ -19,6 +21,8 @@ const featureFile = pnpm.file(FEATURE_FILE_PATH);
 const dataFile = pnpm.file('packages/data/src/index.ts');
 const utilFile = nx.file('libs/util/src/u.ts');
 const shellFile = nx.file('libs/shell/src/s.ts');
+const webFile = deps.file('packages/web/src/main.ts');
+const importAlias = "import { lib } from '@alias/lib';";
 const importLodash = "import lodash from 'lodash';";
 const banLodash = constraintOptions({
   sourceTag: 'type:feature',
@@ -52,7 +56,8 @@ const invalid: RuleTester.InvalidTestCase[] = [
   invalidCase(validCase('reports a project importing itself through an alias', utilFile, IMPORT_UTIL), 'noSelfCircularDependencies'),
   invalidCase(validCase('reports a banned external import', featureFile, importLodash, banLodash), 'bannedExternalImportsViolation'),
   invalidCase(validCase('reports an undeclared npm import', featureFile, importLodash), 'undeclaredDependency'),
-  invalidCase(validCase('reports an undeclared workspace package import', dataFile, IMPORT_UI), 'undeclaredDependency')
+  invalidCase(validCase('reports an undeclared workspace package import', dataFile, IMPORT_UI), 'undeclaredDependency'),
+  invalidCase(validCase('reports a path alias into an undeclared package', webFile, importAlias), 'undeclaredAliasDependency')
 ];
 
 ruleTester().run(ruleName, rule, { valid, invalid });

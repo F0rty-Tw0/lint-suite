@@ -2,12 +2,40 @@
 
 <!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
-This preset checks imports in JavaScript and TypeScript files, and each `package.json`.
+This preset checks imports in JavaScript and TypeScript files, and each `package.json`. Below `src/`, it also keeps `fetch` in `data-access/` and `process.env` in `config/`.
 
 - [Rules added by lint-suite](#rules-added-by-lint-suite)
 - [From eslint-plugin-boundaries `recommended`](#from-eslint-plugin-boundaries-recommended)
 
 ## Rules added by lint-suite
+
+### `local/file-kind-placement`
+
+Put a file in the layer folder of its kind. The kind is the part of the name before `.ts`: a `.guard.ts` file belongs in `feature/`, a `.api.ts` file in `data-access/`, a `.util.ts` file in `utils/`.
+
+**Error**
+
+Off in `package.json`
+
+**Wrong**
+
+`orders/data-access/order.guard.ts`
+
+```ts
+export const canOpenOrder = (): boolean => true;
+```
+
+**Right**
+
+`orders/feature/order.guard.ts`
+
+```ts
+export const canOpenOrder = (): boolean => true;
+```
+
+A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/file-kind-placement#readme)
 
 ### `modular-boundaries/dependency-checks`
 
@@ -77,7 +105,7 @@ packages:
 
 ### `modular-boundaries/modular-boundaries`
 
-Do not import a project with the tag `type:app` into another project. Move the shared code into a library.
+Import only projects that the tags allow: `type:app` is imported by nobody, `layer:frontend` and `layer:backend` meet only in `layer:shared`. Spell the tags exactly: `type:libb` instead of `type:lib` is reported too.
 
 **Error**
 
@@ -85,32 +113,7 @@ Off in `package.json`
 
 **Options**
 
-```json
-[
-  {
-    "depConstraints": [
-      {
-        "sourceTag": "type:lib",
-        "notDependOnLibsWithTags": [
-          "type:app"
-        ]
-      },
-      {
-        "sourceTag": "type:app",
-        "notDependOnLibsWithTags": [
-          "type:app"
-        ]
-      },
-      {
-        "sourceTag": "*",
-        "onlyDependOnLibsWithTags": [
-          "*"
-        ]
-      }
-    ]
-  }
-]
-```
+See [`shared/rule-internals/src/common/project-constraints.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/project-constraints.const.ts)
 
 **Wrong**
 
@@ -199,15 +202,155 @@ packages:
   - 'libs/*'
 ```
 
-A library may be used by every project, so the app can import the shared code from there too.
+Move shared code into a library. A project without tags may import everything.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/modular-boundaries#readme)
+
+### `@typescript-eslint/no-restricted-imports`
+
+Read files, databases and servers only in `data-access/`, and pass the result to the other layers.
+
+**Error**
+
+Off in `*.ts`, `package.json`, `*.stories.ts`
+
+Other options in `src/data-access/*.ts`
+
+See [`packages/lint-suite/src/lib/layer-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/layer-restrictions.const.ts)
+
+**Options**
+
+See [`packages/lint-suite/src/lib/layer-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/layer-restrictions.const.ts)
+
+**Wrong**
+
+`src/domain-logic/orders.ts`
+
+```ts
+import { readFileSync } from 'node:fs';
+
+export const orderCount = (): number => readFileSync('orders.txt', 'utf8').split('\n').length;
+```
+
+**Right**
+
+`src/domain-logic/orders.ts`
+
+```ts
+export const orderCount = (text: string): number => text.split('\n').length;
+```
+
+`src/data-access/orders.ts`
+
+```ts
+import { readFileSync } from 'node:fs';
+
+export const readOrders = (): string => readFileSync('orders.txt', 'utf8');
+```
+
+In `feature/`, `domain-logic/`, `ui/` and `data-access/`, `env` from `node:process` is reported too: use it in a `*.schema.ts` or `config/` file.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-restricted-imports/)
+
+### `no-cross-slice-import/no-cross-slice-import`
+
+Do not import from one feature slice into another. Move the shared code to a folder that is no slice, such as `common/`.
+
+**Error**
+
+Off in `package.json`
+
+**Wrong**
+
+`src/orders/feature/orders.ts`
+
+```ts
+import { BOOK_LIMIT } from '../../books/feature/books';
+
+export const orderLimit = BOOK_LIMIT;
+```
+
+`src/books/feature/books.ts`
+
+```ts
+export const BOOK_LIMIT = 10;
+```
+
+**Right**
+
+`src/orders/feature/orders.ts`
+
+```ts
+import { BOOK_LIMIT } from '../../common/limits';
+
+export const orderLimit = BOOK_LIMIT;
+```
+
+`src/books/feature/books.ts`
+
+```ts
+export { BOOK_LIMIT } from '../../common/limits';
+```
+
+`src/common/limits.ts`
+
+```ts
+export const BOOK_LIMIT = 10;
+```
+
+A slice is a folder that holds a layer folder and stands beside another such folder in `src/` or `src/app/`.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme)
+
+### `no-restricted-globals`
+
+**Error**
+
+Only in `src/feature/*.ts`
+
+**Options**
+
+```json
+[
+  {
+    "globals": [
+      {
+        "name": "fetch",
+        "message": "Read and write the outside world in data-access/ or config/, and pass the result in."
+      }
+    ],
+    "checkGlobalObject": true
+  }
+]
+```
+
+[Full entry on the Angular page](angular.md#no-restricted-globals)
+
+### `no-restricted-properties`
+
+**Error**
+
+Off in `*.ts`, `package.json`, `*.stories.ts`
+
+**Options**
+
+```json
+[
+  {
+    "object": "process",
+    "property": "env",
+    "message": "Use the environment only in a *.schema.ts or config/ file, and pass the parsed value in."
+  }
+]
+```
+
+[Full entry on the Angular page](angular.md#no-restricted-properties)
 
 ## From eslint-plugin-boundaries `recommended`
 
 ### `boundaries/dependencies`
 
-Import only from the layers that your own layer may use. The layer of a file is its folder: `feature`, `ui`, `domain-logic`, `data-access`, `utils` or `common`.
+Import only from the layers that your own layer may use. The layer of a file is its folder: `feature`, `ui`, `domain-logic`, `data-access`, `utils`, `common`, `config` or `test`.
 
 **Error**
 
@@ -215,7 +358,7 @@ Off in `*.stories.ts`
 
 **Options**
 
-See [`packages/lint-suite/src/lib/boundaries.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/boundaries.ts)
+See [`shared/rule-internals/src/common/boundaries.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/boundaries.const.ts)
 
 **Wrong**
 
@@ -253,6 +396,6 @@ export const pageCount = (total: number): number => {
 export const PAGE_SIZE = 20;
 ```
 
-A `ui` file may not import from `feature`, but every layer may import from `common`. The file linked above lists the allowed imports of each layer.
+A `ui` file may not import from `feature`, but every layer may import from `common`. The file linked above lists the allowed imports of each layer. Only tests, stubs, mocks and test setup may import from `test`, and an `index.ts` outside `test` may not export a stub, a mock or anything below `test`.
 
 [Rule documentation](https://www.jsboundaries.dev/docs/rules/dependencies/)

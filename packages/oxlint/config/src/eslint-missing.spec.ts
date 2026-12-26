@@ -4,12 +4,15 @@ import type { CompatibleConfigArray } from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 
 import * as eslintMissing from './eslint-missing.ts';
+import { oxlintOverlap } from './eslint.ts';
 import { angular, playwright, recommended, rxjs, storybook, vitest } from './index.ts';
 import { KEPT_SAMPLES, OVERLAP_SAMPLES } from './test/common/overlap.const.ts';
 import type { ParityPass } from './test/common/parity.type.ts';
+import { eslintConfigFor } from './test/utils/eslint-sample-config.spec.util.ts';
 import { enabledInBoth, lostAgainstPlain } from './test/utils/overlap.spec.util.ts';
 import { parityPasses } from './test/utils/parity-passes.spec.util.ts';
 import { defineLintSuiteConfig } from './utils/define-lint-suite-config.util.ts';
+import { normalizeSeverity } from './utils/rule-name.util.ts';
 
 type MirroredPass = {
   readonly title: string;
@@ -80,12 +83,15 @@ const plainMirroredPasses = plainPasses.map(toMirroredPass);
 
 const MIRRORED_PASSES: MirroredPass[] = [...plainMirroredPasses, STACKED_PASS];
 
+const FASTIFY_RULES = ['local/fetch-needs-signal', 'no-console', 'no-restricted-properties', 'no-restricted-syntax'];
+
 const PASS_THROUGH = [
   {
     name: 'angularTemplate',
     missing: eslintMissing.angularTemplate,
     plain: lintSuite.angularTemplate
   },
+  { name: 'fastify', missing: eslintMissing.fastify, plain: lintSuite.fastify },
   { name: 'json', missing: eslintMissing.json, plain: lintSuite.json },
   {
     name: 'prettier',
@@ -130,13 +136,27 @@ describe('FEATURE: eslint-missing presets', () => {
     });
   });
 
+  describe('GIVEN the fastify preset, whose rules oxlint does not run', () => {
+    it.each(['src/orders/feature/orders.ts', 'src/orders.ts'])(
+      'WHEN it comes after the overlap THEN its rules run on %s',
+      async (file) => {
+        const overlap = oxlintOverlap(recommended);
+        const config = await eslintConfigFor([...lintSuite.recommended, ...overlap, ...eslintMissing.fastify], file);
+        const severities = FASTIFY_RULES.map((rule) => normalizeSeverity(config.rules[rule]));
+
+        expect(severities).toStrictEqual(['error', 'error', 'error', 'error']);
+      }
+    );
+  });
+
   describe('GIVEN the entry point', () => {
-    it('WHEN listing exports THEN there are exactly the 9 presets', () => {
+    it('WHEN listing exports THEN there are exactly the 10 presets', () => {
       const names = Object.keys(eslintMissing).sort();
 
       expect(names).toStrictEqual([
         'angular',
         'angularTemplate',
+        'fastify',
         'json',
         'playwright',
         'prettier',

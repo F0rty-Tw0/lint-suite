@@ -35,6 +35,35 @@ const fetchAliasError = aliasError('fetch');
 const setTimeoutAliasError = aliasError('setTimeout');
 const queueMicrotaskAliasError = aliasError('queueMicrotask');
 const globalThisAliasError = aliasError('globalThis');
+const matchMediaError = callError('matchMedia');
+const injectError = callError('inject');
+
+const browserReadCase = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const error = aliasError(name);
+  const testCase: RuleTester.InvalidTestCase = {
+    name: `reports ${name} in ${code}`,
+    filename: UTIL_FILE,
+    code,
+    errors: [error]
+  };
+
+  return testCase;
+};
+
+const importedCallCase = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const error = callError(name);
+  const testCase: RuleTester.InvalidTestCase = {
+    name: `reports a call of the imported ${name}`,
+    filename: UTIL_FILE,
+    code,
+    errors: [error]
+  };
+
+  return testCase;
+};
+
+const randomIdData = { name: 'crypto.randomUUID' };
+const randomIdError: RuleTester.TestCaseError = { messageId: 'nondeterministic', data: randomIdData };
 
 const valid: RuleTester.ValidTestCase[] = [
   {
@@ -61,6 +90,41 @@ const valid: RuleTester.ValidTestCase[] = [
     name: 'allows process in a qualified type query',
     filename: UTIL_FILE,
     code: `type Env = typeof process.env;`
+  },
+  {
+    name: 'allows a parameter named like an ambient global',
+    filename: UTIL_FILE,
+    code: `const labelOf = (location: { city: string }) => location.city;`
+  },
+  {
+    name: 'allows a local variable named like an ambient global',
+    filename: UTIL_FILE,
+    code: `const lastOf = (orders: string[]) => { const history = [...orders]; return history.at(-1); };`
+  },
+  {
+    name: 'allows calling a parameter named like an impure call',
+    filename: UTIL_FILE,
+    code: `const load = (fetch: Loader, url: string) => fetch(url);`
+  },
+  {
+    name: 'allows calling a local function named like an impure call',
+    filename: UTIL_FILE,
+    code: `const fetch = (id: string): string => id;\nfunction inject(name: string): string { return name; }\nconst load = (id: string): string => inject(fetch(id));`
+  },
+  {
+    name: 'allows calling an import from another module named like an impure call',
+    filename: UTIL_FILE,
+    code: `import { inject, timer } from './text.ts';\nconst load = (text: string): string => timer(inject(text));`
+  },
+  {
+    name: 'allows a parameter named like a source of random values',
+    filename: UTIL_FILE,
+    code: `const pick = (Math: Dice, Date: Clock): number[] => [Math.random(), Date.now(), new Date()];`
+  },
+  {
+    name: 'allows browser types in type positions',
+    filename: UTIL_FILE,
+    code: `const widthOf = (view: Window, observer: ResizeObserver, state: typeof navigator.onLine): Location => view.location;`
   }
 ];
 
@@ -137,7 +201,37 @@ const invalid: RuleTester.InvalidTestCase[] = [
     filename: UTIL_FILE,
     code: `const root = globalThis;`,
     errors: [globalThisAliasError]
-  }
+  },
+  {
+    name: 'reports a matchMedia call',
+    filename: UTIL_FILE,
+    code: `const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;`,
+    errors: [matchMediaError]
+  },
+  {
+    name: 'reports a call of an imported inject',
+    filename: UTIL_FILE,
+    code: `import { inject } from '@angular/core';\nconst books = () => inject(Books);`,
+    errors: [injectError]
+  },
+  importedCallCase('timer', `import { timer } from 'rxjs';\nconst wait = () => timer(100);`),
+  importedCallCase('interval', `import { interval } from 'rxjs';\nconst ticks = () => interval(100);`),
+  importedCallCase('animationFrames', `import { animationFrames } from 'rxjs';\nconst frames = () => animationFrames();`),
+  importedCallCase('wait', `import { timer as wait } from 'rxjs';\nconst later = () => wait(100);`),
+  importedCallCase('setTimeout', `import { setTimeout } from 'node:timers';\nconst later = (run) => setTimeout(run, 1);`),
+  {
+    name: 'reports randomUUID of an imported crypto',
+    filename: UTIL_FILE,
+    code: `import crypto from 'node:crypto';\nconst id = () => crypto.randomUUID();`,
+    errors: [randomIdError]
+  },
+  browserReadCase('navigator', 'const language = () => navigator.language;'),
+  browserReadCase('location', 'const path = () => location.pathname;'),
+  browserReadCase('history', 'const back = () => history.back();'),
+  browserReadCase('CSS', `const hasGrid = () => CSS.supports('display', 'grid');`),
+  browserReadCase('MutationObserver', 'const watch = (react) => new MutationObserver(react);'),
+  browserReadCase('ResizeObserver', 'const watch = (react) => new ResizeObserver(react);'),
+  browserReadCase('IntersectionObserver', 'const watch = (react) => new IntersectionObserver(react);')
 ];
 
 ruleTester.run(ruleName, rule, { valid, invalid });

@@ -104,7 +104,7 @@ const rebuilt = (byKey: Map<string, Entry>, key: string, model: WorkspaceModel, 
 /**
  * Packages each project imports or passes to `import.meta.resolve` /
  * `require.resolve` as a literal (npm names; other projects by package name
- * only), skipping `ignoredFiles` globs. Cached per model and `ignoredFiles`;
+ * or path alias), skipping `ignoredFiles` globs. Cached per model and `ignoredFiles`;
  * after revalidation, rebuilt only when source files or specifiers changed.
  */
 export const usedPackagesFor = (model: WorkspaceModel, ignoredFiles: string[]): UsedPackages => {

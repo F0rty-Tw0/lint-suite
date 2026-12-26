@@ -7,8 +7,11 @@ const EXPECTED = [
   'chain-fits-line',
   'chain-receiver-name',
   'explicit-accessibility',
+  'file-kind-placement',
   'max-condition-operands',
+  'no-action-in-it',
   'no-call-in-condition',
+  'no-commented-out-code',
   'no-grouped-condition',
   'no-inline-object-types',
   'no-inline-return-object',
@@ -31,7 +34,7 @@ describe('FEATURE: local plugin', () => {
       expect(name).toBe('local');
     });
 
-    it('WHEN it is loaded THEN it holds the 17 type-free rules plus the kept no-call-in-condition registration', () => {
+    it('WHEN it is loaded THEN it holds the 20 type-free rules plus the kept no-call-in-condition registration', () => {
       const rules = localPlugin.rules ?? {};
 
       const ruleNames = Object.keys(rules).sort();

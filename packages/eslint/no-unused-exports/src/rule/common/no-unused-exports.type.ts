@@ -90,7 +90,8 @@ export type IsExternalFile = (sourceFile: SourceFile) => boolean;
 export type DiskResolver = (specifier: StringLiteralLike) => SourceFile | undefined;
 
 export type ModuleResolution = {
-  readonly checker: TypeChecker;
+  /** Absent for a file that is in no program. */
+  readonly checker?: TypeChecker;
   readonly isExternal: IsExternalFile;
   readonly onDisk: DiskResolver;
 };

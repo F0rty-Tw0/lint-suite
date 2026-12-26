@@ -204,6 +204,34 @@ Calls of type guards (`value is User`) and calls without arguments on `this`, su
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-call-in-condition#readme)
 
+### `local/no-commented-out-code`
+
+Delete code instead of commenting it out. Version control keeps the old lines.
+
+**Error**
+
+**Wrong**
+
+```ts
+const saveOrder = (id: number): string => {
+  // const total = sumOf(id);
+  return `Saved ${id}`;
+};
+```
+
+**Right**
+
+```ts
+const saveOrder = (id: number): string => {
+  // The total is not part of the message, because the server counts it.
+  return `Saved ${id}`;
+};
+```
+
+Words, lint directives, links, license headers and examples in JSDoc are allowed.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-commented-out-code#readme)
+
 ### `local/no-grouped-condition`
 
 Do not mix `&&` and `||` in one condition. Give the part in parentheses a name.
@@ -390,7 +418,7 @@ import { formatPrice } from './price';
 document.title = formatPrice(20);
 ```
 
-Files that are read from outside, such as `main.ts`, `index.ts`, `public-api.ts`, specs and stories, are not checked.
+Files that are read from outside, such as `main.ts`, `src/index.ts`, `public-api.ts`, specs and stories, are not checked. An `index.ts` in a deeper folder is.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unused-exports#readme)
 
@@ -536,7 +564,7 @@ Stubs belong in `test/stubs/`, mocks in `test/mocks/`, fixtures in `test/fixture
 
 ### `local/type-placement`
 
-Put exported types in a `common/*.type.ts` file and import them from there. Export only constants from a `*.const.ts` file.
+Put exported types in a `common/*.type.ts` file and import them from there. Keep constants, functions and classes out of `*.type.ts` files. Export only constants from a `*.const.ts` file.
 
 **Error**
 
@@ -578,7 +606,7 @@ A type that only its own file uses may stay there, without `export`.
 
 ### `local/util-purity`
 
-Make the result of a function in a `utils/*.util.ts` file depend only on its parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.
+Name each file in a `utils/` folder `*.util.ts`, and make the result of its functions depend only on their parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.
 
 **Error**
 
@@ -662,8 +690,6 @@ Do not use `as` or `<Type>` to give a value another type, because TypeScript the
 
 **Error**
 
-Off in `*.spec.ts`, `*.stories.ts`, `*.e2e.ts`
-
 **Options**
 
 ```json
@@ -690,7 +716,7 @@ type LoginForm = { readonly email: string; readonly password: string };
 export const form: LoginForm = { email: '', password: '' };
 ```
 
-Wrong hides that `password` is missing.
+Wrong hides that `password` is missing. The rule is on in tests and stories too: give a stub or a mock its real type.
 
 [Rule documentation](https://typescript-eslint.io/rules/consistent-type-assertions/)
 
@@ -2763,6 +2789,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "TSEnumDeclaration[declare!=true]",
     "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   }
 ]
 ```
@@ -2778,6 +2808,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
     "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   }
 ]
 ```
@@ -2801,7 +2835,7 @@ type OrderStatus = 'open' | 'paid';
 const isPaid = (status: OrderStatus): boolean => status === 'paid';
 ```
 
-The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed.
+The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-syntax)
 

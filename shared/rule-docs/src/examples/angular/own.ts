@@ -524,5 +524,92 @@ export class Search {
 }
 `,
     note: 'Which functions are experimental depends on your Angular version. Hover over the name in your editor to check.'
+  },
+  {
+    rule: 'no-restricted-globals',
+    summary:
+      'Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.',
+    wrong: `import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  public isWide(): boolean {
+    return window.innerWidth > 1024;
+  }
+}
+`,
+    right: `import { DOCUMENT, Injectable, inject } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  private readonly view = inject(DOCUMENT).defaultView;
+
+  public isWide(): boolean {
+    const width = this.view?.innerWidth ?? 0;
+
+    return width > 1024;
+  }
+}
+`,
+    note: 'The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.'
+  },
+  {
+    rule: '@typescript-eslint/no-restricted-types',
+    summary: 'Put route guards and resolvers in the `feature` folder. They belong to the pages, not to the rules of your domain.',
+    wrong: {
+      'src/app/domain-logic/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+`
+    },
+    right: {
+      'src/app/feature/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+`
+    },
+    note: 'The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMatchFn` and `ResolveFn`. It checks `src/app/` and the folders `domain-logic/`, `data-access/`, `ui/`, `utils/` and `common/` below `src/`. A folder that starts with `feature-` counts as `feature/`. A guard in no layer folder of a library, such as `src/lib/cart.guard.ts`, is not reported, because the whole library may lie in `feature/`. A guard without a type inside the routes array is not found. Tests, stories, stubs and mocks are not checked.'
+  },
+  {
+    rule: 'no-restricted-imports',
+    summary: 'Do not import from the `feature/` barrel or the root barrel of an app. Import the file itself.',
+    wrong: {
+      'src/app/app.config.ts': `import { HOME_TITLE } from './feature';
+
+export const title = HOME_TITLE;
+`,
+      'src/app/feature/index.ts': `export * from './home/home';
+`,
+      'src/app/feature/home/home.ts': `export const HOME_TITLE = 'Corner Shop';
+`
+    },
+    right: {
+      'src/app/app.config.ts': `import { HOME_TITLE } from './feature/home/home';
+
+export const title = HOME_TITLE;
+`,
+      'src/app/feature/index.ts': `export * from './home/home';
+`,
+      'src/app/feature/home/home.ts': `export const HOME_TITLE = 'Corner Shop';
+`
+    },
+    note: 'Such a barrel names every page, so one import from it pulls the lazy pages into the start bundle. Other barrels are fine, such as `ui/`, `common/` or the `feature/` folder of a slice.'
+  },
+  {
+    rule: 'no-restricted-properties',
+    summary: 'Read `process.env` once, in a `*.schema.ts` file or in `config/`, and import the checked value.',
+    wrong: {
+      'src/app/app.config.ts': `export const apiUrl = process.env['API_URL'];
+`
+    },
+    right: {
+      'src/app/config/env.ts': `export const apiUrl = process.env['API_URL'] ?? '/api';
+`,
+      'src/app/app.config.ts': `import { apiUrl } from './config/env';
+
+export const ordersUrl = \`\${apiUrl}/orders\`;
+`
+    },
+    note: 'The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.'
   }
 ];

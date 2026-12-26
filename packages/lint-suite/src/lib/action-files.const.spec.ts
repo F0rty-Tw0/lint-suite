@@ -2,6 +2,7 @@ import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { base } from './base.ts';
+import { calculatedConfig } from './test/utils/calculated-config.spec.util.ts';
 import { typescript } from './typescript.ts';
 
 const eslint = new ESLint({
@@ -10,7 +11,7 @@ const eslint = new ESLint({
 });
 
 const rulesFor = async (file: string): Promise<ESLint.CalculatedConfig['rules']> => {
-  const config = (await eslint.calculateConfigForFile(file)) as ESLint.CalculatedConfig;
+  const config = await calculatedConfig(eslint, file);
 
   return config.rules;
 };

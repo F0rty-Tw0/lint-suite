@@ -1,0 +1,53 @@
+{
+  "name": "@lint-suite/stylelint-no-commented-out-code",
+  "version": "1.0.0",
+  "description": "Report commented-out code in CSS and SCSS, and stylesheets that hold only comments",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/F0rty-Tw0/lint-suite.git",
+    "directory": "packages/stylelint/no-commented-out-code"
+  },
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "rule/**/*.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "known-css-properties": "catalog:styles",
+    "postcss": "catalog:styles",
+    "postcss-scss": "catalog:styles"
+  },
+  "peerDependencies": {
+    "stylelint": "catalog:stylelint-compatibility"
+  },
+  "devDependencies": {
+    "eslint": "catalog:dev",
+    "vitest": "catalog:dev",
+    "stylelint": "catalog:stylelint",
+    "@lint-suite/rule-internals": "workspace:*"
+  },
+  "nx": {
+    "name": "stylelint-no-commented-out-code",
+    "sourceRoot": "packages/stylelint/no-commented-out-code/src",
+    "projectType": "library",
+    "targets": {
+      "typecheck": {}
+    }
+  }
+}

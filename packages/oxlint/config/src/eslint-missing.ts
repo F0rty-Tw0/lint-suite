@@ -64,6 +64,12 @@ export const playwright: LintSuitePreset = mirror(lintSuite.playwright, oxlintPl
 export const angularTemplate: LintSuitePreset = lintSuite.angularTemplate;
 
 /**
+ * The `lint-suite/eslint` `fastify` preset, unchanged: oxlint has no `fastify` preset. Add it after the other presets. With
+ * `oxlintOverlap`, add it after that too, or the overlap turns `no-console` and `no-restricted-syntax` off again.
+ */
+export const fastify: LintSuitePreset = lintSuite.fastify;
+
+/**
  * The `lint-suite/eslint` `json` preset, unchanged: oxlint does not lint `.json` files.
  */
 export const json: LintSuitePreset = lintSuite.json;

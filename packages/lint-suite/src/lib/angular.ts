@@ -1,7 +1,24 @@
 import noUnusedAngularInstanceFieldPlugin from '@lint-suite/eslint-no-unused-angular-fields';
+import {
+  BROWSER_GLOBAL_FILES,
+  GUARD_FILES,
+  OUTSIDE_FEATURE_FILES,
+  TEST_FILES
+} from '@lint-suite/rule-internals/common/angular-files.const.ts';
+import {
+  ANGULAR_RESTRICTIONS,
+  BROWSER_GLOBAL_RESTRICTIONS,
+  GUARD_TYPE_RESTRICTIONS
+} from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { configs, createProcessor } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+import { ACTION_FILES } from './action-files.const.ts';
+import { angularArchitecture } from './angular-architecture.ts';
+
+const ANGULAR_FILES = ['**/*.ts'];
 
 /**
  * Angular rules for components, directives and services in `.ts` files. Also makes inline templates
@@ -43,10 +60,32 @@ import globals from 'globals';
  * - `@angular-eslint/use-component-selector`: every component must declare a `selector`.
  * - `@angular-eslint/no-developer-preview` (warn): flags APIs marked as developer preview (no breaking-change policy).
  * - `@angular-eslint/no-experimental` (warn): flags APIs marked as experimental.
+ * - `no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand before the
+ *   other fields; no field after the constructor. Repeats the entries of the `typescript` preset, which this list replaces.
+ * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
+ *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
+ *   `boundaries` preset for its layer folders.
+ * - `@typescript-eslint/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like)
+ *   only below `feature/` or `feature-…/`; checks `src/app/` and the other layer folders below `src/`.
+ *
+ * Rules for files below `src/`, except tests and stories:
+ * - `no-restricted-syntax`: `developmentMode` of NGXS and `disabled` of its devtools plugin are not a literal or an
+ *   environment value; a `*.routes.ts` file with an Angular route table holds no other function. Repeats the
+ *   entries for all files.
+ *
+ * Rules for files below `src/app/`, except tests and stories:
+ * - `no-restricted-imports`: no import from the `feature/` barrel or the root barrel of the app, which pull lazy pages into
+ *   the start bundle.
+ * - `no-restricted-properties`: `process.env` is read only in `*.schema.ts` and `config/`.
+ *
+ * Turned off:
+ * - `no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup, `main.ts` and `*.util.ts`; there
+ *   `local/util-purity` of the `typescript` preset reports these globals.
+ * - `@typescript-eslint/no-restricted-types` in tests, stories, stubs and mocks.
  */
 export const angular = defineConfig([
   {
-    files: ['**/*.ts'],
+    files: ANGULAR_FILES,
     extends: [...configs.tsRecommended],
     plugins: {
       'lint-suite-angular': noUnusedAngularInstanceFieldPlugin
@@ -90,5 +129,33 @@ export const angular = defineConfig([
       '@angular-eslint/no-developer-preview': 'warn', // Flag APIs marked @developerPreview (no breaking-change policy)
       '@angular-eslint/no-experimental': 'warn' // Flag APIs marked @experimental
     }
-  }
+  },
+  {
+    // Test and action files have lists of their own, and a list replaces the one before it.
+    files: ANGULAR_FILES,
+    ignores: [...TEST_FILES, ...ACTION_FILES],
+    rules: {
+      // Bad: handleError(error: Error)        Good: handleError(error: unknown)
+      // Bad: api = inject(Api); id = input()  Good: id = input(); api = inject(Api);
+      'no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS]
+    }
+  },
+  {
+    files: ANGULAR_FILES,
+    ignores: BROWSER_GLOBAL_FILES,
+    rules: {
+      // Bad: window.innerWidth   Good: inject(DOCUMENT).defaultView?.innerWidth
+      'no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS]
+    }
+  },
+  {
+    files: OUTSIDE_FEATURE_FILES,
+    ignores: GUARD_FILES,
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      // Bad: domain-logic/orders.guard.ts   Good: feature/orders.guard.ts
+      '@typescript-eslint/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }]
+    }
+  },
+  ...angularArchitecture
 ]);

@@ -132,6 +132,21 @@ const errorOf = (user: User, cart: Cart): string | null => {
     note: 'Calls of type guards (`value is User`) and calls without arguments on `this`, such as `this.isOpen()`, are allowed.'
   },
   {
+    rule: 'local/no-commented-out-code',
+    summary: 'Delete code instead of commenting it out. Version control keeps the old lines.',
+    wrong: `const saveOrder = (id: number): string => {
+  // const total = sumOf(id);
+  return \`Saved \${id}\`;
+};
+`,
+    right: `const saveOrder = (id: number): string => {
+  // The total is not part of the message, because the server counts it.
+  return \`Saved \${id}\`;
+};
+`,
+    note: 'Words, lint directives, links, license headers and examples in JSDoc are allowed.'
+  },
+  {
     rule: 'local/no-grouped-condition',
     summary: 'Do not mix `&&` and `||` in one condition. Give the part in parentheses a name.',
     wrong: `type User = { readonly isActive: boolean; readonly isAdmin: boolean; readonly isOwner: boolean };
@@ -231,7 +246,7 @@ export const formatPrice = (price: number): string => \`\${price} \${CURRENCY}\`
 `,
       'main.ts': PRICE_MAIN
     },
-    note: 'Files that are read from outside, such as `main.ts`, `index.ts`, `public-api.ts`, specs and stories, are not checked.'
+    note: 'Files that are read from outside, such as `main.ts`, `src/index.ts`, `public-api.ts`, specs and stories, are not checked. An `index.ts` in a deeper folder is.'
   },
   {
     rule: 'local/one-line-guard',
@@ -305,7 +320,7 @@ export const ORDER_STUB: Order = { id: 'A-17', total: 20 };
   {
     rule: 'local/type-placement',
     summary:
-      'Put exported types in a `common/*.type.ts` file and import them from there. Export only constants from a `*.const.ts` file.',
+      'Put exported types in a `common/*.type.ts` file and import them from there. Keep constants, functions and classes out of `*.type.ts` files. Export only constants from a `*.const.ts` file.',
     wrong: {
       'orders/order-label.ts': `export type Order = {
   readonly id: string;
@@ -327,7 +342,7 @@ export const orderLabel = (order: Order): string => \`\${order.id}: \${order.tot
   {
     rule: 'local/util-purity',
     summary:
-      'Make the result of a function in a `utils/*.util.ts` file depend only on its parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.',
+      'Name each file in a `utils/` folder `*.util.ts`, and make the result of its functions depend only on their parameters. Pass in the time, a random value or the content of a file, and keep no state in the file.',
     wrong: {
       'orders/utils/is-overdue.util.ts': `export const isOverdue = (dueDate: Date): boolean => dueDate.getTime() < Date.now();
 `
@@ -352,6 +367,6 @@ const isPaid = (status: OrderStatus): boolean => status === OrderStatus.Paid;
 
 const isPaid = (status: OrderStatus): boolean => status === 'paid';
 `,
-    note: 'The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed.'
+    note: 'The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.'
   }
 ];

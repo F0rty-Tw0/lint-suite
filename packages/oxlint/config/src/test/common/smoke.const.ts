@@ -25,6 +25,34 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'apps/shell/src/eslint-js-no-restricted-syntax.ts'
   },
   {
+    rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/late-input.component.ts'
+  },
+  {
+    rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/ends-on-existence.spec.ts'
+  },
+  {
+    rule: 'eslint/no-restricted-globals',
+    file: 'apps/shell/src/restricted-globals.component.ts'
+  },
+  {
+    rule: 'eslint/no-restricted-globals',
+    file: 'libs/shared/src/ui/load-orders.ts'
+  },
+  {
+    rule: 'typescript/no-restricted-types',
+    file: 'apps/shell/src/app/orders.guard.ts'
+  },
+  {
+    rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/shell.routes.ts'
+  },
+  {
+    rule: 'no-cross-slice-import/no-cross-slice-import',
+    file: 'libs/shared/src/orders/feature/orders.ts'
+  },
+  {
     rule: '@stylistic/padding-line-between-statements',
     file: 'apps/shell/src/stylistic-padding-line.ts'
   },

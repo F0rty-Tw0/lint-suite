@@ -1,3 +1,4 @@
+import { VITEST_RESTRICTIONS } from '@lint-suite/rule-internals/common/vitest-restrictions.const.ts';
 import vitestEslint from '@vitest/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 
@@ -34,6 +35,9 @@ const vitestPlugin = {
  * - `vitest/require-to-throw-message`: `toThrow()` states which error it expects.
  * - `vitest/prefer-vi-mocked`: use `vi.mocked(fn)` instead of `fn as Mock`. Fixes.
  * - `local/no-weak-optional-expect`: no `expect(a?.b)` with a matcher that also passes when `a` is missing.
+ * - `no-restricted-syntax`: a test does not end on `toBeTruthy()` or `toBeDefined()` of a plain name without a sharper
+ *   check beside it, for `toBeDefined()` also in a test beside it; no `expect` in a `subscribe` or `addEventListener`
+ *   callback that may never run; one TestBed `override*` call per statement. Repeats the entries of the `typescript` preset, which this list replaces.
  */
 export const vitest = defineConfig([
   {
@@ -60,7 +64,9 @@ export const vitest = defineConfig([
       'vitest/require-to-throw-message': 'error',
       'vitest/prefer-vi-mocked': 'error',
       // Bad: expect(a?.b).toBeUndefined()   Good: assert(a, 'reason'); expect(a.b).toBeUndefined()
-      'local/no-weak-optional-expect': 'error'
+      'local/no-weak-optional-expect': 'error',
+      // Bad: expect(order).toBeTruthy()   Good: expect(order.total).toBe(12)
+      'no-restricted-syntax': ['error', ...VITEST_RESTRICTIONS]
     }
   }
 ]);

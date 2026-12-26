@@ -1,7 +1,7 @@
+import { ACTION_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
-import { ENUM_RESTRICTION } from './restricted-syntax.const.ts';
 
 export const typescriptOverrides = defineConfig([
   {
@@ -19,7 +19,7 @@ export const typescriptOverrides = defineConfig([
     files: ACTION_FILES,
     rules: {
       // NGXS groups related actions in a namespace; enums stay banned.
-      'no-restricted-syntax': ['error', ENUM_RESTRICTION],
+      'no-restricted-syntax': ['error', ...ACTION_RESTRICTIONS],
       '@typescript-eslint/no-namespace': 'off',
       '@typescript-eslint/no-extraneous-class': 'off'
     }
@@ -29,14 +29,12 @@ export const typescriptOverrides = defineConfig([
     rules: {
       'no-empty-function': 'off',
       '@typescript-eslint/no-empty-function': 'off',
-      '@typescript-eslint/unbound-method': 'off',
-      '@typescript-eslint/consistent-type-assertions': 'off'
+      '@typescript-eslint/unbound-method': 'off'
     }
   },
   {
     files: ['**/*.stories.ts'],
     rules: {
-      '@typescript-eslint/consistent-type-assertions': 'off',
       '@typescript-eslint/naming-convention': 'off'
     }
   }

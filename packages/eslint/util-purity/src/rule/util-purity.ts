@@ -1,10 +1,13 @@
+import { basename } from 'node:path';
+
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import {
+  AMBIENT_GLOBAL_NAMES,
   AMBIENT_REFERENCE_NAMES,
-  AMBIENT_SELECTOR,
   CALL_SELECTOR,
+  IMPURE_CALL_NAMES,
   MODULE_LET_SELECTOR,
   MODULE_SOURCE_SELECTOR,
   MODULE_STATE_SELECTOR,
@@ -13,9 +16,11 @@ import {
   meta
 } from './common/util-purity.const.ts';
 import type { MessageIds, ModuleSourceNode, Options } from './common/util-purity.type.ts';
-import { ambientAliases } from './utils/ambient-alias.util.ts';
+import { ambientAliases, ambientMembers } from './utils/ambient-alias.util.ts';
+import { isConstantCollection } from './utils/constant-collection.util.ts';
+import { isDeclaredHere, isImpureCallee } from './utils/impure-callee.util.ts';
 import { runtimeModuleSource } from './utils/module-source.util.ts';
-import { isProductionUtilFile } from './utils/util-file.util.ts';
+import { isMisnamedUtilFile, isProductionUtilFile } from './utils/util-file.util.ts';
 
 type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
 
@@ -64,18 +69,15 @@ const report = (
   context.report(withData);
 };
 
-const reportAmbient = (context: Readonly<RuleContext>, node: TSESTree.MemberExpression): void => {
-  const name = identifierName(node.object);
-
-  if (name === undefined) return;
-
-  report(context, node, 'ambientAccess', { name });
-};
-
 const reportNondeterministic = (context: Readonly<RuleContext>, node: TSESTree.MemberExpression): void => {
+  const objectName = identifierName(node.object);
   const name = memberName(node);
 
-  if (name === undefined) return;
+  if (objectName === undefined || name === undefined) return;
+
+  const isShadowed = isDeclaredHere(objectName, context.sourceCode.getScope(node));
+
+  if (isShadowed) return;
 
   report(context, node, 'nondeterministic', { name });
 };
@@ -84,6 +86,11 @@ const reportCall = (context: Readonly<RuleContext>, node: TSESTree.CallExpressio
   const name = identifierName(node.callee);
 
   if (name === undefined) return;
+
+  const scope = context.sourceCode.getScope(node);
+  const isImpure = isImpureCallee(name, scope, IMPURE_CALL_NAMES);
+
+  if (!isImpure) return;
 
   report(context, node, 'impureCall', { name });
 };
@@ -100,9 +107,36 @@ const reportSource = (context: Readonly<RuleContext>, node: ModuleSourceNode, ba
   report(context, node, 'impureImport', { source });
 };
 
-const reportAliases = (context: Readonly<RuleContext>, program: TSESTree.Program): void => {
+const reportCollection = (context: Readonly<RuleContext>, declarator: TSESTree.VariableDeclarator): void => {
+  const variables = context.sourceCode.getDeclaredVariables(declarator);
+  const references = variables.flatMap((variable) => variable.references);
+  const isConstant = isConstantCollection(declarator, references);
+
+  if (isConstant) return;
+
+  report(context, declarator.init ?? declarator, 'moduleState', undefined);
+};
+
+const reportFileName = (context: Readonly<RuleContext>, program: TSESTree.Program): void => {
+  const isMisnamed = isMisnamedUtilFile(context.filename, context.cwd);
+
+  if (!isMisnamed) return;
+
+  const path = context.filename.replaceAll('\\', '/');
+
+  report(context, program, 'utilName', { name: basename(path) });
+};
+
+const reportAmbient = (context: Readonly<RuleContext>, program: TSESTree.Program): void => {
   const scope = context.sourceCode.getScope(program);
+  const members = ambientMembers(scope, AMBIENT_GLOBAL_NAMES);
   const aliases = ambientAliases(scope, AMBIENT_REFERENCE_NAMES);
+
+  for (const member of members) {
+    const name = identifierName(member.object);
+
+    if (name !== undefined) report(context, member, 'ambientAccess', { name });
+  }
 
   for (const alias of aliases) {
     report(context, alias, 'ambientAccess', { name: alias.name });
@@ -113,7 +147,7 @@ export default createRule<Options, MessageIds>({
   name: 'util-purity',
   meta,
   create(context, [{ bannedModules }]) {
-    const isUtil = isProductionUtilFile(context.filename);
+    const isUtil = isProductionUtilFile(context.filename, context.cwd);
 
     if (!isUtil) {
       const noListeners: TSESLint.RuleListener = {};
@@ -125,7 +159,8 @@ export default createRule<Options, MessageIds>({
 
     const listeners: TSESLint.RuleListener = {
       Program(node): void {
-        reportAliases(context, node);
+        reportFileName(context, node);
+        reportAmbient(context, node);
       },
       [MODULE_SOURCE_SELECTOR](node: ModuleSourceNode): void {
         reportSource(context, node, banned);
@@ -133,17 +168,16 @@ export default createRule<Options, MessageIds>({
       [MODULE_LET_SELECTOR](node: TSESTree.VariableDeclaration): void {
         report(context, node, 'moduleLet', undefined);
       },
-      [MODULE_STATE_SELECTOR](node: TSESTree.NewExpression): void {
-        report(context, node, 'moduleState', undefined);
-      },
-      [AMBIENT_SELECTOR](node: TSESTree.MemberExpression): void {
-        reportAmbient(context, node);
+      [MODULE_STATE_SELECTOR](node: TSESTree.VariableDeclarator): void {
+        reportCollection(context, node);
       },
       [NONDETERMINISTIC_SELECTOR](node: TSESTree.MemberExpression): void {
         reportNondeterministic(context, node);
       },
       [NEW_DATE_SELECTOR](node: TSESTree.NewExpression): void {
-        report(context, node, 'nondeterministic', { name: 'new Date()' });
+        const isShadowed = isDeclaredHere('Date', context.sourceCode.getScope(node));
+
+        if (!isShadowed) report(context, node, 'nondeterministic', { name: 'new Date()' });
       },
       [CALL_SELECTOR](node: TSESTree.CallExpression): void {
         reportCall(context, node);

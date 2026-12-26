@@ -1,12 +1,14 @@
+import { VITEST_RESTRICTIONS } from '@lint-suite/rule-internals/common/vitest-restrictions.const.ts';
 import type { OxlintConfig } from 'oxlint';
 
 import { VITEST_FILES } from '../common/file-globs.const.ts';
-import { LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
+import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
 
 /**
  * Vitest rules from oxlint's native `vitest` plugin for `.spec` and `.test` files (`.ts` and `.js`).
  *
- * Categories: `correctness` off. Enables oxlint's native `vitest` plugin and the `local` JS plugin.
+ * Categories: `correctness` off. Enables oxlint's native `vitest` plugin and the `eslint-js` and `local` JS plugins.
+ * Put it after `angular`, whose lists it replaces in test files.
  *
  * Examples: [rules of the `vitest` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md).
  *
@@ -46,11 +48,14 @@ import { LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
  * - `vitest/no-duplicate-hooks`: at most one hook of each kind in a `describe` block.
  * - `vitest/require-to-throw-message`: `toThrow()` states which error it expects.
  * - `local/no-weak-optional-expect`: no `expect(a?.b)` with a matcher that also passes when `a` is missing.
+ * - `eslint-js/no-restricted-syntax`: a test does not end on `toBeTruthy()` or `toBeDefined()` of a plain name
+ *   without a sharper check beside it, for `toBeDefined()` also in a test beside it; no `expect` in a `subscribe` or
+ *   `addEventListener` callback that may never run; one TestBed `override*` call per statement. Repeats the entries of the `typescript` preset, which this list replaces.
  */
 export const vitest: OxlintConfig = {
   categories: { correctness: 'off' },
   plugins: ['vitest'],
-  jsPlugins: [LOCAL_PLUGIN],
+  jsPlugins: [ESLINT_JS_PLUGIN, LOCAL_PLUGIN],
   overrides: [
     {
       files: VITEST_FILES,
@@ -107,7 +112,8 @@ export const vitest: OxlintConfig = {
         'vitest/require-awaited-expect-poll': 'error',
         'vitest/no-duplicate-hooks': 'error',
         'vitest/require-to-throw-message': 'error',
-        'local/no-weak-optional-expect': 'error'
+        'local/no-weak-optional-expect': 'error',
+        'eslint-js/no-restricted-syntax': ['error', ...VITEST_RESTRICTIONS]
       }
     }
   ]

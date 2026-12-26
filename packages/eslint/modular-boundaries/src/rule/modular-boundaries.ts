@@ -104,6 +104,8 @@ export default createRule<Options, MessageIds>({
     if (source === undefined) return configListeners;
 
     const { allow } = constraints;
+    // One wrong tag is wrong for every import of the file.
+    const reportedProjects = new Set<string | undefined>();
     const checkSpecifier: EdgeVisitor = (node, specifier) => {
       const target = resolveTarget(specifier, filename, model, allow);
       const cycleCheck = cycleCheckFor(model, options, source, target);
@@ -118,6 +120,14 @@ export default createRule<Options, MessageIds>({
       const report = checkEdge(edge);
 
       if (report === undefined) return;
+
+      const isMistyped = report.messageId === 'mistypedTag';
+      const project = report.data['project'];
+      const isReported = reportedProjects.has(project);
+
+      if (isMistyped && isReported) return;
+
+      if (isMistyped) reportedProjects.add(project);
 
       context.report({ node, messageId: report.messageId, data: report.data });
     };

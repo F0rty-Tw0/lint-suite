@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { checkEdge } from './check-edge.ts';
-import type { ConstraintSet, EdgeReport, Project, RuleOptions, Target } from './common/modular-boundaries.type.ts';
+import type { Constraint, ConstraintSet, EdgeReport, Project, RuleOptions, Target } from './common/modular-boundaries.type.ts';
 import { constraintSetStub, constraintStub, projectStub, sourceConstraintSetStub } from './test/utils/check-edge.spec.util.ts';
 
 type EdgeOverrides = {
@@ -165,6 +165,25 @@ test('project via package name is undeclared only when the source has its own pa
   assert.equal(check({ source: declared, target: viaPackage(lib) }), undefined);
 });
 
+test('a path alias into an undeclared package reports undeclaredAliasDependency', (): void => {
+  const owned = projectStub('app', { hasOwnPackageJson: true });
+  const declaring = (name: string): Project => projectStub('app', { hasOwnPackageJson: true, declaredDependencies: [name] });
+  const specifier = '@alias/lib/total';
+  const target: Target = { kind: 'project', project: lib, via: 'alias' };
+  const namelessProject: Project = { id: 'lib', root: '/ws/lib', tags: [], declaredDependencies: [], hasOwnPackageJson: false };
+  const nameless: Target = { kind: 'project', project: namelessProject, via: 'alias' };
+  const options = { checkUndeclaredDependencies: false };
+  const data = { specifier, name: '@ws/lib', source: 'app' };
+  const expected: EdgeReport = { messageId: 'undeclaredAliasDependency', data };
+
+  assert.deepEqual(check({ source: owned, target, specifier }), expected);
+  assert.equal(check({ source: declaring('@ws/lib'), target, specifier }), undefined);
+  assert.equal(check({ source: declaring('@alias/lib'), target, specifier }), undefined);
+  assert.equal(check({ source: owned, target: nameless, specifier }), undefined);
+  assert.equal(check({ source: owned, target, specifier, options }), undefined);
+  assert.equal(check({ target, specifier }), undefined);
+});
+
 test('circular reports the joined cycle path when reachesSource returns true', (): void => {
   const target = viaPackage(lib);
   const cyclePath = (): string[] => ['app', 'lib', 'bare', 'app'];
@@ -223,6 +242,40 @@ test('onlyTags failure reports onlyTagsConstraintViolation', (): void => {
   };
 
   assert.deepEqual(check({ target: viaPackage(bare), constraints }), expected);
+});
+
+test('a mistyped tag of the source or the target reports mistypedTag', (): void => {
+  const mistyped = { tag: 'type:uis', known: 'type:ui' };
+  const match = { anyOf: ['*'] };
+  const constraint = constraintStub({ match });
+  const constraintsWith = (project: Project): ConstraintSet => {
+    return constraintSetStub({ constraints: [constraint], eslintSourceMatched: [app], mistypedTags: [[project, mistyped]] });
+  };
+  const names = { source: 'app', target: 'lib' };
+  const target = viaPackage(lib);
+  const expectedFor = (project: string): EdgeReport => {
+    const data = { ...names, ...mistyped, project };
+    const expected: EdgeReport = { messageId: 'mistypedTag', data };
+
+    return expected;
+  };
+
+  assert.deepEqual(check({ target, constraints: constraintsWith(app) }), expectedFor('app'));
+  assert.deepEqual(check({ target, constraints: constraintsWith(lib) }), expectedFor('lib'));
+  assert.equal(check({ target, constraints: constraintsWith(bare) }), undefined);
+});
+
+test('a mistyped tag comes before the constraint that fails because of it', (): void => {
+  const mistyped = { tag: 'type:uis', known: 'type:ui' };
+  const constraint = constraintStub({ onlyTags: ['type:ui'] });
+  const mistypedTags: [Project, typeof mistyped][] = [[bare, mistyped]];
+  const sourceMatches: [Project, Constraint[]][] = [[app, [constraint]]];
+  const failing = constraintSetStub({ constraints: [constraint], sourceMatches, eslintSourceMatched: [app], mistypedTags });
+  const untagged = constraintSetStub({ constraints: [constraint], mistypedTags });
+  const target = viaPackage(bare);
+
+  assert.equal(check({ target, constraints: failing })?.messageId, 'mistypedTag');
+  assert.equal(check({ target, constraints: untagged })?.messageId, 'mistypedTag');
 });
 
 test('an edge failing two checks gets the earlier one', (): void => {

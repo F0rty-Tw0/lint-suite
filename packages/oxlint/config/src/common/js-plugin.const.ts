@@ -25,6 +25,11 @@ export const MODULAR_BOUNDARIES_PLUGIN: JsPluginEntry = {
   specifier: import.meta.resolve('@lint-suite/eslint-modular-boundaries')
 };
 
+export const NO_CROSS_SLICE_IMPORT_PLUGIN: JsPluginEntry = {
+  name: 'no-cross-slice-import',
+  specifier: import.meta.resolve('@lint-suite/eslint-no-cross-slice-import')
+};
+
 export const NO_UNUSED_ANGULAR_FIELDS_PLUGIN: JsPluginEntry = {
   name: 'lint-suite-angular',
   specifier: import.meta.resolve('@lint-suite/eslint-no-unused-angular-fields')
@@ -56,6 +61,7 @@ export const JS_PLUGINS: JsPluginEntry[] = [
   ESLINT_JS_PLUGIN,
   LOCAL_PLUGIN,
   MODULAR_BOUNDARIES_PLUGIN,
+  NO_CROSS_SLICE_IMPORT_PLUGIN,
   NO_UNUSED_ANGULAR_FIELDS_PLUGIN,
   PLAYWRIGHT_PLUGIN,
   RXJS_PLUGIN,

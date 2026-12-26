@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Preset for Fastify servers
+
+The new preset `fastify` checks the production `.ts` files of a server on
+Fastify and Pino. It is not part of `recommended`, so nothing changes until you
+add it after `recommended`. It reports:
+
+- `local/fetch-needs-signal`, from the new package
+  `@lint-suite/eslint-fetch-needs-signal`: a `fetch()` without a `signal`.
+- `no-console`: every `console` call, also `console.warn` and `console.error`.
+- `no-restricted-properties`: `process.stdout` and `process.stderr`, and in
+  `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.
+- `no-restricted-syntax`: `response.status` as an argument of a new `HttpError`,
+  `ApiException` and the like, and an error logged under `e`, `error` or
+  `exception` instead of `err`.
+
 ### Stricter checks for disable comments, promises and tests
 
 These rules are new or stricter. All are at `error`, so existing code may get
@@ -55,6 +70,189 @@ passes when the value is missing, such as
 `assert(result, 'reason')` and drop the `?.`. The
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-weak-optional-expect/README.md)
 lists the matchers.
+
+### Custom rules that see more
+
+These rules missed cases that they were meant to report. This is breaking. The
+`local/` rules are in the `typescript` preset.
+
+`local/util-purity` checked only files named `*.util.ts` directly in a `utils/`
+folder. It now checks every file at any depth below `utils/`, and `*.util.ts`
+files anywhere. New reports:
+
+- A file below `utils/` that is not named `*.util.ts`. Migration: rename it, or
+  move it out of `utils/`. `index.ts` and files in a `common/` folder below
+  `utils/` keep their names.
+- `navigator`, `location`, `history`, `CSS`, `matchMedia` and the three
+  observers `MutationObserver`, `ResizeObserver` and `IntersectionObserver`.
+  Migration: pass the value in as a parameter.
+- `timer`, `interval` and `animationFrames` from `rxjs`, the timers from
+  `node:timers`, and `inject` from `@angular/core` under another local name.
+
+A module-level `Set` or `Map` that the file only reads is no longer reported.
+
+`local/type-placement` skipped `state.type.ts` files and missed values that a
+`*.type.ts` file does not export. It now reports every `const`, `let`,
+`function`, `class` and `enum` at the top level of a `*.type.ts` file.
+Migration: move the value to a `*.const.ts` file or beside the code that uses
+it. Declarations with `declare` pass.
+
+`local/no-unused-exports` treated every `index.ts` as public, so an inner barrel
+hid dead code. Now only the barrels of a project are public: `src/index.ts`, the
+`index.ts` in the root folder of a project, one that a tsconfig `paths` alias
+names, also with a `*`, and the files that the `package.json` names. Files in a
+test folder, such as `test/` or `stubs/`, are public too. The rule reports an inner
+barrel that no file imports, and the names in it that no file imports.
+Migration: delete them, or list a file that is read from outside in
+`entryPoints`. An export that only a spec or its stub imports is no longer
+reported when a `tsconfig.spec.json` beside the tsconfig of the file includes
+that spec.
+
+`modular-boundaries/modular-boundaries` of the `boundaries` preset now reports
+an import when a tag of one of the two projects looks like a typo, such as
+`type:libb` for `type:lib`. Until now such a project passed every check.
+Migration: correct the tag.
+
+The same rule now reports an import through a tsconfig `paths` alias that leads
+to a workspace package which the `package.json` of the importing project does
+not declare. `modular-boundaries/dependency-checks` counts such an import as a
+use of the package: it asks for the missing entry and no longer calls an
+existing one unused. Migration: declare the package; `eslint --fix` adds it in
+a pnpm workspace.
+
+### Layers, tests and Angular code
+
+These presets, and their Oxlint counterparts, report more. This is breaking.
+
+`boundaries`, and so `recommended`:
+
+- `boundaries/dependencies` finds the layers from the workspace root, so
+  `eslint .` in a project folder reports the same as a run in the root.
+- `test` and `config` (or `configs`) are layers now. Production code that imports
+  from `test` is reported, and so is an `index.ts` outside `test` that exports a
+  stub, a mock or anything below `test`. Migration: import test code by its own
+  path, and only in tests.
+- `ui`, `utils` and `common` may not import from `config`. Migration: pass the
+  value in as an input or a parameter.
+
+`typescript`, and so `recommended`:
+
+- `as` and `<T>` assertions are errors in specs, e2e tests, stories, stubs and
+  mocks too. Only `as const` is allowed. Migration: type the value, or check it
+  at runtime.
+- `void firstValueFrom(…)` and `void lastValueFrom(…)` are errors, because they
+  drop the error of the promise. Migration: add a `.catch()`, or `catchError` in
+  the pipe.
+
+`vitest`:
+
+- A test that ends on a check that a variable is defined or truthy, and checks
+  nothing else about a value. `toBeDefined()` passes when a test beside it checks
+  a value. Migration: check its value.
+- `expect` inside a `subscribe` or `addEventListener` callback, which may never
+  run. It passes when the test counts its assertions, waits for a promise that it
+  made, or checks that a spy was called. Migration: collect the value and check it after the callback.
+- Chained `TestBed.override…()` calls. Migration: write one statement per call.
+
+`angular`:
+
+- `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`,
+  `CSS` and the three observers, outside tests, workers and `main.ts`. In
+  `*.util.ts` files, `local/util-purity` of `typescript` reports them. They do
+  not exist during server-side rendering. Migration: use
+  `inject(DOCUMENT).defaultView`.
+- A `handleError` parameter of an `ErrorHandler` that is not typed as `unknown`.
+- An input, output or model after another field, and a field after the
+  constructor.
+- Route guard and resolver types, such as `CanActivateFn`, outside a `feature` or
+  `feature-*` folder: in `src/app/`, and in the other layer folders below `src/`.
+
+`vitest` and `angular` now set `no-restricted-syntax`, with the entries of
+`typescript` included. `angular` also sets `no-restricted-globals` and
+`@typescript-eslint/no-restricted-types`. ESLint replaces the options of a rule
+instead of merging them, so your own entry for one of these three rules has to
+repeat what you want to keep. In Oxlint, put `vitest` after `angular`.
+
+`@lint-suite/oxlint-config` now accepts `lint-suite` 5 too. Version 2.0.1 and older do
+not, so update both packages together.
+
+### Commented-out code
+
+Three presets now report a comment that holds code. This is breaking. Migration:
+delete the comment, or say in words what a reader should know.
+
+- `typescript` enables `local/no-commented-out-code` from
+  `@lint-suite/eslint-no-commented-out-code`. The `typescript` preset of
+  `@lint-suite/oxlint-config` enables it too.
+- `angularTemplate` enables `lint-suite-angular-template/no-commented-out-code`
+  from the same package, for HTML comments such as `<!-- <app-order /> -->`.
+- `stylelint` enables `lint-suite/no-commented-out-code` from
+  `@lint-suite/stylelint-no-commented-out-code`. It also reports a stylesheet, or
+  inline `styles`, with nothing but comments. Migration: delete the file and its
+  `styleUrl`.
+
+### File kinds in their layer folder
+
+The `boundaries` presets for ESLint and oxlint now enable
+`local/file-kind-placement` from `@lint-suite/eslint-file-kind-placement`. It
+reports a file whose kind does not fit its layer folder, such as
+`data-access/order.guard.ts`. This is breaking. Migration: move the file, or set
+the folders of the kind in the
+[`kinds` option](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md#options).
+
+### New rule for tests that act inside `it`
+
+`local/no-action-in-it` from `@lint-suite/eslint-no-action-in-it` reports an
+action inside an `it` or `test` block. No preset enables it. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-action-in-it/README.md)
+shows how to turn it on.
+
+### Import rules for projects and slices
+
+`boundaries`, and so `recommended`, reports more imports. This is breaking.
+
+- `modular-boundaries/modular-boundaries` got a list of what each tag may
+  import. `type:lib` and `type:app` may import only `type:lib`;
+  `layer:frontend` and `layer:backend` may import their own layer and
+  `layer:shared`; `layer:shared` may import only itself. A project with one of
+  these tags can no longer import a project without it. Migration: tag every
+  project, or set `depConstraints` yourself.
+- `no-cross-slice-import/no-cross-slice-import` is new: a feature slice, such as
+  `src/orders/` with a `feature/` folder, imports from another slice. Migration:
+  move the shared code to `src/common/`.
+
+### Files, servers and the environment in one place
+
+In a layer folder below `src/`, `boundaries` now reports imports of Angular's
+`HttpClient` and of Node's file, HTTP and SQLite modules, and the global `fetch`,
+outside `data-access/` and `config/`. A lone `src/utils/` or `src/common/` is
+checked too. In `feature/`, `domain-logic/`, `ui/` and `data-access/`, it reports
+`process.env`, and `env` imported from `node:process`, outside `*.schema.ts` and
+`config/`. This is breaking. Migration:
+move the call to `data-access/` and pass the result in. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#the-outside-world-stays-in-data-access)
+lists the folders.
+
+For these files, `boundaries` now registers the plugin `@typescript-eslint`. This
+is breaking if you use `boundaries` without `recommended` next to another copy of
+that plugin: ESLint stops with "Cannot redefine plugin". Migration: install one
+version of `typescript-eslint`.
+
+### Structure of an Angular app
+
+`angular` reports four more things. This is breaking.
+
+- A function at the top level of a `*.routes.ts` file with an Angular route
+  table, unless it returns the table. Migration: move it to its own file.
+- `developmentMode` of NGXS, or `disabled` of its devtools plugin, with a literal
+  or an environment value. Migration: use `isDevMode()`.
+- In `src/app/`, an import from the `feature/` barrel or the root barrel, which
+  pulls lazy pages into the start bundle. Migration: import the file itself.
+- In `src/app/`, `process.env` outside `*.schema.ts` and `config/`.
+
+The first two are entries of `no-restricted-syntax`, next to the other entries
+of `angular` and `typescript`. If you set that rule yourself, repeat the
+entries you keep.
 
 ### Less work by hand
 

@@ -24,7 +24,22 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
     { name: 'x.e2e.ts', label: '*.e2e.ts' },
     { name: 'x.d.ts', label: '*.d.ts' }
   ],
-  angular: [{ name: 'x.ts', label: '*.ts' }],
+  angular: [
+    { name: 'x.ts', label: '*.ts' },
+    { name: 'x.spec.ts', label: '*.spec.ts' },
+    { name: 'x.stories.ts', label: '*.stories.ts' },
+    { name: 'x.action.ts', label: '*.action.ts' },
+    { name: 'feature/x.ts', label: 'feature/*.ts' },
+    { name: 'main.ts', label: 'main.ts' },
+    { name: 'src/x.routes.ts', label: 'src/*.routes.ts' },
+    { name: 'src/app/x.ts', label: 'src/app/*.ts' },
+    { name: 'src/app/ui/x.ts', label: 'src/app/*/*.ts' },
+    { name: 'src/app/ui/a/x.ts', label: 'src/app/*/*/*.ts' },
+    { name: 'src/app/ui/a/b/x.ts', label: 'src/app/*/*/*/*.ts' },
+    { name: 'src/app/feature/x.ts', label: 'src/app/feature/*.ts' },
+    { name: 'src/app/feature/a/x.ts', label: 'src/app/feature/*/*.ts' },
+    { name: 'src/app/feature/a/b/x.ts', label: 'src/app/feature/*/*/*.ts' }
+  ],
   'angular-template': [{ name: 'x.component.html', label: '*.component.html' }],
   rxjs: [
     { name: 'x.ts', label: '*.ts' },
@@ -32,6 +47,13 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
   ],
   vitest: [{ name: 'x.spec.ts', label: '*.spec.ts' }],
   playwright: [{ name: 'x.e2e.ts', label: '*.e2e.ts' }],
+  fastify: [
+    { name: 'x.ts', label: '*.ts' },
+    { name: 'x.action.ts', label: '*.action.ts' },
+    { name: 'feature/x.ts', label: 'feature/**/*.ts' },
+    { name: 'src/data-access/x.ts', label: 'src/data-access/*.ts' },
+    { name: 'src/feature/x.ts', label: 'src/feature/*.ts' }
+  ],
   json: [
     { name: 'x.json', label: '*.json' },
     { name: 'tsconfig.json', label: 'tsconfig.json' }
@@ -42,6 +64,8 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
   ],
   boundaries: [
     { name: 'x.ts', label: '*.ts' },
+    { name: 'src/feature/x.ts', label: 'src/feature/*.ts' },
+    { name: 'src/data-access/x.ts', label: 'src/data-access/*.ts' },
     { name: 'package.json', label: 'package.json' },
     { name: 'x.stories.ts', label: '*.stories.ts' }
   ],

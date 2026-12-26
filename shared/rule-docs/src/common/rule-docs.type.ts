@@ -10,6 +10,7 @@ export type PageId =
   | 'rxjs'
   | 'vitest'
   | 'playwright'
+  | 'fastify'
   | 'json'
   | 'storybook'
   | 'boundaries'
@@ -43,7 +44,7 @@ export type RulePage = {
   readonly title: string;
   readonly intro: string;
   readonly preset: PagePreset;
-  /** Rule to the repo path of the file that sets its long options. */
+  /** Rule to the repo path of the file that sets its options. The page links to it and prints no options. */
   readonly longOptionSources: Readonly<Record<string, string>>;
   readonly samples: SampleFile[];
   readonly extended: () => Promise<ExtendedConfig[]>;

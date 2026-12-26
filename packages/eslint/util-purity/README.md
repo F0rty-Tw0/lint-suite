@@ -1,6 +1,6 @@
 # @lint-suite/eslint-util-purity
 
-`@lint-suite/eslint-util-purity` is an ESLint rule for TypeScript utility modules. In production `utils/*.util.ts` files, it prevents I/O, ambient browser or Node state, nondeterminism, side-effecting calls, and module-level mutable state. Files below `test/` and `testing/` are excluded.
+`@lint-suite/eslint-util-purity` is an ESLint rule for TypeScript utility modules. In production utility files, it prevents I/O, ambient browser or Node state, nondeterminism, side-effecting calls, and module-level mutable state. It also requires the name `*.util.ts` for files in a `utils/` folder.
 
 ## Install
 
@@ -60,7 +60,23 @@ rules: {
 }
 ```
 
-A configured `bannedModules` array replaces the default. A banned module is reported however it is reached: `import`, `export ... from`, `export * from`, `import x = require(...)`, and `import('...')` with a string literal. Type-only declarations are allowed because they emit no runtime code: `import type`, `export type`, `export type *`, and `import type x = require(...)`. An import or re-export whose every specifier is marked inline `type` (`import { type X } from '...'`) is still reported: under `verbatimModuleSyntax` it compiles to `import {} from '...'`, which loads the module. File naming is required: only production paths matching `utils/<name>.util.ts` are checked. A `.spec.util.ts` file is excluded only when it is below `test/` or `testing/`.
+A configured `bannedModules` array replaces the default. A banned module is reported however it is reached: `import`, `export ... from`, `export * from`, `import x = require(...)`, and `import('...')` with a string literal. Type-only declarations are allowed because they emit no runtime code: `import type`, `export type`, `export type *`, and `import type x = require(...)`. An import or re-export whose every specifier is marked inline `type` (`import { type X } from '...'`) is still reported: under `verbatimModuleSyntax` it compiles to `import {} from '...'`, which loads the module.
+
+## Checked files
+
+The rule checks every `.ts` file at any depth below a `utils/` folder, and every `*.util.ts` or `*.utils.ts` file anywhere. The `utils/` folder counts only below the `src` folder of the project, the nearest folder with a `project.json` or `package.json`. Without `src`, it counts below the project folder. So a library in `libs/utils` is not a `utils/` folder, and the working directory of ESLint changes nothing.
+
+Not checked:
+
+- `index.ts`, `public-api.ts`, `test-setup.ts`, `setup-vitest.ts`, `setup-jest.ts` and `setup-test.ts`.
+- `*.spec.ts`, `*.test.ts`, `*.e2e.ts`, `*.spec-d.ts`, `*.test-d.ts`, `*.stub.ts`, `*.mock.ts`, `*.fixture.ts`, `*.harness.ts`, `*.stories.ts`, `*.config.ts` and `*.d.ts`.
+- All files below `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`. A `.spec.util.ts` file outside those folders is checked.
+
+A checked file below `utils/` whose name does not end in `.util.ts` is reported once, on top of any impure code in it. Files in a `common/` folder below `utils/` may have other names, because they hold types and constants.
+
+## Names
+
+A call counts by where its name comes from. `inject` from `@angular/core`, `timer`, `interval` and `animationFrames` from `rxjs`, and the timers from `node:timers` are reported under any local name. A function with one of these names that the file declares or imports from elsewhere passes, and so does a parameter or variable named like a global, such as `history`.
 
 ## Examples
 
@@ -122,6 +138,25 @@ export const epoch = (): Date => new Date(0);
 export const pick = (fetch: string[]): string[] => fetch;
 ```
 
+#### 8. Lookup table that never changes
+
+A module-level `Set` or `Map` passes when the file only reads it and does not export it, or when its type is `ReadonlySet` or `ReadonlyMap`.
+
+```ts
+// src/utils/genre.util.ts
+const FICTION = new Set(['novel', 'poetry']);
+export const LABELS: ReadonlyMap<string, string> = new Map([['novel', 'Novel']]);
+export const isFiction = (genre: string): boolean => FICTION.has(genre);
+```
+
+#### 9. Browser type in a type position
+
+```ts
+// src/utils/width.util.ts
+export const width = (view: Window): number => view.innerWidth;
+export type View = typeof window;
+```
+
 ### Invalid examples
 
 #### 1. Banned filesystem import
@@ -140,19 +175,24 @@ let counter = 0;
 export const next = (): number => ++counter;
 ```
 
-#### 3. Module-level `Map`
+#### 3. Module-level `Map` that the file changes
+
+A `Set` or `Map` that the file changes, exports without a readonly type, or passes to another function is reported. So is every module-level `WeakMap` and `WeakSet`.
 
 ```ts
 // src/utils/cache.util.ts
 const cache = new Map<string, string>();
-export const lookup = (key: string): string | undefined => cache.get(key);
+export const remember = (key: string, value: string): Map<string, string> => cache.set(key, value);
 ```
 
-#### 4. Ambient process state
+#### 4. Ambient process or browser state
+
+`process`, `globalThis`, `window`, `document`, `localStorage`, `sessionStorage`, `console`, `navigator`, `location`, `history`, `CSS`, `MutationObserver`, `ResizeObserver` and `IntersectionObserver` are reported.
 
 ```ts
 // src/utils/environment.util.ts
 export const mode = (): string | undefined => process.env['NODE_ENV'];
+export const language = (): string => navigator.language;
 ```
 
 #### 5. Nondeterministic clock
@@ -167,7 +207,7 @@ export const today = (): Date => new Date();
 
 #### 6. Side-effecting timer call
 
-`setTimeout`, `setInterval`, `queueMicrotask`, `setImmediate`, `requestAnimationFrame`, `fetch`, `inject`, and `require` calls are reported.
+`setTimeout`, `setInterval`, `queueMicrotask`, `setImmediate`, `requestAnimationFrame`, `fetch`, `matchMedia`, `inject`, and `require` calls are reported.
 
 ```ts
 // src/utils/defer.util.ts
@@ -203,6 +243,13 @@ const get = fetch;
 export const run = (tasks: (() => void)[]): void => tasks.forEach(queueMicrotask);
 ```
 
+#### 10. Wrong file name in `utils/`
+
+```ts
+// src/utils/slug.ts
+export const slug = (value: string): string => value.trim().toLowerCase();
+```
+
 The named `utilPurityRule` export is for composed plugin registries.
 
 ## Limits
@@ -212,4 +259,5 @@ The rule reads one file at a time. It does not report:
 - a util that imports a function from another module which performs I/O, such as `import { readConfig } from '../data-access/config.ts'`. The `lint-suite` `boundaries` config closes this at the architecture level: `utils` may import only `utils` and `common`;
 - a dynamic `import()` whose specifier is not a string literal;
 - member access on an impure call name, such as `fetch.bind(null)`;
-- a module-level `const` array or object that a function mutates, such as `const seen: string[] = []` with `seen.push(...)`. Constant lookup tables use the same shape, so the rule leaves both alone.
+- a module-level `const` array or object that a function mutates, such as `const seen: string[] = []` with `seen.push(...)`. Constant lookup tables use the same shape, so the rule leaves both alone;
+- a misnamed file in a library whose own root folder is named `utils`, when ESLint runs inside that folder.

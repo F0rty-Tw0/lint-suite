@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 import { afterAll, describe, it } from 'vitest';
 
+import type { Project } from '../common/modular-boundaries.type.ts';
 import { copyFixtureWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { buildWorkspaceModel } from '../workspace-model.ts';
 import { usedPackageName } from './used-package-name.util.ts';
@@ -36,15 +37,27 @@ describe('FEATURE: package name a specifier uses', (): void => {
       assert.equal(nameFromSub('@deps/lib'), '@deps/lib');
     });
 
+    it('WHEN the specifier is a path alias THEN it is the package its target is in', (): void => {
+      assert.equal(nameFromSub('@alias/lib'), '@deps/lib');
+    });
+
+    it('WHEN the app declares the alias itself THEN it is the alias', (): void => {
+      assert.ok(app);
+
+      const owner: Project = { ...app, declaredDependencies: ['@alias/lib'] };
+
+      assert.equal(usedPackageName('@alias/lib', SUB, model, owner), '@alias/lib');
+    });
+
     it('WHEN the specifier names the app itself THEN it is no use', (): void => {
       assert.equal(nameFromSub('@deps/app'), undefined);
     });
 
-    it('WHEN the specifier is relative, an alias or a builtin THEN it is no use', (): void => {
-      const specifiers = ['./local', '@alias/lib', 'node:fs'];
+    it('WHEN the specifier is relative or a builtin THEN it is no use', (): void => {
+      const specifiers = ['./local', 'node:fs'];
       const names = specifiers.map(nameFromSub);
 
-      assert.deepEqual(names, [undefined, undefined, undefined]);
+      assert.deepEqual(names, [undefined, undefined]);
     });
   });
 });

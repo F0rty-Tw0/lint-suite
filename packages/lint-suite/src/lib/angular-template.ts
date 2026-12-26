@@ -1,4 +1,5 @@
 import bemClassPlugin from '@lint-suite/eslint-bem-class-pattern';
+import commentedCodePlugin from '@lint-suite/eslint-no-commented-out-code';
 import modifierPlugin from '@lint-suite/eslint-no-modifier-without-base';
 import unstyledPlugin from '@lint-suite/eslint-no-unstyled-classes';
 import { configs } from 'angular-eslint';
@@ -7,10 +8,16 @@ import { defineConfig } from 'eslint/config';
 
 const rules = {
   ...bemClassPlugin.rules,
+  ...commentedCodePlugin.rules,
   ...modifierPlugin.rules,
   ...unstyledPlugin.rules
 };
-const versions = [bemClassPlugin.meta?.version, modifierPlugin.meta?.version, unstyledPlugin.meta?.version];
+const versions = [
+  bemClassPlugin.meta?.version,
+  commentedCodePlugin.meta?.version,
+  modifierPlugin.meta?.version,
+  unstyledPlugin.meta?.version
+];
 // The ESLint cache compares the version, so it must change with any package.
 const meta = {
   name: 'lint-suite-angular-template',
@@ -31,6 +38,7 @@ const lintSuiteAngularTemplatePlugin: ESLint.Plugin = { meta, rules };
  * - `lint-suite-angular-template/no-unstyled-classes`: a template class name that no stylesheet of the component selects.
  * - `lint-suite-angular-template/no-modifier-without-base`: a BEM modifier class on an element without its base class.
  * - `lint-suite-angular-template/bem-class-pattern`: a BEM class name that does not match `block__element--modifier`.
+ * - `lint-suite-angular-template/no-commented-out-code`: an HTML comment that holds tags or a control flow block.
  * - `@angular-eslint/template/prefer-template-literal`: use template literals instead of string concatenation.
  * - `@angular-eslint/template/no-any`: no `$any()`, which switches off template type checking.
  * - `@angular-eslint/template/no-duplicate-attributes`: no duplicate input bindings or output listeners on one element.
@@ -93,6 +101,10 @@ export const angularTemplate = defineConfig([
       // Bad: class="table__row__cell"
       // Good: class="table__cell"
       'lint-suite-angular-template/bem-class-pattern': 'error',
+      // An HTML comment that holds markup is reported.
+      // Bad: <!-- <app-order /> -->
+      // Good: delete it, or say in words what a reader should know
+      'lint-suite-angular-template/no-commented-out-code': 'error',
       '@angular-eslint/template/prefer-template-literal': 'error',
       '@angular-eslint/template/no-any': 'error',
       '@angular-eslint/template/no-duplicate-attributes': 'error',

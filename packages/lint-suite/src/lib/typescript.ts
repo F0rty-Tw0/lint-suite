@@ -27,6 +27,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/max-condition-operands`: an `if` condition holds at most 3 operands joined by `&&` or `||`.
  * - `local/no-call-in-condition`: no call inside an `if` condition, or inside a compound `const` (`a && f()`, `!f()`)
  *   that feeds one; `const ok = f()` and `f() ?? x` are fine. Type predicates and `this.x()` reads are exempt.
+ * - `local/no-commented-out-code`: no comment that holds code; words, directives and JSDoc examples are fine.
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
  * - `local/no-inline-return-object`: never return an object literal inline; name it first. Fixes when the function declares
@@ -34,22 +35,23 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
  *   name first.
  * - `local/no-spread-expression`: spread only a name or a member access.
- * - `local/no-unused-exports`: an export no file in the program imports is dead; entry points and files in the
- *   package.json `exports` exempt.
+ * - `local/no-unused-exports`: an export no file in the program imports is dead; entry points and files that the
+ *   package.json names are exempt, an inner `index.ts` is not.
  * - `local/one-line-guard`: a lone `return`/`throw`/`continue`/`break` guard drops its braces when it fits in 135 characters.
  * - `local/readonly-type-properties`: primitive-typed type and interface properties are `readonly`; arrays stay `T[]`,
  *   never `readonly T[]`. Suggestions only.
  * - `local/ternary-branch-shape`: a ternary branch is a name, literal or plain member access.
  * - `local/test-file-shape`: no spec-support, helpers or `__mocks__` files; stubs, mocks and spec utils live under
  *   `test/`, and stubs are typed `UPPER_SNAKE_STUB: Type`.
- * - `local/type-placement`: exported types live in `common/*.type.ts`, `*.const.ts` files export only consts, and
- *   type-only imports come from `*.type.ts`, `*.schema.ts` or a common barrel.
- * - `local/util-purity`: `utils/*.util.ts` files hold pure code: no fs, process, `Date.now()`, or module-level `let` or
- *   `Map`.
+ * - `local/type-placement`: exported types live in `common/*.type.ts`, `*.type.ts` files hold no runtime values,
+ *   `*.const.ts` files export only consts, and type-only imports come from `*.type.ts`, `*.schema.ts` or a common barrel.
+ * - `local/util-purity`: files in `utils/` are named `*.util.ts` and hold pure code: no fs, process, `Date.now()`,
+ *   module-level `let`, or `Map` that changes.
  * - `@typescript-eslint/explicit-function-return-type`: functions and class methods declare their return type.
  * - `@typescript-eslint/parameter-properties`: no constructor parameter properties; declare class fields explicitly.
  * - `no-restricted-syntax`: no `enum` or `namespace`, which are not erasable syntax; use literal unions, `as const`
- *   objects and modules.
+ *   objects and modules. No `void firstValueFrom(...)` or `void lastValueFrom(...)`, which hide a rejection, unless
+ *   `catchError` in the pipe or `.catch()` handles it.
  * - `@typescript-eslint/no-empty-function`: no empty functions.
  * - `@typescript-eslint/no-unused-vars`: no unused variables.
  * - `@typescript-eslint/no-use-before-define`: no use of a variable, function or class before its definition.
@@ -125,7 +127,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/unbound-method`: no passing an instance method without its object; static methods are allowed.
  *
  * Consistency:
- * - `@typescript-eslint/consistent-type-assertions`: no `as` or `<T>` type assertions, except `as const`.
+ * - `@typescript-eslint/consistent-type-assertions`: no `as` or `<T>` type assertions, except `as const`; the same in tests and
+ *   stories.
  * - `@typescript-eslint/consistent-type-definitions`: object types use `type`, not `interface`.
  * - `@typescript-eslint/consistent-type-imports`: type-only imports use a separate `import type` statement.
  * - `@typescript-eslint/naming-convention`: camelCase by default; variables may be UPPER_CASE, types PascalCase;
@@ -159,7 +162,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/parameter-properties`: NGXS actions carry their payload as constructor parameter properties
  *   (`constructor(public name: string) {}`).
  * - `@typescript-eslint/no-namespace`, and the namespace ban in `no-restricted-syntax`: NGXS groups related actions in a
- *   namespace (`export namespace TodoActions`). Enums stay banned.
+ *   namespace (`export namespace TodoActions`). The rest of `no-restricted-syntax` stays.
  * - `@typescript-eslint/no-extraneous-class`: an NGXS action without a payload is a class with only
  *   `static readonly type`.
  *
@@ -173,10 +176,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Turned off in test files (`*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`, `*.e2e.ts`, `*.e2e.js`):
  * - `no-empty-function`, `@typescript-eslint/no-empty-function`: stubs and mocks may be empty functions.
  * - `@typescript-eslint/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
- * - `@typescript-eslint/consistent-type-assertions`: tests may use `as`.
  *
  * Turned off in `*.stories.ts`:
- * - `@typescript-eslint/consistent-type-assertions`: stories may use `as`.
  * - `@typescript-eslint/naming-convention`: story exports are PascalCase, as in `export const Primary`.
  */
 export const typescript = defineConfig([

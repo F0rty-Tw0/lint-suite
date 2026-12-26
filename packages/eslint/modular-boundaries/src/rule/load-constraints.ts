@@ -10,6 +10,7 @@ import type {
   WorkspaceModel
 } from './common/modular-boundaries.type.ts';
 import { configConstraints } from './utils/config-constraints.util.ts';
+import { mistypedTags } from './utils/mistyped-tags.util.ts';
 import { compiledPatterns, importMatcher, tagMatcherIn } from './utils/tag-patterns.util.ts';
 
 const setsByModel = new WeakMap<WorkspaceModel, Map<string, ConstraintSet>>();
@@ -126,6 +127,7 @@ const loadConstraints = (model: WorkspaceModel, options: RuleOptions): Constrain
     sourceMatches,
     targetMatches,
     eslintSourceMatched,
+    mistypedTags: mistypedTags(projects, patterns),
     hasEslintConstraints: depConstraints.length > 0,
     errors,
     patterns,

@@ -8,10 +8,11 @@ const rules = { 'util-purity': utilPurityRule };
 
 /**
  * ESLint plugin providing `util-purity`: reports I/O, ambient state, nondeterminism, side-effecting calls,
- * and module-level mutable state in `utils/*.util.ts` files.
+ * and module-level mutable state in `utils/` folders and `*.util.ts` files, and a file in `utils/` with another name.
  *
  * Rules:
- * - `util-purity`: disallow impure, I/O-touching, or nondeterministic code inside `*.util.ts` files.
+ * - `util-purity`: disallow impure, I/O-touching, or nondeterministic code inside `utils/` folders and `*.util.ts`
+ *   files, and require the `*.util.ts` name inside `utils/`.
  */
 const plugin: ESLint.Plugin = { meta };
 

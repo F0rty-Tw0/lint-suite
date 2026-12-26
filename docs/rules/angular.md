@@ -791,6 +791,347 @@ export class CartStorage {}
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-injectable-provided-in.md)
 
+### `@typescript-eslint/no-restricted-types`
+
+Put route guards and resolvers in the `feature` folder. They belong to the pages, not to the rules of your domain.
+
+**Error**
+
+Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`, `src/*.routes.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
+
+**Options**
+
+```json
+[
+  {
+    "types": {
+      "CanActivateFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "CanActivateChildFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "CanDeactivateFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "CanMatchFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "ResolveFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      }
+    }
+  }
+]
+```
+
+**Wrong**
+
+`src/app/domain-logic/cart.guard.ts`
+
+```ts
+import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+```
+
+**Right**
+
+`src/app/feature/cart.guard.ts`
+
+```ts
+import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+```
+
+The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMatchFn` and `ResolveFn`. It checks `src/app/` and the folders `domain-logic/`, `data-access/`, `ui/`, `utils/` and `common/` below `src/`. A folder that starts with `feature-` counts as `feature/`. A guard in no layer folder of a library, such as `src/lib/cart.guard.ts`, is not reported, because the whole library may lie in `feature/`. A guard without a type inside the routes array is not found. Tests, stories, stubs and mocks are not checked.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-restricted-types/)
+
+### `no-restricted-globals`
+
+Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stories.ts`, `main.ts`
+
+Other options in `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
+
+See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/angular-restrictions.const.ts)
+
+**Options**
+
+See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/angular-restrictions.const.ts)
+
+**Wrong**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  public isWide(): boolean {
+    return window.innerWidth > 1024;
+  }
+}
+```
+
+**Right**
+
+```ts
+import { DOCUMENT, Injectable, inject } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  private readonly view = inject(DOCUMENT).defaultView;
+
+  public isWide(): boolean {
+    const width = this.view?.innerWidth ?? 0;
+
+    return width > 1024;
+  }
+}
+```
+
+The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-globals)
+
+### `no-restricted-imports`
+
+Do not import from the `feature/` barrel or the root barrel of an app. Import the file itself.
+
+**Error**
+
+Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`, `src/*.routes.ts`
+
+Other options in `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
+
+See [`packages/lint-suite/src/lib/angular-barrels.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/angular-barrels.ts)
+
+**Options**
+
+See [`packages/lint-suite/src/lib/angular-barrels.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/angular-barrels.ts)
+
+**Wrong**
+
+`src/app/app.config.ts`
+
+```ts
+import { HOME_TITLE } from './feature';
+
+export const title = HOME_TITLE;
+```
+
+`src/app/feature/index.ts`
+
+```ts
+export * from './home/home';
+```
+
+`src/app/feature/home/home.ts`
+
+```ts
+export const HOME_TITLE = 'Corner Shop';
+```
+
+**Right**
+
+`src/app/app.config.ts`
+
+```ts
+import { HOME_TITLE } from './feature/home/home';
+
+export const title = HOME_TITLE;
+```
+
+`src/app/feature/index.ts`
+
+```ts
+export * from './home/home';
+```
+
+`src/app/feature/home/home.ts`
+
+```ts
+export const HOME_TITLE = 'Corner Shop';
+```
+
+Such a barrel names every page, so one import from it pulls the lazy pages into the start bundle. Other barrels are fine, such as `ui/`, `common/` or the `feature/` folder of a slice.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-imports)
+
+### `no-restricted-properties`
+
+Read `process.env` once, in a `*.schema.ts` file or in `config/`, and import the checked value.
+
+**Error**
+
+Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`, `src/*.routes.ts`
+
+**Options**
+
+```json
+[
+  {
+    "object": "process",
+    "property": "env",
+    "message": "Use the environment only in a *.schema.ts or config/ file, and pass the parsed value in."
+  }
+]
+```
+
+**Wrong**
+
+`src/app/app.config.ts`
+
+```ts
+export const apiUrl = process.env['API_URL'];
+```
+
+**Right**
+
+`src/app/config/env.ts`
+
+```ts
+export const apiUrl = process.env['API_URL'] ?? '/api';
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { apiUrl } from './config/env';
+
+export const ordersUrl = `${apiUrl}/orders`;
+```
+
+The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-properties)
+
+### `no-restricted-syntax`
+
+**Error**
+
+Off in `*.spec.ts`, `*.action.ts`
+
+Other options in `src/*.routes.ts`
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
+    "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "message": "Declare inputs, outputs and models before the other fields."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
+    "message": "Declare fields before the constructor."
+  },
+  {
+    "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
+    "message": "Take the value from isDevMode()."
+  },
+  {
+    "selector": "CallExpression[callee.name=\"withNgxsReduxDevtoolsPlugin\"] > ObjectExpression > Property[key.name=\"disabled\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
+    "message": "Take the value from isDevMode()."
+  },
+  {
+    "selector": ":matches(Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]), Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]) > :matches(ExportNamedDeclaration, ExportDefaultDeclaration)) > FunctionDeclaration:not(:has(> TSTypeAnnotation:has(TSTypeReference[typeName.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]))), :matches(Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]), Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]) > :matches(ExportNamedDeclaration, ExportDefaultDeclaration)) > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression):not(:has(> TSTypeAnnotation:has(TSTypeReference[typeName.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"])))",
+    "message": "Keep only the table here and move the function to its own file."
+  }
+]
+```
+
+Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
+    "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "message": "Declare inputs, outputs and models before the other fields."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
+    "message": "Declare fields before the constructor."
+  },
+  {
+    "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
+    "message": "Take the value from isDevMode()."
+  },
+  {
+    "selector": "CallExpression[callee.name=\"withNgxsReduxDevtoolsPlugin\"] > ObjectExpression > Property[key.name=\"disabled\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
+    "message": "Take the value from isDevMode()."
+  }
+]
+```
+
+**Options**
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
+    "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "message": "Declare inputs, outputs and models before the other fields."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
+    "message": "Declare fields before the constructor."
+  }
+]
+```
+
+[Full entry on the TypeScript page](typescript.md#no-restricted-syntax)
+
 ## From angular-eslint `tsRecommended`
 
 ### `@angular-eslint/contextual-lifecycle`

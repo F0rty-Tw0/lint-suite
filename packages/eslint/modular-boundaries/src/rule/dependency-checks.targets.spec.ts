@@ -65,6 +65,7 @@ const valid: RuleTester.ValidTestCase[] = [
   packageCase('GIVEN an npm project with a non-string spec THEN nothing crashes', npm.file(appPath), npmNumberSpec)
 ];
 const INDEX = 'packages/app/src/index.ts';
+const ALIASED = 'packages/app/src/aliased.ts';
 const SUB = 'packages/app/src/sub.ts';
 const missingError = ([name, file]: [string, string]): RuleTester.TestCaseError => {
   const data = { name, file };
@@ -76,7 +77,7 @@ const missingError = ([name, file]: [string, string]): RuleTester.TestCaseError 
   return error;
 };
 const arrayMissing: [string, string][] = [
-  ['@deps/lib', INDEX],
+  ['@deps/lib', ALIASED],
   ['@scope/pkg', SUB],
   ['left-pad', INDEX],
   ['lodash', SUB]

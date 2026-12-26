@@ -6,12 +6,12 @@ const DEFAULT_INTERNAL_PATTERNS: string[] = [];
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description:
-    'Require types to live in common/*.type.ts files, *.const.ts files to export only consts, and type-only imports to come from *.type.ts or *.schema.ts files or a common barrel'
+    'Require types to live in common/*.type.ts files, *.type.ts files to hold only types, *.const.ts files to export only consts, and type-only imports to come from *.type.ts or *.schema.ts files or a common barrel'
 };
 
 const messages: Record<MessageIds, string> = {
   typeOutsideTypeFile: "Exported type '{{ name }}' belongs in a common/*.type.ts or test/common/*.type.ts file, not here.",
-  valueInTypeFile: 'A *.type.ts file may only export type aliases and interfaces.',
+  valueInTypeFile: 'A *.type.ts file may only hold types; move this runtime value to another file.',
   nonConstInConstFile: 'A *.const.ts file may only export const variable declarations.',
   typeImportNotFromTypeFile: "Type-only import from '{{ source }}' must come from a *.type.ts or *.schema.ts file, or a common barrel."
 };

@@ -1,8 +1,8 @@
+import { TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
-import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from './restricted-syntax.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
 export const typescriptSafety = defineConfig([
@@ -28,6 +28,9 @@ export const typescriptSafety = defineConfig([
       // No call inside an if; type predicates and this.x() reads are exempt.
       // Bad: if (validate(o))   Good: const isValid = validate(o); if (isValid)
       'local/no-call-in-condition': 'error',
+      // No comment that holds code; prose and JSDoc examples are fine.
+      // Bad: // save(order);   Good: delete it, version control keeps it
+      'local/no-commented-out-code': 'error',
       // No parenthesised group with a different operator inside an if.
       // Bad: if (a && (b || c))   Good: const isBOrC = b || c; if (a && isBOrC)
       'local/no-grouped-condition': 'error',
@@ -44,7 +47,8 @@ export const typescriptSafety = defineConfig([
       // Spread only a name or a member access.
       // Bad: f(...getArgs())   Good: const args = getArgs(); f(...args)
       'local/no-spread-expression': 'error',
-      // An export no file in the program imports is dead; entry points exempt.
+      // An export no file in the program imports is dead; entry points exempt,
+      // an inner index.ts is not.
       // Bad: export const unused = 1;   Good: delete it, or import it
       'local/no-unused-exports': 'error',
       // A lone return/throw/continue/break guard drops braces when it fits.
@@ -63,19 +67,22 @@ export const typescriptSafety = defineConfig([
       // Bad: user.spec-helper.ts, common/stubs/user.stub.ts
       // Good: test/utils/user.spec.util.ts, test/stubs USER_STUB: User
       'local/test-file-shape': 'error',
-      // Exported types live in common/*.type.ts; type-only imports come from
-      // there.
+      // Exported types live in common/*.type.ts, which holds no runtime
+      // values; type-only imports come from there.
       // Bad: export type Order in order.ts
       // Good: export type Order in common/order.type.ts
       'local/type-placement': 'error',
-      // utils/*.util.ts hold pure code: no fs, process, Date.now, module-level
-      // let or Map. Files under test/ or testing/ are exempt.
-      // Bad: const cache = new Map(); at module level
+      // Files in utils/ are named *.util.ts and hold pure code: no fs, process,
+      // Date.now, module-level let or changing Map. Files under test/ or
+      // testing/ are exempt.
+      // Bad: const cache = new Map(); at module level, filled by a function
       // Good: pass the state in as an argument
       'local/util-purity': 'error',
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/parameter-properties': 'error',
-      'no-restricted-syntax': ['error', ENUM_RESTRICTION, NAMESPACE_RESTRICTION],
+      // No enum, no namespace, no voided firstValueFrom() or lastValueFrom().
+      // Bad: void firstValueFrom(orders$)   Good: await firstValueFrom(orders$)
+      'no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS],
       '@typescript-eslint/no-empty-function': 'error',
       '@typescript-eslint/no-unused-vars': 'error',
       '@typescript-eslint/no-use-before-define': 'error',

@@ -12,6 +12,7 @@ Each page lists the rules that one lint-suite preset turns on.
 - [RxJS](rxjs.md)
 - [Vitest](vitest.md)
 - [Playwright](playwright.md)
+- [Fastify](fastify.md)
 - [JSON](json.md)
 - [Storybook](storybook.md)
 - [Boundaries](boundaries.md)

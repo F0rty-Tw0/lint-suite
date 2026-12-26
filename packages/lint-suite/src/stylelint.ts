@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import bemPattern from '@lint-suite/stylelint-bem-pattern';
+import noCommentedOutCode from '@lint-suite/stylelint-no-commented-out-code';
 import noUnusedClasses from '@lint-suite/stylelint-no-unused-classes';
 import type { Config } from 'stylelint';
 import stylelintScss from 'stylelint-scss';
@@ -13,13 +14,18 @@ const recessOrderUrl = import.meta.resolve('stylelint-config-recess-order');
 
 const stylesheetRules: Config = {
   extends: [fileURLToPath(standardUrl), fileURLToPath(standardScssUrl), fileURLToPath(recessOrderUrl)],
-  plugins: [...stylelintScss, bemPattern, noUnusedClasses],
+  plugins: [...stylelintScss, bemPattern, noCommentedOutCode, noUnusedClasses],
   rules: {
     'selector-class-pattern':
       '^(?:(?:o|c|u|t|s|is|has|_|js|qa)-)?[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:__[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?(?:--[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?(?:\\[.+\\])?$',
     'lint-suite/bem-pattern': true,
     'no-descending-specificity': null,
     'selector-no-unmatchable': true,
+    // A comment that holds a declaration, a rule or an at-rule is reported,
+    // and so is a stylesheet with nothing but comments.
+    // Bad: // gap: 1px;
+    // Good: delete it, or say in words what a reader should know
+    'lint-suite/no-commented-out-code': true,
     // A stylesheet class no linked template uses is reported.
     // Bad: .ghost {} used by no template
     // Good: delete it, or use it in a template
@@ -43,6 +49,7 @@ const stylesheetRules: Config = {
  * - `lint-suite/bem-pattern`: the styles of a component only use the BEM block named after their file, and their custom
  *   properties start with `--<block>-`; `--mdc` and `--sys` custom properties are ignored.
  * - `selector-no-unmatchable`: no selectors that can never match an element.
+ * - `lint-suite/no-commented-out-code`: no comment that holds code, and no stylesheet with nothing but comments.
  * - `lint-suite/no-unused-classes`: a stylesheet class that no linked template uses; inline styles are not checked.
  *
  * Turned off:

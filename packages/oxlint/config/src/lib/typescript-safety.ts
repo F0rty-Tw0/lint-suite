@@ -1,8 +1,8 @@
+import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import type { OxlintConfig } from 'oxlint';
 
 import { ACTION_FILES, TS_FILES } from '../common/file-globs.const.ts';
 import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
-import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from '../common/restricted-syntax.const.ts';
 
 export const typescriptSafety: OxlintConfig = {
   jsPlugins: [ESLINT_JS_PLUGIN, LOCAL_PLUGIN],
@@ -10,7 +10,7 @@ export const typescriptSafety: OxlintConfig = {
     {
       files: TS_FILES,
       rules: {
-        'eslint-js/no-restricted-syntax': ['error', ENUM_RESTRICTION, NAMESPACE_RESTRICTION],
+        'eslint-js/no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS],
         'eslint/no-shadow': 'error',
         'eslint/no-unused-expressions': [
           'error',
@@ -28,6 +28,7 @@ export const typescriptSafety: OxlintConfig = {
         'local/chain-receiver-name': 'error',
         'local/explicit-accessibility': 'error',
         'local/max-condition-operands': 'error',
+        'local/no-commented-out-code': 'error',
         'local/no-grouped-condition': 'error',
         'local/no-inline-object-types': 'error',
         'local/no-inline-return-object': 'error',
@@ -59,9 +60,9 @@ export const typescriptSafety: OxlintConfig = {
       }
     },
     {
-      // NGXS groups related actions in a namespace; enums stay banned.
+      // NGXS groups related actions in a namespace; the rest of the list stays.
       files: ACTION_FILES,
-      rules: { 'eslint-js/no-restricted-syntax': ['error', ENUM_RESTRICTION] }
+      rules: { 'eslint-js/no-restricted-syntax': ['error', ...ACTION_RESTRICTIONS] }
     }
   ]
 };

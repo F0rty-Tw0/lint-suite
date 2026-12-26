@@ -84,6 +84,21 @@ const valid: RuleTester.ValidTestCase[] = [
     code: `export type UserState = { readonly id: string };`
   },
   {
+    name: 'accepts an ambient declaration in a state.type.ts file',
+    filename: '/p/feature/+state/user.state.type.ts',
+    code: `declare const brand: unique symbol; export type UserId = string & { readonly [brand]: true };`
+  },
+  {
+    name: 'accepts a type import from a regular module in a state.type.ts file',
+    filename: '/p/feature/+state/user.state.type.ts',
+    code: `import type { User } from './user.ts'; export type UserState = { readonly user: User };`
+  },
+  {
+    name: 'accepts an exported ambient const in a common type file',
+    filename: '/p/feature/common/order.type.ts',
+    code: `export declare const brand: unique symbol;`
+  },
+  {
     name: 'ignores a schema file exporting an inferred type beside its schema',
     filename: '/p/feature/common/history.schema.ts',
     code: `export const historyIdSchema = z.string(); export type HistoryId = z.infer<typeof historyIdSchema>;`
@@ -175,6 +190,24 @@ const invalid: RuleTester.InvalidTestCase[] = [
     filename: '/p/feature/common/order.type.ts',
     code: `export const notAType = 1;`,
     errors: [valueInTypeFileError]
+  },
+  {
+    name: 'reports a value that a type file does not export',
+    filename: '/p/feature/common/order.type.ts',
+    code: `const STATUSES = ['open', 'paid'] as const; export type Status = (typeof STATUSES)[number];`,
+    errors: [valueInTypeFileError]
+  },
+  {
+    name: 'reports a default-exported value inside a type file',
+    filename: '/p/feature/common/order.type.ts',
+    code: `export default class Order {}`,
+    errors: [valueInTypeFileError]
+  },
+  {
+    name: 'reports each exported value inside a state.type.ts file',
+    filename: '/p/feature/+state/user.state.type.ts',
+    code: `export const INITIAL_STATE = {}; export function reset() {} export class UserState {}`,
+    errors: [valueInTypeFileError, valueInTypeFileError, valueInTypeFileError]
   },
   {
     name: 'reports a non-const export inside a const file',

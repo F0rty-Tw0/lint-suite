@@ -36,6 +36,20 @@ describe('FEATURE: stylelint preset', () => {
 
       expect(rules).toContain('selector-no-unmatchable');
     });
+
+    it('WHEN a comment holds code THEN it is reported', async () => {
+      const code = '.a {\n  color: red;\n\n  // gap: 1px;\n}\n';
+
+      const rules = await reportedRules(import.meta.dirname, 'x.scss', code);
+
+      expect(rules).toStrictEqual(['lint-suite/no-commented-out-code']);
+    });
+
+    it('WHEN it holds only comments THEN it is reported once', async () => {
+      const rules = await reportedRules(import.meta.dirname, 'x.scss', '// The styles of the page\n');
+
+      expect(rules).toStrictEqual(['lint-suite/no-commented-out-code']);
+    });
   });
 
   describe('GIVEN a stylesheet beside a component file with the same name', () => {
@@ -83,6 +97,24 @@ describe('FEATURE: stylelint preset', () => {
       });
 
       expect(bemWarnings).toStrictEqual([position]);
+    });
+
+    it('WHEN a comment in them holds code THEN it is reported at its line', async () => {
+      const code = componentSource('`\n  .table {\n    color: red;\n\n    // gap: 1px;\n  }`');
+
+      const warnings = await reportedWarnings(FIXTURES, 'table.ts', code);
+
+      const position: unknown = expect.objectContaining({ rule: 'lint-suite/no-commented-out-code', line: 7, column: 5 });
+
+      expect(warnings).toStrictEqual([position]);
+    });
+
+    it('WHEN they hold only a comment THEN they are reported once', async () => {
+      const code = componentSource('`/* The styles */`');
+
+      const rules = await reportedRules(FIXTURES, 'table.ts', code);
+
+      expect(rules).toStrictEqual(['lint-suite/no-commented-out-code']);
     });
 
     it('WHEN they follow the rules THEN nothing is reported', async () => {

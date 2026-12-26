@@ -1,25 +1,50 @@
 import jsonPlugin from '@eslint/json';
 import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
+import noCrossSliceImportPlugin from '@lint-suite/eslint-no-cross-slice-import';
+import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { PROJECT_CONSTRAINTS } from '@lint-suite/rule-internals/common/project-constraints.const.ts';
+import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
 
+import { boundariesLayers } from './boundaries-layers.ts';
+import { localPlugin } from './typescript-local-plugin.ts';
+
 /**
  * Import boundaries between workspace projects and between feature-module layers (folders `feature/`, `ui/`,
- * `domain-logic/`, `data-access/`, `utils/`, `common/`) in JS and TS files; also checks each project's `package.json`.
+ * `domain-logic/`, `data-access/`, `utils/`, `common/`, `config/`, `test/`) in JS and TS files; also checks each project's
+ * `package.json`. Layers are found from the workspace root, so a run in a project folder reports the same.
  *
  * Extends: [eslint-plugin-boundaries `recommended`](https://github.com/javierbrea/eslint-plugin-boundaries#readme).
  *
  * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md).
  *
  * Rules:
- * - `modular-boundaries/modular-boundaries`: workspace projects tagged `type:app` are leaves: no lib or app imports them.
- *   Untagged projects may import anything.
+ * - `modular-boundaries/modular-boundaries`: which workspace project may import which, by tag. Untagged projects may import
+ *   anything, and a tag that looks like a typo of a tag below is reported:
+ *   - `type:lib` and `type:app` may import only `type:lib`.
+ *   - `layer:frontend` may import `layer:frontend` and `layer:shared`; `layer:backend` may import `layer:backend` and
+ *     `layer:shared`; `layer:shared` may import only `layer:shared`.
+ * - `no-cross-slice-import/no-cross-slice-import`: feature slices (folders with layer folders, side by side in `src/` or
+ *   `src/app/`) do not import each other, and never `shell/`.
  * - `boundaries/dependencies`: layer imports flow one way; anything not listed is disallowed:
- *   - `feature` may import feature, ui, domain-logic, utils, common.
- *   - `domain-logic` may import domain-logic, data-access, utils, common.
- *   - `data-access` may import data-access, utils, common.
+ *   - `feature` may import feature, ui, domain-logic, utils, common, config.
+ *   - `domain-logic` may import domain-logic, data-access, utils, common, config.
+ *   - `data-access` may import data-access, utils, common, config.
  *   - `ui` may import ui, utils, common.
  *   - `utils` may import utils, common; `common` may import only common.
+ *   - `config` (also `configs`) may import every layer except test.
+ *   - `test` may import every layer; only test files, stubs, mocks and test setup may import test.
+ *   - A barrel (`index.ts`) outside `test` exports no stub, no mock and nothing below `test`.
+ * - `local/file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example. A file
+ *   outside the layer folders and a test file are not checked.
+ *
+ * Rules for files in a layer folder below `src/`, except tests, stories and `config/`:
+ * - `@typescript-eslint/no-restricted-imports`: Angular's `HttpClient` and Node's file, HTTP and SQLite modules are imported
+ *   only in `data-access/`. Type imports are allowed. `env` from `node:process` follows the rule for `process.env`.
+ * - `no-restricted-globals`: the global `fetch` is called only in `data-access/`.
+ * - `no-restricted-properties`: `process.env` is read only in `*.schema.ts` and `config/`. Not checked in a `utils/` or
+ *   `common/` folder that is in no other layer folder.
  *
  * Rules for `package.json`:
  * - `modular-boundaries/dependency-checks`: a project's `package.json` dependencies stay in step with its imports, the
@@ -33,35 +58,16 @@ export const boundaries = defineConfig([
     files: ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
     plugins: {
       boundaries: boundariesPlugin,
-      'modular-boundaries': modularBoundariesPlugin
+      local: localPlugin,
+      'modular-boundaries': modularBoundariesPlugin,
+      'no-cross-slice-import': noCrossSliceImportPlugin
     },
     settings: {
-      'boundaries/elements': [
-        {
-          type: 'feature',
-          pattern: '**/feature/**'
-        },
-        {
-          type: 'data-access',
-          pattern: '**/data-access/**'
-        },
-        {
-          type: 'domain-logic',
-          pattern: '**/domain-logic/**'
-        },
-        {
-          type: 'ui',
-          pattern: '**/ui/**'
-        },
-        {
-          type: 'common',
-          pattern: '**/common/**'
-        },
-        {
-          type: 'utils',
-          pattern: '**/utils/**'
-        }
-      ],
+      // The patterns match paths below this folder. The default is the working directory, which hides the layers of a
+      // project linted from its own folder.
+      'boundaries/root-path': workspaceRoot(process.cwd()),
+      'boundaries/elements': BOUNDARY_ELEMENTS,
+      'boundaries/files': BOUNDARY_FILES,
       'import/resolver': {
         typescript: {
           alwaysTryTypes: true
@@ -69,71 +75,24 @@ export const boundaries = defineConfig([
       }
     },
     rules: {
-      // Workspace projects tagged type:app are leaves: no lib or app imports
-      // them. The '*' entry keeps untagged projects free to import.
+      // Projects tagged type:app are leaves; frontend and backend meet only in
+      // layer:shared.
       // Bad: libs/ui (type:lib) imports apps/web (type:app)
       // Good: move the shared code from apps/web into a type:lib project
-      'modular-boundaries/modular-boundaries': [
-        'error',
-        {
-          depConstraints: [
-            { sourceTag: 'type:lib', notDependOnLibsWithTags: ['type:app'] },
-            { sourceTag: 'type:app', notDependOnLibsWithTags: ['type:app'] },
-            { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] }
-          ]
-        }
-      ],
+      'modular-boundaries/modular-boundaries': ['error', { depConstraints: PROJECT_CONSTRAINTS }],
+      // The kind in a file name decides its layer folder.
+      // Bad: data-access/order.guard.ts   Good: feature/order.guard.ts
+      'local/file-kind-placement': 'error',
+      // Feature slices side by side in src/ do not import each other.
+      // Bad: orders/ imports ../books/   Good: move the shared part to common/
+      'no-cross-slice-import/no-cross-slice-import': 'error',
       ...boundariesPlugin.configs.recommended.rules,
       'boundaries/dependencies': [
         'error',
         {
           default: 'disallow',
           message: '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
-          policies: [
-            {
-              from: { element: { type: 'feature' } },
-              allow: [
-                { to: { element: { type: 'feature' } } },
-                { to: { element: { type: 'ui' } } },
-                { to: { element: { type: 'domain-logic' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'domain-logic' } },
-              allow: [
-                { to: { element: { type: 'domain-logic' } } },
-                { to: { element: { type: 'data-access' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'data-access' } },
-              allow: [
-                { to: { element: { type: 'data-access' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'ui' } },
-              allow: [
-                { to: { element: { type: 'ui' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'utils' } },
-              allow: [{ to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
-            },
-            {
-              from: { element: { type: 'common' } },
-              allow: [{ to: { element: { type: 'common' } } }]
-            }
-          ]
+          policies: BOUNDARY_POLICIES
         }
       ]
     }
@@ -150,6 +109,7 @@ export const boundaries = defineConfig([
       'modular-boundaries/dependency-checks': 'error'
     }
   },
+  ...boundariesLayers,
   {
     files: ['**/*.stories.ts'],
     rules: {

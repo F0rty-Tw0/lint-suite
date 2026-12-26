@@ -21,9 +21,10 @@ The suite includes custom rules for TypeScript code structure, unused exports, u
 - **Code Style**: Formatting rules, line limits, and structural consistency
 - **Accessibility**: ARIA validation, keyboard events, and semantic HTML
 - **Testing**: Vitest and Playwright configurations with best-practice rules
+- **Servers**: Opt-in `fastify` preset for servers on Fastify and Pino
 - **Prettier**: Automatic disabling of formatting rules that conflict with Prettier (`eslint-config-prettier`)
 - **Prettier config**: Standalone formatting preset (subpath `lint-suite/prettier`) with the suite's house defaults and Angular/HTML overrides
-- **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`) and `lint-suite/no-unused-classes`
+- **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`), `lint-suite/no-commented-out-code` and `lint-suite/no-unused-classes`
 - **Architecture**: Folder layer boundaries with `eslint-plugin-boundaries`, and workspace project boundaries by tag with `@lint-suite/eslint-modular-boundaries`
 - **Additional Support**: JSON (with comment support for tsconfig), Storybook CSF enforcement
 
@@ -35,7 +36,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 26 custom rules also have independently versioned scoped packages.
+All 32 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -60,7 +61,9 @@ export default [
 The [package catalog](https://github.com/F0rty-Tw0/lint-suite#standalone-custom-rules)
 lists every package and its rule key. Each ESLint rule key matches its
 package name without the `@lint-suite/eslint-` prefix. The Stylelint packages are
-`@lint-suite/stylelint-bem-pattern`, with rule ID `lint-suite/bem-pattern`, and
+`@lint-suite/stylelint-bem-pattern`, with rule ID `lint-suite/bem-pattern`,
+`@lint-suite/stylelint-no-commented-out-code`, with rule ID
+`lint-suite/no-commented-out-code`, and
 `@lint-suite/stylelint-no-unused-classes`, with rule ID
 `lint-suite/no-unused-classes`.
 
@@ -116,23 +119,82 @@ export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vite
 
 `recommended` already ends with `prettier`. The composable configs above are rule-only, so appending them after `recommended` is safe — but if a config you add re-enables a formatting rule, append `...prettier` again at the very end.
 
+Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax` with the entries of `typescript` plus its own, and ESLint replaces the options of a rule instead of merging them. For the same reason, an own `no-restricted-syntax` entry has to repeat the ones you want to keep; `eslint --print-config <file>` shows them. The same goes for `no-restricted-globals` and `@typescript-eslint/no-restricted-types`, which `angular` sets.
+
+The entries of `angular` and `vitest` read one file and no types. Know these limits:
+
+- A browser global read as a member, such as `globalThis.navigator`, is not reported. It is in the [layer folders that may not call `fetch`](#the-outside-world-stays-in-data-access).
+- `typeof window` and `typeof IntersectionObserver` are reported like any other use, because ESLint's `no-restricted-globals` cannot tell them apart. Ask `isPlatformBrowser(inject(PLATFORM_ID))`, or look for the observer on `inject(DOCUMENT).defaultView`.
+- A boolean without `is`, `has`, `should` or `can` in its name is reported: `expect(open).toBeTruthy()`. Write `toBe(true)`.
+- A last `toBeDefined()` passes when a test beside it checks a value, because it may guard that check. `toBeTruthy()` does not pass.
+- `expect(order.id).toBeDefined()` passes. A generated id or a time has no fixed value to compare.
+
+A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
+
+### Fastify servers
+
+`fastify` holds the rules for a server on Fastify and Pino. It is not part of `recommended`. Add it after `recommended`, in the config of the server project:
+
+```js
+import { recommended, fastify, vitest } from 'lint-suite/eslint';
+
+export default [...recommended, ...fastify, ...vitest];
+```
+
+What it reports, and what to write instead:
+
+```ts
+// Wrong
+await fetch(url);
+throw new HttpError(response.status);
+request.log.error({ error }, 'Order failed');
+app.log.info('Order sent'); // in feature/ and domain-logic/
+console.error('Order failed');
+process.stdout.write('Order sent');
+
+// Right
+await fetch(url, { signal: AbortSignal.timeout(5000) });
+throw new HttpError(502);
+request.log.error({ err: error }, 'Order failed');
+request.log.info('Order sent');
+```
+
+When one config covers more projects, limit it to the server:
+
+```js
+import { defineConfig } from 'eslint/config';
+import { recommended, fastify } from 'lint-suite/eslint';
+
+export default defineConfig(...recommended, { files: ['apps/api/**/*.ts'], extends: [fastify] });
+```
+
+`angular` and `fastify` each set the list of `no-restricted-syntax`, so in one config the later one wins. Keep them on separate files, as above.
+
+The preset sees only fixed names in `.ts` files, not in `.mts` and `.cts` files:
+
+- `new HttpError(status)` passes, and so does the status of a variable that is not called `response`.
+- `this.app.log` passes, and so does a `log` that a function takes out of its parameter.
+
+The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your own config sets one of them later for the same files, your list replaces the whole list of the preset.
+
 ## Available Configurations
 
-| Configuration                                                                                           | Description                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`base`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                                               |
-| [`javascript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                                   |
-| [`typescript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                                              |
-| [`angular`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                                   |
-| [`angularTemplate`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular-template.md) | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base` and `bem-class-pattern` |
-| [`rxjs`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                                |
-| [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                          |
-| [`playwright`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                      |
-| [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                  |
-| [`storybook`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                              |
-| [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)                          |
-| `prettier`                                                                                              | Disables rules that conflict with Prettier (use last)                                                                                  |
-| **`recommended`**                                                                                       | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                 |
+| Configuration                                                                                           | Description                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`base`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                                                                        |
+| [`javascript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                                                            |
+| [`typescript`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                                                                       |
+| [`angular`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                                                            |
+| [`angularTemplate`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular-template.md) | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base`, `bem-class-pattern` and `no-commented-out-code` |
+| [`rxjs`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                                                         |
+| [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                                                   |
+| [`playwright`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                                               |
+| [`fastify`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                                                                   |
+| [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                                           |
+| [`storybook`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                                                       |
+| [`boundaries`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md)            | Import rules between folder layers, feature slices and tagged projects; files, servers and the environment stay in their folders                                |
+| `prettier`                                                                                              | Disables rules that conflict with Prettier (use last)                                                                                                           |
+| **`recommended`**                                                                                       | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**                                          |
 
 **Angular project analysis:** The `angular` preset enables `projectService:
 true` and project analysis for `lint-suite-angular/no-unused-angular-fields`.
@@ -180,6 +242,24 @@ export default [
 ];
 ```
 
+### Layer boundaries
+
+`boundaries/dependencies` finds the layer of a file from its folder (`feature`,
+`ui`, `domain-logic`, `data-access`, `utils`, `common`, `config` or `configs`,
+`test`). It looks from the workspace root, the nearest folder at or above the
+working directory with a `pnpm-workspace.yaml`, `nx.json`, `.moon/workspace.yml`,
+a `package.json` with `workspaces`, or a root `turbo.json`. So `eslint .` in a
+project folder reports the same as a run in the root. To use another folder, set
+`settings: { 'boundaries/root-path': '/absolute/path' }` in a later entry.
+
+- Production code does not import from `test`. Tests, stories, stubs, mocks and
+  test setup files may.
+- An `index.ts` outside `test` does not export a stub, a mock or anything below
+  `test`. A library with only test helpers can live in a `testing` folder, which
+  the rule leaves alone.
+- `feature`, `domain-logic` and `data-access` may import `config`. `ui`, `utils`
+  and `common` may not: pass the value in as an input or a parameter.
+
 ### Workspace project boundaries
 
 The `boundaries` config enables `modular-boundaries/modular-boundaries` from
@@ -190,10 +270,22 @@ on `modular-boundaries/dependency-checks` for each workspace project's own
 `package.json` (the root manifest is skipped): missing, unused and mismatched
 dependencies, and pnpm catalog drift.
 
-The preset's constraints make `type:app` projects leaves: a project tagged
-`type:lib` or `type:app` cannot import a project tagged `type:app`. Untagged
-projects are unconstrained. Tag a project in `project.json` `tags`,
-`package.json` `nx.tags`, or a top-level `package.json` `tags` array:
+The preset's constraints say which tagged project may import which:
+
+| Tag              | May import only                  |
+| ---------------- | -------------------------------- |
+| `type:lib`       | `type:lib`                       |
+| `type:app`       | `type:lib`                       |
+| `layer:frontend` | `layer:frontend`, `layer:shared` |
+| `layer:backend`  | `layer:backend`, `layer:shared`  |
+| `layer:shared`   | `layer:shared`                   |
+
+A project with two of these tags follows both rows, and may not import a
+project without such a tag. Untagged projects, and projects with other tags
+only, may import anything. A tag that looks like a typo of a tag in the table,
+such as `type:libb`, is reported at the import, once per file. Until you correct
+it, imports of that project get no other tag report. Tag a project in `project.json`
+`tags`, `package.json` `nx.tags`, or a top-level `package.json` `tags` array:
 
 ```json
 { "name": "@acme/web", "tags": ["type:app"] }
@@ -201,7 +293,8 @@ projects are unconstrained. Tag a project in `project.json` `tags`,
 
 The rule's default checks also run: cycles between projects, relative imports
 into another project, self-imports by package name, and packages a project's
-own `package.json` does not declare. That last check includes tooling
+own `package.json` does not declare, also when a tsconfig `paths` alias leads
+to them. That last check includes tooling
 installed only at the workspace root, such as `vitest` imported from a
 package's specs; declare it in the package's `devDependencies`, or set
 `checkUndeclaredDependencies: false`.
@@ -220,8 +313,11 @@ export default [
         'error',
         {
           depConstraints: [
-            { sourceTag: 'type:lib', notDependOnLibsWithTags: ['type:app'] },
-            { sourceTag: 'type:app', notDependOnLibsWithTags: ['type:app'] },
+            { sourceTag: 'type:lib', onlyDependOnLibsWithTags: ['type:lib'] },
+            { sourceTag: 'type:app', onlyDependOnLibsWithTags: ['type:lib'] },
+            { sourceTag: 'layer:frontend', onlyDependOnLibsWithTags: ['layer:frontend', 'layer:shared'] },
+            { sourceTag: 'layer:backend', onlyDependOnLibsWithTags: ['layer:backend', 'layer:shared'] },
+            { sourceTag: 'layer:shared', onlyDependOnLibsWithTags: ['layer:shared'] },
             { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] }
           ],
           checkUndeclaredDependencies: false
@@ -234,6 +330,77 @@ export default [
 
 With `eslint --cache`, a cycle created by editing one file is not reported in
 other, unchanged files until they are linted again.
+
+### Feature slices
+
+The `boundaries` config enables `no-cross-slice-import/no-cross-slice-import`
+from
+[`@lint-suite/eslint-no-cross-slice-import`](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme).
+A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
+`data-access/` or `ui/`) and stands beside another such folder in `src/` or
+`src/app/`. Slices do not import each other, and never import `shell/`.
+
+### The outside world stays in `data-access/`
+
+The `boundaries` config also limits what a file in a layer folder below `src/`
+may reach. Tests, stories, stubs, mocks and test folders below `src/` are
+exempt.
+
+- In `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/`: no import of
+  `HttpClient`, `HttpBackend` or `httpResource`, none of `node:fs`, `node:http`,
+  `node:https` or `node:sqlite`, and no global `fetch`. Type imports are fine.
+- In `feature/`, `domain-logic/`, `ui/` and `data-access/`, and in the folders
+  below them: no `process.env`, except in `*.schema.ts` and `*.config.*` files.
+  This includes `process.env.NODE_ENV`, a write such as
+  `process.env.TZ = 'UTC'`, and `import { env } from 'node:process'`.
+
+A `config/` or `configs/` folder below `src/` may do all of this. The name of the
+project folder does not count: `libs/testing/src/ui/` and `libs/config/src/ui/`
+are checked.
+
+The first rule also checks a lone `src/utils/` or `src/common/` in a project
+without other layer folders. The second does not, because a plain library has
+such folders too.
+
+The preset registers the plugin `@typescript-eslint` for these files. If you use
+`boundaries` without `recommended` and register another copy of that plugin,
+ESLint stops with "Cannot redefine plugin". Install one version of
+`typescript-eslint`.
+
+The rules are `@typescript-eslint/no-restricted-imports`,
+`no-restricted-globals` and `no-restricted-properties`. ESLint replaces options
+rather than merging them: if you set one of them yourself, your list is the only
+one that counts for those files. `angular` sets the last two again and `fastify`
+the last one; both repeat these entries, so add them after `recommended` or
+`boundaries`, never before. In a layer folder of an Angular project,
+`window.fetch()` gets two reports, one for `window` and one for `fetch`. The
+other browser globals of `angular` work the same way there:
+`window.matchMedia()` gets two reports and `globalThis.matchMedia()` one,
+because the setting that finds `fetch` as a member applies to the whole list.
+
+In `utils/`, `local/util-purity` of `typescript` reports `fetch`, `process`,
+`node:fs`, `node:http` and `node:https` too, so with `recommended` such a line
+gets two reports. `boundaries` keeps its own entries, because you can use it
+without `typescript`. One fix removes both.
+
+### Structure of an Angular app
+
+The `angular` config checks where the parts of an app belong:
+
+- A `*.routes.ts` file with an Angular route table holds no other top-level
+  function. A function that returns `Routes` or `Route[]` is fine. The rule does
+  not see a table typed through `import * as router`, a function in
+  `export default`, or a function wrapped in `as` or `satisfies`.
+- `developmentMode` of NGXS and `disabled` of its devtools plugin are not a
+  literal or an environment value. Any other value passes, because it may come
+  from `isDevMode()`.
+- In `src/app/`, up to three folders deep: no import from the barrel of
+  `src/app/` or of `src/app/feature/`. Other barrels pass, also a `feature/`
+  barrel inside a slice.
+- In `src/app/`: no `process.env`, except in `*.schema.ts` and `config/`. The
+  import of `env` from `node:process` is reported in layer folders only.
+
+All of this applies below `src/` only, and not to tests and stories.
 
 ### Unused Angular instance fields
 
@@ -687,11 +854,72 @@ Also in the `typescript` preset. These read only the file's own path and
 return no listeners for files they do not cover, so they cost one regex
 per file.
 
-| Rule                    | Reports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Options                                                                                                                                                                                                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `local/type-placement`  | An exported `type` outside a `common/*.type.ts` or `test/common/*.type.ts` file; a value exported from a `*.type.ts` file; a non-`const` export from a `*.const.ts` file; an `import type` from a relative or internal path that is neither a `*.type.ts` / `*.schema.ts` file nor a `common` barrel (`../common`, `./common/index.ts`, `@shared/common`). `.spec.ts`, `.stub.ts`, `.schema.ts` (an inferred type lives beside its schema), `.d.ts`, `state.type.ts` (any prefix), and fixtures are exempt; a `.spec.util.ts` file is not, so an exported type in one is reported. Never resolves imports. | `internalPatterns`: regex sources for alias prefixes that must resolve to a `*.type.ts` file. Default empty: a workspace alias (`@shared/common`) resolves to a library entry point, and module boundaries forbid deep imports, so alias type imports pass. |
-| `local/util-purity`     | Inside `utils/*.util.ts` (excluding paths under `test/` or `testing/`): imports of `node:fs`, `child_process`, `os`, `process`, `http`, `net`, `worker_threads`; a module-level `let`; a module-level `new Map/Set/WeakMap/WeakSet`; `process.*`, `globalThis`, `window`, `document`, `localStorage`, `console`; `Date.now`, `Math.random`, `performance.now`, `crypto.randomUUID`; `setTimeout`, `setInterval`, `fetch`, `inject`, `require`.                                                                                                                                                             | `bannedModules`                                                                                                                                                                                                                                             |
-| `local/test-file-shape` | A file named `*.spec-support.ts`, `*.spec-helper.ts`, `*.test-utils.ts`, `*-fixture.ts`, or under `__mocks__/` / `helpers/` / `common/stubs/`; a `.stub.ts` outside `test/stubs/`, a `.mock.ts` outside `test/mocks/`, a `.spec.util.ts` outside `test/utils/`, or any `fixtures/` directory outside `test/fixtures/` (a dedicated `testing/` library is exempt from all of these); a `test/stubs/*.stub.ts` export not named `UPPER_SNAKE_STUB` or without a type annotation; a `test/mocks/*.mock.ts` export that is not a camelCase `...Mock` function with an explicit return type.                    | none                                                                                                                                                                                                                                                        |
+| Rule                    | Reports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Options                                                                                                                                                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `local/type-placement`  | An exported `type` outside a `common/*.type.ts` or `test/common/*.type.ts` file; a runtime value (`const`, `let`, `function`, `class`, `enum`) in a `*.type.ts` file, exported or not; a non-`const` export from a `*.const.ts` file; an `import type` from a relative or internal path that is neither a `*.type.ts` / `*.schema.ts` file nor a `common` barrel (`../common`, `./common/index.ts`, `@shared/common`). `.spec.ts`, `.stub.ts`, `.schema.ts` (an inferred type lives beside its schema), `.d.ts`, and fixtures are exempt; in `state.type.ts` (any prefix) only runtime values are reported; a `.spec.util.ts` file is not, so an exported type in one is reported. Never resolves imports.                                                                                    | `internalPatterns`: regex sources for alias prefixes that must resolve to a `*.type.ts` file. Default empty: a workspace alias (`@shared/common`) resolves to a library entry point, and module boundaries forbid deep imports, so alias type imports pass. |
+| `local/util-purity`     | A file below `utils/` not named `*.util.ts` (except `index.ts` and files in `utils/**/common/`). Inside `utils/` folders and `*.util.ts` files (excluding paths under `test/` or `testing/`): imports of `node:fs`, `child_process`, `os`, `process`, `http`, `net`, `worker_threads`; a module-level `let`; a module-level `new WeakMap/WeakSet`, or a `new Map/Set` that the file changes, exports without a readonly type or passes on; `process.*`, `globalThis`, `window`, `document`, `localStorage`, `sessionStorage`, `console`, `navigator`, `location`, `history`, `CSS`, `MutationObserver`, `ResizeObserver`, `IntersectionObserver`; `Date.now`, `Math.random`, `performance.now`, `crypto.randomUUID`; `setTimeout`, `setInterval`, `fetch`, `matchMedia`, `inject`, `require`. | `bannedModules`                                                                                                                                                                                                                                             |
+| `local/test-file-shape` | A file named `*.spec-support.ts`, `*.spec-helper.ts`, `*.test-utils.ts`, `*-fixture.ts`, or under `__mocks__/` / `helpers/` / `common/stubs/`; a `.stub.ts` outside `test/stubs/`, a `.mock.ts` outside `test/mocks/`, a `.spec.util.ts` outside `test/utils/`, or any `fixtures/` directory outside `test/fixtures/` (a dedicated `testing/` library is exempt from all of these); a `test/stubs/*.stub.ts` export not named `UPPER_SNAKE_STUB` or without a type annotation; a `test/mocks/*.mock.ts` export that is not a camelCase `...Mock` function with an explicit return type.                                                                                                                                                                                                       | none                                                                                                                                                                                                                                                        |
+
+### File kind placement
+
+The `boundaries` preset enables `local/file-kind-placement`. It reads the kind
+from the file name and compares it with the closest layer folder in the path:
+`data-access/order.guard.ts` is reported, `feature/order.guard.ts` passes. A
+file outside the layer folders and a test file are not checked.
+
+Change the folders of a kind, or turn a kind off with an empty list:
+
+```js
+{
+  files: ['**/*.ts'],
+  rules: {
+    'local/file-kind-placement': ['error', { kinds: { handler: ['domain-logic'], redirect: [] } }]
+  }
+}
+```
+
+The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md)
+lists the default folders of each kind.
+
+### No commented-out code
+
+Three presets report a comment that holds code:
+
+- `typescript`: `local/no-commented-out-code` for `//` and `/* */` comments.
+- `angularTemplate`: `lint-suite-angular-template/no-commented-out-code` for
+  HTML comments that hold tags or a control flow block.
+- `stylelint`: `lint-suite/no-commented-out-code` for CSS and SCSS comments, and
+  for a stylesheet that holds only comments.
+
+A commented-out test gets a second report from `vitest/no-commented-out-tests`
+when you also use `vitest`. That preset works without `typescript`, so it keeps
+its rule.
+
+Words, lint directives, links, license headers and JSDoc or SassDoc comments
+pass. The rules have no options. The
+[ESLint package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-commented-out-code/README.md)
+and the
+[Stylelint package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/no-commented-out-code/README.md)
+list what counts as code.
+
+### No action in `it`
+
+`local/no-action-in-it` reports an action directly inside an `it` or `test`
+block, so that the block only asserts. The `typescript` preset registers the
+rule, but no preset enables it: it fits only a code base that acts in
+`beforeEach` or in the `describe` block. To enable it:
+
+```js
+{
+  files: ['**/*.spec.ts'],
+  rules: {
+    'local/no-action-in-it': 'error'
+  }
+}
+```
+
+The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-action-in-it/README.md)
+lists what counts as an action and both options.
 
 ### No unused exports
 
@@ -700,7 +928,8 @@ export (values and types) that no other file in the TypeScript program
 imports, and a module that exports names but is never imported at all.
 
 - Source of truth is the program typescript-eslint already built for the
-  type-aware rules: no extra parse, no file enumeration. The disk is only
+  type-aware rules, plus the files of a `tsconfig.spec.json` in the same folder
+  that this program leaves out. The disk is otherwise only
   asked about a specifier the checker cannot resolve, because the project
   service of typescript-eslint never retries a failed resolution; such a file
   is re-read on every Program until the specifier resolves.
@@ -720,20 +949,23 @@ imports, and a module that exports names but is never imported at all.
   `loadComponent: () => import('./x')` included) count every export of the
   target as used.
 - Files matching `entryPoints` are never reported (default `**/main.ts`,
-  `**/main.*.ts`, `**/public-api.ts`, `**/index.ts`, `**/*.config.ts`,
+  `**/main.*.ts`, `**/public-api.ts`, `**/src/index.ts`, `**/*.config.ts`,
   `**/*.config.mts`, `**/*.config.cts`, `**/*.spec.ts`, `**/*.spec.util.ts`,
   `**/*.stub.ts`, `**/*.mock.ts`, `**/*.d.ts`, `**/*.stories.ts`,
-  `**/environment*.ts`). Neither are the files that the `exports` field of the
-  nearest `package.json` lists, such as `"./utils/*.ts": "./src/utils/*.ts"`.
+  `**/environment*.ts`). Neither are the files that `exports`, `main`,
+  `module` or `types` of the nearest `package.json` name, such as
+  `"./utils/*.ts": "./src/utils/*.ts"`, the `index.ts` in the root folder of a
+  project, and an `index.ts` that a tsconfig `paths` alias names. Every other
+  `index.ts` is an inner barrel and is checked.
   Files with `export =` or a `declare module` block are skipped.
 - Names an entry point re-exports (`export { x } from`, `export * from`)
-  are public API and never reported: an Nx library's `index.ts` protects
+  are public API and never reported: an Nx library's `src/index.ts` protects
   the exports other projects consume, even though those projects sit
   outside the library's own TypeScript program.
-- The project is the linted file's tsconfig program. An export used only
-  from a file outside that program (for example a spec excluded by
-  `tsconfig.lib.json`) reports as unused; that is the same boundary `tsc`
-  draws.
+- The project is the linted file's tsconfig program and the
+  `tsconfig.spec.json` beside it, so an export that only a spec or its stub
+  imports is in use. An export used only from another file outside that program
+  reports as unused.
 
 ## Examples
 
@@ -905,6 +1137,7 @@ covers the later components in the same file.
 - Extends `stylelint-config-standard`, `stylelint-config-standard-scss`, and `stylelint-config-recess-order`
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
 - `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file, and in inline component styles; ignores `--mdc`/`--sys` custom properties (see [BEM pattern](#bem-pattern))
+- `lint-suite/no-commented-out-code`: reports comments that hold code and stylesheets that hold only comments (see [No commented-out code](#no-commented-out-code))
 - `lint-suite/no-unused-classes`: reports a class selector no template of the component uses (see [No unused classes](#no-unused-classes))
 - `no-descending-specificity`: disabled
 - `selector-no-unmatchable`: reports selectors that can never match, such as a pseudo-element inside `:is()`

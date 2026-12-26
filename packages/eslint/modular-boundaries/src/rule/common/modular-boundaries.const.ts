@@ -21,6 +21,8 @@ const messages: Record<MessageIds, string> = {
   noSelfCircularDependencies: "'{{source}}' imports itself through '{{specifier}}'; use a relative import.",
   bannedExternalImportsViolation: "'{{specifier}}' is banned for '{{source}}' by {{origin}}.",
   undeclaredDependency: "'{{name}}' is imported by '{{source}}' but not declared in its package.json.",
+  undeclaredAliasDependency:
+    "'{{specifier}}' is a path alias for a file of '{{name}}', which '{{source}}' does not declare in its package.json.",
   noCircularDependencies: "Circular dependency between '{{source}}' and '{{target}}': {{path}}.",
   projectWithoutTagsCannotHaveDependencies: "'{{source}}' matches no dependency constraint, so it cannot import '{{target}}'.",
   onlyTagsConstraintViolation:
@@ -29,6 +31,8 @@ const messages: Record<MessageIds, string> = {
     "'{{source}}' cannot import '{{target}}': an empty allow list forbids this dependency ({{origin}}).",
   notTagsConstraintViolation:
     "'{{source}}' cannot import '{{target}}': {{side}} project '{{project}}' must not carry any of {{tags}} ({{origin}}).",
+  mistypedTag:
+    "No dependency constraint names the tag '{{tag}}' of '{{project}}', so '{{source}}' imports '{{target}}' unchecked. Did you mean '{{known}}'?",
   workspaceConfigError: 'Workspace config error in {{file}}: {{message}}'
 };
 

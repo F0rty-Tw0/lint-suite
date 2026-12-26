@@ -4,7 +4,7 @@ import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 import { describe, test } from 'vitest';
 
 import { inspectGlobalScope } from '../test/utils/linted-scope.spec.util.ts';
-import { ambientAliases } from './ambient-alias.util.ts';
+import { ambientAliases, ambientMembers } from './ambient-alias.util.ts';
 
 const NAMES: ReadonlySet<string> = new Set(['process', 'fetch']);
 
@@ -87,6 +87,23 @@ describe('FEATURE: ambientAliases', () => {
       const names = aliasNames(`type Env = typeof process.env;`);
 
       assert.deepEqual(names, []);
+    });
+  });
+});
+
+describe('FEATURE: ambientMembers', () => {
+  describe('GIVEN a member access', () => {
+    test.each<[string, number]>([
+      ['const env = process.env;', 1],
+      ['const env = process?.env;', 1],
+      ['const read = (process) => process.env;', 0],
+      ['const w = window.name;', 0],
+      ['const p = table[process];', 0],
+      ['type Env = typeof process.env;', 0]
+    ])('WHEN the code is %s THEN finds %i', (code, expected) => {
+      const count = inspectGlobalScope(code, (scope) => ambientMembers(scope, NAMES).length);
+
+      assert.equal(count, expected);
     });
   });
 });

@@ -43,11 +43,13 @@ This non-default option makes `@workspace/*` type-only imports subject to the in
 
 ## Filename rules and exemptions
 
-Filename is part of this rule's contract. Exported type aliases and interfaces belong in `common/*.type.ts` or `test/common/*.type.ts`. A `*.type.ts` file may export only type aliases and interfaces; a `*.const.ts` file may export only `const` variable declarations.
+Filename is part of this rule's contract. Exported type aliases and interfaces belong in `common/*.type.ts` or `test/common/*.type.ts`. A `*.type.ts` file may hold only types: a `const`, `let`, `function`, `class` or `enum` at the top level is reported, exported or not, and so is a value after `export default`. Declarations with `declare` emit no code and pass. A `*.const.ts` file may export only `const` variable declarations.
 
 Relative `import type` sources are internal. Their companion module must have a final filename segment ending in `.type.ts` or `.schema.ts`, unless the source is a `common` barrel such as `../common` or `./common/index.ts`. The same requirement applies to non-relative imports that match `internalPatterns`.
 
-The rule does not inspect files ending in `.spec.ts`, `.stub.ts`, `.schema.ts`, or `.d.ts`; `state.type.ts` files; or files below a `/fixtures/` path. The exemption applies to the entire file.
+The rule does not inspect files ending in `.spec.ts`, `.stub.ts`, `.schema.ts`, or `.d.ts`, or files below a `/fixtures/` path. The exemption applies to the entire file.
+
+In `state.type.ts` files (with any prefix, such as `user.state.type.ts`), only runtime values are reported. Their types may stay beside the state, and their type-only imports are not checked.
 
 ## Examples
 
@@ -103,6 +105,13 @@ import type { Signal } from '@angular/core';
 
 This remains valid because `internalPatterns` defaults to `[]`.
 
+#### 7. State type beside the state
+
+```ts
+// Filename: src/users/+state/user.state.type.ts
+export type UserState = { readonly name: string };
+```
+
 ### Invalid examples
 
 #### 1. Exported type outside a common type file
@@ -123,14 +132,15 @@ export type Order = { readonly id: string };
 
 The `.type.ts` suffix alone is insufficient; the file must be under `common`.
 
-#### 3. Value export in a common type file
+#### 3. Runtime value in a type file
 
 ```ts
 // Filename: src/orders/common/order.type.ts
-export const DEFAULT_ORDER = { id: 'new' };
+const STATUSES = ['open', 'paid'] as const;
+export type Status = (typeof STATUSES)[number];
 ```
 
-`*.type.ts` files may export only type aliases and interfaces.
+`*.type.ts` files, including `state.type.ts`, may hold only types. Move `STATUSES` to a `*.const.ts` file.
 
 #### 4. Function export in a const file
 

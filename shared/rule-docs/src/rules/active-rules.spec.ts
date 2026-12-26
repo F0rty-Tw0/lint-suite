@@ -26,16 +26,17 @@ describe('FEATURE: active rules', () => {
     it.each<[PageId, number]>([
       ['base', 111],
       ['javascript', 71],
-      ['typescript', 162],
-      ['angular', 34],
-      ['angular-template', 44],
+      ['typescript', 163],
+      ['angular', 39],
+      ['angular-template', 45],
       ['rxjs', 26],
-      ['vitest', 34],
+      ['vitest', 35],
       ['playwright', 49],
+      ['fastify', 4],
       ['json', 4],
       ['storybook', 14],
-      ['boundaries', 3],
-      ['stylelint', 112]
+      ['boundaries', 8],
+      ['stylelint', 113]
     ])('WHEN the %s rules are read THEN %i rules are on', async (id, expected) => {
       const page = pageOf(id);
 
@@ -111,7 +112,7 @@ describe('FEATURE: active rules', () => {
           ['stylelint-config-standard', 72],
           ['stylelint-config-standard-scss', 37],
           ['stylelint-config-recess-order', 1],
-          [null, 2]
+          [null, 3]
         ])
       );
     });

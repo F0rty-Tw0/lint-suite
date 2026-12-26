@@ -884,7 +884,7 @@ export const form = { email: '' } as LoginForm;
 
 export const form: LoginForm = { email: '', password: '' };
 `,
-    note: 'Wrong hides that `password` is missing.'
+    note: 'Wrong hides that `password` is missing. The rule is on in tests and stories too: give a stub or a mock its real type.'
   },
   {
     rule: '@typescript-eslint/consistent-type-definitions',

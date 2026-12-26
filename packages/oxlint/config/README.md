@@ -22,7 +22,7 @@ export default defineLintSuiteConfig(recommended, angular, vitest, {
 });
 ```
 
-Always compose with `defineLintSuiteConfig`. Oxlint ignores `settings`, `globals`, `env` and `ignorePatterns` at the top level of an extended config. A plain `{ extends: [recommended] }` silently loses them, and `boundaries` then reports nothing. The helper hoists them to the root, later configs win, and your own config goes last.
+Always compose with `defineLintSuiteConfig`. Oxlint ignores `settings`, `globals`, `env` and `ignorePatterns` at the top level of an extended config. A plain `{ extends: [recommended] }` silently loses them, and `boundaries` then reports nothing. The helper hoists them to the root, later configs win, and your own config goes last. Put `vitest` after `angular`: both set `eslint-js/no-restricted-syntax` for test files, and the last one counts.
 
 `.oxlintrc.json` is not supported: its `extends` only takes file paths.
 
@@ -43,7 +43,7 @@ Add the layers you need next to each other, or start from `recommended`.
 | `base`                  | Practices, limits and stylistic rules for JS and TS files         |
 | `javascript`            | ESLint core rules                                                 |
 | `typescript`            | Type-free TypeScript rules, import rules, `local` plugin rules    |
-| `boundaries`            | `boundaries` and `modular-boundaries` rules with their settings   |
+| `boundaries`            | Import rules between layers, slices and workspace projects        |
 | `typescriptTypeAware`   | The 42 type-aware `typescript/*` rules. Add next to `recommended` |
 | `angular`               | Angular rules (opt-in)                                            |
 | `rxjs`                  | The 5 type-free rxjs rules (opt-in)                               |
@@ -72,12 +72,13 @@ import { recommended, angular, defineLintSuiteConfig } from '@lint-suite/oxlint-
 export default defineLintSuiteConfig(recommended, angular);
 ```
 
-It needs `lint-suite` installed (optional peer `^3.0.0 || ^4.0.0`).
+It needs `lint-suite` installed (optional peer `^3.0.0 || ^4.0.0 || ^5.0.0`).
 
 Exports:
 
 - `recommended`, `angular`, `rxjs`, `vitest`, `playwright` and `storybook` hold the `lint-suite/eslint` preset of the same name, with the rules the same-named oxlint preset runs turned off.
 - `angularTemplate`, `json` and `prettier` are the same as in `lint-suite/eslint`. oxlint does not lint `.html` or `.json` files, and `prettier` only turns rules off.
+- `fastify` is the same as in `lint-suite/eslint` too, because oxlint has no `fastify` preset. Add it after `recommended`.
 
 There are no layer exports (`base`, `javascript`, `typescript`, `boundaries`). lint-suite and oxlint split rules across layers differently, so one mirrored layer would turn back on rules that oxlint already runs. Start from `recommended`.
 
@@ -94,6 +95,8 @@ import oxlintConfig from './oxlint.config.ts';
 
 export default [...recommended, ...oxlintOverlap(oxlintConfig)];
 ```
+
+Put `fastify` after the overlap: `[...recommended, ...oxlintOverlap(oxlintConfig), ...fastify]`. Before it, the overlap turns off `no-console` and `no-restricted-syntax`, and the stricter options of `fastify` run in neither tool. In this order a `console.log` in a server file can be reported by both tools.
 
 How the blocks are scoped:
 

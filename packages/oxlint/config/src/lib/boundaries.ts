@@ -1,103 +1,76 @@
+import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
+import { OUTSIDE_FILES, PURE_LAYER_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
+import { PROJECT_CONSTRAINTS } from '@lint-suite/rule-internals/common/project-constraints.const.ts';
+import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 
 import { BOUNDARIES_FILES, STORIES_FILES } from '../common/file-globs.const.ts';
-import { BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN } from '../common/js-plugin.const.ts';
+import {
+  BOUNDARIES_PLUGIN,
+  LOCAL_PLUGIN,
+  MODULAR_BOUNDARIES_PLUGIN,
+  NO_CROSS_SLICE_IMPORT_PLUGIN
+} from '../common/js-plugin.const.ts';
 
-const elements = [
-  { type: 'feature', pattern: '**/feature/**' },
-  { type: 'data-access', pattern: '**/data-access/**' },
-  { type: 'domain-logic', pattern: '**/domain-logic/**' },
-  { type: 'ui', pattern: '**/ui/**' },
-  { type: 'common', pattern: '**/common/**' },
-  { type: 'utils', pattern: '**/utils/**' }
-];
 const resolver = { typescript: { alwaysTryTypes: true } };
 const rules: DummyRuleMap = {
-  'modular-boundaries/modular-boundaries': [
-    'error',
-    {
-      depConstraints: [
-        { sourceTag: 'type:lib', notDependOnLibsWithTags: ['type:app'] },
-        { sourceTag: 'type:app', notDependOnLibsWithTags: ['type:app'] },
-        { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] }
-      ]
-    }
-  ],
+  'modular-boundaries/modular-boundaries': ['error', { depConstraints: PROJECT_CONSTRAINTS }],
+  'no-cross-slice-import/no-cross-slice-import': 'error',
   'boundaries/dependencies': [
     'error',
     {
       default: 'disallow',
       message: '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
-      policies: [
-        {
-          from: { element: { type: 'feature' } },
-          allow: [
-            { to: { element: { type: 'feature' } } },
-            { to: { element: { type: 'ui' } } },
-            { to: { element: { type: 'domain-logic' } } },
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
-        },
-        {
-          from: { element: { type: 'domain-logic' } },
-          allow: [
-            { to: { element: { type: 'domain-logic' } } },
-            { to: { element: { type: 'data-access' } } },
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
-        },
-        {
-          from: { element: { type: 'data-access' } },
-          allow: [
-            { to: { element: { type: 'data-access' } } },
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
-        },
-        {
-          from: { element: { type: 'ui' } },
-          allow: [{ to: { element: { type: 'ui' } } }, { to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
-        },
-        {
-          from: { element: { type: 'utils' } },
-          allow: [{ to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
-        },
-        {
-          from: { element: { type: 'common' } },
-          allow: [{ to: { element: { type: 'common' } } }]
-        }
-      ]
+      policies: BOUNDARY_POLICIES
     }
-  ]
+  ],
+  'local/file-kind-placement': 'error'
 };
 
 /**
  * Import boundaries for `.js`, `.jsx`, `.ts`, `.tsx`, `.cts` and `.mts` files: `boundaries` checks imports between
- * feature layers, `modular-boundaries` checks imports between workspace projects by tag.
+ * feature layers, `modular-boundaries` checks imports between workspace projects by tag, `no-cross-slice-import` checks
+ * imports between feature slices.
  *
- * Categories: `correctness` off. Settings: the layer element types `feature`, `ui`, `domain-logic`, `data-access`,
- * `utils` and `common` (matched by folder name) and the TypeScript import resolver.
+ * Categories: `correctness` off. Settings: the workspace root, from which layers are found; the layer element types
+ * `feature`, `ui`, `domain-logic`, `data-access`, `utils`, `common`, `config` and `test` (matched by folder name); the file
+ * categories for barrels, stubs and test files; and the TypeScript import resolver.
  *
  * Examples: [rules of the `boundaries` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md).
  *
  * Rules:
- * - `modular-boundaries/modular-boundaries`: workspace projects import each other only as their tags allow; `type:lib`
- *   and `type:app` projects must not import a `type:app` project.
+ * - `modular-boundaries/modular-boundaries`: workspace projects import each other only as their tags allow. `type:lib` and
+ *   `type:app` may import only `type:lib`; `layer:frontend` and `layer:backend` may import their own layer and
+ *   `layer:shared`; `layer:shared` may import only itself. Untagged projects may import anything.
+ * - `no-cross-slice-import/no-cross-slice-import`: feature slices (folders with layer folders, side by side in `src/` or
+ *   `src/app/`) do not import each other, and never `shell/`.
  * - `boundaries/dependencies`: imports flow one way and anything not listed is disallowed. `feature` may import `ui` and
  *   `domain-logic`; `domain-logic` may import `data-access`; every layer may import its own type and `common`; every
- *   layer except `common` may import `utils`.
+ *   layer except `common` may import `utils`; `feature`, `domain-logic` and `data-access` may import `config`. Only test
+ *   code may import from `test`, and a barrel exports no stub, no mock and nothing below `test`.
+ * - `local/file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example. A file
+ *   outside the layer folders and a test file are not checked.
+ * - `eslint/no-restricted-globals`: no `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`;
+ *   call it in `data-access/` or `config/`.
  *
  * Turned off:
  * - `boundaries/dependencies` in `.stories.ts` files.
+ * - `eslint/no-restricted-globals` in tests, stories, stubs, mocks, and below `data-access/` and `config/`.
  */
 export const boundaries: OxlintConfig = {
   categories: { correctness: 'off' },
-  jsPlugins: [BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN],
-  settings: { 'boundaries/elements': elements, 'import/resolver': resolver },
+  jsPlugins: [BOUNDARIES_PLUGIN, LOCAL_PLUGIN, MODULAR_BOUNDARIES_PLUGIN, NO_CROSS_SLICE_IMPORT_PLUGIN],
+  settings: {
+    'boundaries/root-path': workspaceRoot(process.cwd()),
+    'boundaries/elements': BOUNDARY_ELEMENTS,
+    'boundaries/files': BOUNDARY_FILES,
+    'import/resolver': resolver
+  },
   overrides: [
     { files: BOUNDARIES_FILES, rules },
+    { files: PURE_LAYER_FILES, rules: { 'eslint/no-restricted-globals': ['error', LAYER_FETCH] } },
+    { files: OUTSIDE_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
     { files: STORIES_FILES, rules: { 'boundaries/dependencies': 'off' } }
   ]
 };

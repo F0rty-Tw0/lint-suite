@@ -16,9 +16,10 @@ A comprehensive collection of ESLint Flat configurations for modern web applicat
 - **Code Style**: Formatting rules, line limits, and structural consistency
 - **Accessibility**: ARIA validation, keyboard events, and semantic HTML
 - **Testing**: Vitest and Playwright configurations with best-practice rules
+- **Servers**: Opt-in `fastify` preset for servers on Fastify and Pino
 - **Prettier**: Automatic disabling of formatting rules that conflict with Prettier (`eslint-config-prettier`)
 - **Prettier config**: Standalone formatting preset (subpath `lint-suite/prettier`) with the suite's house defaults and Angular/HTML overrides
-- **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`) and `lint-suite/no-unused-classes`
+- **Stylelint**: Standalone preset for SCSS, CSS and inline Angular component styles (subpath `lint-suite/stylelint`) with standard + recess-order + BEM selector enforcement (`lint-suite/bem-pattern`), `lint-suite/no-commented-out-code` and `lint-suite/no-unused-classes`
 - **Architecture**: Folder layer boundaries with `eslint-plugin-boundaries`, and workspace project boundaries by tag with `@lint-suite/eslint-modular-boundaries`
 - **Additional Support**: JSON (with comment support for tsconfig), Storybook CSF enforcement
 
@@ -62,34 +63,40 @@ below stays fixed and matches the package name without the
 parsers automatically. Do not enable a standalone rule alongside its
 equivalent umbrella rule unless you want duplicate reports.
 
-| Package                                                                                           | Rule key                       |
-| ------------------------------------------------------------------------------------------------- | ------------------------------ |
-| [@lint-suite/eslint-arrow-fits-line](packages/eslint/arrow-fits-line/README.md)                   | `arrow-fits-line`              |
-| [@lint-suite/eslint-chain-fits-line](packages/eslint/chain-fits-line/README.md)                   | `chain-fits-line`              |
-| [@lint-suite/eslint-chain-receiver-name](packages/eslint/chain-receiver-name/README.md)           | `chain-receiver-name`          |
-| [@lint-suite/eslint-explicit-accessibility](packages/eslint/explicit-accessibility/README.md)     | `explicit-accessibility`       |
-| [@lint-suite/eslint-max-condition-operands](packages/eslint/max-condition-operands/README.md)     | `max-condition-operands`       |
-| [@lint-suite/eslint-modular-boundaries](packages/eslint/modular-boundaries/README.md)             | `modular-boundaries`           |
-| [@lint-suite/eslint-no-call-in-condition](packages/eslint/no-call-in-condition/README.md)         | `no-call-in-condition`         |
-| [@lint-suite/eslint-no-grouped-condition](packages/eslint/no-grouped-condition/README.md)         | `no-grouped-condition`         |
-| [@lint-suite/eslint-no-inline-object-types](packages/eslint/no-inline-object-types/README.md)     | `no-inline-object-types`       |
-| [@lint-suite/eslint-no-inline-return-object](packages/eslint/no-inline-return-object/README.md)   | `no-inline-return-object`      |
-| [@lint-suite/eslint-no-nested-object-value](packages/eslint/no-nested-object-value/README.md)     | `no-nested-object-value`       |
-| [@lint-suite/eslint-no-spread-expression](packages/eslint/no-spread-expression/README.md)         | `no-spread-expression`         |
-| [@lint-suite/eslint-no-unused-exports](packages/eslint/no-unused-exports/README.md)               | `no-unused-exports`            |
-| [@lint-suite/eslint-no-weak-optional-expect](packages/eslint/no-weak-optional-expect/README.md)   | `no-weak-optional-expect`      |
-| [@lint-suite/eslint-one-line-guard](packages/eslint/one-line-guard/README.md)                     | `one-line-guard`               |
-| [@lint-suite/eslint-readonly-type-properties](packages/eslint/readonly-type-properties/README.md) | `readonly-type-properties`     |
-| [@lint-suite/eslint-ternary-branch-shape](packages/eslint/ternary-branch-shape/README.md)         | `ternary-branch-shape`         |
-| [@lint-suite/eslint-test-file-shape](packages/eslint/test-file-shape/README.md)                   | `test-file-shape`              |
-| [@lint-suite/eslint-type-placement](packages/eslint/type-placement/README.md)                     | `type-placement`               |
-| [@lint-suite/eslint-util-purity](packages/eslint/util-purity/README.md)                           | `util-purity`                  |
-| [@lint-suite/eslint-no-unused-angular-fields](packages/eslint/no-unused-angular-fields/README.md) | `no-unused-angular-fields`     |
-| [@lint-suite/eslint-no-unstyled-classes](packages/eslint/no-unstyled-classes/README.md)           | `no-unstyled-classes`          |
-| [@lint-suite/eslint-no-modifier-without-base](packages/eslint/no-modifier-without-base/README.md) | `no-modifier-without-base`     |
-| [@lint-suite/eslint-bem-class-pattern](packages/eslint/bem-class-pattern/README.md)               | `bem-class-pattern`            |
-| [@lint-suite/stylelint-bem-pattern](packages/stylelint/bem-pattern/README.md)                     | `lint-suite/bem-pattern`       |
-| [@lint-suite/stylelint-no-unused-classes](packages/stylelint/no-unused-classes/README.md)         | `lint-suite/no-unused-classes` |
+| Package                                                                                           | Rule key                           |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| [@lint-suite/eslint-arrow-fits-line](packages/eslint/arrow-fits-line/README.md)                   | `arrow-fits-line`                  |
+| [@lint-suite/eslint-chain-fits-line](packages/eslint/chain-fits-line/README.md)                   | `chain-fits-line`                  |
+| [@lint-suite/eslint-chain-receiver-name](packages/eslint/chain-receiver-name/README.md)           | `chain-receiver-name`              |
+| [@lint-suite/eslint-explicit-accessibility](packages/eslint/explicit-accessibility/README.md)     | `explicit-accessibility`           |
+| [@lint-suite/eslint-fetch-needs-signal](packages/eslint/fetch-needs-signal/README.md)             | `fetch-needs-signal`               |
+| [@lint-suite/eslint-file-kind-placement](packages/eslint/file-kind-placement/README.md)           | `file-kind-placement`              |
+| [@lint-suite/eslint-max-condition-operands](packages/eslint/max-condition-operands/README.md)     | `max-condition-operands`           |
+| [@lint-suite/eslint-modular-boundaries](packages/eslint/modular-boundaries/README.md)             | `modular-boundaries`               |
+| [@lint-suite/eslint-no-action-in-it](packages/eslint/no-action-in-it/README.md)                   | `no-action-in-it`                  |
+| [@lint-suite/eslint-no-call-in-condition](packages/eslint/no-call-in-condition/README.md)         | `no-call-in-condition`             |
+| [@lint-suite/eslint-no-cross-slice-import](packages/eslint/no-cross-slice-import/README.md)       | `no-cross-slice-import`            |
+| [@lint-suite/eslint-no-commented-out-code](packages/eslint/no-commented-out-code/README.md)       | `no-commented-out-code`            |
+| [@lint-suite/eslint-no-grouped-condition](packages/eslint/no-grouped-condition/README.md)         | `no-grouped-condition`             |
+| [@lint-suite/eslint-no-inline-object-types](packages/eslint/no-inline-object-types/README.md)     | `no-inline-object-types`           |
+| [@lint-suite/eslint-no-inline-return-object](packages/eslint/no-inline-return-object/README.md)   | `no-inline-return-object`          |
+| [@lint-suite/eslint-no-nested-object-value](packages/eslint/no-nested-object-value/README.md)     | `no-nested-object-value`           |
+| [@lint-suite/eslint-no-spread-expression](packages/eslint/no-spread-expression/README.md)         | `no-spread-expression`             |
+| [@lint-suite/eslint-no-unused-exports](packages/eslint/no-unused-exports/README.md)               | `no-unused-exports`                |
+| [@lint-suite/eslint-no-weak-optional-expect](packages/eslint/no-weak-optional-expect/README.md)   | `no-weak-optional-expect`          |
+| [@lint-suite/eslint-one-line-guard](packages/eslint/one-line-guard/README.md)                     | `one-line-guard`                   |
+| [@lint-suite/eslint-readonly-type-properties](packages/eslint/readonly-type-properties/README.md) | `readonly-type-properties`         |
+| [@lint-suite/eslint-ternary-branch-shape](packages/eslint/ternary-branch-shape/README.md)         | `ternary-branch-shape`             |
+| [@lint-suite/eslint-test-file-shape](packages/eslint/test-file-shape/README.md)                   | `test-file-shape`                  |
+| [@lint-suite/eslint-type-placement](packages/eslint/type-placement/README.md)                     | `type-placement`                   |
+| [@lint-suite/eslint-util-purity](packages/eslint/util-purity/README.md)                           | `util-purity`                      |
+| [@lint-suite/eslint-no-unused-angular-fields](packages/eslint/no-unused-angular-fields/README.md) | `no-unused-angular-fields`         |
+| [@lint-suite/eslint-no-unstyled-classes](packages/eslint/no-unstyled-classes/README.md)           | `no-unstyled-classes`              |
+| [@lint-suite/eslint-no-modifier-without-base](packages/eslint/no-modifier-without-base/README.md) | `no-modifier-without-base`         |
+| [@lint-suite/eslint-bem-class-pattern](packages/eslint/bem-class-pattern/README.md)               | `bem-class-pattern`                |
+| [@lint-suite/stylelint-bem-pattern](packages/stylelint/bem-pattern/README.md)                     | `lint-suite/bem-pattern`           |
+| [@lint-suite/stylelint-no-commented-out-code](packages/stylelint/no-commented-out-code/README.md) | `lint-suite/no-commented-out-code` |
+| [@lint-suite/stylelint-no-unused-classes](packages/stylelint/no-unused-classes/README.md)         | `lint-suite/no-unused-classes`     |
 
 The unused-exports and Angular instance-field rules need a configured
 TypeScript project for project analysis. `no-unstyled-classes` and the
@@ -143,23 +150,70 @@ export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vite
 
 `recommended` already ends with `prettier`. The composable configs above are rule-only, so appending them after `recommended` is safe — but if a config you add re-enables a formatting rule, append `...prettier` again at the very end.
 
+### Fastify servers
+
+`fastify` holds the rules for a server on Fastify and Pino. It is not part of `recommended`. Add it after `recommended`, in the config of the server project:
+
+```js
+import { recommended, fastify, vitest } from 'lint-suite/eslint';
+
+export default [...recommended, ...fastify, ...vitest];
+```
+
+What it reports, and what to write instead:
+
+```ts
+// Wrong
+await fetch(url);
+throw new HttpError(response.status);
+request.log.error({ error }, 'Order failed');
+app.log.info('Order sent'); // in feature/ and domain-logic/
+console.error('Order failed');
+process.stdout.write('Order sent');
+
+// Right
+await fetch(url, { signal: AbortSignal.timeout(5000) });
+throw new HttpError(502);
+request.log.error({ err: error }, 'Order failed');
+request.log.info('Order sent');
+```
+
+When one config covers more projects, limit it to the server:
+
+```js
+import { defineConfig } from 'eslint/config';
+import { recommended, fastify } from 'lint-suite/eslint';
+
+export default defineConfig(...recommended, { files: ['apps/api/**/*.ts'], extends: [fastify] });
+```
+
+`angular` and `fastify` each set the list of `no-restricted-syntax`, so in one config the later one wins. Keep them on separate files, as above.
+
+The preset sees only fixed names in `.ts` files, not in `.mts` and `.cts` files:
+
+- `new HttpError(status)` passes, and so does the status of a variable that is not called `response`.
+- `this.app.log` passes, and so does a `log` that a function takes out of its parameter.
+
+The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your own config sets one of them later for the same files, your list replaces the whole list of the preset.
+
 ## Available Configurations
 
-| Configuration                                       | Description                                                                                                            |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [`base`](docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                               |
-| [`javascript`](docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                   |
-| [`typescript`](docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                              |
-| [`angular`](docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                   |
-| [`angularTemplate`](docs/rules/angular-template.md) | HTML template rules with accessibility and performance                                                                 |
-| [`rxjs`](docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                |
-| [`vitest`](docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                          |
-| [`playwright`](docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                      |
-| [`json`](docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                  |
-| [`storybook`](docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                              |
-| [`boundaries`](docs/rules/boundaries.md)            | Folder layer rules (feature, data-access, ui, etc.) and workspace project rules by tag (`type:app` is a leaf)          |
-| `prettier`                                          | Disables rules that conflict with Prettier (use last)                                                                  |
-| **`recommended`**                                   | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top** |
+| Configuration                                       | Description                                                                                                                      |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`base`](docs/rules/base.md)                        | Core JavaScript rules, formatting, and complexity limits                                                                         |
+| [`javascript`](docs/rules/javascript.md)            | JavaScript-specific rules (`@eslint/js` recommended)                                                                             |
+| [`typescript`](docs/rules/typescript.md)            | TypeScript strict typing, imports, and naming conventions                                                                        |
+| [`angular`](docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                             |
+| [`angularTemplate`](docs/rules/angular-template.md) | HTML template rules with accessibility and performance                                                                           |
+| [`rxjs`](docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                          |
+| [`vitest`](docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                    |
+| [`playwright`](docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                |
+| [`fastify`](docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                                    |
+| [`json`](docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                            |
+| [`storybook`](docs/rules/storybook.md)              | Storybook CSF enforcement                                                                                                        |
+| [`boundaries`](docs/rules/boundaries.md)            | Import rules between folder layers, feature slices and tagged projects; files, servers and the environment stay in their folders |
+| `prettier`                                          | Disables rules that conflict with Prettier (use last)                                                                            |
+| **`recommended`**                                   | **Baseline only: `base` + `javascript` + `typescript` + `json` + `boundaries` + `prettier` — compose the rest on top**           |
 
 ## Customization
 
@@ -206,6 +260,7 @@ The Prettier preset is published with `prettier` as a peer dependency. The Style
 - Extends `stylelint-config-standard`, `stylelint-config-standard-scss`, and `stylelint-config-recess-order`
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
 - `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file, and in inline component styles; ignores `--mdc`/`--sys` custom properties (see [its README](packages/stylelint/bem-pattern/README.md))
+- `lint-suite/no-commented-out-code`: reports comments that hold code and stylesheets that hold only comments (see [its README](packages/stylelint/no-commented-out-code/README.md))
 - `no-descending-specificity`: disabled
 
 ### prettier (format config)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
+import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { vitest } from './vitest.ts';
 
@@ -18,10 +18,10 @@ describe('FEATURE: vitest', () => {
       expect(plugins).toStrictEqual(['vitest']);
     });
 
-    it('WHEN its top-level jsPlugins are read THEN only the local plugin is set', () => {
+    it('WHEN its top-level jsPlugins are read THEN the eslint-js and local plugins are set', () => {
       const jsPlugins = vitest.jsPlugins;
 
-      expect(jsPlugins).toStrictEqual([LOCAL_PLUGIN]);
+      expect(jsPlugins).toStrictEqual([ESLINT_JS_PLUGIN, LOCAL_PLUGIN]);
     });
   });
 
