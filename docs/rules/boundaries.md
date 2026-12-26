@@ -105,7 +105,7 @@ packages:
 
 ### `modular-boundaries/modular-boundaries`
 
-Do not import a project with the tag `type:app` into another project. Move the shared code into a library. Spell the tags exactly: `type:libb` instead of `type:lib` is reported too.
+Import only projects that the tags allow: `type:app` is imported by nobody, `layer:frontend` and `layer:backend` meet only in `layer:shared`. Spell the tags exactly: `type:libb` instead of `type:lib` is reported too.
 
 **Error**
 
@@ -113,32 +113,7 @@ Off in `package.json`
 
 **Options**
 
-```json
-[
-  {
-    "depConstraints": [
-      {
-        "sourceTag": "type:lib",
-        "notDependOnLibsWithTags": [
-          "type:app"
-        ]
-      },
-      {
-        "sourceTag": "type:app",
-        "notDependOnLibsWithTags": [
-          "type:app"
-        ]
-      },
-      {
-        "sourceTag": "*",
-        "onlyDependOnLibsWithTags": [
-          "*"
-        ]
-      }
-    ]
-  }
-]
-```
+See [`packages/lint-suite/src/lib/project-constraints.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/project-constraints.const.ts)
 
 **Wrong**
 
@@ -227,9 +202,143 @@ packages:
   - 'libs/*'
 ```
 
-A library may be used by every project, so the app can import the shared code from there too.
+Move shared code into a library. A project without tags may import everything.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/modular-boundaries#readme)
+
+### `@typescript-eslint/no-restricted-imports`
+
+Read files, databases and servers only in `data-access/`, and pass the result to the other layers.
+
+**Error**
+
+Only in `src/feature/*.ts`
+
+**Options**
+
+See [`packages/lint-suite/src/lib/layer-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/layer-restrictions.const.ts)
+
+**Wrong**
+
+`src/domain-logic/orders.ts`
+
+```ts
+import { readFileSync } from 'node:fs';
+
+export const orderCount = (): number => readFileSync('orders.txt', 'utf8').split('\n').length;
+```
+
+**Right**
+
+`src/domain-logic/orders.ts`
+
+```ts
+export const orderCount = (text: string): number => text.split('\n').length;
+```
+
+`src/data-access/orders.ts`
+
+```ts
+import { readFileSync } from 'node:fs';
+
+export const readOrders = (): string => readFileSync('orders.txt', 'utf8');
+```
+
+[Rule documentation](https://typescript-eslint.io/rules/no-restricted-imports/)
+
+### `no-cross-slice-import/no-cross-slice-import`
+
+Do not import from one feature slice into another. Move the shared code to a folder that is no slice, such as `common/`.
+
+**Error**
+
+Off in `package.json`
+
+**Wrong**
+
+`src/orders/feature/orders.ts`
+
+```ts
+import { BOOK_LIMIT } from '../../books/feature/books';
+
+export const orderLimit = BOOK_LIMIT;
+```
+
+`src/books/feature/books.ts`
+
+```ts
+export const BOOK_LIMIT = 10;
+```
+
+**Right**
+
+`src/orders/feature/orders.ts`
+
+```ts
+import { BOOK_LIMIT } from '../../common/limits';
+
+export const orderLimit = BOOK_LIMIT;
+```
+
+`src/books/feature/books.ts`
+
+```ts
+export { BOOK_LIMIT } from '../../common/limits';
+```
+
+`src/common/limits.ts`
+
+```ts
+export const BOOK_LIMIT = 10;
+```
+
+A slice is a folder that holds a layer folder and stands beside another such folder in `src/` or `src/app/`.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme)
+
+### `no-restricted-globals`
+
+**Error**
+
+Only in `src/feature/*.ts`
+
+**Options**
+
+```json
+[
+  {
+    "globals": [
+      {
+        "name": "fetch",
+        "message": "Read and write the outside world in data-access/ or config/, and pass the result in."
+      }
+    ],
+    "checkGlobalObject": true
+  }
+]
+```
+
+[Full entry on the Angular page](angular.md#no-restricted-globals)
+
+### `no-restricted-properties`
+
+**Error**
+
+Off in `*.ts`, `package.json`, `*.stories.ts`
+
+**Options**
+
+```json
+[
+  {
+    "object": "process",
+    "property": "env",
+    "message": "Read it once in a *.schema.ts or config/ file, and pass the parsed value in."
+  }
+]
+```
+
+[Full entry on the Angular page](angular.md#no-restricted-properties)
 
 ## From eslint-plugin-boundaries `recommended`
 

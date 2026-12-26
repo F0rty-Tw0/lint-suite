@@ -42,8 +42,6 @@ The rule follows a `const` in the same file. Options that come from somewhere el
 
 ### `no-restricted-properties`
 
-Log with Pino instead of `process.stdout` and `process.stderr`. In `feature/` and `domain-logic/`, use `request.log` instead of `app.log`, `server.log` and `fastify.log`, so that each line carries the id of its request.
-
 **Error**
 
 Other options in `feature/**/*.ts`
@@ -95,41 +93,7 @@ Other options in `feature/**/*.ts`
 ]
 ```
 
-**Wrong**
-
-`feature/send-order.ts`
-
-```ts
-import type { FastifyInstance } from 'fastify';
-
-export const addOrderRoute = (app: FastifyInstance): void => {
-  app.post('/orders', async (_request, reply) => {
-    app.log.info('Order sent');
-
-    return reply.code(204).send();
-  });
-};
-```
-
-**Right**
-
-`feature/send-order.ts`
-
-```ts
-import type { FastifyInstance } from 'fastify';
-
-export const addOrderRoute = (app: FastifyInstance): void => {
-  app.post('/orders', async (request, reply) => {
-    request.log.info('Order sent');
-
-    return reply.code(204).send();
-  });
-};
-```
-
-Outside these two folders, `app.log` is fine, for example to log that the server started.
-
-[Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-properties)
+[Full entry on the Angular page](angular.md#no-restricted-properties)
 
 ### `no-restricted-syntax`
 

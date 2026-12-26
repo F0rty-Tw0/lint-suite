@@ -60,7 +60,7 @@ export const orderDate = (date: Date): string => format(date, 'PP');
   {
     rule: 'modular-boundaries/modular-boundaries',
     summary:
-      'Do not import a project with the tag `type:app` into another project. Move the shared code into a library. Spell the tags exactly: `type:libb` instead of `type:lib` is reported too.',
+      'Import only projects that the tags allow: `type:app` is imported by nobody, `layer:frontend` and `layer:backend` meet only in `layer:shared`. Spell the tags exactly: `type:libb` instead of `type:lib` is reported too.',
     wrong: {
       'libs/ui/src/header.ts': `import { SHOP_NAME } from '@shop/web';
 
@@ -94,6 +94,60 @@ export const header = \`Welcome to \${SHOP_NAME}\`;
       'apps/web/package.json': WEB_PACKAGE,
       'pnpm-workspace.yaml': WORKSPACE
     },
-    note: 'A library may be used by every project, so the app can import the shared code from there too.'
+    note: 'Move shared code into a library. A project without tags may import everything.'
+  },
+  {
+    rule: 'no-cross-slice-import/no-cross-slice-import',
+    summary:
+      'Do not import from one feature slice into another. Move the shared code to a folder that is no slice, such as `common/`.',
+    wrong: {
+      'src/orders/feature/orders.ts': `import { BOOK_LIMIT } from '../../books/feature/books';
+
+export const orderLimit = BOOK_LIMIT;
+`,
+      'src/books/feature/books.ts': `export const BOOK_LIMIT = 10;
+`
+    },
+    right: {
+      'src/orders/feature/orders.ts': `import { BOOK_LIMIT } from '../../common/limits';
+
+export const orderLimit = BOOK_LIMIT;
+`,
+      'src/books/feature/books.ts': `export { BOOK_LIMIT } from '../../common/limits';
+`,
+      'src/common/limits.ts': `export const BOOK_LIMIT = 10;
+`
+    },
+    note: 'A slice is a folder that holds a layer folder and stands beside another such folder in `src/` or `src/app/`.'
+  },
+  {
+    rule: '@typescript-eslint/no-restricted-imports',
+    summary: 'Read files, databases and servers only in `data-access/`, and pass the result to the other layers.',
+    wrong: {
+      'src/domain-logic/orders.ts': `import { readFileSync } from 'node:fs';
+
+export const orderCount = (): number => readFileSync('orders.txt', 'utf8').split('\\n').length;
+`
+    },
+    right: {
+      'src/domain-logic/orders.ts': `export const orderCount = (text: string): number => text.split('\\n').length;
+`,
+      'src/data-access/orders.ts': `import { readFileSync } from 'node:fs';
+
+export const readOrders = (): string => readFileSync('orders.txt', 'utf8');
+`
+    }
+  },
+  {
+    rule: 'no-restricted-globals',
+    summary: 'Call `fetch` only in `data-access/`, and pass the result to the other layers.',
+    wrong: {
+      'src/feature/orders.ts': `export const loadOrders = (): Promise<Response> => fetch('/api/orders');
+`
+    },
+    right: {
+      'src/data-access/orders.ts': `export const loadOrders = (): Promise<Response> => fetch('/api/orders');
+`
+    }
   }
 ];

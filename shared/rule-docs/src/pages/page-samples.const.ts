@@ -30,7 +30,10 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
     { name: 'x.stories.ts', label: '*.stories.ts' },
     { name: 'x.action.ts', label: '*.action.ts' },
     { name: 'feature/x.ts', label: 'feature/*.ts' },
-    { name: 'main.ts', label: 'main.ts' }
+    { name: 'main.ts', label: 'main.ts' },
+    { name: 'x.routes.ts', label: '*.routes.ts' },
+    { name: 'src/app/x.ts', label: 'src/app/*.ts' },
+    { name: 'src/app/ui/x.ts', label: 'src/app/*/*.ts' }
   ],
   'angular-template': [{ name: 'x.component.html', label: '*.component.html' }],
   rxjs: [
@@ -54,6 +57,8 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
   ],
   boundaries: [
     { name: 'x.ts', label: '*.ts' },
+    { name: 'src/feature/x.ts', label: 'src/feature/*.ts' },
+    { name: 'src/data-access/x.ts', label: 'src/data-access/*.ts' },
     { name: 'package.json', label: 'package.json' },
     { name: 'x.stories.ts', label: '*.stories.ts' }
   ],

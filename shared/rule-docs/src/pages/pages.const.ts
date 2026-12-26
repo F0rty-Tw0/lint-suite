@@ -131,7 +131,9 @@ export const PAGES: RulePage[] = [
     intro: 'This preset checks imports in JavaScript and TypeScript files, and each `package.json`.',
     preset: { linter: 'eslint', config: boundaries },
     longOptionSources: {
-      'boundaries/dependencies': 'shared/rule-internals/src/common/boundaries.const.ts'
+      '@typescript-eslint/no-restricted-imports': 'packages/lint-suite/src/lib/layer-restrictions.const.ts',
+      'boundaries/dependencies': 'shared/rule-internals/src/common/boundaries.const.ts',
+      'modular-boundaries/modular-boundaries': 'packages/lint-suite/src/lib/project-constraints.const.ts'
     },
     samples: PAGE_SAMPLES.boundaries,
     extended: extendedRules.boundaries

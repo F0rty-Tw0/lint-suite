@@ -569,5 +569,47 @@ export const cartGuard: CanActivateFn = () => true;
 `
     },
     note: 'The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMatchFn` and `ResolveFn`. A folder that starts with `feature-` counts too. A guard without a type inside the routes array is not found. Tests, stories, stubs and mocks are not checked.'
+  },
+  {
+    rule: 'no-restricted-imports',
+    summary: 'Do not import from the `feature/` barrel or the root barrel of an app. Import the file itself.',
+    wrong: {
+      'src/app/app.config.ts': `import { HOME_TITLE } from './feature';
+
+export const title = HOME_TITLE;
+`,
+      'src/app/feature/index.ts': `export * from './home/home';
+`,
+      'src/app/feature/home/home.ts': `export const HOME_TITLE = 'Corner Shop';
+`
+    },
+    right: {
+      'src/app/app.config.ts': `import { HOME_TITLE } from './feature/home/home';
+
+export const title = HOME_TITLE;
+`,
+      'src/app/feature/index.ts': `export * from './home/home';
+`,
+      'src/app/feature/home/home.ts': `export const HOME_TITLE = 'Corner Shop';
+`
+    },
+    note: 'Such a barrel names every page, so one import from it pulls the lazy pages into the start bundle. Barrels of `ui/` or `common/` are fine.'
+  },
+  {
+    rule: 'no-restricted-properties',
+    summary: 'Read `process.env` once, in a `*.schema.ts` file or in `config/`, and import the checked value.',
+    wrong: {
+      'src/app/app.config.ts': `export const apiUrl = process.env['API_URL'];
+`
+    },
+    right: {
+      'src/app/config/env.ts': `export const apiUrl = process.env['API_URL'] ?? '/api';
+`,
+      'src/app/app.config.ts': `import { apiUrl } from './config/env';
+
+export const ordersUrl = \`\${apiUrl}/orders\`;
+`
+    },
+    note: 'The `boundaries` preset says the same for the layer folders below `src/`.'
   }
 ];
