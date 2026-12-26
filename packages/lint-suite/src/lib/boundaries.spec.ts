@@ -40,6 +40,10 @@ const files: Record<string, string> = {
   'packages/dates/package.json': manifest('@ws/dates', ['layer:shared'], ['@ws/client', '@ws/server', '@ws/words']),
   'packages/words/package.json': manifest('@ws/words', ['layer:shared', 'scope:words'], ['@ws/dates']),
   'packages/scoped/package.json': manifest('@ws/scoped', ['scope:orders'], ['@ws/web']),
+  'packages/orders/package.json': manifest('@ws/orders', ['type:lib', 'layer:frontend', 'scope:orders', 'team:shop'], ['@ws/users']),
+  'packages/users/package.json': manifest('@ws/users', ['type:lib', 'layer:shared', 'scope:users', 'npm:private'], []),
+  'packages/tools/package.json': manifest('@ws/tools', ['type:tool', 'layer:infra', 'scope:tools'], ['@ws/web', '@ws/orders']),
+  'packages/typo/package.json': manifest('@ws/typo', ['layer:sharde', 'scope:users'], ['@ws/users']),
   'packages/web/src/orders/feature/orders.js': '',
   'packages/web/src/books/feature/books.js': ''
 };
@@ -146,11 +150,19 @@ describe('boundaries', () => {
     ['server', 'dates'],
     ['dates', 'words'],
     ['words', 'dates'],
-    ['scoped', 'web']
+    ['scoped', 'web'],
+    ['orders', 'users'],
+    ['tools', 'web'],
+    ['tools', 'orders']
   ])('lets %s import %s', async (project, target) => {
     const ids = await reportedIds(project, `import '@ws/${target}';`);
 
     expect(ids).toStrictEqual([]);
+  });
+  it('reports a tag that looks like a typo of a tag in the constraints', async () => {
+    const ids = await reportedIds('typo', "import '@ws/users';");
+
+    expect(ids).toStrictEqual(['mistypedTag']);
   });
   it('reports an import from one slice into another', async () => {
     const messages = await sliceMessages("import '../../books/feature/books.js';");
