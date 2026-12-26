@@ -791,6 +791,188 @@ export class CartStorage {}
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-injectable-provided-in.md)
 
+### `@typescript-eslint/no-restricted-types`
+
+Put route guards and resolvers in the `feature` folder. They belong to the pages, not to the rules of your domain.
+
+**Error**
+
+Off in `feature/*.ts`
+
+**Options**
+
+```json
+[
+  {
+    "types": {
+      "CanActivateFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "CanActivateChildFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "CanDeactivateFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "CanMatchFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      },
+      "ResolveFn": {
+        "message": "A route guard or resolver belongs below feature/; call domain logic from there."
+      }
+    }
+  }
+]
+```
+
+**Wrong**
+
+`domain-logic/cart.guard.ts`
+
+```ts
+import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+```
+
+**Right**
+
+`feature/cart.guard.ts`
+
+```ts
+import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+```
+
+The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMatchFn` and `ResolveFn`. A folder that starts with `feature-` counts too. A guard without a type inside the routes array is not found. Tests, stories, stubs and mocks are not checked.
+
+[Rule documentation](https://typescript-eslint.io/rules/no-restricted-types/)
+
+### `no-restricted-globals`
+
+Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stories.ts`, `main.ts`
+
+**Options**
+
+```json
+[
+  {
+    "name": "window",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "navigator",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "sessionStorage",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "matchMedia",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "IntersectionObserver",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "MutationObserver",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "ResizeObserver",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "requestAnimationFrame",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  },
+  {
+    "name": "CSS",
+    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
+  }
+]
+```
+
+**Wrong**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  public isWide(): boolean {
+    return window.innerWidth > 1024;
+  }
+}
+```
+
+**Right**
+
+```ts
+import { DOCUMENT, Injectable, inject } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  private readonly view = inject(DOCUMENT).defaultView;
+
+  public isWide(): boolean {
+    const width = this.view?.innerWidth ?? 0;
+
+    return width > 1024;
+  }
+}
+```
+
+The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed.
+
+[Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-globals)
+
+### `no-restricted-syntax`
+
+**Error**
+
+Off in `*.spec.ts`, `*.action.ts`
+
+**Options**
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
+    "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": "ClassDeclaration:matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > MethodDefinition[key.name=\"handleError\"] > FunctionExpression > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "message": "Declare inputs, outputs and models before the other fields."
+  },
+  {
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
+    "message": "Declare fields before the constructor."
+  }
+]
+```
+
+[Full entry on the TypeScript page](typescript.md#no-restricted-syntax)
+
 ## From angular-eslint `tsRecommended`
 
 ### `@angular-eslint/contextual-lifecycle`

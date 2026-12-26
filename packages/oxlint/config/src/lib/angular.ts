@@ -1,17 +1,33 @@
+import { BROWSER_GLOBAL_FILES, GUARD_FILES, TEST_FILES } from '@lint-suite/rule-internals/common/angular-files.const.ts';
+import {
+  ANGULAR_RESTRICTIONS,
+  BROWSER_GLOBAL_RESTRICTIONS,
+  GUARD_TYPE_RESTRICTIONS
+} from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
+import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
-import { ANGULAR_FILES } from '../common/file-globs.const.ts';
-import { ANGULAR_ESLINT_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
+import { ACTION_FILES, ANGULAR_FILES } from '../common/file-globs.const.ts';
+import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
+import { isBelowFeature } from '../utils/feature-project.util.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
 
 const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
+
+const cwd = process.cwd();
+const root = workspaceRoot(cwd);
+const isFeatureProject = isBelowFeature(root, cwd);
+// The patterns match paths below the config file, so they cannot see that the whole project lies in feature/.
+const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
 
 /**
  * Angular rules from `@angular-eslint/eslint-plugin` for every `.ts` file, with browser, ES2025 and Node globals.
  * Rules that need type information are not included.
  *
- * Categories: `correctness` off.
+ * Categories: `correctness` off. Put `vitest` after this preset: both set `eslint-js/no-restricted-syntax` for test files,
+ * and the last one counts.
  *
  * Examples: [rules of the `angular` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md).
  *
@@ -50,10 +66,20 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   the instance.
  * - `@angular-eslint/relative-url-prefix`: relative URLs such as `templateUrl` must start with `./` or `../`.
  * - `@angular-eslint/use-component-selector`: components must declare a `selector`.
+ * - `eslint-js/no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand
+ *   before the other fields; no field after the constructor. Repeats the entries of `typescript`, which this list replaces.
+ * - `eslint/no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS`
+ *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
+ * - `typescript/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like) only below
+ *   `feature/` or `feature-…/`.
+ *
+ * Turned off:
+ * - `eslint/no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup and `main.ts`.
+ * - `typescript/no-restricted-types` in tests, stories, stubs and mocks.
  */
 export const angular: OxlintConfig = {
   categories: { correctness: 'off' },
-  jsPlugins: [ANGULAR_ESLINT_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN],
+  jsPlugins: [ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN],
   overrides: [
     {
       files: ANGULAR_FILES,
@@ -96,8 +122,15 @@ export const angular: OxlintConfig = {
         '@angular-eslint/no-lifecycle-call': 'error',
         '@angular-eslint/require-lifecycle-on-prototype': 'error',
         '@angular-eslint/relative-url-prefix': 'error',
-        '@angular-eslint/use-component-selector': 'error'
+        '@angular-eslint/use-component-selector': 'error',
+        'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS],
+        'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS],
+        'typescript/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }]
       }
-    }
+    },
+    { files: BROWSER_GLOBAL_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
+    { files: guardFiles, rules: { 'typescript/no-restricted-types': 'off' } },
+    { files: TEST_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS] } },
+    { files: ACTION_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...ACTION_RESTRICTIONS] } }
   ]
 };

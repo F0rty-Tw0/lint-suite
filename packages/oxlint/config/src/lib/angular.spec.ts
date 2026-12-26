@@ -23,10 +23,10 @@ describe('FEATURE: angular', () => {
       expect(categories).toStrictEqual({ correctness: 'off' });
     });
 
-    it('WHEN its JS plugin specifiers are read THEN both plugins are file URLs', () => {
+    it('WHEN its JS plugin specifiers are read THEN every plugin is a file URL', () => {
       const flags = fileUrlFlags(angular);
 
-      expect(flags).toStrictEqual([true, true]);
+      expect(flags).toStrictEqual([true, true, true]);
     });
 
     it.each(UNSET_FIELDS)('WHEN its top-level %s are read THEN none are set', (field) => {

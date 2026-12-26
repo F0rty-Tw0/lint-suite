@@ -524,5 +524,50 @@ export class Search {
 }
 `,
     note: 'Which functions are experimental depends on your Angular version. Hover over the name in your editor to check.'
+  },
+  {
+    rule: 'no-restricted-globals',
+    summary:
+      'Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.',
+    wrong: `import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  public isWide(): boolean {
+    return window.innerWidth > 1024;
+  }
+}
+`,
+    right: `import { DOCUMENT, Injectable, inject } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Viewport {
+  private readonly view = inject(DOCUMENT).defaultView;
+
+  public isWide(): boolean {
+    const width = this.view?.innerWidth ?? 0;
+
+    return width > 1024;
+  }
+}
+`,
+    note: 'The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed.'
+  },
+  {
+    rule: '@typescript-eslint/no-restricted-types',
+    summary: 'Put route guards and resolvers in the `feature` folder. They belong to the pages, not to the rules of your domain.',
+    wrong: {
+      'domain-logic/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+`
+    },
+    right: {
+      'feature/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
+
+export const cartGuard: CanActivateFn = () => true;
+`
+    },
+    note: 'The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMatchFn` and `ResolveFn`. A folder that starts with `feature-` counts too. A guard without a type inside the routes array is not found. Tests, stories, stubs and mocks are not checked.'
   }
 ];

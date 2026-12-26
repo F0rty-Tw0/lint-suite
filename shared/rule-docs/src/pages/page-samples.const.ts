@@ -24,7 +24,14 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
     { name: 'x.e2e.ts', label: '*.e2e.ts' },
     { name: 'x.d.ts', label: '*.d.ts' }
   ],
-  angular: [{ name: 'x.ts', label: '*.ts' }],
+  angular: [
+    { name: 'x.ts', label: '*.ts' },
+    { name: 'x.spec.ts', label: '*.spec.ts' },
+    { name: 'x.stories.ts', label: '*.stories.ts' },
+    { name: 'x.action.ts', label: '*.action.ts' },
+    { name: 'feature/x.ts', label: 'feature/*.ts' },
+    { name: 'main.ts', label: 'main.ts' }
+  ],
   'angular-template': [{ name: 'x.component.html', label: '*.component.html' }],
   rxjs: [
     { name: 'x.ts', label: '*.ts' },

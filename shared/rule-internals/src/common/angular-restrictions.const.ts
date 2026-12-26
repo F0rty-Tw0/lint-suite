@@ -1,0 +1,67 @@
+import type { GlobalRestriction, SyntaxRestriction, TypeRestriction } from './preset-options.type.ts';
+import { TYPESCRIPT_RESTRICTIONS } from './restricted-syntax.const.ts';
+
+const INJECTED_WINDOW = 'It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView.';
+const BROWSER_GLOBALS = [
+  'window',
+  'navigator',
+  'sessionStorage',
+  'matchMedia',
+  'IntersectionObserver',
+  'MutationObserver',
+  'ResizeObserver',
+  'requestAnimationFrame',
+  'CSS'
+];
+
+const GUARD_TYPES = ['CanActivateFn', 'CanActivateChildFn', 'CanDeactivateFn', 'CanMatchFn', 'ResolveFn'];
+const GUARD_RESTRICTION: TypeRestriction = {
+  message: 'A route guard or resolver belongs below feature/; call domain logic from there.'
+};
+
+const RENDERED_CLASS = 'ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/])';
+const ANGULAR_CLASS =
+  'ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/])';
+const ERROR_HANDLER_CLASS =
+  'ClassDeclaration:matches([superClass.name="ErrorHandler"], :has(> TSClassImplements[expression.name="ErrorHandler"]))';
+const BINDING = ':matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])';
+const LEGACY_BINDING = ':has(> Decorator[expression.callee.name=/^(Input|Output)$/])';
+
+const browserGlobal = (name: string): GlobalRestriction => {
+  const restriction: GlobalRestriction = { name, message: INJECTED_WINDOW };
+
+  return restriction;
+};
+
+const guardEntry = (name: string): [string, TypeRestriction] => {
+  return [name, GUARD_RESTRICTION];
+};
+
+const guardEntries = GUARD_TYPES.map(guardEntry);
+
+export const BROWSER_GLOBAL_RESTRICTIONS: GlobalRestriction[] = BROWSER_GLOBALS.map(browserGlobal);
+
+export const GUARD_TYPE_RESTRICTIONS: Record<string, TypeRestriction> = Object.fromEntries(guardEntries);
+
+export const ERROR_HANDLER_RESTRICTION: SyntaxRestriction = {
+  selector: `${ERROR_HANDLER_CLASS} > ClassBody > MethodDefinition[key.name="handleError"] > FunctionExpression > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)`,
+  message: 'Angular passes any thrown value to handleError; type the parameter as unknown and narrow it.'
+};
+
+/** An input whose default reads another field (`input(this.x)`) has to follow that field, so it is not reported. */
+export const BINDINGS_FIRST_RESTRICTION: SyntaxRestriction = {
+  selector: `${RENDERED_CLASS} > ClassBody > PropertyDefinition[static=false]:not(${BINDING}):not(${LEGACY_BINDING}) ~ PropertyDefinition${BINDING}:not(:has(ThisExpression))`,
+  message: 'Declare inputs, outputs and models before the other fields.'
+};
+
+export const FIELD_AFTER_CONSTRUCTOR_RESTRICTION: SyntaxRestriction = {
+  selector: `${ANGULAR_CLASS} > ClassBody > MethodDefinition[kind="constructor"] ~ PropertyDefinition`,
+  message: 'Declare fields before the constructor.'
+};
+
+export const ANGULAR_RESTRICTIONS: SyntaxRestriction[] = [
+  ...TYPESCRIPT_RESTRICTIONS,
+  ERROR_HANDLER_RESTRICTION,
+  BINDINGS_FIRST_RESTRICTION,
+  FIELD_AFTER_CONSTRUCTOR_RESTRICTION
+];

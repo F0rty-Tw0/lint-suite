@@ -27,7 +27,7 @@ describe('FEATURE: active rules', () => {
       ['base', 111],
       ['javascript', 71],
       ['typescript', 162],
-      ['angular', 34],
+      ['angular', 37],
       ['angular-template', 44],
       ['rxjs', 26],
       ['vitest', 35],

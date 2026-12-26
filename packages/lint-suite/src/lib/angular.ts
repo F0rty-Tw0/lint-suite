@@ -1,7 +1,22 @@
 import noUnusedAngularInstanceFieldPlugin from '@lint-suite/eslint-no-unused-angular-fields';
+import {
+  BROWSER_GLOBAL_FILES,
+  FEATURE_FILES,
+  GUARD_FILES,
+  TEST_FILES
+} from '@lint-suite/rule-internals/common/angular-files.const.ts';
+import {
+  ANGULAR_RESTRICTIONS,
+  BROWSER_GLOBAL_RESTRICTIONS,
+  GUARD_TYPE_RESTRICTIONS
+} from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { configs, createProcessor } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+import { ACTION_FILES } from './action-files.const.ts';
 
 /**
  * Angular rules for components, directives and services in `.ts` files. Also makes inline templates
@@ -43,6 +58,16 @@ import globals from 'globals';
  * - `@angular-eslint/use-component-selector`: every component must declare a `selector`.
  * - `@angular-eslint/no-developer-preview` (warn): flags APIs marked as developer preview (no breaking-change policy).
  * - `@angular-eslint/no-experimental` (warn): flags APIs marked as experimental.
+ * - `no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand before the
+ *   other fields; no field after the constructor. Repeats the entries of the `typescript` preset, which this list replaces.
+ * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
+ *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
+ * - `@typescript-eslint/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like)
+ *   only below `feature/` or `feature-…/`.
+ *
+ * Turned off:
+ * - `no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup and `main.ts`.
+ * - `@typescript-eslint/no-restricted-types` in tests, stories, stubs and mocks.
  */
 export const angular = defineConfig([
   {
@@ -90,5 +115,38 @@ export const angular = defineConfig([
       '@angular-eslint/no-developer-preview': 'warn', // Flag APIs marked @developerPreview (no breaking-change policy)
       '@angular-eslint/no-experimental': 'warn' // Flag APIs marked @experimental
     }
+  },
+  {
+    // Test and action files have lists of their own, and a list replaces the one before it.
+    files: ['**/*.ts'],
+    ignores: [...TEST_FILES, ...ACTION_FILES],
+    rules: {
+      // Bad: handleError(error: Error)        Good: handleError(error: unknown)
+      // Bad: api = inject(Api); id = input()  Good: id = input(); api = inject(Api);
+      'no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS]
+    }
+  },
+  {
+    files: ['**/*.ts'],
+    ignores: BROWSER_GLOBAL_FILES,
+    rules: {
+      // Bad: window.innerWidth   Good: inject(DOCUMENT).defaultView?.innerWidth
+      'no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS]
+    }
+  },
+  {
+    files: ['**/*.ts'],
+    ignores: GUARD_FILES,
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      // Bad: domain-logic/orders.guard.ts   Good: feature/orders.guard.ts
+      '@typescript-eslint/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }]
+    }
+  },
+  {
+    // The ignores above match paths below the config file, so they miss a project that itself lies in feature/.
+    basePath: workspaceRoot(process.cwd()),
+    files: FEATURE_FILES,
+    rules: { '@typescript-eslint/no-restricted-types': 'off' }
   }
 ]);
