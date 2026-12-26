@@ -71,6 +71,8 @@ files anywhere. New reports:
 - `navigator`, `location`, `history`, `CSS`, `matchMedia` and the three
   observers `MutationObserver`, `ResizeObserver` and `IntersectionObserver`.
   Migration: pass the value in as a parameter.
+- `timer`, `interval` and `animationFrames` from `rxjs`, the timers from
+  `node:timers`, and `inject` from `@angular/core` under another local name.
 
 A module-level `Set` or `Map` that the file only reads is no longer reported.
 
@@ -83,7 +85,8 @@ it. Declarations with `declare` pass.
 `local/no-unused-exports` treated every `index.ts` as public, so an inner barrel
 hid dead code. Now only the barrels of a project are public: `src/index.ts`, the
 `index.ts` in the root folder of a project, one that a tsconfig `paths` alias
-names, and the files that the `package.json` names. The rule reports an inner
+names, also with a `*`, and the files that the `package.json` names. Files in a
+test folder, such as `test/` or `stubs/`, are public too. The rule reports an inner
 barrel that no file imports, and the names in it that no file imports.
 Migration: delete them, or list a file that is read from outside in
 `entryPoints`.
@@ -112,6 +115,8 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
   from `test` is reported, and so is an `index.ts` outside `test` that exports a
   stub, a mock or anything below `test`. Migration: import test code by its own
   path, and only in tests.
+- `ui`, `utils` and `common` may not import from `config`. Migration: pass the
+  value in as an input or a parameter.
 
 `typescript`, and so `recommended`:
 
@@ -124,16 +129,19 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 
 `vitest`:
 
-- A test whose last statement only checks that a variable is defined or truthy.
+- A test that ends on a check that a variable is defined or truthy, and checks
+  nothing else about a value.
   Migration: check its value.
 - `expect` inside a `subscribe` or `addEventListener` callback, which may never
-  run. Migration: collect the value and check it after the callback.
+  run. It passes when the test counts its assertions, waits for a promise that it
+  made, or checks that a spy was called. Migration: collect the value and check it after the callback.
 - Chained `TestBed.override…()` calls. Migration: write one statement per call.
 
 `angular`:
 
 - `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`,
-  `CSS` and the three observers, outside tests, workers and `main.ts`. They do
+  `CSS` and the three observers, outside tests, workers and `main.ts`. In
+  `*.util.ts` files, `local/util-purity` of `typescript` reports them. They do
   not exist during server-side rendering. Migration: use
   `inject(DOCUMENT).defaultView`.
 - A `handleError` parameter of an `ErrorHandler` that is not typed as `unknown`.

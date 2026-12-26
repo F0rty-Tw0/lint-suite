@@ -120,6 +120,12 @@ export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vite
 
 Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax` with the entries of `typescript` plus its own, and ESLint replaces the options of a rule instead of merging them. For the same reason, an own `no-restricted-syntax` entry has to repeat the ones you want to keep; `eslint --print-config <file>` shows them. The same goes for `no-restricted-globals` and `@typescript-eslint/no-restricted-types`, which `angular` sets.
 
+The syntax entries of `angular` and `vitest` read one file and no types. They do not see:
+
+- A browser global read as a member, such as `globalThis.innerWidth`.
+- A boolean without `is`, `has`, `should` or `can` in its name: `expect(open).toBeTruthy()` is reported. Write `toBe(true)`.
+- A last `toBeDefined()` that guards the next test. Move that check to a `beforeAll`, or check the value.
+
 ## Available Configurations
 
 | Configuration                                                                                           | Description                                                                                                                                                     |
@@ -199,7 +205,8 @@ project folder reports the same as a run in the root. To use another folder, set
 - An `index.ts` outside `test` does not export a stub, a mock or anything below
   `test`. A library with only test helpers can live in a `testing` folder, which
   the rule leaves alone.
-- `feature`, `domain-logic` and `data-access` may import `config`.
+- `feature`, `domain-logic` and `data-access` may import `config`. `ui`, `utils`
+  and `common` may not: pass the value in as an input or a parameter.
 
 ### Workspace project boundaries
 
