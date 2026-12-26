@@ -22,7 +22,7 @@ export default defineLintSuiteConfig(recommended, angular, vitest, {
 });
 ```
 
-Always compose with `defineLintSuiteConfig`. Oxlint ignores `settings`, `globals`, `env` and `ignorePatterns` at the top level of an extended config. A plain `{ extends: [recommended] }` silently loses them, and `boundaries` then reports nothing. The helper hoists them to the root, later configs win, and your own config goes last.
+Always compose with `defineLintSuiteConfig`. Oxlint ignores `settings`, `globals`, `env` and `ignorePatterns` at the top level of an extended config. A plain `{ extends: [recommended] }` silently loses them, and `boundaries` then reports nothing. The helper hoists them to the root, later configs win, and your own config goes last. Put `vitest` after `angular`: both set `eslint-js/no-restricted-syntax` for test files, and the last one counts.
 
 `.oxlintrc.json` is not supported: its `extends` only takes file paths.
 

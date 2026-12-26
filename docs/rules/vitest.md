@@ -41,6 +41,43 @@ it('saves without an error', () => {
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-weak-optional-expect#readme)
 
+### `no-restricted-syntax`
+
+**Error**
+
+**Options**
+
+```json
+[
+  {
+    "selector": "TSEnumDeclaration[declare!=true]",
+    "message": "enum is not erasable syntax; use a union of literals or an as-const object."
+  },
+  {
+    "selector": "TSModuleDeclaration[kind=\"namespace\"][declare!=true]",
+    "message": "namespace is not erasable syntax; use a module."
+  },
+  {
+    "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
+    "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(CallExpression:matches([callee.name=/^(it|test)$/], [callee.object.name=/^(it|test)$/], [callee.callee.object.name=/^(it|test)$/]) > :function > BlockStatement > ExpressionStatement:last-child, CallExpression:matches([callee.name=/^(it|test)$/], [callee.object.name=/^(it|test)$/], [callee.callee.object.name=/^(it|test)$/]) > ArrowFunctionExpression) > CallExpression[callee.property.name=/^(toBeTruthy|toBeDefined)$/][callee.object.callee.name=\"expect\"][callee.object.arguments.0.type=\"Identifier\"][callee.object.arguments.0.name!=/^(is|has|should|can)[A-Z]/]",
+    "message": "The test ends on a check that the value exists; assert what the value is."
+  },
+  {
+    "selector": "CallExpression[callee.property.name=/^(subscribe|addEventListener)$/] > :matches(:function, ObjectExpression).arguments CallExpression[callee.name=\"expect\"]:not(NewExpression[callee.name=\"Promise\"] *):not(CallExpression:matches([callee.name=/^(it|test)$/], [callee.object.name=/^(it|test)$/], [callee.callee.object.name=/^(it|test)$/]) > :function:has(CallExpression[callee.object.name=\"expect\"][callee.property.name=/^(assertions|hasAssertions)$/]) *)",
+    "message": "The test passes when this callback never runs; record the value in the callback and assert on it afterwards."
+  },
+  {
+    "selector": "CallExpression[callee.property.name=/^override(Component|Directive|Module|Pipe|Provider|Template|TemplateUsingTestingModule)$/][callee.object.type=\"CallExpression\"][arguments.length=2]",
+    "message": "Give each TestBed override its own statement: TestBed.overrideProvider(...);"
+  }
+]
+```
+
+[Full entry on the TypeScript page](typescript.md#no-restricted-syntax)
+
 ### `vitest/max-nested-describe`
 
 Nest `describe` blocks at most 3 deep. Join two levels into one, or move a group into its own file.

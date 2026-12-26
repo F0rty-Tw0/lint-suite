@@ -30,7 +30,7 @@ describe('FEATURE: active rules', () => {
       ['angular', 34],
       ['angular-template', 44],
       ['rxjs', 26],
-      ['vitest', 34],
+      ['vitest', 35],
       ['playwright', 49],
       ['json', 4],
       ['storybook', 14],

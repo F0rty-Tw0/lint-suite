@@ -25,6 +25,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'apps/shell/src/eslint-js-no-restricted-syntax.ts'
   },
   {
+    rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/ends-on-existence.spec.ts'
+  },
+  {
     rule: '@stylistic/padding-line-between-statements',
     file: 'apps/shell/src/stylistic-padding-line.ts'
   },
