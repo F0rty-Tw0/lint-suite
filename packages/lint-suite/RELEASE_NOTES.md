@@ -104,7 +104,9 @@ names, also with a `*`, and the files that the `package.json` names. Files in a
 test folder, such as `test/` or `stubs/`, are public too. The rule reports an inner
 barrel that no file imports, and the names in it that no file imports.
 Migration: delete them, or list a file that is read from outside in
-`entryPoints`.
+`entryPoints`. An export that only a spec or its stub imports is no longer
+reported when a `tsconfig.spec.json` beside the tsconfig of the file includes
+that spec.
 
 `modular-boundaries/modular-boundaries` of the `boundaries` preset now reports
 an import when a tag of one of the two projects looks like a typo, such as
@@ -145,8 +147,8 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 `vitest`:
 
 - A test that ends on a check that a variable is defined or truthy, and checks
-  nothing else about a value.
-  Migration: check its value.
+  nothing else about a value. `toBeDefined()` passes when a test beside it checks
+  a value. Migration: check its value.
 - `expect` inside a `subscribe` or `addEventListener` callback, which may never
   run. It passes when the test counts its assertions, waits for a promise that it
   made, or checks that a spy was called. Migration: collect the value and check it after the callback.
@@ -225,7 +227,8 @@ In a layer folder below `src/`, `boundaries` now reports imports of Angular's
 `HttpClient` and of Node's file, HTTP and SQLite modules, and the global `fetch`,
 outside `data-access/` and `config/`. A lone `src/utils/` or `src/common/` is
 checked too. In `feature/`, `domain-logic/`, `ui/` and `data-access/`, it reports
-`process.env` outside `*.schema.ts` and `config/`. This is breaking. Migration:
+`process.env`, and `env` imported from `node:process`, outside `*.schema.ts` and
+`config/`. This is breaking. Migration:
 move the call to `data-access/` and pass the result in. The
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#the-outside-world-stays-in-data-access)
 lists the folders.

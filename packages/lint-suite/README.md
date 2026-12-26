@@ -121,11 +121,15 @@ export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vite
 
 Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax` with the entries of `typescript` plus its own, and ESLint replaces the options of a rule instead of merging them. For the same reason, an own `no-restricted-syntax` entry has to repeat the ones you want to keep; `eslint --print-config <file>` shows them. The same goes for `no-restricted-globals` and `@typescript-eslint/no-restricted-types`, which `angular` sets.
 
-The syntax entries of `angular` and `vitest` read one file and no types. They do not see:
+The entries of `angular` and `vitest` read one file and no types. Know these limits:
 
-- A browser global read as a member, such as `globalThis.innerWidth`.
-- A boolean without `is`, `has`, `should` or `can` in its name: `expect(open).toBeTruthy()` is reported. Write `toBe(true)`.
-- A last `toBeDefined()` that guards the next test. Move that check to a `beforeAll`, or check the value.
+- A browser global read as a member, such as `globalThis.navigator`, is not reported. It is in the [layer folders that may not call `fetch`](#the-outside-world-stays-in-data-access).
+- `typeof window` and `typeof IntersectionObserver` are reported like any other use, because ESLint's `no-restricted-globals` cannot tell them apart. Ask `isPlatformBrowser(inject(PLATFORM_ID))`, or look for the observer on `inject(DOCUMENT).defaultView`.
+- A boolean without `is`, `has`, `should` or `can` in its name is reported: `expect(open).toBeTruthy()`. Write `toBe(true)`.
+- A last `toBeDefined()` passes when a test beside it checks a value, because it may guard that check. `toBeTruthy()` does not pass.
+- `expect(order.id).toBeDefined()` passes. A generated id or a time has no fixed value to compare.
+
+A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
 
 ### Fastify servers
 
@@ -279,7 +283,8 @@ The preset's constraints say which tagged project may import which:
 A project with two of these tags follows both rows, and may not import a
 project without such a tag. Untagged projects, and projects with other tags
 only, may import anything. A tag that looks like a typo of a tag in the table,
-such as `type:libb`, is reported at the import. Tag a project in `project.json`
+such as `type:libb`, is reported at the import, once per file. Until you correct
+it, imports of that project get no other tag report. Tag a project in `project.json`
 `tags`, `package.json` `nx.tags`, or a top-level `package.json` `tags` array:
 
 ```json
@@ -346,7 +351,8 @@ exempt.
   `node:https` or `node:sqlite`, and no global `fetch`. Type imports are fine.
 - In `feature/`, `domain-logic/`, `ui/` and `data-access/`, and in the folders
   below them: no `process.env`, except in `*.schema.ts` and `*.config.*` files.
-  This includes `process.env.NODE_ENV`.
+  This includes `process.env.NODE_ENV`, a write such as
+  `process.env.TZ = 'UTC'`, and `import { env } from 'node:process'`.
 
 A `config/` or `configs/` folder below `src/` may do all of this. The name of the
 project folder does not count: `libs/testing/src/ui/` and `libs/config/src/ui/`
@@ -367,7 +373,15 @@ rather than merging them: if you set one of them yourself, your list is the only
 one that counts for those files. `angular` sets the last two again and `fastify`
 the last one; both repeat these entries, so add them after `recommended` or
 `boundaries`, never before. In a layer folder of an Angular project,
-`window.fetch` gets two reports, one for `window` and one for `fetch`.
+`window.fetch()` gets two reports, one for `window` and one for `fetch`. The
+other browser globals of `angular` work the same way there:
+`window.matchMedia()` gets two reports and `globalThis.matchMedia()` one,
+because the setting that finds `fetch` as a member applies to the whole list.
+
+In `utils/`, `local/util-purity` of `typescript` reports `fetch`, `process`,
+`node:fs`, `node:http` and `node:https` too, so with `recommended` such a line
+gets two reports. `boundaries` keeps its own entries, because you can use it
+without `typescript`. One fix removes both.
 
 ### Structure of an Angular app
 
@@ -383,7 +397,8 @@ The `angular` config checks where the parts of an app belong:
 - In `src/app/`, up to three folders deep: no import from the barrel of
   `src/app/` or of `src/app/feature/`. Other barrels pass, also a `feature/`
   barrel inside a slice.
-- In `src/app/`: no `process.env`, except in `*.schema.ts` and `config/`.
+- In `src/app/`: no `process.env`, except in `*.schema.ts` and `config/`. The
+  import of `env` from `node:process` is reported in layer folders only.
 
 All of this applies below `src/` only, and not to tests and stories.
 
@@ -876,6 +891,10 @@ Three presets report a comment that holds code:
 - `stylelint`: `lint-suite/no-commented-out-code` for CSS and SCSS comments, and
   for a stylesheet that holds only comments.
 
+A commented-out test gets a second report from `vitest/no-commented-out-tests`
+when you also use `vitest`. That preset works without `typescript`, so it keeps
+its rule.
+
 Words, lint directives, links, license headers and JSDoc or SassDoc comments
 pass. The rules have no options. The
 [ESLint package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-commented-out-code/README.md)
@@ -909,7 +928,8 @@ export (values and types) that no other file in the TypeScript program
 imports, and a module that exports names but is never imported at all.
 
 - Source of truth is the program typescript-eslint already built for the
-  type-aware rules: no extra parse, no file enumeration. The disk is only
+  type-aware rules, plus the files of a `tsconfig.spec.json` in the same folder
+  that this program leaves out. The disk is otherwise only
   asked about a specifier the checker cannot resolve, because the project
   service of typescript-eslint never retries a failed resolution; such a file
   is re-read on every Program until the specifier resolves.
@@ -942,10 +962,10 @@ imports, and a module that exports names but is never imported at all.
   are public API and never reported: an Nx library's `src/index.ts` protects
   the exports other projects consume, even though those projects sit
   outside the library's own TypeScript program.
-- The project is the linted file's tsconfig program. An export used only
-  from a file outside that program (for example a spec excluded by
-  `tsconfig.lib.json`) reports as unused; that is the same boundary `tsc`
-  draws.
+- The project is the linted file's tsconfig program and the
+  `tsconfig.spec.json` beside it, so an export that only a spec or its stub
+  imports is in use. An export used only from another file outside that program
+  reports as unused.
 
 ## Examples
 
