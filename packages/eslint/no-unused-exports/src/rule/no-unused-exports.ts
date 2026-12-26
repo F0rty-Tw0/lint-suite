@@ -3,7 +3,7 @@ import type { ParserServicesWithTypeInformation, TSESLint } from '@typescript-es
 
 import { meta } from './common/no-unused-exports.const.ts';
 import type { MessageIds, Options, RuleContext } from './common/no-unused-exports.type.ts';
-import { entryPointMatcher, withAliasBarrels } from './entry-points.ts';
+import { entryPointMatcher, withProjectEntries } from './entry-points.ts';
 import { reportUnusedExports } from './report-unused-exports.ts';
 
 const createRule = ESLintUtils.RuleCreator(
@@ -37,7 +37,7 @@ export default createRule<Options, MessageIds>({
     if (!services) return noListeners;
 
     const compilerOptions = services.program.getCompilerOptions();
-    const isEntry = withAliasBarrels(isOwnEntry, compilerOptions);
+    const isEntry = withProjectEntries(isOwnEntry, compilerOptions);
     const isEntryFile = isEntry(context.filename);
 
     if (isEntryFile) return noListeners;

@@ -26,8 +26,8 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  unusedExport: "Export '{{ name }}' is never imported by another file.",
-  unusedModule: 'This module exports names but is never imported.'
+  unusedExport: "Export '{{ name }}' is not imported by another file of this TypeScript project.",
+  unusedModule: 'This module exports names, but no file of this TypeScript project imports it.'
 };
 
 const entryPointItemsSchema: JSONSchema.JSONSchema4 = { type: 'string' };

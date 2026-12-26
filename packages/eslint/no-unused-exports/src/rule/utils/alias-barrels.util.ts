@@ -1,8 +1,11 @@
 import { resolve } from 'node:path';
 
+import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import type { CompilerOptions } from 'typescript';
 
 const BARREL = /(^|\/)index\.ts$/;
+
+const WILDCARD = '*';
 
 /** The folder that `paths` is relative to: `baseUrl`, else the folder of the tsconfig that sets `paths`. */
 const pathsDirectory = (options: CompilerOptions): string | undefined => {
@@ -16,15 +19,29 @@ const pathsDirectory = (options: CompilerOptions): string | undefined => {
   return undefined;
 };
 
-/** The `index.ts` files that a tsconfig `paths` alias without `*` names; other projects import them by that alias. */
-export const aliasBarrels = (options: CompilerOptions): Set<string> => {
+/** In `paths`, one `*` stands for any text, slashes included. */
+const targetMatcher = (target: string): GlobMatcher => {
+  const [start = '', end] = target.split(WILDCARD);
+
+  if (end === undefined) return (file) => file === target;
+
+  return (file) => file.length > start.length + end.length && file.startsWith(start) && file.endsWith(end);
+};
+
+/** Matches the `index.ts` files that a tsconfig `paths` alias names; other projects import them by that alias. */
+export const aliasBarrelMatcher = (options: CompilerOptions): GlobMatcher => {
   const directory = pathsDirectory(options);
 
-  if (directory === undefined || options.paths === undefined) return new Set();
+  if (directory === undefined || options.paths === undefined) return () => false;
 
   const targets = Object.values(options.paths).flat();
-  const barrels = targets.filter((target) => BARREL.test(target) && !target.includes('*'));
+  const barrels = targets.filter((target) => BARREL.test(target));
   const files = barrels.map((barrel) => resolve(directory, barrel).replaceAll('\\', '/'));
+  const matchers = files.map(targetMatcher);
 
-  return new Set(files);
+  return (file) => {
+    const path = file.replaceAll('\\', '/');
+
+    return matchers.some((matches) => matches(path));
+  };
 };

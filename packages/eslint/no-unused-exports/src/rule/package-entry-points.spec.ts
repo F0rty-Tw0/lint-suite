@@ -20,7 +20,7 @@ const FILES = {
   }
 }`,
   'tsconfig.json':
-    '{ "compilerOptions": { "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "types": [], "paths": { "@shop/payments": ["./src/payments/index.ts"] } }, "include": ["src"] }',
+    '{ "compilerOptions": { "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "types": [], "paths": { "@shop/payments": ["./src/payments/index.ts"], "@shop/pages/*": ["./src/pages/*/index.ts"] } }, "include": ["src"] }',
   'src/api.ts': "export { published } from './origin';\n\nexport const api = 1;\n",
   'src/origin.ts': 'export const published = 1;\n\nexport const originDead = 2;\n',
   'src/utils/shared.ts': 'export const shared = 1;\n',
@@ -38,6 +38,11 @@ const FILES = {
   'src/users/user.ts': 'export const user = 1;\n',
   'src/payments/index.ts': "export { payment } from './payment';\n",
   'src/payments/payment.ts': 'export const payment = 1;\n',
+  'src/pages/cart/index.ts': "export { cart } from './cart';\n",
+  'src/pages/cart/cart.ts': 'export const cart = 1;\n',
+  'src/orders/test/stubs/index.ts': "export { orderStub } from './order.stub';\n",
+  'src/orders/test/stubs/order.stub.ts': 'export const orderStub = 1;\n',
+  'src/orders/test/render.ts': 'export const render = 1;\n',
   'src/main.ts': "import { total } from './orders';\n\nconsole.log(total);\n"
 };
 
@@ -64,6 +69,10 @@ const valid: RuleTester.ValidTestCase[] = [
   validCase('accepts the barrel in the root folder of a project', directory, 'src/users/index.ts'),
   validCase('accepts a barrel a tsconfig alias names', directory, 'src/payments/index.ts'),
   validCase('accepts the origin of a name an aliased barrel re-exports', directory, 'src/payments/payment.ts'),
+  validCase('accepts a barrel a tsconfig alias with a wildcard matches', directory, 'src/pages/cart/index.ts'),
+  validCase('accepts the origin of a name such a barrel re-exports', directory, 'src/pages/cart/cart.ts'),
+  validCase('accepts a barrel of stubs, which only specs import', directory, 'src/orders/test/stubs/index.ts'),
+  validCase('accepts a helper below test/, which only specs import', directory, 'src/orders/test/render.ts'),
   validCase('accepts the origin of a name an app imports from an inner barrel', directory, 'src/orders/total.ts')
 ];
 

@@ -2,12 +2,13 @@ import ts from 'typescript';
 import type { CompilerOptions } from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { aliasBarrels } from './alias-barrels.util.ts';
+import { aliasBarrelMatcher } from './alias-barrels.util.ts';
 
 const PATHS: Record<string, string[]> = {
   '@shop/orders': ['./orders/index.ts'],
   '@shop/env': ['./env.ts'],
-  '@app/*': ['./src/app/*/index.ts']
+  '@app/*': ['./src/app/*/index.ts'],
+  '@books/*': ['./src/books/*']
 };
 
 const parsedOptions = (compilerOptions: unknown): CompilerOptions => {
@@ -17,16 +18,28 @@ const parsedOptions = (compilerOptions: unknown): CompilerOptions => {
   return options;
 };
 
+const FILES: [string, boolean][] = [
+  ['orders/index.ts', true],
+  ['src/app/cart/index.ts', true],
+  ['src/app/cart/list/index.ts', true],
+  ['src/app/index.ts', false],
+  ['src/app/cart/total.ts', false],
+  ['src/books/index.ts', false],
+  ['env.ts', false]
+];
+
 describe('FEATURE: barrels with a tsconfig alias', () => {
   describe('GIVEN a tsconfig with paths', () => {
-    it.each<[string, unknown, string]>([
-      ['with baseUrl', { baseUrl: './libs', paths: PATHS }, '/shop/libs/orders/index.ts'],
-      ['without baseUrl', { paths: PATHS }, '/shop/orders/index.ts']
-    ])('WHEN it is %s THEN only the index.ts of an alias without * is listed', (_name, compilerOptions, expected) => {
-      const options = parsedOptions(compilerOptions);
-      const barrels = aliasBarrels(options);
+    it.each(FILES)('WHEN the file is %s THEN the match is %s without baseUrl', (file, expected) => {
+      const isBarrel = aliasBarrelMatcher(parsedOptions({ paths: PATHS }));
 
-      expect([...barrels]).toStrictEqual([expected]);
+      expect(isBarrel(`/shop/${file}`)).toBe(expected);
+    });
+
+    it.each(FILES)('WHEN the file is %s THEN the match is %s below baseUrl', (file, expected) => {
+      const isBarrel = aliasBarrelMatcher(parsedOptions({ baseUrl: './libs', paths: PATHS }));
+
+      expect(isBarrel(`/shop/libs/${file}`)).toBe(expected);
     });
   });
 
@@ -34,10 +47,10 @@ describe('FEATURE: barrels with a tsconfig alias', () => {
     it.each<[string, CompilerOptions]>([
       ['no paths', {}],
       ['paths', { paths: PATHS }]
-    ])('WHEN they have %s THEN nothing is listed', (_name, options) => {
-      const barrels = aliasBarrels(options);
+    ])('WHEN they have %s THEN nothing matches', (_name, options) => {
+      const isBarrel = aliasBarrelMatcher(options);
 
-      expect([...barrels]).toStrictEqual([]);
+      expect(isBarrel('/shop/orders/index.ts')).toBe(false);
     });
   });
 });

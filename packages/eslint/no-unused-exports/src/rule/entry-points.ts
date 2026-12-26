@@ -3,14 +3,23 @@ import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util
 import type { CompilerOptions } from 'typescript';
 
 import { isPackageEntryPoint } from './package-entry-points.ts';
-import { aliasBarrels } from './utils/alias-barrels.util.ts';
+import { aliasBarrelMatcher } from './utils/alias-barrels.util.ts';
+import { testSupportMatcher } from './utils/test-support.util.ts';
 
-type AliasPaths = NonNullable<CompilerOptions['paths']>;
+type AliasPaths = CompilerOptions['paths'];
+
+type ProjectEntries = {
+  readonly paths: AliasPaths;
+  readonly matcher: GlobMatcher;
+};
 
 const FILE_MATCHERS = new WeakMap<string[], GlobMatcher>();
 
-/** Keyed by the matcher above, then by `paths`: the index of public exports is cached per matcher, so its identity has to last. */
-const ALIAS_MATCHERS = new WeakMap<GlobMatcher, WeakMap<AliasPaths, GlobMatcher>>();
+/**
+ * Keyed by the matcher above, then by tsconfig file: the index of public exports is cached per matcher, so its identity has
+ * to last until `paths` changes.
+ */
+const PROJECT_MATCHERS = new WeakMap<GlobMatcher, Map<unknown, ProjectEntries>>();
 
 /** Matches the files that `entryPoints` or the nearest package.json makes public. */
 export const entryPointMatcher = (entryPoints: string[]): GlobMatcher => {
@@ -26,22 +35,21 @@ export const entryPointMatcher = (entryPoints: string[]): GlobMatcher => {
   return matcher;
 };
 
-/** `isEntry`, plus the barrels that a tsconfig `paths` alias in `options` names. */
-export const withAliasBarrels = (isEntry: GlobMatcher, options: CompilerOptions): GlobMatcher => {
-  const { paths } = options;
+/** `isEntry`, plus the barrels that a tsconfig `paths` alias in `options` names and the test code of the project. */
+export const withProjectEntries = (isEntry: GlobMatcher, options: CompilerOptions): GlobMatcher => {
+  const { configFilePath, paths } = options;
+  const byConfig = PROJECT_MATCHERS.get(isEntry) ?? new Map<unknown, ProjectEntries>();
+  const cached = byConfig.get(configFilePath);
+  const isCurrent = cached !== undefined && cached.paths === paths;
 
-  if (paths === undefined) return isEntry;
+  if (isCurrent) return cached.matcher;
 
-  const byPaths = ALIAS_MATCHERS.get(isEntry) ?? new WeakMap<AliasPaths, GlobMatcher>();
-  const cached = byPaths.get(paths);
+  const isAliasBarrel = aliasBarrelMatcher(options);
+  const isTestSupport = testSupportMatcher(options);
+  const matcher: GlobMatcher = (file) => isEntry(file) || isAliasBarrel(file) || isTestSupport(file);
 
-  if (cached) return cached;
-
-  const barrels = aliasBarrels(options);
-  const matcher: GlobMatcher = (file) => isEntry(file) || barrels.has(file.replaceAll('\\', '/'));
-
-  byPaths.set(paths, matcher);
-  ALIAS_MATCHERS.set(isEntry, byPaths);
+  byConfig.set(configFilePath, { paths, matcher });
+  PROJECT_MATCHERS.set(isEntry, byConfig);
 
   return matcher;
 };

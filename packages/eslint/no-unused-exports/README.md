@@ -73,7 +73,8 @@ Some files are entry points whatever `entryPoints` says:
 
 - Files that the nearest `package.json` names in `exports`, `main`, `module`, `types` or `typings`.
 - The `index.ts` in the root folder of a project, next to a `package.json`, `project.json` or `ng-package.json`.
-- An `index.ts` that a `paths` alias without `*` in the `tsconfig.json` names.
+- An `index.ts` that a `paths` alias in the `tsconfig.json` names. A `*` in the target matches any path, so `"@app/*": ["libs/*/src/index.ts"]` names the barrel of every library.
+- A file in a test folder below the `tsconfig.json`: `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`. Specs are often in a `tsconfig.json` of their own, so their imports are not seen.
 
 Any other `index.ts` is an inner barrel. The rule reports it when no file imports it, and reports a name that it re-exports when no file imports that name.
 
@@ -89,6 +90,10 @@ In `exports`, every condition counts. A `*` matches any path, as in Node.js:
 ```
 
 Here `src/api.ts` and every `.ts` file below `src/utils` are entry points. A built file stands for its source: the rule replaces output folders such as `dist` or `esm` with `src`, so `./dist/orders/index.js` makes `src/orders/index.ts` an entry point. When your build renames files, list the source in `entryPoints`. A changed `package.json` is read again after 10 seconds.
+
+## Known limit
+
+The rule sees the files of one TypeScript project. An export that only a spec imports is reported when the `tsconfig.json` of the file leaves the specs out. Move the export to a test folder, drop `export`, or list the file in `entryPoints`.
 
 ## Examples
 
