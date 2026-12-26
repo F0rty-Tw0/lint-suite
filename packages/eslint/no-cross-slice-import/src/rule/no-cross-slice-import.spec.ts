@@ -15,7 +15,33 @@ const crossSliceError = (source: string, target: string): RuleTester.TestCaseErr
 const shellData = { source: 'orders', target: 'shell' };
 const shellError: RuleTester.TestCaseError = { messageId: 'shellImport', data: shellData };
 
+const TEST_FILES = [
+  'orders/tests/orders.ts',
+  'orders/testing/orders.ts',
+  'orders/e2e/orders.ts',
+  'orders/__tests__/orders.ts',
+  'orders/__mocks__/orders.ts',
+  'orders/feature/orders.test.ts',
+  'orders/feature/orders.e2e.ts',
+  'orders/feature/orders.e2e-spec.ts',
+  'orders/feature/orders.story.ts',
+  'orders/feature/orders.stub.ts',
+  'orders/feature/orders.mock.ts',
+  'orders/feature/orders.spec.util.ts'
+];
+
+const testFileCase = (path: string): RuleTester.ValidTestCase => {
+  const filename = fixtureFile(`server/src/${path}`);
+  const code = "import { usersDb } from '../../users/index.ts';";
+  const testCase: RuleTester.ValidTestCase = { name: `accepts a slice import in ${path}`, filename, code };
+
+  return testCase;
+};
+
+const testFileCases = TEST_FILES.map(testFileCase);
+
 const valid: RuleTester.ValidTestCase[] = [
+  ...testFileCases,
   {
     name: 'accepts an import inside the same slice',
     filename: ORDERS_ROUTES,
@@ -65,6 +91,16 @@ const valid: RuleTester.ValidTestCase[] = [
     name: 'accepts a slice import in a folder without layer folders',
     filename: fixtureFile('server/src/formats/date.ts'),
     code: "import { usersDb } from '../users/index.ts';"
+  },
+  {
+    name: 'accepts a slice import in the e2e folder although it holds a layer folder',
+    filename: fixtureFile('server/src/e2e/ui/page.ts'),
+    code: "import { usersDb } from '../../users/index.ts';"
+  },
+  {
+    name: 'accepts a slice import in the tests folder although it holds a layer folder',
+    filename: fixtureFile('server/src/tests/ui/page.ts'),
+    code: "import { usersDb } from '../../users/index.ts';"
   },
   {
     name: 'accepts a slice import in a file next to the slices',
@@ -132,6 +168,16 @@ const valid: RuleTester.ValidTestCase[] = [
     code: "const name = '../../users/index.ts'; await import(name);"
   },
   {
+    name: 'ignores a template with a value in it',
+    filename: ORDERS_ROUTES,
+    code: "const name = 'users'; await import(`../../${name}/index.ts`);"
+  },
+  {
+    name: 'ignores an alias of a namespace',
+    filename: ORDERS_ROUTES,
+    code: 'import users = Users.Db;'
+  },
+  {
     name: 'ignores an export without a source',
     filename: ORDERS_ROUTES,
     code: 'export const limit = 1;'
@@ -179,6 +225,24 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'reports a lazy import',
     filename: ORDERS_ROUTES,
     code: "const users = await import('../../users/index.ts');",
+    errors: [crossSliceError('orders', 'users')]
+  },
+  {
+    name: 'reports a lazy import with a plain template',
+    filename: ORDERS_ROUTES,
+    code: 'const users = await import(`../../users/index.ts`);',
+    errors: [crossSliceError('orders', 'users')]
+  },
+  {
+    name: 'reports an import type',
+    filename: ORDERS_ROUTES,
+    code: "type User = import('../../users/common/user.type.ts').User;",
+    errors: [crossSliceError('orders', 'users')]
+  },
+  {
+    name: 'reports an import assignment',
+    filename: ORDERS_ROUTES,
+    code: "import users = require('../../users/index.ts');",
     errors: [crossSliceError('orders', 'users')]
   },
   {

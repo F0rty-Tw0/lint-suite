@@ -51,7 +51,7 @@ src/
   main.ts
 ```
 
-These folders are never slices, even when they hold a layer folder: `app`, `common`, `config`, `configs`, `core`, `shared`, `shell`, `test`, `testing`, `utils` and the four layer folders themselves.
+These folders are never slices, even when they hold a layer folder: `app`, `common`, `config`, `configs`, `core`, `e2e`, `shared`, `shell`, `test`, `testing`, `tests`, `utils` and the four layer folders themselves.
 
 | Import from                       | into a slice | into `shell/` | into any other folder |
 | --------------------------------- | ------------ | ------------- | --------------------- |
@@ -59,11 +59,13 @@ These folders are never slices, even when they hold a layer folder: `app`, `comm
 | `shell/`                          | fine         | fine          | fine                  |
 | any other folder, or a file there | fine         | fine          | fine                  |
 
-The rule checks `import`, `import type`, `export … from` and `import('…')`.
+The rule checks `import`, `import type`, `export … from`, `import('…')`, the type `import('…').Name` and `import name = require('…')`.
 
 ## What it does not check
 
-- Specs, tests, stories, and files below `test/` or `testing/`.
+- Test files of a slice: `*.spec.*`, `*.test.*`, `*.e2e.*`, `*.e2e-spec.*`, `*.stories.*`, `*.story.*`, `*.stub.*` and `*.mock.*`, also with a further suffix such as `orders.spec.util.ts`, and every file below `test/`, `tests/`, `testing/`, `e2e/`, `__tests__/` or `__mocks__/`.
+- Calls of `require('…')`.
+- Folders side by side in `src/lib/`. Only `src/` and `src/app/` hold slices.
 - Path aliases and package names. Only relative imports are resolved.
 - An import such as `../books` when a file `books.ts` stands next to the folder `books/`: the import means the file.
 

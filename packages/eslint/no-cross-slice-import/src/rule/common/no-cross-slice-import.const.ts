@@ -16,9 +16,11 @@ export const SHARED_FOLDERS: string[] = [
   'config',
   'configs',
   'core',
+  'e2e',
   'shared',
   'test',
   'testing',
+  'tests',
   'utils'
 ];
 
@@ -26,7 +28,7 @@ export const SHARED_FOLDERS: string[] = [
 export const STALE_AFTER_MS = 10_000;
 
 const docs: TSESLint.RuleMetaDataDocs = {
-  description: 'Disallow imports from one feature slice into another, and from `shell/` into a slice'
+  description: 'Disallow a feature slice from importing another slice or `shell/`'
 };
 
 const messages: Record<MessageIds, string> = {

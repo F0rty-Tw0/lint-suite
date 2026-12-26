@@ -8,16 +8,23 @@ import { folderBelow, importedPath, slicePlaceOf } from './utils/slice-paths.uti
 
 type SourceNode = TSESTree.Node | null;
 
-const TEST_FILE = /(?:^|\/)(?:test|testing)\/|\.(?:spec|test|e2e|stories)\.[cm]?[jt]sx?$/;
+const TEST_FILE =
+  /(?:^|\/)(?:test|tests|testing|e2e|__tests__|__mocks__)\/|\.(?:spec|test|e2e|e2e-spec|stories|story|stub|mock)\.[^/]+$/;
 
 const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme'
 );
 
-const relativeSourceOf = (node: SourceNode): string | undefined => {
-  if (node?.type !== TSESTree.AST_NODE_TYPES.Literal) return undefined;
+const textOf = (node: SourceNode): unknown => {
+  if (node?.type === TSESTree.AST_NODE_TYPES.Literal) return node.value;
 
-  const { value } = node;
+  if (node?.type !== TSESTree.AST_NODE_TYPES.TemplateLiteral || node.expressions.length > 0) return undefined;
+
+  return node.quasis[0]?.value.cooked;
+};
+
+const relativeSourceOf = (node: SourceNode): string | undefined => {
+  const value = textOf(node);
   const isRelative = typeof value === 'string' && value.startsWith('.');
 
   return isRelative ? value : undefined;
@@ -92,6 +99,12 @@ export default createRule<Options, MessageIds>({
       },
       ImportExpression(node): void {
         checkSource(node.source);
+      },
+      TSImportType(node): void {
+        checkSource(node.source);
+      },
+      TSExternalModuleReference(node): void {
+        checkSource(node.expression);
       }
     };
 
