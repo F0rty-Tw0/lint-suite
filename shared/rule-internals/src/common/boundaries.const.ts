@@ -40,7 +40,7 @@ export const BOUNDARY_FILES: BoundaryFile[] = [
   { category: 'stub', pattern: ['**/*.{stub,mock}.*', '**/{stubs,mocks}/**'] },
   {
     category: 'test-file',
-    pattern: ['**/*.{spec,test,e2e}.*', '**/{testing,*-testing,e2e,*-e2e}/**', '**/{test-*,setup-*,*-setup,*.setup}.*']
+    pattern: ['**/*.{spec,test,e2e}.*', '**/{testing,*-testing,e2e,*-e2e}/**', '**/{testing,test-*,setup-*,*-setup,*.setup}.*']
   }
 ];
 

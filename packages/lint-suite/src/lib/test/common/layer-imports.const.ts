@@ -28,6 +28,8 @@ const ALLOWED = importing(false, [
   [`${ORDERS}/src/lib/test/utils/render.ts`, '../../feature/list'],
   [`${ORDERS}/src/main.ts`, './lib/feature/list'],
   [`${ORDERS}/src/test-setup.ts`, './lib/test/setup'],
+  [`${ORDERS}/src/testing.ts`, './lib/test/common/order'],
+  [`${ORDERS}/src/testing.ts`, './lib/common/order.stub'],
   [`${ORDERS}/vite.config.ts`, './src/lib/test/setup'],
   [`${COMMON}/src/index.ts`, './lib/utils/dates'],
   [`${COMMON}/src/lib/money/index.ts`, './utils/round'],
