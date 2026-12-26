@@ -11,7 +11,9 @@ const declarationOf = (specifier: Expression, checker: TypeChecker): Node | unde
   return symbol.valueDeclaration ?? symbol.declarations?.[0];
 };
 
-const declaredSourceFile = (specifier: Expression, checker: TypeChecker): SourceFile | undefined => {
+const declaredSourceFile = (specifier: Expression, checker: TypeChecker | undefined): SourceFile | undefined => {
+  if (!checker) return undefined;
+
   const declaration = declarationOf(specifier, checker);
 
   if (!declaration) return undefined;

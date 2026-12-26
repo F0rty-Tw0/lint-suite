@@ -74,7 +74,7 @@ Some files are entry points whatever `entryPoints` says:
 - Files that the nearest `package.json` names in `exports`, `main`, `module`, `types` or `typings`.
 - The `index.ts` in the root folder of a project, next to a `package.json`, `project.json` or `ng-package.json`.
 - An `index.ts` that a `paths` alias in the `tsconfig.json` names. A `*` in the target matches any path, so `"@app/*": ["libs/*/src/index.ts"]` names the barrel of every library.
-- A file in a test folder below the `tsconfig.json`: `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`. Specs are often in a `tsconfig.json` of their own, so their imports are not seen.
+- A file in a test folder below the `tsconfig.json`: `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`. Specs are often in a `tsconfig.json` of their own, so their imports may not be seen.
 
 Any other `index.ts` is an inner barrel. The rule reports it when no file imports it, and reports a name that it re-exports when no file imports that name.
 
@@ -91,9 +91,13 @@ In `exports`, every condition counts. A `*` matches any path, as in Node.js:
 
 Here `src/api.ts` and every `.ts` file below `src/utils` are entry points. A built file stands for its source: the rule replaces output folders such as `dist` or `esm` with `src`, so `./dist/orders/index.js` makes `src/orders/index.ts` an entry point. When your build renames files, list the source in `entryPoints`. A changed `package.json` is read again after 10 seconds.
 
+## Specs in a project of their own
+
+A library often leaves its specs out of `tsconfig.lib.json` and lists them in a `tsconfig.spec.json` in the same folder. The rule reads the files of that `tsconfig.spec.json` too, and the files below the folder that they import, such as stubs. An export that only they import is in use. In an editor, a changed spec counts after 10 seconds at most.
+
 ## Known limit
 
-The rule sees the files of one TypeScript project. An export that only a spec imports is reported when the `tsconfig.json` of the file leaves the specs out. Move the export to a test folder, drop `export`, or list the file in `entryPoints`.
+The rule sees the files of one TypeScript project and of the `tsconfig.spec.json` beside it. An export that only a spec imports is reported when the specs are in a project with another name or folder. Move the export to a test folder, drop `export`, or list the file in `entryPoints`.
 
 ## Examples
 

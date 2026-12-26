@@ -12,6 +12,7 @@ import type {
   UsageContext
 } from './common/no-unused-exports.type.ts';
 import { diskResolver } from './disk-resolver.ts';
+import { specEdges } from './spec-edges.ts';
 import { buildAggregate, updateAggregate } from './utils/aggregate-update.util.ts';
 import { fileChanges, isIncremental } from './utils/file-changes.util.ts';
 import { moduleEdges } from './utils/module-edges.util.ts';
@@ -72,6 +73,14 @@ const programEdges = (program: Program): Map<string, FileEdges> => {
     if (isSourceExternal) continue;
 
     byFile.set(sourceFile.fileName, fileEdges(sourceFile, resolution));
+  }
+
+  for (const edges of specEdges(program)) {
+    const isInProgram = byFile.has(edges.fileName);
+
+    if (isInProgram) continue;
+
+    byFile.set(edges.fileName, edges);
   }
 
   return byFile;
