@@ -1,9 +1,9 @@
+import { DEV_MODE_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION } from '@lint-suite/rule-internals/common/angular-app-restrictions.const.ts';
 import { ANGULAR_RESTRICTIONS } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { angularBarrels } from './angular-barrels.ts';
-import { DEV_MODE_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION } from './angular-restrictions.const.ts';
 import { CONFIG_FOLDERS, TEST_FILES } from './layer-files.const.ts';
 import { PROCESS_ENV } from './layer-restrictions.const.ts';
 

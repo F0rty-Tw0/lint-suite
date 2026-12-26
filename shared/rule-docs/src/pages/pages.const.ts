@@ -16,6 +16,7 @@ import { stylelint } from 'lint-suite/stylelint';
 
 import type { RulePage } from '../common/rule-docs.type.ts';
 import { extendedRules } from './extended-rules.ts';
+import { LONG_OPTION_SOURCES } from './long-option-sources.const.ts';
 import { PAGE_SAMPLES } from './page-samples.const.ts';
 
 /** Every page; a rule has its full entry on the first page that turns it on. */
@@ -25,9 +26,7 @@ export const PAGES: RulePage[] = [
     title: 'Base',
     intro: 'This preset checks JavaScript and TypeScript files: `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts` and `.mts`.',
     preset: { linter: 'eslint', config: base },
-    longOptionSources: {
-      '@stylistic/padding-line-between-statements': 'packages/lint-suite/src/lib/base-practices.ts'
-    },
+    longOptionSources: LONG_OPTION_SOURCES.base,
     samples: PAGE_SAMPLES.base,
     extended: extendedRules.base
   },
@@ -45,10 +44,7 @@ export const PAGES: RulePage[] = [
     title: 'TypeScript',
     intro: 'This preset checks TypeScript files: `.ts`, `.tsx`, `.cts` and `.mts`.',
     preset: { linter: 'eslint', config: typescript },
-    longOptionSources: {
-      '@typescript-eslint/naming-convention': 'packages/lint-suite/src/lib/typescript-consistency.ts',
-      'import-x/order': 'packages/lint-suite/src/lib/typescript-imports.ts'
-    },
+    longOptionSources: LONG_OPTION_SOURCES.typescript,
     samples: PAGE_SAMPLES.typescript,
     extended: extendedRules.typescript
   },
@@ -57,9 +53,7 @@ export const PAGES: RulePage[] = [
     title: 'Angular',
     intro: 'This preset checks Angular code in `.ts` files. It also makes inline templates available to the `angularTemplate` preset.',
     preset: { linter: 'eslint', config: angular },
-    longOptionSources: {
-      'no-restricted-imports': 'packages/lint-suite/src/lib/angular-barrels.ts'
-    },
+    longOptionSources: LONG_OPTION_SOURCES.angular,
     samples: PAGE_SAMPLES.angular,
     extended: extendedRules.angular
   },
@@ -132,11 +126,7 @@ export const PAGES: RulePage[] = [
     title: 'Boundaries',
     intro: 'This preset checks imports in JavaScript and TypeScript files, and each `package.json`.',
     preset: { linter: 'eslint', config: boundaries },
-    longOptionSources: {
-      '@typescript-eslint/no-restricted-imports': 'packages/lint-suite/src/lib/layer-restrictions.const.ts',
-      'boundaries/dependencies': 'shared/rule-internals/src/common/boundaries.const.ts',
-      'modular-boundaries/modular-boundaries': 'packages/lint-suite/src/lib/project-constraints.const.ts'
-    },
+    longOptionSources: LONG_OPTION_SOURCES.boundaries,
     samples: PAGE_SAMPLES.boundaries,
     extended: extendedRules.boundaries
   },
@@ -145,9 +135,7 @@ export const PAGES: RulePage[] = [
     title: 'Stylelint',
     intro: 'This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components.',
     preset: { linter: 'stylelint', config: stylelint },
-    longOptionSources: {
-      'order/properties-order': 'packages/lint-suite/src/stylelint.ts'
-    },
+    longOptionSources: LONG_OPTION_SOURCES.stylelint,
     samples: PAGE_SAMPLES.stylelint,
     extended: extendedRules.stylelint
   }

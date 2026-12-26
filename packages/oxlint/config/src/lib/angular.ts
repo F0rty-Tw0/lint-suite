@@ -1,3 +1,7 @@
+import {
+  DEV_MODE_RESTRICTIONS,
+  ROUTE_FUNCTION_RESTRICTION
+} from '@lint-suite/rule-internals/common/angular-app-restrictions.const.ts';
 import { BROWSER_GLOBAL_FILES, GUARD_FILES, TEST_FILES } from '@lint-suite/rule-internals/common/angular-files.const.ts';
 import {
   ANGULAR_RESTRICTIONS,
@@ -10,7 +14,6 @@ import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
-import { DEV_MODE_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION } from '../common/angular-restrictions.const.ts';
 import { ACTION_FILES, ANGULAR_FILES, ANGULAR_SOURCE_FILES, ANGULAR_TEST_FILES, ROUTES_FILES } from '../common/file-globs.const.ts';
 import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';

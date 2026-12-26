@@ -1,10 +1,15 @@
 import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { PROJECT_CONSTRAINTS } from '@lint-suite/rule-internals/common/project-constraints.const.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 
 import { BOUNDARIES_FILES, STORIES_FILES } from '../common/file-globs.const.ts';
-import { BOUNDARIES_PLUGIN, LOCAL_PLUGIN, MODULAR_BOUNDARIES_PLUGIN, NO_CROSS_SLICE_IMPORT_PLUGIN } from '../common/js-plugin.const.ts';
-import { PROJECT_CONSTRAINTS } from '../common/project-constraints.const.ts';
+import {
+  BOUNDARIES_PLUGIN,
+  LOCAL_PLUGIN,
+  MODULAR_BOUNDARIES_PLUGIN,
+  NO_CROSS_SLICE_IMPORT_PLUGIN
+} from '../common/js-plugin.const.ts';
 
 const resolver = { typescript: { alwaysTryTypes: true } };
 const rules: DummyRuleMap = {

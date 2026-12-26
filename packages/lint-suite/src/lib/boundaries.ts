@@ -2,12 +2,12 @@ import jsonPlugin from '@eslint/json';
 import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
 import noCrossSliceImportPlugin from '@lint-suite/eslint-no-cross-slice-import';
 import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { PROJECT_CONSTRAINTS } from '@lint-suite/rule-internals/common/project-constraints.const.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
 
 import { boundariesLayers } from './boundaries-layers.ts';
-import { PROJECT_CONSTRAINTS } from './project-constraints.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
 /**

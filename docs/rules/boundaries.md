@@ -113,7 +113,7 @@ Off in `package.json`
 
 **Options**
 
-See [`packages/lint-suite/src/lib/project-constraints.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/project-constraints.const.ts)
+See [`shared/rule-internals/src/common/project-constraints.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/project-constraints.const.ts)
 
 **Wrong**
 

@@ -1,13 +1,19 @@
+import {
+  DEV_MODE_RESTRICTIONS,
+  ROUTE_FUNCTION_RESTRICTION
+} from '@lint-suite/rule-internals/common/angular-app-restrictions.const.ts';
+import { ANGULAR_RESTRICTIONS } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { ACTION_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
+import { VITEST_RESTRICTIONS } from '@lint-suite/rule-internals/common/vitest-restrictions.const.ts';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { recommended } from '../eslint.ts';
 import { angularArchitecture } from './angular-architecture.ts';
-import { DEV_MODE_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION } from './angular-restrictions.const.ts';
 import { angular } from './angular.ts';
 import { PROCESS_ENV } from './layer-restrictions.const.ts';
-import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from './restricted-syntax.const.ts';
 import { TYPESCRIPT_FILES } from './test/common/typescript-files.const.ts';
+import { calculatedConfig } from './test/utils/calculated-config.spec.util.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 import { ruleIdsPerFolder } from './test/utils/rule-ids-per-folder.spec.util.ts';
 import { vitest } from './vitest.ts';
@@ -23,7 +29,7 @@ const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: folderConf
 const presetEslint = new ESLint({ overrideConfigFile: true, overrideConfig: [...recommended, ...angular, ...vitest] });
 
 const presetRule = async (filePath: string, ruleId: string): Promise<unknown> => {
-  const config = (await presetEslint.calculateConfigForFile(filePath)) as ESLint.CalculatedConfig;
+  const config = await calculatedConfig(presetEslint, filePath);
 
   return config.rules?.[ruleId];
 };
@@ -229,16 +235,14 @@ describe('angular, folder of the config', () => {
 });
 
 describe('recommended with angular', () => {
-  const plain = [ENUM_RESTRICTION, NAMESPACE_RESTRICTION];
-
   it.each([
-    ['src/app/orders.ts', [...plain, ...DEV_MODE_RESTRICTIONS]],
-    ['src/app/orders.state.ts', [...plain, ...DEV_MODE_RESTRICTIONS]],
-    ['src/app/app.routes.ts', [...plain, ...DEV_MODE_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION]],
-    ['src/app/orders.action.ts', [ENUM_RESTRICTION]],
-    ['src/app/orders.actions.ts', [ENUM_RESTRICTION]],
-    ['src/app/orders.spec.ts', plain],
-    ['src/app/orders.stories.ts', plain]
+    ['src/app/orders.ts', [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS]],
+    ['src/app/orders.state.ts', [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS]],
+    ['src/app/app.routes.ts', [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION]],
+    ['src/app/orders.action.ts', ACTION_RESTRICTIONS],
+    ['src/app/orders.actions.ts', ACTION_RESTRICTIONS],
+    ['src/app/orders.spec.ts', VITEST_RESTRICTIONS],
+    ['src/app/orders.stories.ts', ANGULAR_RESTRICTIONS]
   ])('keeps every syntax entry for %s', async (filePath, entries) => {
     const rule = await presetRule(filePath, SYNTAX_ID);
 

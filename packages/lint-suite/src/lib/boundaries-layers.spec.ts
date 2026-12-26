@@ -1,11 +1,12 @@
+import { TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { recommended } from '../eslint.ts';
 import { boundaries } from './boundaries.ts';
 import { LAYER_FETCH, LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.const.ts';
-import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from './restricted-syntax.const.ts';
 import { TYPESCRIPT_FILES } from './test/common/typescript-files.const.ts';
+import { calculatedConfig } from './test/utils/calculated-config.spec.util.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 import { ruleIdsPerFolder } from './test/utils/rule-ids-per-folder.spec.util.ts';
 
@@ -27,7 +28,7 @@ const layerIds = async (code: string, filePath: string): Promise<(string | null)
 };
 
 const recommendedRule = async (filePath: string, ruleId: string): Promise<unknown> => {
-  const config = (await recommendedEslint.calculateConfigForFile(filePath)) as ESLint.CalculatedConfig;
+  const config = await calculatedConfig(recommendedEslint, filePath);
 
   return config.rules?.[ruleId];
 };
@@ -194,7 +195,7 @@ describe('recommended, layer files', () => {
     [IMPORTS_ID, [{ paths: LAYER_IMPORTS }]],
     [FETCH_ID, [LAYER_FETCH]],
     [ENV_ID, [PROCESS_ENV]],
-    ['no-restricted-syntax', [ENUM_RESTRICTION, NAMESPACE_RESTRICTION]]
+    ['no-restricted-syntax', TYPESCRIPT_RESTRICTIONS]
   ])('keeps every entry of %s', async (ruleId, options) => {
     const rule = await recommendedRule('src/feature/orders.ts', ruleId);
 

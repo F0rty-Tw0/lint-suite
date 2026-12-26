@@ -1,3 +1,5 @@
+import type { SyntaxRestriction } from './preset-options.type.ts';
+
 const DEV_MODE_MESSAGE = 'Take the value from isDevMode().';
 
 // Any other value, such as `!isDev`, may hold the answer of isDevMode().
@@ -8,7 +10,7 @@ const FIXED_VALUE = `:matches(${CONSTANT}, :has(MemberExpression:matches(${ENVIR
 const NGXS_FILE = 'Program:has(ImportDeclaration[source.value=/^@ngxs/])';
 const DEVTOOLS_CALL = 'CallExpression[callee.name="withNgxsReduxDevtoolsPlugin"]';
 
-export const DEV_MODE_RESTRICTIONS = [
+export const DEV_MODE_RESTRICTIONS: SyntaxRestriction[] = [
   {
     selector: `${NGXS_FILE} ObjectExpression > Property[key.name="developmentMode"]${FIXED_VALUE}`,
     message: DEV_MODE_MESSAGE
@@ -31,7 +33,7 @@ const EXPORT = ':matches(ExportNamedDeclaration, ExportDefaultDeclaration)';
 const TOP_LEVEL = `:matches(${ROUTE_TABLE_FILE}, ${ROUTE_TABLE_FILE} > ${EXPORT})`;
 const FUNCTION_CONST = 'VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)';
 
-export const ROUTE_FUNCTION_RESTRICTION = {
+export const ROUTE_FUNCTION_RESTRICTION: SyntaxRestriction = {
   selector: `${TOP_LEVEL} > FunctionDeclaration${NO_TABLE_BUILDER}, ${TOP_LEVEL} > ${FUNCTION_CONST}${NO_TABLE_BUILDER}`,
   message: 'Keep only the table here and move the function to its own file.'
 };
