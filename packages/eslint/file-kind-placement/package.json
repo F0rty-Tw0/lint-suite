@@ -37,7 +37,8 @@
   },
   "devDependencies": {
     "vitest": "catalog:dev",
-    "typescript-eslint": "catalog:dev"
+    "typescript-eslint": "catalog:dev",
+    "@lint-suite/rule-internals": "workspace:*"
   },
   "nx": {
     "name": "eslint-file-kind-placement",

@@ -29,6 +29,7 @@
     "access": "public"
   },
   "dependencies": {
+    "known-css-properties": "catalog:styles",
     "postcss": "catalog:styles",
     "postcss-scss": "catalog:styles"
   },
@@ -38,7 +39,8 @@
   "devDependencies": {
     "eslint": "catalog:dev",
     "vitest": "catalog:dev",
-    "stylelint": "catalog:stylelint"
+    "stylelint": "catalog:stylelint",
+    "@lint-suite/rule-internals": "workspace:*"
   },
   "nx": {
     "name": "stylelint-no-commented-out-code",

@@ -38,7 +38,8 @@
   "devDependencies": {
     "vitest": "catalog:dev",
     "angular-eslint": "catalog:dev",
-    "typescript-eslint": "catalog:dev"
+    "typescript-eslint": "catalog:dev",
+    "@lint-suite/rule-internals": "workspace:*"
   },
   "nx": {
     "name": "eslint-no-commented-out-code",
