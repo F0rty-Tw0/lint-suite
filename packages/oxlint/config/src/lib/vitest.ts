@@ -49,8 +49,8 @@ import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
  * - `vitest/require-to-throw-message`: `toThrow()` states which error it expects.
  * - `local/no-weak-optional-expect`: no `expect(a?.b)` with a matcher that also passes when `a` is missing.
  * - `eslint-js/no-restricted-syntax`: a test does not end on `toBeTruthy()` or `toBeDefined()` of a plain name
- *   without a sharper check beside it; no `expect` in a `subscribe` or `addEventListener` callback that may never run; one
- *   TestBed `override*` call per statement. Repeats the entries of the `typescript` preset, which this list replaces.
+ *   without a sharper check beside it, for `toBeDefined()` also in a test beside it; no `expect` in a `subscribe` or
+ *   `addEventListener` callback that may never run; one TestBed `override*` call per statement. Repeats the entries of the `typescript` preset, which this list replaces.
  */
 export const vitest: OxlintConfig = {
   categories: { correctness: 'off' },

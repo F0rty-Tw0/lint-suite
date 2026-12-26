@@ -56,6 +56,22 @@ const SHARP_CHECKS = [
   'await vi.waitFor(() => expect(row).toBeDefined()); expect(row.id).toBe(1);'
 ];
 
+const GUARD_TEST = "it('finds the order', () => { expect(order).toBeDefined(); });";
+const VALUE_TEST = "it('has the total', () => { expect(order?.total).toBe(5); });";
+
+const GUARDS = [
+  `${GUARD_TEST} ${VALUE_TEST}`,
+  `describe('orders', () => { ${GUARD_TEST} ${VALUE_TEST} });`,
+  `describe('orders', () => { it('finds it', () => expect(order).toBeDefined()); ${VALUE_TEST} });`
+];
+
+const EXISTENCE_BLOCKS = [
+  `describe('orders', () => { ${GUARD_TEST} });`,
+  `describe('orders', () => { ${GUARD_TEST} it('finds the total', () => { expect(total).toBeDefined(); }); });`,
+  `describe('orders', () => { ${GUARD_TEST} }); describe('users', () => { ${VALUE_TEST} });`,
+  `describe('orders', () => { it('is created', () => { expect(orders).toBeTruthy(); }); ${VALUE_TEST} });`
+];
+
 const UNCHECKED_CALLBACKS = [
   'orders$.subscribe((order) => { expect(order.id).toBe(1); });',
   'orders$.subscribe({ next: (order) => { expect(order.id).toBe(1); } });',
@@ -97,6 +113,20 @@ describe('FEATURE: restricted syntax in test files', () => {
       "it.each`id\n${1}`('works', ({ id }) => { expect(id).toBeDefined(); });"
     ])('WHEN %s is linted THEN it is reported', async (code) => {
       const messages = await lint(code);
+      const texts = messages.map((message) => message.message);
+
+      expect(texts).toContain(EXISTENCE_RESTRICTION.message);
+    });
+
+    it.each(GUARDS)('WHEN the block holds %s THEN it is not reported', async (block) => {
+      const messages = await lint(block);
+      const texts = messages.map((message) => message.message);
+
+      expect(texts).not.toContain(EXISTENCE_RESTRICTION.message);
+    });
+
+    it.each(EXISTENCE_BLOCKS)('WHEN the block holds only %s THEN it is reported', async (block) => {
+      const messages = await lint(block);
       const texts = messages.map((message) => message.message);
 
       expect(texts).toContain(EXISTENCE_RESTRICTION.message);
