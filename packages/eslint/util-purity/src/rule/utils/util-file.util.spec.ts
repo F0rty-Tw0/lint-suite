@@ -96,6 +96,8 @@ describe('FEATURE: isMisnamedUtilFile', () => {
       ['/work/shop/utils/date/a.utils.ts', true],
       ['/work/shop/utils/a.util.ts', false],
       ['/work/shop/utils/src/common/a.type.ts', false],
+      ['/work/shop/utils/common/a.type.ts', false],
+      ['/work/shop/utils/date/common/a.const.ts', false],
       ['/work/shop/common/utils/a.ts', true],
       ['/work/shop/utils/index.ts', false]
     ])('WHEN its path is %s THEN returns %s', (filename, expected) => {
