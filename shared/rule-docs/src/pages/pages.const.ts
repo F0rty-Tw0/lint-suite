@@ -57,7 +57,9 @@ export const PAGES: RulePage[] = [
     title: 'Angular',
     intro: 'This preset checks Angular code in `.ts` files. It also makes inline templates available to the `angularTemplate` preset.',
     preset: { linter: 'eslint', config: angular },
-    longOptionSources: {},
+    longOptionSources: {
+      'no-restricted-imports': 'packages/lint-suite/src/lib/angular-barrels.ts'
+    },
     samples: PAGE_SAMPLES.angular,
     extended: extendedRules.angular
   },

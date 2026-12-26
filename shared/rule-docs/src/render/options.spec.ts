@@ -72,6 +72,26 @@ describe('FEATURE: rule options', () => {
     });
   });
 
+  describe('GIVEN short options that differ between samples', () => {
+    const source = 'packages/a/src/b.ts';
+    const link = `See [\`${source}\`](https://github.com/F0rty-Tw0/lint-suite/blob/master/${source})`;
+
+    it('WHEN the page names the source THEN one link stands for all of them', () => {
+      const main = activeWith(['a']);
+      const others: SampleSetting[] = [
+        { label: '*.b.ts', setting: activeWith(['b']).setting },
+        { label: '*.c.ts', setting: activeWith(['c']).setting }
+      ];
+      const active: ActiveRule = { ...main, others };
+      const longOptionSources = { [active.rule]: source };
+      const page: RulePage = { ...RULE_PAGE_STUB, longOptionSources };
+
+      const parts = renderSetting(active, page);
+
+      expect(parts).toStrictEqual(['**Error**', 'Other options in `*.b.ts`, `*.c.ts`', link, '**Options**', link]);
+    });
+  });
+
   describe('GIVEN the primary option true and a secondary function', () => {
     const active = activeWith([true, { message }]);
 

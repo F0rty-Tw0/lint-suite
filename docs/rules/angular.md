@@ -797,7 +797,7 @@ Put route guards and resolvers in the `feature` folder. They belong to the pages
 
 **Error**
 
-Off in `*.spec.ts`, `*.stories.ts`, `feature/*.ts`
+Off in `*.spec.ts`, `*.stories.ts`, `feature/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
 
 **Options**
 
@@ -940,49 +940,15 @@ Do not import from the `feature/` barrel or the root barrel of an app. Import th
 
 **Error**
 
-Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`, `*.routes.ts`
+Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`, `src/*.routes.ts`
 
-Other options in `src/app/*/*.ts`
+Other options in `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
 
-```json
-[
-  {
-    "patterns": [
-      {
-        "regex": "^\\.{1,2}/(\\.\\./)*feature(/index(\\.[jt]s)?)?/?$",
-        "message": "Import the file itself; the feature barrel pulls lazy pages into the start bundle.",
-        "allowTypeImports": true
-      },
-      {
-        "regex": "^\\.\\.(/\\.\\.)?(/index(\\.[jt]s)?)?/?$",
-        "message": "Import the file itself; this barrel pulls lazy pages into the start bundle.",
-        "allowTypeImports": true
-      }
-    ]
-  }
-]
-```
+See [`packages/lint-suite/src/lib/angular-barrels.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/angular-barrels.ts)
 
 **Options**
 
-```json
-[
-  {
-    "patterns": [
-      {
-        "regex": "^\\.{1,2}/(\\.\\./)*feature(/index(\\.[jt]s)?)?/?$",
-        "message": "Import the file itself; the feature barrel pulls lazy pages into the start bundle.",
-        "allowTypeImports": true
-      },
-      {
-        "regex": "^\\.{1,2}(/index(\\.[jt]s)?)?/?$",
-        "message": "Import the file itself; this barrel pulls lazy pages into the start bundle.",
-        "allowTypeImports": true
-      }
-    ]
-  }
-]
-```
+See [`packages/lint-suite/src/lib/angular-barrels.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/angular-barrels.ts)
 
 **Wrong**
 
@@ -1028,7 +994,7 @@ export * from './home/home';
 export const HOME_TITLE = 'Corner Shop';
 ```
 
-Such a barrel names every page, so one import from it pulls the lazy pages into the start bundle. Barrels of `ui/` or `common/` are fine.
+Such a barrel names every page, so one import from it pulls the lazy pages into the start bundle. Other barrels are fine, such as `ui/`, `common/` or the `feature/` folder of a slice.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-imports)
 
@@ -1038,7 +1004,7 @@ Read `process.env` once, in a `*.schema.ts` file or in `config/`, and import the
 
 **Error**
 
-Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`, `*.routes.ts`
+Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`, `src/*.routes.ts`
 
 **Options**
 
@@ -1076,7 +1042,7 @@ import { apiUrl } from './config/env';
 export const ordersUrl = `${apiUrl}/orders`;
 ```
 
-The `boundaries` preset says the same for the layer folders below `src/`.
+The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-properties)
 
@@ -1086,7 +1052,7 @@ The `boundaries` preset says the same for the layer folders below `src/`.
 
 Off in `*.spec.ts`, `*.action.ts`
 
-Other options in `*.stories.ts`
+Other options in `src/*.routes.ts`
 
 ```json
 [
@@ -1113,11 +1079,23 @@ Other options in `*.stories.ts`
   {
     "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
     "message": "Declare fields before the constructor."
+  },
+  {
+    "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
+    "message": "Take the value from isDevMode()."
+  },
+  {
+    "selector": "CallExpression[callee.name=\"withNgxsReduxDevtoolsPlugin\"] > ObjectExpression > Property[key.name=\"disabled\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
+    "message": "Take the value from isDevMode()."
+  },
+  {
+    "selector": ":matches(Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]), Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]) > :matches(ExportNamedDeclaration, ExportDefaultDeclaration)) > FunctionDeclaration:not(:has(> TSTypeAnnotation:has(TSTypeReference[typeName.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]))), :matches(Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]), Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"]) > :matches(ExportNamedDeclaration, ExportDefaultDeclaration)) > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression):not(:has(> TSTypeAnnotation:has(TSTypeReference[typeName.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"], TSTypeReference[typeName.name=/^(Readonly)?Array$/] TSTypeReference[typeName.name=\"Route\"])))",
+    "message": "Keep only the table here and move the function to its own file."
   }
 ]
 ```
 
-Other options in `*.routes.ts`
+Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
 
 ```json
 [
@@ -1146,16 +1124,12 @@ Other options in `*.routes.ts`
     "message": "Declare fields before the constructor."
   },
   {
-    "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:not(:has(CallExpression[callee.name=\"isDevMode\"])):not(Program:has(CallExpression[callee.name=\"isDevMode\"]) Property[value.type=\"Identifier\"])",
+    "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
     "message": "Take the value from isDevMode()."
   },
   {
-    "selector": "CallExpression[callee.name=\"withNgxsReduxDevtoolsPlugin\"] > ObjectExpression > Property[key.name=\"disabled\"]:not(:has(CallExpression[callee.name=\"isDevMode\"])):not(Program:has(CallExpression[callee.name=\"isDevMode\"]) Property[value.type=\"Identifier\"])",
+    "selector": "CallExpression[callee.name=\"withNgxsReduxDevtoolsPlugin\"] > ObjectExpression > Property[key.name=\"disabled\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
     "message": "Take the value from isDevMode()."
-  },
-  {
-    "selector": ":matches(Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"]), Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"]) > :matches(ExportNamedDeclaration, ExportDefaultDeclaration)) > FunctionDeclaration, :matches(Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"]), Program:has(ImportDeclaration[source.value=\"@angular/router\"]):has(ImportSpecifier[imported.name=\"Routes\"], TSArrayType > TSTypeReference[typeName.name=\"Route\"]) > :matches(ExportNamedDeclaration, ExportDefaultDeclaration)) > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression).init",
-    "message": "Keep only the table here and move the function to its own file."
   }
 ]
 ```
@@ -1187,14 +1161,6 @@ Other options in `*.routes.ts`
   {
     "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
     "message": "Declare fields before the constructor."
-  },
-  {
-    "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:not(:has(CallExpression[callee.name=\"isDevMode\"])):not(Program:has(CallExpression[callee.name=\"isDevMode\"]) Property[value.type=\"Identifier\"])",
-    "message": "Take the value from isDevMode()."
-  },
-  {
-    "selector": "CallExpression[callee.name=\"withNgxsReduxDevtoolsPlugin\"] > ObjectExpression > Property[key.name=\"disabled\"]:not(:has(CallExpression[callee.name=\"isDevMode\"])):not(Program:has(CallExpression[callee.name=\"isDevMode\"]) Property[value.type=\"Identifier\"])",
-    "message": "Take the value from isDevMode()."
   }
 ]
 ```

@@ -367,6 +367,6 @@ const isPaid = (status: OrderStatus): boolean => status === OrderStatus.Paid;
 
 const isPaid = (status: OrderStatus): boolean => status === 'paid';
 `,
-    note: 'The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The Angular and Vitest presets add their own entries to this rule.'
+    note: 'The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.'
   }
 ];

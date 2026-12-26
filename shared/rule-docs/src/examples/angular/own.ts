@@ -593,7 +593,7 @@ export const title = HOME_TITLE;
       'src/app/feature/home/home.ts': `export const HOME_TITLE = 'Corner Shop';
 `
     },
-    note: 'Such a barrel names every page, so one import from it pulls the lazy pages into the start bundle. Barrels of `ui/` or `common/` are fine.'
+    note: 'Such a barrel names every page, so one import from it pulls the lazy pages into the start bundle. Other barrels are fine, such as `ui/`, `common/` or the `feature/` folder of a slice.'
   },
   {
     rule: 'no-restricted-properties',
@@ -610,6 +610,6 @@ export const title = HOME_TITLE;
 export const ordersUrl = \`\${apiUrl}/orders\`;
 `
     },
-    note: 'The `boundaries` preset says the same for the layer folders below `src/`.'
+    note: 'The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`.'
   }
 ];

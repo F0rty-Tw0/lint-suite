@@ -223,20 +223,26 @@ shows how to turn it on.
 
 In a layer folder below `src/`, `boundaries` now reports imports of Angular's
 `HttpClient` and of Node's file, HTTP and SQLite modules, and the global `fetch`,
-outside `data-access/` and `config/`. It reports `process.env` outside
-`*.schema.ts` and `config/`. This is breaking. Migration: move the call to
-`data-access/` and pass the result in. The
+outside `data-access/` and `config/`. A lone `src/utils/` or `src/common/` is
+checked too. In `feature/`, `domain-logic/`, `ui/` and `data-access/`, it reports
+`process.env` outside `*.schema.ts` and `config/`. This is breaking. Migration:
+move the call to `data-access/` and pass the result in. The
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#the-outside-world-stays-in-data-access)
 lists the folders.
+
+For these files, `boundaries` now registers the plugin `@typescript-eslint`. This
+is breaking if you use `boundaries` without `recommended` next to another copy of
+that plugin: ESLint stops with "Cannot redefine plugin". Migration: install one
+version of `typescript-eslint`.
 
 ### Structure of an Angular app
 
 `angular` reports four more things. This is breaking.
 
 - A function at the top level of a `*.routes.ts` file with an Angular route
-  table. Migration: move it to its own file.
-- `developmentMode` of NGXS, or `disabled` of its devtools plugin, with a fixed
-  or environment value. Migration: use `isDevMode()`.
+  table, unless it returns the table. Migration: move it to its own file.
+- `developmentMode` of NGXS, or `disabled` of its devtools plugin, with a literal
+  or an environment value. Migration: use `isDevMode()`.
 - In `src/app/`, an import from the `feature/` barrel or the root barrel, which
   pulls lazy pages into the start bundle. Migration: import the file itself.
 - In `src/app/`, `process.env` outside `*.schema.ts` and `config/`.

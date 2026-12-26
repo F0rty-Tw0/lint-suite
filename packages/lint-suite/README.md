@@ -336,21 +336,51 @@ A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
 ### The outside world stays in `data-access/`
 
 The `boundaries` config also limits what a file in a layer folder below `src/`
-may reach. Tests, stories, stubs, mocks and test folders are exempt.
+may reach. Tests, stories, stubs, mocks and test folders below `src/` are
+exempt.
 
 - In `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/`: no import of
   `HttpClient`, `HttpBackend` or `httpResource`, none of `node:fs`, `node:http`,
   `node:https` or `node:sqlite`, and no global `fetch`. Type imports are fine.
-- In these folders and in `data-access/`: no `process.env`, except in
-  `*.schema.ts` and `*.config.*` files.
+- In `feature/`, `domain-logic/`, `ui/` and `data-access/`, and in the folders
+  below them: no `process.env`, except in `*.schema.ts` and `*.config.*` files.
+  This includes `process.env.NODE_ENV`.
 
-A `config/` or `configs/` folder may do all of this. A project without layer
-folders is not checked.
+A `config/` or `configs/` folder below `src/` may do all of this. The name of the
+project folder does not count: `libs/testing/src/ui/` and `libs/config/src/ui/`
+are checked.
+
+The first rule also checks a lone `src/utils/` or `src/common/` in a project
+without other layer folders. The second does not, because a plain library has
+such folders too.
+
+The preset registers the plugin `@typescript-eslint` for these files. If you use
+`boundaries` without `recommended` and register another copy of that plugin,
+ESLint stops with "Cannot redefine plugin". Install one version of
+`typescript-eslint`.
 
 The rules are `@typescript-eslint/no-restricted-imports`,
 `no-restricted-globals` and `no-restricted-properties`. ESLint replaces options
 rather than merging them: if you set one of them yourself, your list is the only
 one that counts for those files.
+
+### Structure of an Angular app
+
+The `angular` config checks where the parts of an app belong:
+
+- A `*.routes.ts` file with an Angular route table holds no other top-level
+  function. A function that returns `Routes` or `Route[]` is fine. The rule does
+  not see a table typed through `import * as router`, a function in
+  `export default`, or a function wrapped in `as` or `satisfies`.
+- `developmentMode` of NGXS and `disabled` of its devtools plugin are not a
+  literal or an environment value. Any other value passes, because it may come
+  from `isDevMode()`.
+- In `src/app/`, up to three folders deep: no import from the barrel of
+  `src/app/` or of `src/app/feature/`. Other barrels pass, also a `feature/`
+  barrel inside a slice.
+- In `src/app/`: no `process.env`, except in `*.schema.ts` and `config/`.
+
+All of this applies below `src/` only, and not to tests and stories.
 
 ### Unused Angular instance fields
 
