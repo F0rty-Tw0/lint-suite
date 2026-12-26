@@ -4,12 +4,13 @@ import {
 } from '@lint-suite/rule-internals/common/angular-app-restrictions.const.ts';
 import { BROWSER_GLOBAL_FILES } from '@lint-suite/rule-internals/common/angular-files.const.ts';
 import { ANGULAR_RESTRICTIONS, BROWSER_GLOBAL_RESTRICTIONS } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
+import { CONFIG_FOLDERS, OUTSIDE_FILES, PURE_LAYER_FILES, TEST_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { angularBarrels } from './angular-barrels.ts';
-import { CONFIG_FOLDERS, OUTSIDE_FILES, PURE_LAYER_FILES, TEST_FILES } from './layer-files.const.ts';
-import { LAYER_FETCH, PROCESS_ENV } from './layer-restrictions.const.ts';
+import { PROCESS_ENV } from './layer-restrictions.const.ts';
 
 // A later block replaces the list of an earlier one, so each list repeats the entries of `angular`, `typescript` and `boundaries`.
 const SYNTAX_RESTRICTIONS = [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS];

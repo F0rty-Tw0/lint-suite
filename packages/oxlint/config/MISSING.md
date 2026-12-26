@@ -172,7 +172,6 @@ These rules are on in some folders and off for the tests in them. oxlint has `ex
 | Rule                                       | Tracker | Files                                  |
 | ------------------------------------------ | ------- | -------------------------------------- |
 | `@typescript-eslint/no-restricted-imports` | none    | layer folders below `src/`             |
-| `no-restricted-globals`                    | none    | layer folders below `src/`             |
 | `no-restricted-imports`                    | none    | `src/app/`                             |
 | `no-restricted-properties`                 | none    | layer folders below `src/`, `src/app/` |
 

@@ -1,7 +1,7 @@
+import { TEST_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
 import type { Linter } from 'eslint';
 
 import type { RestrictedPattern } from './common/restricted-import.type.ts';
-import { TEST_FILES } from './layer-files.const.ts';
 
 const INDEX = '(/index(\\.[jt]s)?)?/?$';
 const IGNORES: string[] = ['**/index.ts', ...TEST_FILES];

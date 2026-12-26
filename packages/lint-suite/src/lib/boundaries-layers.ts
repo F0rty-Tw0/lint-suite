@@ -1,8 +1,14 @@
+import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
+import {
+  ENVIRONMENT_FILES,
+  LAYER_FILES,
+  OUTSIDE_FILES,
+  PURE_LAYER_FILES
+} from '@lint-suite/rule-internals/common/layer-files.const.ts';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-import { ENVIRONMENT_FILES, LAYER_FILES, OUTSIDE_FILES, PURE_LAYER_FILES } from './layer-files.const.ts';
-import { LAYER_FETCH, LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.const.ts';
+import { LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.const.ts';
 
 /** What a layer file may reach outside the program; spread into `boundaries`. */
 export const boundariesLayers = defineConfig([

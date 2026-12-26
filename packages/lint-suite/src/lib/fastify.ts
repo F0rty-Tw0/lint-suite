@@ -1,9 +1,9 @@
+import { ENVIRONMENT_FILES, LAYER_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { FASTIFY_RESTRICTIONS, PROCESS_OUTPUT_RESTRICTIONS, SERVER_LOG_RESTRICTIONS } from './fastify-restrictions.const.ts';
-import { ENVIRONMENT_FILES, LAYER_FILES } from './layer-files.const.ts';
 import { PROCESS_ENV } from './layer-restrictions.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 

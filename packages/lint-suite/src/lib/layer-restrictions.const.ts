@@ -1,9 +1,9 @@
+import { OUTSIDE_MESSAGE } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
+
 import type { RestrictedModule } from './common/restricted-import.type.ts';
 
 const NODE_MODULES: string[] = ['fs', 'fs/promises', 'http', 'https', 'sqlite'];
 const NODE_NAMES: string[] = NODE_MODULES.flatMap((name) => [name, `node:${name}`]);
-
-const OUTSIDE_MESSAGE = 'Read and write the outside world in data-access/ or config/, and pass the result in.';
 
 const nodeImport = (name: string): RestrictedModule => {
   const restriction = { name, message: OUTSIDE_MESSAGE, allowTypeImports: true };
@@ -21,10 +21,6 @@ const ANGULAR_HTTP = {
 const NODE_IMPORTS = NODE_NAMES.map(nodeImport);
 
 export const LAYER_IMPORTS = [ANGULAR_HTTP, ...NODE_IMPORTS];
-
-const FETCH = { name: 'fetch', message: OUTSIDE_MESSAGE };
-
-export const LAYER_FETCH = { globals: [FETCH], checkGlobalObject: true };
 
 export const PROCESS_ENV = {
   object: 'process',

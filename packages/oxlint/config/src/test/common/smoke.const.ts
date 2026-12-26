@@ -37,6 +37,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'apps/shell/src/restricted-globals.component.ts'
   },
   {
+    rule: 'eslint/no-restricted-globals',
+    file: 'libs/shared/src/ui/load-orders.ts'
+  },
+  {
     rule: 'typescript/no-restricted-types',
     file: 'apps/shell/src/orders.guard.ts'
   },

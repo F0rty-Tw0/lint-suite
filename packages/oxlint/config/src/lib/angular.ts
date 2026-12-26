@@ -8,6 +8,7 @@ import {
   BROWSER_GLOBAL_RESTRICTIONS,
   GUARD_TYPE_RESTRICTIONS
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { isBelowFeature } from '@lint-suite/rule-internals/utils/feature-project.util.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
@@ -16,10 +17,12 @@ import type { OxlintConfig } from 'oxlint';
 
 import { ACTION_FILES, ANGULAR_FILES, ANGULAR_SOURCE_FILES, ANGULAR_TEST_FILES, ROUTES_FILES } from '../common/file-globs.const.ts';
 import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
+import { LAYER_BROWSER_FILES, OUTSIDE_TS_FILES, PURE_LAYER_TS_FILES, UNRESTRICTED_FILES } from '../common/layer-globs.const.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
 
-// A later override replaces the list of an earlier one, so each list repeats the entries of `typescript`.
+// A later override replaces the list of an earlier one, so each list repeats the entries of `typescript` and `boundaries`.
 const SYNTAX_RESTRICTIONS = [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS];
+const LAYER_GLOBALS = [...BROWSER_GLOBAL_RESTRICTIONS, ...LAYER_FETCH.globals];
 
 const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
 
@@ -79,7 +82,8 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  *   `*.routes.ts` file with an Angular route table holds no other function. Repeats the entries of `typescript`, which this
  *   list replaces.
  * - `eslint/no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS`
- *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
+ *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of
+ *   `boundaries` for its layer folders.
  * - `typescript/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like) only below
  *   `feature/` or `feature-…/`.
  *
@@ -147,7 +151,14 @@ export const angular: OxlintConfig = {
       files: ROUTES_FILES,
       rules: { 'eslint-js/no-restricted-syntax': ['error', ...SYNTAX_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION] }
     },
+    {
+      files: PURE_LAYER_TS_FILES,
+      rules: { 'eslint/no-restricted-globals': ['error', { ...LAYER_FETCH, globals: LAYER_GLOBALS }] }
+    },
+    { files: OUTSIDE_TS_FILES, rules: { 'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS] } },
     { files: BROWSER_GLOBAL_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
+    { files: LAYER_BROWSER_FILES, rules: { 'eslint/no-restricted-globals': ['error', LAYER_FETCH] } },
+    { files: UNRESTRICTED_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
     { files: guardFiles, rules: { 'typescript/no-restricted-types': 'off' } },
     { files: ANGULAR_TEST_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS] } },
     { files: TEST_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS] } },

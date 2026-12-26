@@ -1,4 +1,6 @@
 import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
+import { OUTSIDE_FILES, PURE_LAYER_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
 import { PROJECT_CONSTRAINTS } from '@lint-suite/rule-internals/common/project-constraints.const.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
@@ -49,9 +51,12 @@ const rules: DummyRuleMap = {
  *   code may import from `test`, and a barrel exports no stub, no mock and nothing below `test`.
  * - `local/file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example. A file
  *   outside the layer folders and a test file are not checked.
+ * - `eslint/no-restricted-globals`: no `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`;
+ *   call it in `data-access/` or `config/`.
  *
  * Turned off:
  * - `boundaries/dependencies` in `.stories.ts` files.
+ * - `eslint/no-restricted-globals` in tests, stories, stubs, mocks, and below `data-access/` and `config/`.
  */
 export const boundaries: OxlintConfig = {
   categories: { correctness: 'off' },
@@ -64,6 +69,8 @@ export const boundaries: OxlintConfig = {
   },
   overrides: [
     { files: BOUNDARIES_FILES, rules },
+    { files: PURE_LAYER_FILES, rules: { 'eslint/no-restricted-globals': ['error', LAYER_FETCH] } },
+    { files: OUTSIDE_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
     { files: STORIES_FILES, rules: { 'boundaries/dependencies': 'off' } }
   ]
 };
