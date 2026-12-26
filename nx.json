@@ -125,6 +125,7 @@
       "eslint-chain-receiver-name",
       "eslint-explicit-accessibility",
       "eslint-file-kind-placement",
+      "eslint-fetch-needs-signal",
       "eslint-max-condition-operands",
       "eslint-modular-boundaries",
       "eslint-no-action-in-it",
