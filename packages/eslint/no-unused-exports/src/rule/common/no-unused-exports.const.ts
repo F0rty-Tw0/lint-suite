@@ -6,7 +6,7 @@ const entryPointDefaults: string[] = [
   '**/main.ts',
   '**/main.*.ts',
   '**/public-api.ts',
-  '**/index.ts',
+  '**/src/index.ts',
   '**/*.config.ts',
   '**/*.config.mts',
   '**/*.config.cts',

@@ -34,8 +34,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
  *   name first.
  * - `local/no-spread-expression`: spread only a name or a member access.
- * - `local/no-unused-exports`: an export no file in the program imports is dead; entry points and files in the
- *   package.json `exports` exempt.
+ * - `local/no-unused-exports`: an export no file in the program imports is dead; entry points and files that the
+ *   package.json names are exempt, an inner `index.ts` is not.
  * - `local/one-line-guard`: a lone `return`/`throw`/`continue`/`break` guard drops its braces when it fits in 135 characters.
  * - `local/readonly-type-properties`: primitive-typed type and interface properties are `readonly`; arrays stay `T[]`,
  *   never `readonly T[]`. Suggestions only.

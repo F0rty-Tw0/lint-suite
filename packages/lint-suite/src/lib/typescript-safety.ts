@@ -44,7 +44,8 @@ export const typescriptSafety = defineConfig([
       // Spread only a name or a member access.
       // Bad: f(...getArgs())   Good: const args = getArgs(); f(...args)
       'local/no-spread-expression': 'error',
-      // An export no file in the program imports is dead; entry points exempt.
+      // An export no file in the program imports is dead; entry points exempt,
+      // an inner index.ts is not.
       // Bad: export const unused = 1;   Good: delete it, or import it
       'local/no-unused-exports': 'error',
       // A lone return/throw/continue/break guard drops braces when it fits.

@@ -231,7 +231,7 @@ export const formatPrice = (price: number): string => \`\${price} \${CURRENCY}\`
 `,
       'main.ts': PRICE_MAIN
     },
-    note: 'Files that are read from outside, such as `main.ts`, `index.ts`, `public-api.ts`, specs and stories, are not checked.'
+    note: 'Files that are read from outside, such as `main.ts`, `src/index.ts`, `public-api.ts`, specs and stories, are not checked. An `index.ts` in a deeper folder is.'
   },
   {
     rule: 'local/one-line-guard',

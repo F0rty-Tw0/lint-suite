@@ -80,6 +80,14 @@ A module-level `Set` or `Map` that the file only reads is no longer reported.
 Migration: move the value to a `*.const.ts` file or beside the code that uses
 it. Declarations with `declare` pass.
 
+`local/no-unused-exports` treated every `index.ts` as public, so an inner barrel
+hid dead code. Now only the barrels of a project are public: `src/index.ts`, the
+`index.ts` in the root folder of a project, one that a tsconfig `paths` alias
+names, and the files that the `package.json` names. The rule reports an inner
+barrel that no file imports, and the names in it that no file imports.
+Migration: delete them, or list a file that is read from outside in
+`entryPoints`.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

@@ -720,14 +720,17 @@ imports, and a module that exports names but is never imported at all.
   `loadComponent: () => import('./x')` included) count every export of the
   target as used.
 - Files matching `entryPoints` are never reported (default `**/main.ts`,
-  `**/main.*.ts`, `**/public-api.ts`, `**/index.ts`, `**/*.config.ts`,
+  `**/main.*.ts`, `**/public-api.ts`, `**/src/index.ts`, `**/*.config.ts`,
   `**/*.config.mts`, `**/*.config.cts`, `**/*.spec.ts`, `**/*.spec.util.ts`,
   `**/*.stub.ts`, `**/*.mock.ts`, `**/*.d.ts`, `**/*.stories.ts`,
-  `**/environment*.ts`). Neither are the files that the `exports` field of the
-  nearest `package.json` lists, such as `"./utils/*.ts": "./src/utils/*.ts"`.
+  `**/environment*.ts`). Neither are the files that `exports`, `main`,
+  `module` or `types` of the nearest `package.json` name, such as
+  `"./utils/*.ts": "./src/utils/*.ts"`, the `index.ts` in the root folder of a
+  project, and an `index.ts` that a tsconfig `paths` alias names. Every other
+  `index.ts` is an inner barrel and is checked.
   Files with `export =` or a `declare module` block are skipped.
 - Names an entry point re-exports (`export { x } from`, `export * from`)
-  are public API and never reported: an Nx library's `index.ts` protects
+  are public API and never reported: an Nx library's `src/index.ts` protects
   the exports other projects consume, even though those projects sit
   outside the library's own TypeScript program.
 - The project is the linted file's tsconfig program. An export used only
