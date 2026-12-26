@@ -23,8 +23,10 @@ const RENDERED_CLASS = 'ClassDeclaration:has(> Decorator[expression.callee.name=
 const ANGULAR_CLASS =
   'ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/])';
 const ERROR_HANDLER_CLASS =
-  'ClassDeclaration:matches([superClass.name="ErrorHandler"], :has(> TSClassImplements[expression.name="ErrorHandler"]))';
+  ':matches(ClassDeclaration, ClassExpression):matches([superClass.name="ErrorHandler"], :has(> TSClassImplements[expression.name="ErrorHandler"]))';
 const BINDING = ':matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])';
+// It reads another field, so it may stand below that field. A binding after it is still in order.
+const DERIVED_BINDING = '[value.callee.name="outputFromObservable"]';
 const LEGACY_BINDING = ':has(> Decorator[expression.callee.name=/^(Input|Output)$/])';
 
 const browserGlobal = (name: string): GlobalRestriction => {
@@ -44,13 +46,13 @@ export const BROWSER_GLOBAL_RESTRICTIONS: GlobalRestriction[] = BROWSER_GLOBALS.
 export const GUARD_TYPE_RESTRICTIONS: Record<string, TypeRestriction> = Object.fromEntries(guardEntries);
 
 export const ERROR_HANDLER_RESTRICTION: SyntaxRestriction = {
-  selector: `${ERROR_HANDLER_CLASS} > ClassBody > MethodDefinition[key.name="handleError"] > FunctionExpression > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)`,
+  selector: `${ERROR_HANDLER_CLASS} > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name="handleError"] > :function > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)`,
   message: 'Angular passes any thrown value to handleError; type the parameter as unknown and narrow it.'
 };
 
 /** An input whose default reads another field (`input(this.x)`) has to follow that field, so it is not reported. */
 export const BINDINGS_FIRST_RESTRICTION: SyntaxRestriction = {
-  selector: `${RENDERED_CLASS} > ClassBody > PropertyDefinition[static=false]:not(${BINDING}):not(${LEGACY_BINDING}) ~ PropertyDefinition${BINDING}:not(:has(ThisExpression))`,
+  selector: `${RENDERED_CLASS} > ClassBody > PropertyDefinition[static=false]:not(${BINDING}):not(${DERIVED_BINDING}):not(${LEGACY_BINDING}) ~ PropertyDefinition${BINDING}:not(:has(ThisExpression))`,
   message: 'Declare inputs, outputs and models before the other fields.'
 };
 

@@ -6,7 +6,8 @@ import {
   FIELD_AFTER_CONSTRUCTOR_RESTRICTION
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import type { Linter } from 'eslint';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { angular } from './angular.ts';
 
@@ -22,11 +23,11 @@ const RESTRICTION_NAMES = new Map([
 const SOURCE_FILE = 'orders/orders.component.ts';
 
 /** Runs the three AST rules only, so the linted text needs no TypeScript project. */
-const linterFor = (cwd: string): ESLint => {
+const linterFor = (cwd: string, preset: Linter.Config[] = angular): ESLint => {
   const parserOptions = { projectService: false };
   const languageOptions = { parserOptions };
   const untyped = { files: ['**/*.ts'], languageOptions };
-  const overrideConfig = [...angular, untyped];
+  const overrideConfig = [...preset, untyped];
 
   return new ESLint({
     cwd,
@@ -76,7 +77,8 @@ const NON_PRODUCTION_FILES = [
   'testing/render.ts',
   'test-setup.ts',
   'main.ts',
-  '.storybook/preview.ts'
+  '.storybook/preview.ts',
+  'orders/utils/width.util.ts'
 ];
 
 const GUARD = 'export const ordersGuard: CanActivateFn = () => true;';
@@ -90,6 +92,9 @@ const HANDLERS: [string, string[]][] = [
   ['class AppHandler implements ErrorHandler { public handleError(error: Error): void {} }', ['handler']],
   ['class AppHandler extends ErrorHandler { public handleError(error: any): void {} }', ['handler']],
   ['class OrdersApi extends HttpErrorHandler { public handleError(error: HttpErrorResponse): void {} }', []],
+  ['class AppHandler implements ErrorHandler { public handleError = (error: Error): void => {}; }', ['handler']],
+  ['const handler = class extends ErrorHandler { public handleError(error: Error): void {} };', ['handler']],
+  ['class AppHandler implements ErrorHandler { public handleError = (error: unknown): void => {}; }', []],
   ['class AppHandler implements ErrorHandler { public handleError(error: unknown): void {} }', []],
   ['class OrdersApi { public handleError(error: HttpErrorResponse): void {} }', []]
 ];
@@ -104,7 +109,8 @@ const MEMBERS: [string, string[]][] = [
   ['private static count = 0;\npublic id = input(0);', []],
   ['private defaults = inject(Defaults);\npublic size = input(this.defaults.size);', []],
   ['@Input() public name = "";\npublic id = input(0);', []],
-  ['private api = inject(Api);\npublic saved = outputFromObservable(this.api.saved$);', []]
+  ['private api = inject(Api);\npublic saved = outputFromObservable(this.api.saved$);', []],
+  ['public saved = outputFromObservable(inject(Api).saved$);\npublic id = input(0);', []]
 ];
 
 describe('FEATURE: restrictions of the angular preset', () => {
@@ -143,9 +149,27 @@ describe('FEATURE: restrictions of the angular preset', () => {
         expect(rules).toStrictEqual([]);
       }
     );
+  });
 
-    it('WHEN the linted project itself lies below feature/ THEN it is not reported', async () => {
-      const linter = linterFor(join(import.meta.dirname, 'feature', 'orders'));
+  describe('GIVEN a project that itself lies below feature/', () => {
+    const project = join(import.meta.dirname, 'feature', 'orders');
+    let preset: Linter.Config[];
+
+    beforeAll(async () => {
+      vi.resetModules();
+      vi.spyOn(process, 'cwd').mockReturnValue(project);
+
+      const module = await import('./angular.ts');
+
+      preset = module.angular;
+    });
+
+    afterAll(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('WHEN it holds a route guard THEN it is not reported', async () => {
+      const linter = linterFor(project, preset);
       const rules = await reported(linter, GUARD, 'feature/orders/orders.guard.ts');
 
       expect(rules).toStrictEqual([]);

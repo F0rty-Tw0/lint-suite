@@ -797,7 +797,7 @@ Put route guards and resolvers in the `feature` folder. They belong to the pages
 
 **Error**
 
-Off in `feature/*.ts`
+Off in `*.spec.ts`, `*.stories.ts`, `feature/*.ts`
 
 **Options**
 
@@ -957,11 +957,11 @@ Off in `*.spec.ts`, `*.action.ts`
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
-    "selector": "ClassDeclaration:matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > MethodDefinition[key.name=\"handleError\"] > FunctionExpression > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)",
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
-    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
     "message": "Declare inputs, outputs and models before the other fields."
   },
   {

@@ -1,15 +1,11 @@
 import noUnusedAngularInstanceFieldPlugin from '@lint-suite/eslint-no-unused-angular-fields';
-import {
-  BROWSER_GLOBAL_FILES,
-  FEATURE_FILES,
-  GUARD_FILES,
-  TEST_FILES
-} from '@lint-suite/rule-internals/common/angular-files.const.ts';
+import { BROWSER_GLOBAL_FILES, GUARD_FILES, TEST_FILES } from '@lint-suite/rule-internals/common/angular-files.const.ts';
 import {
   ANGULAR_RESTRICTIONS,
   BROWSER_GLOBAL_RESTRICTIONS,
   GUARD_TYPE_RESTRICTIONS
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { isBelowFeature } from '@lint-suite/rule-internals/utils/feature-project.util.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { configs, createProcessor } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
@@ -17,6 +13,14 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 import { ACTION_FILES } from './action-files.const.ts';
+
+const ANGULAR_FILES = ['**/*.ts'];
+
+const cwd = process.cwd();
+const root = workspaceRoot(cwd);
+const isFeatureProject = isBelowFeature(root, cwd);
+// The patterns match paths below the config file, so they cannot see that the whole project lies in feature/.
+const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
 
 /**
  * Angular rules for components, directives and services in `.ts` files. Also makes inline templates
@@ -66,12 +70,13 @@ import { ACTION_FILES } from './action-files.const.ts';
  *   only below `feature/` or `feature-…/`.
  *
  * Turned off:
- * - `no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup and `main.ts`.
+ * - `no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup, `main.ts` and `*.util.ts`; there
+ *   `local/util-purity` of the `typescript` preset reports these globals.
  * - `@typescript-eslint/no-restricted-types` in tests, stories, stubs and mocks.
  */
 export const angular = defineConfig([
   {
-    files: ['**/*.ts'],
+    files: ANGULAR_FILES,
     extends: [...configs.tsRecommended],
     plugins: {
       'lint-suite-angular': noUnusedAngularInstanceFieldPlugin
@@ -118,7 +123,7 @@ export const angular = defineConfig([
   },
   {
     // Test and action files have lists of their own, and a list replaces the one before it.
-    files: ['**/*.ts'],
+    files: ANGULAR_FILES,
     ignores: [...TEST_FILES, ...ACTION_FILES],
     rules: {
       // Bad: handleError(error: Error)        Good: handleError(error: unknown)
@@ -127,7 +132,7 @@ export const angular = defineConfig([
     }
   },
   {
-    files: ['**/*.ts'],
+    files: ANGULAR_FILES,
     ignores: BROWSER_GLOBAL_FILES,
     rules: {
       // Bad: window.innerWidth   Good: inject(DOCUMENT).defaultView?.innerWidth
@@ -135,18 +140,12 @@ export const angular = defineConfig([
     }
   },
   {
-    files: ['**/*.ts'],
-    ignores: GUARD_FILES,
+    files: ANGULAR_FILES,
+    ignores: guardFiles,
     plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
       // Bad: domain-logic/orders.guard.ts   Good: feature/orders.guard.ts
       '@typescript-eslint/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }]
     }
-  },
-  {
-    // The ignores above match paths below the config file, so they miss a project that itself lies in feature/.
-    basePath: workspaceRoot(process.cwd()),
-    files: FEATURE_FILES,
-    rules: { '@typescript-eslint/no-restricted-types': 'off' }
   }
 ]);

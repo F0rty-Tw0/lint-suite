@@ -5,13 +5,13 @@ import {
   GUARD_TYPE_RESTRICTIONS
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
+import { isBelowFeature } from '@lint-suite/rule-internals/utils/feature-project.util.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
 import { ACTION_FILES, ANGULAR_FILES } from '../common/file-globs.const.ts';
 import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
-import { isBelowFeature } from '../utils/feature-project.util.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
 
 const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
@@ -74,7 +74,8 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  *   `feature/` or `feature-…/`.
  *
  * Turned off:
- * - `eslint/no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup and `main.ts`.
+ * - `eslint/no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup, `main.ts` and `*.util.ts`; there
+ *   `local/util-purity` of `typescript` reports these globals.
  * - `typescript/no-restricted-types` in tests, stories, stubs and mocks.
  */
 export const angular: OxlintConfig = {
