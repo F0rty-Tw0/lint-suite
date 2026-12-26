@@ -60,6 +60,15 @@ const invalid: RuleTester.InvalidTestCase[] = [
   invalidCase(
     validCase('reports a tag that differs from a constraint by one letter', featureFile, IMPORT_DATA, misspelled),
     'mistypedTag'
+  ),
+  invalidCase(
+    validCase(
+      'reports a mistyped tag of the importing project once per file',
+      featureFile,
+      `${IMPORT_DATA}\n${IMPORT_UI}`,
+      misspelled
+    ),
+    'mistypedTag'
   )
 ];
 
