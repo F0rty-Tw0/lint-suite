@@ -1,12 +1,16 @@
-// Anchored below `src/`: a project folder that is itself named `ui` or `common` is no layer.
+// Every folder is matched below `src/`: a project folder that is itself named `ui`, `testing` or `config` says nothing about
+// its files, and a config in that project folder can't see the name.
 export const PURE_LAYER_FILES: string[] = ['**/src/**/{common,domain-logic,feature,ui,utils}/**/*.{js,jsx,ts,tsx,cts,mts}'];
 
-export const LAYER_FILES: string[] = [...PURE_LAYER_FILES, '**/src/**/data-access/**/*.{js,jsx,ts,tsx,cts,mts}'];
+/** Without a lone `utils/` or `common/`, which a library without layers has too. */
+export const LAYER_FILES: string[] = ['**/src/**/{data-access,domain-logic,feature,ui}/**/*.{js,jsx,ts,tsx,cts,mts}'];
+
+export const DATA_ACCESS_FOLDERS: string[] = ['**/src/**/data-access/**'];
 
 export const TEST_FILES: string[] = [
   '**/*.{spec,test,e2e,e2e-spec,stories,story}.*',
   '**/*.{stub,mock}.*',
-  '**/{test,tests,testing,e2e,__tests__,__mocks__}/**'
+  '**/src/**/{test,tests,testing,e2e,__tests__,__mocks__}/**'
 ];
 
-export const CONFIG_FOLDERS: string[] = ['**/{config,configs}/**'];
+export const CONFIG_FOLDERS: string[] = ['**/src/**/{config,configs}/**'];

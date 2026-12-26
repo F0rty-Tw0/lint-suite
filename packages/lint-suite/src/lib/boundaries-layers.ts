@@ -1,14 +1,14 @@
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-import { CONFIG_FOLDERS, LAYER_FILES, PURE_LAYER_FILES, TEST_FILES } from './layer-files.const.ts';
+import { CONFIG_FOLDERS, DATA_ACCESS_FOLDERS, LAYER_FILES, PURE_LAYER_FILES, TEST_FILES } from './layer-files.const.ts';
 import { LAYER_FETCH, LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.const.ts';
 
 /** What a layer file may reach outside the program; spread into `boundaries`. */
 export const boundariesLayers = defineConfig([
   {
     files: PURE_LAYER_FILES,
-    ignores: [...CONFIG_FOLDERS, ...TEST_FILES, '**/data-access/**'],
+    ignores: [...CONFIG_FOLDERS, ...DATA_ACCESS_FOLDERS, ...TEST_FILES],
     plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
       // Only data-access/ and config/ talk to files, servers and databases.

@@ -7,16 +7,16 @@ import { LAYER_FETCH, LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.co
 import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from './restricted-syntax.const.ts';
 import { TYPESCRIPT_FILES } from './test/common/typescript-files.const.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
+import { ruleIdsPerFolder } from './test/utils/rule-ids-per-folder.spec.util.ts';
 
 const IMPORTS_ID = '@typescript-eslint/no-restricted-imports';
 const FETCH_ID = 'no-restricted-globals';
 const ENV_ID = 'no-restricted-properties';
 const LAYER_IDS = new Set<string | null>([IMPORTS_ID, FETCH_ID, ENV_ID]);
 
-const eslint = new ESLint({
-  overrideConfigFile: true,
-  overrideConfig: [...boundaries, TYPESCRIPT_FILES]
-});
+const folderConfig = [...boundaries, TYPESCRIPT_FILES];
+
+const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: folderConfig });
 
 const recommendedEslint = new ESLint({ overrideConfigFile: true, overrideConfig: recommended });
 
@@ -82,7 +82,14 @@ const OUTSIDE_FILES = [
   'ui/orders.ts'
 ];
 
-const ENV_FILES = [...PURE_FILES, 'src/data-access/orders.ts'];
+const ENV_FILES = [
+  'src/domain-logic/orders.ts',
+  'src/feature/orders.ts',
+  'src/ui/orders.ts',
+  'src/data-access/orders.ts',
+  'src/feature/utils/orders.ts',
+  'src/orders/domain-logic/common/orders.ts'
+];
 
 const ENV_READERS = [
   'src/common/env.schema.ts',
@@ -91,6 +98,8 @@ const ENV_READERS = [
   'src/utils/orders.spec.ts',
   'src/test/utils/orders.ts',
   'src/feature/vitest.config.ts',
+  'src/utils/orders.ts',
+  'src/common/orders.ts',
   'src/main.ts',
   'vite.config.ts'
 ];
@@ -146,7 +155,7 @@ describe('boundaries, process.env', () => {
   });
 
   it('reports a destructured env', async () => {
-    const ruleIds = await layerIds('const { env } = process;', 'src/utils/orders.ts');
+    const ruleIds = await layerIds('const { env } = process;', 'src/feature/orders.ts');
 
     expect(ruleIds).toStrictEqual([ENV_ID]);
   });
@@ -158,10 +167,26 @@ describe('boundaries, process.env', () => {
   });
 
   it('accepts another member of process', async () => {
-    const ruleIds = await layerIds('export const folder = process.cwd();', 'src/utils/orders.ts');
+    const ruleIds = await layerIds('export const folder = process.cwd();', 'src/feature/orders.ts');
 
     expect(ruleIds).toStrictEqual([]);
   });
+});
+
+describe('boundaries, folder of the config', () => {
+  const code = "import 'node:fs';\nfetch('/orders');\nexport const key = process.env.KEY;";
+
+  it.each(['testing', 'config', 'data-access'])(
+    'reports the same in a project named %s from the root and from the project',
+    async (project) => {
+      const [fromRoot, fromProject] = await ruleIdsPerFolder(folderConfig, code, `libs/${project}`, 'src/ui/orders.ts');
+
+      expect([fromRoot, fromProject]).toStrictEqual([
+        [IMPORTS_ID, FETCH_ID, ENV_ID],
+        [IMPORTS_ID, FETCH_ID, ENV_ID]
+      ]);
+    }
+  );
 });
 
 describe('recommended, layer files', () => {
@@ -171,7 +196,7 @@ describe('recommended, layer files', () => {
     [ENV_ID, [PROCESS_ENV]],
     ['no-restricted-syntax', [ENUM_RESTRICTION, NAMESPACE_RESTRICTION]]
   ])('keeps every entry of %s', async (ruleId, options) => {
-    const rule = await recommendedRule('src/utils/orders.ts', ruleId);
+    const rule = await recommendedRule('src/feature/orders.ts', ruleId);
 
     expect(rule).toStrictEqual([2, ...options]);
   });
