@@ -132,6 +132,7 @@ export type MessageIds =
   | 'noSelfCircularDependencies'
   | 'bannedExternalImportsViolation'
   | 'undeclaredDependency'
+  | 'undeclaredAliasDependency'
   | 'noCircularDependencies'
   | 'projectWithoutTagsCannotHaveDependencies'
   | 'onlyTagsConstraintViolation'

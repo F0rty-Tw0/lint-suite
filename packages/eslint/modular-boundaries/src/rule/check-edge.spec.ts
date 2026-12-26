@@ -165,6 +165,25 @@ test('project via package name is undeclared only when the source has its own pa
   assert.equal(check({ source: declared, target: viaPackage(lib) }), undefined);
 });
 
+test('a path alias into an undeclared package reports undeclaredAliasDependency', (): void => {
+  const owned = projectStub('app', { hasOwnPackageJson: true });
+  const declaring = (name: string): Project => projectStub('app', { hasOwnPackageJson: true, declaredDependencies: [name] });
+  const specifier = '@alias/lib/total';
+  const target: Target = { kind: 'project', project: lib, via: 'alias' };
+  const namelessProject: Project = { id: 'lib', root: '/ws/lib', tags: [], declaredDependencies: [], hasOwnPackageJson: false };
+  const nameless: Target = { kind: 'project', project: namelessProject, via: 'alias' };
+  const options = { checkUndeclaredDependencies: false };
+  const data = { specifier, name: '@ws/lib', source: 'app' };
+  const expected: EdgeReport = { messageId: 'undeclaredAliasDependency', data };
+
+  assert.deepEqual(check({ source: owned, target, specifier }), expected);
+  assert.equal(check({ source: declaring('@ws/lib'), target, specifier }), undefined);
+  assert.equal(check({ source: declaring('@alias/lib'), target, specifier }), undefined);
+  assert.equal(check({ source: owned, target: nameless, specifier }), undefined);
+  assert.equal(check({ source: owned, target, specifier, options }), undefined);
+  assert.equal(check({ target, specifier }), undefined);
+});
+
 test('circular reports the joined cycle path when reachesSource returns true', (): void => {
   const target = viaPackage(lib);
   const cyclePath = (): string[] => ['app', 'lib', 'bare', 'app'];

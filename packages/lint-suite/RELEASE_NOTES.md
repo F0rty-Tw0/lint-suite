@@ -93,6 +93,13 @@ an import when a tag of one of the two projects looks like a typo, such as
 `type:libb` for `type:lib`. Until now such a project passed every check.
 Migration: correct the tag.
 
+The same rule now reports an import through a tsconfig `paths` alias that leads
+to a workspace package which the `package.json` of the importing project does
+not declare. `modular-boundaries/dependency-checks` counts such an import as a
+use of the package: it asks for the missing entry and no longer calls an
+existing one unused. Migration: declare the package; `eslint --fix` adds it in
+a pnpm workspace.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

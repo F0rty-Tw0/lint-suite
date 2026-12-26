@@ -20,7 +20,8 @@ const isNodeBuiltin = (specifier: string): boolean => {
   return specifier.startsWith('node:') || builtinModules.includes(specifier);
 };
 
-const packageNameOf = (specifier: string): string => {
+/** The npm name of `specifier`, without its sub-path. */
+export const packageNameOf = (specifier: string): string => {
   const segments = specifier.split('/');
   const count = specifier.startsWith('@') ? 2 : 1;
 

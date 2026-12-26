@@ -26,6 +26,7 @@ const APP_USED: [string, string][] = [
 ];
 const WEB_USED = [
   '@babel/core',
+  '@deps/lib',
   'chai',
   'chalk',
   'dayjs',
@@ -131,6 +132,7 @@ const valid: RuleTester.ValidTestCase[] = [
       checkObsoleteDependencies: false
     }
   ),
+  packageCase('GIVEN a workspace package imported only by alias THEN valid', WEB, webManifest({ '@deps/lib': 'workspace:*' })),
   packageCase('GIVEN @types/babel__core while @babel/core is used THEN valid', WEB, webManifest({ '@types/babel__core': '^7.0.0' })),
   packageCase('GIVEN a dependency used only through import.meta.resolve THEN valid', WEB, webManifest({ 'resolved-plugin': '^1.0.0' }))
 ];
@@ -173,14 +175,6 @@ const invalid: RuleTester.InvalidTestCase[] = [
       dependencies: everyKind
     }),
     everyKindErrors
-  ),
-  invalidCase(
-    packageCase(
-      'GIVEN a workspace package imported only by alias THEN it is unused',
-      WEB,
-      webManifest({ '@deps/lib': 'workspace:*' })
-    ),
-    [unusedError('@deps/lib', webManifest({}))]
   )
 ];
 

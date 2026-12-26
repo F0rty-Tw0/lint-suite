@@ -55,13 +55,17 @@ export const typesPackageName = (name: string): string => {
   return `@types/${flattened}`;
 };
 
-/** README § Checks, step 4: neither `name` nor its `@types/` name is declared. */
-export const undeclaredDependencyReport = (source: Project, name: string): EdgeReport | undefined => {
+/** Whether the package.json of `source` declares `name` or its `@types/` name. */
+export const isDeclaredIn = (source: Project, name: string): boolean => {
   const declared = source.declaredDependencies;
   const typesName = typesPackageName(name);
-  const declaresName = declared.includes(name);
-  const declaresTypes = declared.includes(typesName);
-  const isDeclared = declaresName || declaresTypes;
+
+  return declared.includes(name) || declared.includes(typesName);
+};
+
+/** README § Checks, step 4. */
+export const undeclaredDependencyReport = (source: Project, name: string): EdgeReport | undefined => {
+  const isDeclared = isDeclaredIn(source, name);
 
   if (isDeclared) return undefined;
 

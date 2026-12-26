@@ -174,7 +174,7 @@ Unordered pairs of project id patterns. Both directed edges between matching pro
 
 ### `checkCircularDependencies` and `checkUndeclaredDependencies`
 
-`checkCircularDependencies: false` turns off the cycle check, and the project graph is never built. `checkUndeclaredDependencies: false` turns off `undeclaredDependency`.
+`checkCircularDependencies: false` turns off the cycle check, and the project graph is never built. `checkUndeclaredDependencies: false` turns off `undeclaredDependency` and `undeclaredAliasDependency`.
 
 ```js
 'modular-boundaries/modular-boundaries': ['error', {
@@ -202,6 +202,7 @@ Each import gets at most one report. The checks run in this order and stop at th
 | 2   | a project imports itself by package name or path alias                                                                                                                                                    | `noSelfCircularDependencies`                                                                    |
 | 3   | an npm import is banned, or not allowed, by a matching constraint                                                                                                                                         | `bannedExternalImportsViolation`                                                                |
 | 4   | an npm package, or a workspace package imported by name from a project with its own `package.json`, is not declared there (nor its `@types/` package); projects without a `package.json` use the root one | `undeclaredDependency`                                                                          |
+| 4   | an import through a `paths` alias lands in a workspace package that the importing project, which has its own `package.json`, declares neither by package name nor by the alias                            | `undeclaredAliasDependency`                                                                     |
 | 5   | the imported project can reach the importing project in the project graph                                                                                                                                 | `noCircularDependencies`                                                                        |
 | 6   | `depConstraints` is non-empty and none of its entries matches the importing project                                                                                                                       | `projectWithoutTagsCannotHaveDependencies`                                                      |
 | 7   | a matching constraint fails                                                                                                                                                                               | `onlyTagsConstraintViolation`, `emptyOnlyTagsConstraintViolation`, `notTagsConstraintViolation` |
@@ -211,7 +212,7 @@ Each import gets at most one report. The checks run in this order and stop at th
 
 A malformed workspace file, or two projects with the same id or package name, is reported as `workspaceConfigError` on line 1 of every linted file in the workspace.
 
-Imports are resolved by: relative path; workspace package name; `compilerOptions.paths` in the root `tsconfig.base.json`, else `tsconfig.json`; otherwise an npm package by specifier shape. `node:` and built-in modules, `#` subpath imports, URL schemes and unresolved aliases are skipped.
+Imports are resolved by: relative path; workspace package name; `compilerOptions.paths` in the root `tsconfig.base.json`, else `tsconfig.json`; otherwise an npm package by specifier shape. `node:` and built-in modules, `#` subpath imports, URL schemes and unresolved aliases are skipped. So is an alias whose target is in no project, because no `package.json` owns that file.
 
 With `eslint --cache`, ESLint does not re-lint unchanged files, so a cycle or `workspaceConfigError` caused by editing one file is not reported in other, unchanged files until they are linted again. Nx's `enforce-module-boundaries` has the same limit.
 
@@ -231,7 +232,7 @@ External patterns match the full specifier, so `@nestjs/*` matches `@nestjs/comm
 ## Differences from Nx
 
 - `notDependOnLibsWithTags` is checked on direct imports only. Nx also checks transitive dependencies. The same holds for Turborepo `boundaries`, which Turborepo also applies to dependencies of dependencies.
-- `undeclaredDependency` does not exist in this Nx rule (Nx has it in the separate `@nx/dependency-checks` rule). Turn it off with `checkUndeclaredDependencies: false` for strict parity. This package's counterpart to `@nx/dependency-checks` is the [`dependency-checks`](#dependency-checks) rule.
+- `undeclaredDependency` and `undeclaredAliasDependency` do not exist in this Nx rule (Nx has them in the separate `@nx/dependency-checks` rule). Turn them off with `checkUndeclaredDependencies: false` for strict parity. This package's counterpart to `@nx/dependency-checks` is the [`dependency-checks`](#dependency-checks) rule.
 - The project graph has import edges only. Nx also adds edges from `package.json` workspace dependencies and `implicitDependencies`. The graph also over-approximates imports: it reads specifiers with the TypeScript scanner, so it also sees the static prefix of `import('./x' + y)` and `declare module 'x'` names. A method named `require`, as in `cache.require('x')`, is not an import. It still counts as one when the object before `.require` mentions a name that can load modules, in any letter case: a name that ends in `module` or `window`, or `main`, `parent`, `top`, `self`, `global`, `globalThis`, `defaultView`, `opener`, `remote`, `nw` or `import.meta`. So `(window as any).require('x')` is an import, and so is `this.parent.require('x')`.
 - `ignoredCircularDependencies` removes the matching edges before the reachability check. Nx ignores a cycle when any consecutive pair on the shortest path matches.
 - Nx-only options (`enforceBuildableLibDependency`, `buildTargets`, `checkNestedExternalImports`, `checkDynamicDependenciesExceptions`, `banTransitiveDependencies`, `allowCircularSelfDependency`) are rejected, not ignored.
@@ -295,9 +296,9 @@ Unknown options are an ESLint configuration error.
 
 ### What counts
 
-- Used packages: imports resolved as `modular-boundaries` resolves them. An npm package counts by name; a workspace package counts when another project imports it by its package name. A workspace package reached only through a tsconfig path alias is not a use, so a `workspace:*` entry for it is reported unused.
+- Used packages: imports resolved as `modular-boundaries` resolves them. An npm package counts by name; a workspace package counts when another project imports it by its package name or through a tsconfig path alias. The alias counts as the package that its target file is in, or as itself when the project declares the alias name.
 - `import.meta.resolve('x')` and `require.resolve('x')` with a string literal also count as uses of `x`, for this rule only. The calls are found by parsing the file, so text in a comment or a string does not count, and neither does a variable or substituted template argument.
-- Bundled private packages: a published package cannot depend on a package with `"private": true` at run time, so that code must be bundled. When a package that is not private imports a private workspace package by its package name, the private package's imports, and those of the private packages it imports, count as used for `unusedDependency`. Imports in test files and in config files outside `src` do not count here. `missingDependency` does not look through private packages, so it never asks for a dependency only they import.
+- Bundled private packages: a published package cannot depend on a package with `"private": true` at run time, so that code must be bundled. When a package that is not private imports a private workspace package by its package name or a path alias, the private package's imports, and those of the private packages it imports, count as used for `unusedDependency`. Imports in test files and in config files outside `src` do not count here. `missingDependency` does not look through private packages, so it never asks for a dependency only they import.
 - Catalogs: read from `pnpm-workspace.yaml` only. The default catalog is the top-level `catalog`, else `catalogs.default`; `catalog:` and `catalog:default` both refer to it. A named catalog `catalogs.<n>` is `catalog:<n>`.
 - Catalog choice: the default catalog when it lists the package, else the one named catalog that lists it, else none.
 - Installed version: from the nearest `node_modules/<name>/package.json`, searching from the project root up to the workspace root.
@@ -324,7 +325,7 @@ Every check skips `ignoredDependencies`, and each reports on its own, so a raw r
 
 `@types/babel__core` counts as the `@types/` package of `@babel/core`.
 
-Removing an unused entry is a suggestion, never applied by `--fix`, because some uses cannot be seen: a plugin named in a settings object, a variable specifier, a private package imported through a tsconfig path alias. List those in `ignoredDependencies`.
+Removing an unused entry is a suggestion, never applied by `--fix`, because some uses cannot be seen: a plugin named in a settings object, a variable specifier. List those in `ignoredDependencies`.
 
 Which spec kinds and sections each check looks at:
 

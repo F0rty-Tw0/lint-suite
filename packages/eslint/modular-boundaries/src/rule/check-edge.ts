@@ -8,7 +8,8 @@ import type {
   Target
 } from './common/modular-boundaries.type.ts';
 import { findConstraintViolation } from './utils/edge-constraints.util.ts';
-import { bannedExternalReport, undeclaredDependencyReport } from './utils/external-imports.util.ts';
+import { bannedExternalReport, isDeclaredIn, undeclaredDependencyReport } from './utils/external-imports.util.ts';
+import { packageNameOf } from './utils/resolve-target.util.ts';
 
 type CheckEdgeInput = {
   source: Project;
@@ -54,11 +55,28 @@ const circularReport = (input: CheckEdgeInput, target: Project): EdgeReport | un
   return report;
 };
 
+/** An alias whose own name is declared installs the package under that name, which counts too. */
+const undeclaredAliasReport = (input: CheckEdgeInput, name: string): EdgeReport | undefined => {
+  const { source, specifier, options } = input;
+  const isDisabled = options.checkUndeclaredDependencies === false;
+  const names = [name, packageNameOf(specifier)];
+  const isDeclared = names.some((candidate) => isDeclaredIn(source, candidate));
+
+  if (isDisabled || isDeclared) return undefined;
+
+  const data = { specifier, name, source: source.id };
+  const report: EdgeReport = { messageId: 'undeclaredAliasDependency', data };
+
+  return report;
+};
+
 const packageImportReport = (input: CheckEdgeInput, target: ProjectTarget): EdgeReport | undefined => {
   const { packageName } = target.project;
-  const isPackageImport = target.via === 'package' && input.source.hasOwnPackageJson;
+  const { hasOwnPackageJson } = input.source;
 
-  if (!isPackageImport || packageName === undefined) return undefined;
+  if (!hasOwnPackageJson || packageName === undefined) return undefined;
+
+  if (target.via === 'alias') return undeclaredAliasReport(input, packageName);
 
   return undeclaredReport(input, packageName);
 };

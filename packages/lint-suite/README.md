@@ -202,7 +202,8 @@ projects are unconstrained. A tag that looks like a typo of these two, such as
 
 The rule's default checks also run: cycles between projects, relative imports
 into another project, self-imports by package name, and packages a project's
-own `package.json` does not declare. That last check includes tooling
+own `package.json` does not declare, also when a tsconfig `paths` alias leads
+to them. That last check includes tooling
 installed only at the workspace root, such as `vitest` imported from a
 package's specs; declare it in the package's `devDependencies`, or set
 `checkUndeclaredDependencies: false`.

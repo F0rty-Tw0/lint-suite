@@ -66,7 +66,7 @@ const rewrite = (path: string, text: string): void => {
 };
 
 const expectedDefault = {
-  '@deps/lib': ['packages/app/src/index.ts', SUB],
+  '@deps/lib': ['packages/app/src/aliased.ts', 'packages/app/src/index.ts', SUB],
   '@scope/pkg': [SUB],
   'left-pad': ['packages/app/src/index.ts'],
   lodash: [SUB]
@@ -74,7 +74,7 @@ const expectedDefault = {
 
 describe('FEATURE: packages used by each project', (): void => {
   describe('GIVEN the pnpm fixture with default ignored files', (): void => {
-    it('WHEN app is read THEN only npm names and workspace packages imported by name are used', (): void => {
+    it('WHEN app is read THEN npm names and workspace packages imported by name or alias are used', (): void => {
       const uses = appUses(setup());
 
       assert.deepEqual(uses, expectedDefault);
@@ -102,7 +102,7 @@ describe('FEATURE: packages used by each project', (): void => {
       const zeta = 'packages/app/src/Zeta.ts';
       const files = { [zeta]: "import '@deps/lib';\n" };
       const uses = appUses(setup(files));
-      const expected = [zeta, 'packages/app/src/index.ts', SUB];
+      const expected = [zeta, 'packages/app/src/aliased.ts', 'packages/app/src/index.ts', SUB];
 
       assert.deepEqual(uses['@deps/lib'], expected);
     });
