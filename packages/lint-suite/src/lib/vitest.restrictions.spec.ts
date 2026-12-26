@@ -37,10 +37,15 @@ const reportedRestrictions = async (body: string): Promise<(string | undefined)[
 const EXISTENCE_ONLY = [
   'expect(order).toBeTruthy();',
   'expect(order).toBeDefined();',
-  'const order = load(); expect(order.id).toBe(1); expect(order).toBeDefined();'
+  'const order = load(); expect(order).toBeDefined();',
+  'expect(rows).toBeTruthy(); expect(order).toBeDefined();'
 ];
 
 const SHARP_CHECKS = [
+  'const order = load(); expect(order.id).toBe(1); expect(order).toBeDefined();',
+  'expect(order).not.toBeDefined(); expect(total).toBeDefined();',
+  'await expect(load()).resolves.toBe(1); expect(order).toBeDefined();',
+  'expectOrder(order); expect(order).toBeDefined();',
   'expect(order).toBeDefined(); expect(order.id).toBe(1);',
   'expect(order.id).toBeDefined();',
   'expect(isOpen).toBeTruthy();',
@@ -54,7 +59,8 @@ const SHARP_CHECKS = [
 const UNCHECKED_CALLBACKS = [
   'orders$.subscribe((order) => { expect(order.id).toBe(1); });',
   'orders$.subscribe({ next: (order) => { expect(order.id).toBe(1); } });',
-  "button.addEventListener('click', () => { expect(count).toBe(1); });"
+  "button.addEventListener('click', () => { expect(count).toBe(1); });",
+  'orders$.subscribe((order) => { expect(order.id).toBe(1); }); expect(close).not.toHaveBeenCalled();'
 ];
 
 const CHECKED_CALLBACKS = [
@@ -62,7 +68,9 @@ const CHECKED_CALLBACKS = [
   'expect.assertions(1); orders$.subscribe((order) => { expect(order.id).toBe(1); });',
   'expect.hasAssertions(); orders$.subscribe((order) => { expect(order.id).toBe(1); });',
   'await new Promise((resolve) => { orders$.subscribe((order) => { expect(order.id).toBe(1); resolve(); }); });',
-  'orders.forEach((order) => { expect(order.id).toBe(1); });'
+  'orders.forEach((order) => { expect(order.id).toBe(1); });',
+  'const { promise, resolve } = Promise.withResolvers(); orders$.subscribe((order) => { expect(order.id).toBe(1); resolve(); }); await promise;',
+  'orders$.subscribe((order) => { expect(order.id).toBe(1); print(order); }); expect(print).toHaveBeenCalledOnce();'
 ];
 
 const CHAINED_OVERRIDES = [
@@ -83,15 +91,16 @@ describe('FEATURE: restricted syntax in test files', () => {
       expect(reported).toStrictEqual(['existence']);
     });
 
-    it.each(["it('works', () => expect(order).toBeTruthy());", "it.each([1])('works', (id) => { expect(id).toBeDefined(); });"])(
-      'WHEN %s is linted THEN it is reported',
-      async (code) => {
-        const messages = await lint(code);
-        const texts = messages.map((message) => message.message);
+    it.each([
+      "it('works', () => expect(order).toBeTruthy());",
+      "it.each([1])('works', (id) => { expect(id).toBeDefined(); });",
+      "it.each`id\n${1}`('works', ({ id }) => { expect(id).toBeDefined(); });"
+    ])('WHEN %s is linted THEN it is reported', async (code) => {
+      const messages = await lint(code);
+      const texts = messages.map((message) => message.message);
 
-        expect(texts).toContain(EXISTENCE_RESTRICTION.message);
-      }
-    );
+      expect(texts).toContain(EXISTENCE_RESTRICTION.message);
+    });
 
     it.each(SHARP_CHECKS)('WHEN %s is linted THEN it is not reported', async (body) => {
       const reported = await reportedRestrictions(body);

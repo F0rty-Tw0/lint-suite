@@ -35,9 +35,9 @@ const vitestPlugin = {
  * - `vitest/require-to-throw-message`: `toThrow()` states which error it expects.
  * - `vitest/prefer-vi-mocked`: use `vi.mocked(fn)` instead of `fn as Mock`. Fixes.
  * - `local/no-weak-optional-expect`: no `expect(a?.b)` with a matcher that also passes when `a` is missing.
- * - `no-restricted-syntax`: a test does not end on `toBeTruthy()` or `toBeDefined()` of a plain name; no `expect` in a
- *   `subscribe` or `addEventListener` callback; one TestBed `override*` call per statement. Repeats the entries of the
- *   `typescript` preset, which this list replaces.
+ * - `no-restricted-syntax`: a test does not end on `toBeTruthy()` or `toBeDefined()` of a plain name without a sharper
+ *   check beside it; no `expect` in a `subscribe` or `addEventListener` callback that may never run; one TestBed
+ *   `override*` call per statement. Repeats the entries of the `typescript` preset, which this list replaces.
  */
 export const vitest = defineConfig([
   {
