@@ -1,8 +1,33 @@
+import { all as knownProperties } from 'known-css-properties';
 import type { AtRule, ChildNode, Declaration } from 'postcss';
 import { parse } from 'postcss-scss';
 
 const CODE_END = /[;}]$/;
-const HYPHENATED_PROPERTY = /^(--[\w-]+|\$[\w-]+|-?[a-z]+(-[a-z]+)+|[\w-]*#\{.+\}[\w-]*)$/;
+/** `--gap`, `$gap`, `-webkit-mask` and `margin-#{$side}`. */
+const OTHER_PROPERTY = /^(--[\w-]+|\$[\w-]+|-[a-z]+(-[a-z]+)+|[\w-]*#\{.+\}[\w-]*)$/;
+const HYPHENATED_PROPERTIES = new Set(knownProperties.filter((name) => name.includes('-')));
+const QUOTED_OR_NESTED = /"[^"]*"|'[^']*'|\([^()]*\)/g;
+// None of these is a value of a CSS property, so `top: see the header;` is a sentence.
+const SENTENCE_WORDS = [
+  'and',
+  'are',
+  'be',
+  'because',
+  'does',
+  'is',
+  'it',
+  'must',
+  'not',
+  'see',
+  'should',
+  'than',
+  'that',
+  'the',
+  'this',
+  'was',
+  'when',
+  'with'
+];
 const WORDS = /(^|\s)[a-z]+\s+[.#&]?[a-z]+\s+[a-z]+(\s|$)/i;
 // A single word before a colon can be a label, as in `note: keep this;`, so only real properties count.
 const PROPERTIES = [
@@ -94,10 +119,18 @@ const parsedNodes = (code: string): ChildNode[] => {
   }
 };
 
-const isCodeDeclaration = ({ prop, value }: Declaration): boolean => {
-  const isProperty = PROPERTIES.includes(prop) || HYPHENATED_PROPERTY.test(prop);
+const isSentence = (value: string): boolean => {
+  const bare = value.replaceAll(QUOTED_OR_NESTED, ' ');
+  const words = bare.toLowerCase().split(/[\s,]+/);
 
-  return isProperty && value !== '';
+  return words.some((word) => SENTENCE_WORDS.includes(word));
+};
+
+const isCodeDeclaration = ({ prop, value }: Declaration): boolean => {
+  const isKnown = PROPERTIES.includes(prop) || HYPHENATED_PROPERTIES.has(prop);
+  const isProperty = isKnown || OTHER_PROPERTY.test(prop);
+
+  return isProperty && value !== '' && !isSentence(value);
 };
 
 const isCodeAtRule = ({ name, params, nodes }: AtRule): boolean => {

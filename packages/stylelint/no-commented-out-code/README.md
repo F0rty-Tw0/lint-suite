@@ -37,9 +37,9 @@ This rule has no secondary options.
 
 ## What it reports
 
-`//` comments on neighbouring lines are read as one text. The text is code when it ends in `;` or `}`, parses as SCSS, and holds one of these:
+`//` comments on neighbouring lines are read as one text. An empty line ends a text, unless a bracket is still open there. The text is code when it ends in `;` or `}`, parses as SCSS, and holds one of these:
 
-- A declaration with a real property, a hyphenated property, a custom property or a `$variable`: `gap: 1px;`, `--card-gap: 1px;`, `$gap: 1px;`.
+- A declaration with a property that CSS knows, a vendor prefix, a custom property or a `$variable`: `gap: 1px;`, `--card-gap: 1px;`, `$gap: 1px;`.
 - A rule with code in it: `.card { gap: 1px; }`.
 - A CSS or Sass at-rule: `@include card;`, `@media (width > 40rem) { … }`.
 
@@ -47,18 +47,23 @@ A stylesheet with nothing but comments is reported once. `no-empty-source` from 
 
 These pass:
 
-- Words, also when they end in `;` or look like a declaration: `// order: (id, price, count)`, `// note: keep this;`.
+- Words, also when they end in `;` or look like a declaration: `// order: (id, price, count)`, `// note: keep this;`, `// follow-up: remove this;`.
+- A property with a sentence after it: `// top: see the header;`, `// z-index: must be above the dialog;`.
 - An empty rule, such as `// use .card {}`.
 - SassDoc comments (`///`), `/** */` comments and license headers that start with `/*!`.
 - Stylelint and Prettier directives, and `#region`.
 - Links.
+
+## Why not `comment-pattern`
+
+Stylelint's own `comment-pattern` tests each comment against one regular expression. It cannot join the lines of a rule, and it cannot tell `// gap: 1px;` from `// note: keep this;`. This rule parses the text and looks the property up.
 
 ## Known limits
 
 These are not reported:
 
 - A comment behind code on the same line, such as `gap: 1px; // margin: 1px;`.
-- A declaration without a semicolon.
+- A declaration without a semicolon, or with a property that `known-css-properties` does not list.
 - Code and words on neighbouring lines that do not parse together. An empty line between them helps.
 - A rule whose selector has three element names in a row, such as `nav ul li { … }`, because it reads like words.
 

@@ -12,6 +12,14 @@ const PROSE = [
   '// note: keep this;',
   '// hint: keep this;',
   '// name: id, price;',
+  '// follow-up: remove this;',
+  '// see-also: the other file;',
+  '// color: inherited from the theme;',
+  '// top: see the header;',
+  '// order: first comes the title;',
+  '// z-index: must be above the dialog;',
+  '// position: sticky does not work here;',
+  '// $gap: see the theme;',
   '// Note: keep this;',
   '// TODO: remove this;',
   '// Default: 1px;',
@@ -48,6 +56,11 @@ const CODE = [
   '//gap: 1px;',
   '// right: 1px;',
   '// line-height: 1;',
+  '// font: italic bold small-caps serif;',
+  '// flex-flow: row wrap;',
+  "// content: 'see the header';",
+  '// background: url(the.png);',
+  '// will-change: transform, opacity;',
   '// --order-gap: 1px;',
   '// $gap: 1px;',
   '// $gap: 1px !default;',
@@ -96,6 +109,16 @@ describe('FEATURE: no-commented-out-code', () => {
       const { warnings } = await lintCode(code);
 
       const problem: unknown = expect.objectContaining({ line: 3, column: 3, endLine: 4, endColumn: 15 });
+
+      expect(warnings).toStrictEqual([problem]);
+    });
+
+    it('WHEN an empty line splits a rule THEN the whole rule is reported once', async () => {
+      const code = `${RULE}\n// .total {\n//   gap: 1px;\n\n//   margin: 1px;\n// }`;
+
+      const { warnings } = await lintCode(code);
+
+      const problem: unknown = expect.objectContaining({ line: 2, endLine: 6 });
 
       expect(warnings).toStrictEqual([problem]);
     });

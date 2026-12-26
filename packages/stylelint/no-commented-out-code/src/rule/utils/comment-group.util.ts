@@ -1,3 +1,4 @@
+import { joinOpenGroups } from '@lint-suite/rule-internals/utils/open-groups.util.ts';
 import type { Comment, Root } from 'postcss';
 
 type CommentGroup = [Comment, ...Comment[]];
@@ -30,14 +31,18 @@ const isOnOwnLine = (comment: Comment): boolean => {
   return isFirst || before.includes('\n');
 };
 
+const isDirectlyBelow = (previous: Comment, comment: Comment): boolean => {
+  const isNeighbour = comment.prev() === previous;
+
+  return isNeighbour && isInline(previous) && isInline(comment);
+};
+
 const isNextLine = (previous: Comment | undefined, comment: Comment): boolean => {
   if (previous === undefined) return false;
 
-  const isNeighbour = comment.prev() === previous;
-  const isBothInline = isInline(previous) && isInline(comment);
   const lineBreaks = comment.raws.before?.split('\n').length ?? 0;
 
-  return isNeighbour && isBothInline && lineBreaks === 2;
+  return isDirectlyBelow(previous, comment) && lineBreaks === 2;
 };
 
 export const textOf = (group: Comment[]): string => {
@@ -54,7 +59,10 @@ export const textOf = (group: Comment[]): string => {
   return text.trim();
 };
 
-/** The comments that may hold code, with `//` comments on neighbouring lines in one group. */
+/**
+ * The comments that may hold code, with `//` comments on neighbouring lines in one group. An empty line ends a group,
+ * unless a bracket is still open there.
+ */
 export const commentGroups = (root: Root): CommentGroup[] => {
   const groups: CommentGroup[] = [];
 
@@ -72,5 +80,5 @@ export const commentGroups = (root: Root): CommentGroup[] => {
     else groups.push([comment]);
   });
 
-  return groups;
+  return joinOpenGroups(groups, textOf, (previous, [next]) => isDirectlyBelow(previous.at(-1) ?? previous[0], next));
 };
