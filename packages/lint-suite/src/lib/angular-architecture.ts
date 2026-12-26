@@ -11,16 +11,13 @@ import { defineConfig } from 'eslint/config';
 import { ACTION_FILES } from './action-files.const.ts';
 import { angularBarrels } from './angular-barrels.ts';
 import { PROCESS_ENV } from './layer-restrictions.const.ts';
+import { filesInBoth } from './utils/files-in-both.util.ts';
 
 // A later block replaces the list of an earlier one, so each list repeats the entries of `angular`, `typescript` and `boundaries`.
 const SYNTAX_RESTRICTIONS = [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS];
 const LAYER_GLOBALS = [...BROWSER_GLOBAL_RESTRICTIONS, ...LAYER_FETCH.globals];
 
-const typeScriptOnly = (pattern: string): string[] => {
-  return ['**/*.ts', pattern];
-};
-
-const PURE_LAYER_TS_FILES = PURE_LAYER_FILES.map(typeScriptOnly);
+const PURE_LAYER_TS_FILES = filesInBoth(['**/*.ts'], PURE_LAYER_FILES);
 
 /** Where the parts of an Angular app belong; spread into `angular`. */
 export const angularArchitecture = defineConfig([
