@@ -1,16 +1,10 @@
+import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 
 import { BOUNDARIES_FILES, STORIES_FILES } from '../common/file-globs.const.ts';
 import { BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN } from '../common/js-plugin.const.ts';
 
-const elements = [
-  { type: 'feature', pattern: '**/feature/**' },
-  { type: 'data-access', pattern: '**/data-access/**' },
-  { type: 'domain-logic', pattern: '**/domain-logic/**' },
-  { type: 'ui', pattern: '**/ui/**' },
-  { type: 'common', pattern: '**/common/**' },
-  { type: 'utils', pattern: '**/utils/**' }
-];
 const resolver = { typescript: { alwaysTryTypes: true } };
 const rules: DummyRuleMap = {
   'modular-boundaries/modular-boundaries': [
@@ -28,47 +22,7 @@ const rules: DummyRuleMap = {
     {
       default: 'disallow',
       message: '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
-      policies: [
-        {
-          from: { element: { type: 'feature' } },
-          allow: [
-            { to: { element: { type: 'feature' } } },
-            { to: { element: { type: 'ui' } } },
-            { to: { element: { type: 'domain-logic' } } },
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
-        },
-        {
-          from: { element: { type: 'domain-logic' } },
-          allow: [
-            { to: { element: { type: 'domain-logic' } } },
-            { to: { element: { type: 'data-access' } } },
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
-        },
-        {
-          from: { element: { type: 'data-access' } },
-          allow: [
-            { to: { element: { type: 'data-access' } } },
-            { to: { element: { type: 'utils' } } },
-            { to: { element: { type: 'common' } } }
-          ]
-        },
-        {
-          from: { element: { type: 'ui' } },
-          allow: [{ to: { element: { type: 'ui' } } }, { to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
-        },
-        {
-          from: { element: { type: 'utils' } },
-          allow: [{ to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
-        },
-        {
-          from: { element: { type: 'common' } },
-          allow: [{ to: { element: { type: 'common' } } }]
-        }
-      ]
+      policies: BOUNDARY_POLICIES
     }
   ]
 };
@@ -77,8 +31,9 @@ const rules: DummyRuleMap = {
  * Import boundaries for `.js`, `.jsx`, `.ts`, `.tsx`, `.cts` and `.mts` files: `boundaries` checks imports between
  * feature layers, `modular-boundaries` checks imports between workspace projects by tag.
  *
- * Categories: `correctness` off. Settings: the layer element types `feature`, `ui`, `domain-logic`, `data-access`,
- * `utils` and `common` (matched by folder name) and the TypeScript import resolver.
+ * Categories: `correctness` off. Settings: the workspace root, from which layers are found; the layer element types
+ * `feature`, `ui`, `domain-logic`, `data-access`, `utils`, `common`, `config` and `test` (matched by folder name); the file
+ * categories for barrels, stubs and test files; and the TypeScript import resolver.
  *
  * Examples: [rules of the `boundaries` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/boundaries.md).
  *
@@ -87,7 +42,8 @@ const rules: DummyRuleMap = {
  *   and `type:app` projects must not import a `type:app` project.
  * - `boundaries/dependencies`: imports flow one way and anything not listed is disallowed. `feature` may import `ui` and
  *   `domain-logic`; `domain-logic` may import `data-access`; every layer may import its own type and `common`; every
- *   layer except `common` may import `utils`.
+ *   layer except `common` may import `utils`; `feature`, `domain-logic` and `data-access` may import `config`. Only test
+ *   code may import from `test`, and a barrel exports no stub, no mock and nothing below `test`.
  *
  * Turned off:
  * - `boundaries/dependencies` in `.stories.ts` files.
@@ -95,7 +51,12 @@ const rules: DummyRuleMap = {
 export const boundaries: OxlintConfig = {
   categories: { correctness: 'off' },
   jsPlugins: [BOUNDARIES_PLUGIN, MODULAR_BOUNDARIES_PLUGIN],
-  settings: { 'boundaries/elements': elements, 'import/resolver': resolver },
+  settings: {
+    'boundaries/root-path': workspaceRoot(process.cwd()),
+    'boundaries/elements': BOUNDARY_ELEMENTS,
+    'boundaries/files': BOUNDARY_FILES,
+    'import/resolver': resolver
+  },
   overrides: [
     { files: BOUNDARIES_FILES, rules },
     { files: STORIES_FILES, rules: { 'boundaries/dependencies': 'off' } }

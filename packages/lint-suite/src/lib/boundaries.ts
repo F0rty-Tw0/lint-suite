@@ -1,11 +1,14 @@
 import jsonPlugin from '@eslint/json';
 import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
+import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
 
 /**
  * Import boundaries between workspace projects and between feature-module layers (folders `feature/`, `ui/`,
- * `domain-logic/`, `data-access/`, `utils/`, `common/`) in JS and TS files; also checks each project's `package.json`.
+ * `domain-logic/`, `data-access/`, `utils/`, `common/`, `config/`, `test/`) in JS and TS files; also checks each project's
+ * `package.json`. Layers are found from the workspace root, so a run in a project folder reports the same.
  *
  * Extends: [eslint-plugin-boundaries `recommended`](https://github.com/javierbrea/eslint-plugin-boundaries#readme).
  *
@@ -15,11 +18,14 @@ import boundariesPlugin from 'eslint-plugin-boundaries';
  * - `modular-boundaries/modular-boundaries`: workspace projects tagged `type:app` are leaves: no lib or app imports them.
  *   Untagged projects may import anything. A tag that looks like a typo of one of the preset's tags is reported.
  * - `boundaries/dependencies`: layer imports flow one way; anything not listed is disallowed:
- *   - `feature` may import feature, ui, domain-logic, utils, common.
- *   - `domain-logic` may import domain-logic, data-access, utils, common.
- *   - `data-access` may import data-access, utils, common.
+ *   - `feature` may import feature, ui, domain-logic, utils, common, config.
+ *   - `domain-logic` may import domain-logic, data-access, utils, common, config.
+ *   - `data-access` may import data-access, utils, common, config.
  *   - `ui` may import ui, utils, common.
  *   - `utils` may import utils, common; `common` may import only common.
+ *   - `config` (also `configs`) may import every layer except test.
+ *   - `test` may import every layer; only test files, stubs, mocks and test setup may import test.
+ *   - A barrel (`index.ts`) outside `test` exports no stub, no mock and nothing below `test`.
  *
  * Rules for `package.json`:
  * - `modular-boundaries/dependency-checks`: a project's `package.json` dependencies stay in step with its imports, the
@@ -36,32 +42,11 @@ export const boundaries = defineConfig([
       'modular-boundaries': modularBoundariesPlugin
     },
     settings: {
-      'boundaries/elements': [
-        {
-          type: 'feature',
-          pattern: '**/feature/**'
-        },
-        {
-          type: 'data-access',
-          pattern: '**/data-access/**'
-        },
-        {
-          type: 'domain-logic',
-          pattern: '**/domain-logic/**'
-        },
-        {
-          type: 'ui',
-          pattern: '**/ui/**'
-        },
-        {
-          type: 'common',
-          pattern: '**/common/**'
-        },
-        {
-          type: 'utils',
-          pattern: '**/utils/**'
-        }
-      ],
+      // The patterns match paths below this folder. The default is the working directory, which hides the layers of a
+      // project linted from its own folder.
+      'boundaries/root-path': workspaceRoot(process.cwd()),
+      'boundaries/elements': BOUNDARY_ELEMENTS,
+      'boundaries/files': BOUNDARY_FILES,
       'import/resolver': {
         typescript: {
           alwaysTryTypes: true
@@ -89,51 +74,7 @@ export const boundaries = defineConfig([
         {
           default: 'disallow',
           message: '{{to.element.types}} is not allowed to be imported in {{from.element.types}}',
-          policies: [
-            {
-              from: { element: { type: 'feature' } },
-              allow: [
-                { to: { element: { type: 'feature' } } },
-                { to: { element: { type: 'ui' } } },
-                { to: { element: { type: 'domain-logic' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'domain-logic' } },
-              allow: [
-                { to: { element: { type: 'domain-logic' } } },
-                { to: { element: { type: 'data-access' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'data-access' } },
-              allow: [
-                { to: { element: { type: 'data-access' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'ui' } },
-              allow: [
-                { to: { element: { type: 'ui' } } },
-                { to: { element: { type: 'utils' } } },
-                { to: { element: { type: 'common' } } }
-              ]
-            },
-            {
-              from: { element: { type: 'utils' } },
-              allow: [{ to: { element: { type: 'utils' } } }, { to: { element: { type: 'common' } } }]
-            },
-            {
-              from: { element: { type: 'common' } },
-              allow: [{ to: { element: { type: 'common' } } }]
-            }
-          ]
+          policies: BOUNDARY_POLICIES
         }
       ]
     }

@@ -207,7 +207,7 @@ A library may be used by every project, so the app can import the shared code fr
 
 ### `boundaries/dependencies`
 
-Import only from the layers that your own layer may use. The layer of a file is its folder: `feature`, `ui`, `domain-logic`, `data-access`, `utils` or `common`.
+Import only from the layers that your own layer may use. The layer of a file is its folder: `feature`, `ui`, `domain-logic`, `data-access`, `utils`, `common`, `config` or `test`.
 
 **Error**
 
@@ -215,7 +215,7 @@ Off in `*.stories.ts`
 
 **Options**
 
-See [`packages/lint-suite/src/lib/boundaries.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/boundaries.ts)
+See [`shared/rule-internals/src/common/boundaries.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/boundaries.const.ts)
 
 **Wrong**
 
@@ -253,6 +253,6 @@ export const pageCount = (total: number): number => {
 export const PAGE_SIZE = 20;
 ```
 
-A `ui` file may not import from `feature`, but every layer may import from `common`. The file linked above lists the allowed imports of each layer.
+A `ui` file may not import from `feature`, but every layer may import from `common`. The file linked above lists the allowed imports of each layer. Only tests, stubs, mocks and test setup may import from `test`, and an `index.ts` outside `test` may not export a stub, a mock or anything below `test`.
 
 [Rule documentation](https://www.jsboundaries.dev/docs/rules/dependencies/)

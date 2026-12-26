@@ -17,7 +17,7 @@ describe('FEATURE: boundaries', () => {
 
       const keys = Object.keys(resolved.settings);
 
-      expect(keys).toStrictEqual(['boundaries/elements', 'import/resolver']);
+      expect(keys).toStrictEqual(['boundaries/root-path', 'boundaries/elements', 'boundaries/files', 'import/resolver']);
     });
   });
 

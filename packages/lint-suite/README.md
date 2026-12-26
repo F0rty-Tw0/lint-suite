@@ -180,6 +180,23 @@ export default [
 ];
 ```
 
+### Layer boundaries
+
+`boundaries/dependencies` finds the layer of a file from its folder (`feature`,
+`ui`, `domain-logic`, `data-access`, `utils`, `common`, `config` or `configs`,
+`test`). It looks from the workspace root, the nearest folder at or above the
+working directory with a `pnpm-workspace.yaml`, `nx.json`, `.moon/workspace.yml`,
+a `package.json` with `workspaces`, or a root `turbo.json`. So `eslint .` in a
+project folder reports the same as a run in the root. To use another folder, set
+`settings: { 'boundaries/root-path': '/absolute/path' }` in a later entry.
+
+- Production code does not import from `test`. Tests, stories, stubs, mocks and
+  test setup files may.
+- An `index.ts` outside `test` does not export a stub, a mock or anything below
+  `test`. A library with only test helpers can live in a `testing` folder, which
+  the rule leaves alone.
+- `feature`, `domain-logic` and `data-access` may import `config`.
+
 ### Workspace project boundaries
 
 The `boundaries` config enables `modular-boundaries/modular-boundaries` from

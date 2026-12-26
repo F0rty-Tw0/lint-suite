@@ -89,6 +89,7 @@
     }
   },
   "devDependencies": {
+    "@lint-suite/rule-internals": "workspace:*",
     "oxlint": "catalog:oxlint",
     "lint-suite": "workspace:*",
     "eslint": "catalog:dev",
