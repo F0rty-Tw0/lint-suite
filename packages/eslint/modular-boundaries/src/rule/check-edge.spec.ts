@@ -225,6 +225,27 @@ test('onlyTags failure reports onlyTagsConstraintViolation', (): void => {
   assert.deepEqual(check({ target: viaPackage(bare), constraints }), expected);
 });
 
+test('a mistyped tag of the source or the target reports mistypedTag', (): void => {
+  const mistyped = { tag: 'type:uis', known: 'type:ui' };
+  const match = { anyOf: ['*'] };
+  const constraint = constraintStub({ match });
+  const constraintsWith = (project: Project): ConstraintSet => {
+    return constraintSetStub({ constraints: [constraint], eslintSourceMatched: [app], mistypedTags: [[project, mistyped]] });
+  };
+  const names = { source: 'app', target: 'lib' };
+  const target = viaPackage(lib);
+  const expectedFor = (project: string): EdgeReport => {
+    const data = { ...names, ...mistyped, project };
+    const expected: EdgeReport = { messageId: 'mistypedTag', data };
+
+    return expected;
+  };
+
+  assert.deepEqual(check({ target, constraints: constraintsWith(app) }), expectedFor('app'));
+  assert.deepEqual(check({ target, constraints: constraintsWith(lib) }), expectedFor('lib'));
+  assert.equal(check({ target, constraints: constraintsWith(bare) }), undefined);
+});
+
 test('an edge failing two checks gets the earlier one', (): void => {
   const bans = sourceConstraintSetStub({ bannedExternal: ['lodash'] }, app);
   const banned = check({ target: npm('lodash'), constraints: bans });

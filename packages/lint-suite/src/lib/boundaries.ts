@@ -13,7 +13,7 @@ import boundariesPlugin from 'eslint-plugin-boundaries';
  *
  * Rules:
  * - `modular-boundaries/modular-boundaries`: workspace projects tagged `type:app` are leaves: no lib or app imports them.
- *   Untagged projects may import anything.
+ *   Untagged projects may import anything. A tag that looks like a typo of one of the preset's tags is reported.
  * - `boundaries/dependencies`: layer imports flow one way; anything not listed is disallowed:
  *   - `feature` may import feature, ui, domain-logic, utils, common.
  *   - `domain-logic` may import domain-logic, data-access, utils, common.

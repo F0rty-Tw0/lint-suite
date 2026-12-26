@@ -58,8 +58,8 @@ lists the matchers.
 
 ### Custom rules that see more
 
-These rules of the `typescript` preset missed cases that they were meant to
-report. This is breaking.
+These rules missed cases that they were meant to report. This is breaking. The
+`local/` rules are in the `typescript` preset.
 
 `local/util-purity` checked only files named `*.util.ts` directly in a `utils/`
 folder. It now checks every file at any depth below `utils/`, and `*.util.ts`
@@ -87,6 +87,11 @@ names, and the files that the `package.json` names. The rule reports an inner
 barrel that no file imports, and the names in it that no file imports.
 Migration: delete them, or list a file that is read from outside in
 `entryPoints`.
+
+`modular-boundaries/modular-boundaries` of the `boundaries` preset now reports
+an import when a tag of one of the two projects looks like a typo, such as
+`type:libb` for `type:lib`. Until now such a project passed every check.
+Migration: correct the tag.
 
 ### Less work by hand
 

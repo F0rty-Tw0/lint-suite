@@ -95,12 +95,16 @@ export type CompiledPatterns = {
   readonly globs: Map<string, RegExp>;
 };
 
+/** A project's `tag` that no constraint names, and the `known` tag it was probably meant to be. */
+export type MistypedTag = { readonly tag: string; readonly known: string };
+
 /** Match maps keep merge order per project. */
 export type ConstraintSet = {
   constraints: Constraint[];
   sourceMatches: Map<Project, Constraint[]>;
   targetMatches: Map<Project, Constraint[]>;
   eslintSourceMatched: Set<Project>;
+  mistypedTags: Map<Project, MistypedTag>;
   readonly hasEslintConstraints: boolean;
   errors: ConfigError[];
   readonly patterns: CompiledPatterns;
@@ -133,6 +137,7 @@ export type MessageIds =
   | 'onlyTagsConstraintViolation'
   | 'emptyOnlyTagsConstraintViolation'
   | 'notTagsConstraintViolation'
+  | 'mistypedTag'
   | 'workspaceConfigError';
 
 export type EdgeReport = {

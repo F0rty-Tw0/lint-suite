@@ -192,7 +192,8 @@ dependencies, and pnpm catalog drift.
 
 The preset's constraints make `type:app` projects leaves: a project tagged
 `type:lib` or `type:app` cannot import a project tagged `type:app`. Untagged
-projects are unconstrained. Tag a project in `project.json` `tags`,
+projects are unconstrained. A tag that looks like a typo of these two, such as
+`type:libb`, is reported at the import. Tag a project in `project.json` `tags`,
 `package.json` `nx.tags`, or a top-level `package.json` `tags` array:
 
 ```json

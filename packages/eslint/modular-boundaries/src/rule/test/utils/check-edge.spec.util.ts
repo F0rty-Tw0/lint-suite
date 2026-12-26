@@ -1,4 +1,4 @@
-import type { Constraint, ConstraintSet, Project } from '../../common/modular-boundaries.type.ts';
+import type { Constraint, ConstraintSet, MistypedTag, Project } from '../../common/modular-boundaries.type.ts';
 import { compiledPatterns } from '../../utils/tag-patterns.util.ts';
 
 type ConstraintSetSpec = {
@@ -6,6 +6,7 @@ type ConstraintSetSpec = {
   sourceMatches?: [Project, Constraint[]][];
   targetMatches?: [Project, Constraint[]][];
   eslintSourceMatched?: Project[];
+  mistypedTags?: [Project, MistypedTag][];
 };
 
 export const projectStub = (id: string, overrides: Partial<Project> = {}): Project => {
@@ -45,6 +46,7 @@ export const constraintSetStub = (spec: ConstraintSetSpec): ConstraintSet => {
     sourceMatches,
     targetMatches,
     eslintSourceMatched,
+    mistypedTags: new Map(spec.mistypedTags),
     hasEslintConstraints,
     errors: [],
     patterns,

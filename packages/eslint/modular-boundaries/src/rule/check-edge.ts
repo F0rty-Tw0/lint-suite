@@ -63,6 +63,19 @@ const packageImportReport = (input: CheckEdgeInput, target: ProjectTarget): Edge
   return undeclaredReport(input, packageName);
 };
 
+const mistypedTagReport = (constraints: ConstraintSet, source: Project, target: Project): EdgeReport | undefined => {
+  const project = constraints.mistypedTags.has(source) ? source : target;
+  const mistyped = constraints.mistypedTags.get(project);
+
+  if (!mistyped) return undefined;
+
+  const { tag, known } = mistyped;
+  const data = { source: source.id, target: target.id, project: project.id, tag, known };
+  const report: EdgeReport = { messageId: 'mistypedTag', data };
+
+  return report;
+};
+
 const crossProjectReport = (input: CheckEdgeInput, target: ProjectTarget): EdgeReport | undefined => {
   const { source, constraints } = input;
   const project = target.project;
@@ -78,7 +91,7 @@ const crossProjectReport = (input: CheckEdgeInput, target: ProjectTarget): EdgeR
   const isUntagged = constraints.hasEslintConstraints && !isMatched;
   const edge = { source, target: project };
 
-  if (!isUntagged) return findConstraintViolation(constraints, edge);
+  if (!isUntagged) return findConstraintViolation(constraints, edge) ?? mistypedTagReport(constraints, source, project);
 
   const data = { source: source.id, target: project.id };
   const report: EdgeReport = {
@@ -117,7 +130,7 @@ const checkProjectEdge = (input: CheckEdgeInput, target: ProjectTarget): EdgeRep
   return report;
 };
 
-/** README § Checks, steps 1–7: at most one report per edge, earliest step wins. */
+/** README § Checks, steps 1–8: at most one report per edge, earliest step wins. */
 export const checkEdge = (input: CheckEdgeInput): EdgeReport | undefined => {
   const { target } = input;
 
