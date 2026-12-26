@@ -229,6 +229,22 @@ outside `data-access/` and `config/`. It reports `process.env` outside
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#the-outside-world-stays-in-data-access)
 lists the folders.
 
+### Structure of an Angular app
+
+`angular` reports four more things. This is breaking.
+
+- A function at the top level of a `*.routes.ts` file with an Angular route
+  table. Migration: move it to its own file.
+- `developmentMode` of NGXS, or `disabled` of its devtools plugin, with a fixed
+  or environment value. Migration: use `isDevMode()`.
+- In `src/app/`, an import from the `feature/` barrel or the root barrel, which
+  pulls lazy pages into the start bundle. Migration: import the file itself.
+- In `src/app/`, `process.env` outside `*.schema.ts` and `config/`.
+
+The first two are entries of `no-restricted-syntax`, next to the other entries
+of `angular` and `typescript`. If you set that rule yourself, repeat the
+entries you keep.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

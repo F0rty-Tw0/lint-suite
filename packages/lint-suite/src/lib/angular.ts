@@ -13,6 +13,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 import { ACTION_FILES } from './action-files.const.ts';
+import { angularArchitecture } from './angular-architecture.ts';
 
 const ANGULAR_FILES = ['**/*.ts'];
 
@@ -68,6 +69,15 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
  * - `@typescript-eslint/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like)
  *   only below `feature/` or `feature-…/`.
+ *
+ * Rules for all files except tests and stories:
+ * - `no-restricted-syntax`: `developmentMode` of NGXS and `disabled` of its devtools plugin take their value from
+ *   `isDevMode()`; a `*.routes.ts` file with an Angular route table holds no function.
+ *
+ * Rules for files below `src/app/`, except tests and stories:
+ * - `no-restricted-imports`: no import from the `feature/` barrel or the root barrel of the app, which pull lazy pages into
+ *   the start bundle.
+ * - `no-restricted-properties`: `process.env` is read only in `*.schema.ts` and `config/`.
  *
  * Turned off:
  * - `no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup, `main.ts` and `*.util.ts`; there
@@ -147,5 +157,6 @@ export const angular = defineConfig([
       // Bad: domain-logic/orders.guard.ts   Good: feature/orders.guard.ts
       '@typescript-eslint/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }]
     }
-  }
+  },
+  ...angularArchitecture
 ]);
