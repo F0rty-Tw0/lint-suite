@@ -39,6 +39,14 @@ const PROSE = [
   '// save(), then close()',
   '// (none)',
   '// a, b;',
+  '// e.g. save(order);',
+  '// i.e. close();',
+  '// E.g. save(order);',
+  '// Usage\n// save(order);',
+  '// Example\n// const order = load();',
+  '// total = price * quantity;',
+  '// total = (price + fee) * 2;',
+  '// Closes (the order\n\n// save) it;',
   '/* Saves the order. */',
   '/*\n * Saves the order.\n * Closes it.\n */'
 ];
@@ -86,6 +94,11 @@ const CODE = [
   '// break;',
   '// order.name = "a";',
   '// count++;',
+  '// total = load();',
+  '// total = 1;',
+  '// order.total = price * quantity;',
+  '// const total = price * quantity;',
+  '// orders\n//   .save();',
   '// delete order.name;',
   '// new Order();',
   '// import { save } from "./save.ts";',
@@ -115,6 +128,9 @@ const CODE = [
 const AT_LOCATION: [code: string, ...errors: Partial<RuleTester.TestCaseError>[]][] = [
   ['load();\n  // if (isReady) {\n  //   save();\n  // }\nload();', { line: 2, column: 3, endLine: 4, endColumn: 7 }],
   ['// save();\n\n// Loads the orders.\n\n// load();', { line: 1 }, { line: 5 }],
+  ['// if (isReady) {\n//   save();\n\n//   load();\n// }', { line: 1, endLine: 5, endColumn: 5 }],
+  ['// const save = () => {\n//   load();\n\n\n//   close();\n\n//   print();\n// };', { line: 1, endLine: 8 }],
+  ['// if (isReady) {\nsave();\n\n//   load();\n// }', { line: 1, endLine: 1 }],
   ['// eslint-disable-next-line no-console\n// console.log(order);', { line: 2 }],
   ['const a = 1; // the first\n// save();', { line: 2 }]
 ];

@@ -17,6 +17,8 @@ import {
   isLabeledStatement,
   isMethodDeclaration,
   isNewExpression,
+  isNumericLiteral,
+  isParenthesizedExpression,
   isPostfixUnaryExpression,
   isPrefixUnaryExpression,
   isPropertyDeclaration,
@@ -27,8 +29,11 @@ import type { ClassElement, Expression, Statement } from 'typescript';
 const CODE_END = /[;{}]$/;
 const AWAITED_CALL = /^await\s.*\)$/s;
 const CLASS_MEMBER = /^(@[A-Z]\w*\(|(public|private|protected|readonly|static|override|abstract)\s)/;
+/** `e.g. save(order);` parses as a call of `e.g.save`. */
+const EXAMPLE_START = /^(e\.g|i\.e)\.\s/i;
 const JSX_FILE = /\.[jt]sx$/;
 const SHORT_CIRCUITS = [SyntaxKind.AmpersandAmpersandToken, SyntaxKind.BarBarToken, SyntaxKind.QuestionQuestionToken];
+const ARITHMETIC = [SyntaxKind.PlusToken, SyntaxKind.MinusToken, SyntaxKind.AsteriskToken, SyntaxKind.SlashToken];
 const UPDATES = [SyntaxKind.PlusPlusToken, SyntaxKind.MinusMinusToken];
 
 const statementsOf = (code: string, fileName: string): Statement[] => {
@@ -62,8 +67,32 @@ const isUpdate = (node: Expression): boolean => {
   return isPrefixUnaryExpression(node) && UPDATES.some((each) => each === node.operator);
 };
 
+/** Names, numbers and arithmetic: the right side of a formula such as `total = price * quantity;`. */
+const isArithmetic = (node: Expression): boolean => {
+  if (isParenthesizedExpression(node)) return isArithmetic(node.expression);
+
+  if (!isBinaryExpression(node)) return isIdentifier(node) || isNumericLiteral(node);
+
+  const { kind } = node.operatorToken;
+  const isOperator = ARITHMETIC.some((each) => each === kind);
+
+  return isOperator && isArithmetic(node.left) && isArithmetic(node.right);
+};
+
+const isFormula = (node: Expression): boolean => {
+  if (!isBinaryExpression(node) || !isBinaryExpression(node.right)) return false;
+
+  const isPlainAssignment = node.operatorToken.kind === SyntaxKind.EqualsToken;
+
+  return isPlainAssignment && isIdentifier(node.left) && isArithmetic(node.right);
+};
+
 /** An expression that does something. `order;` and `a, b;` do nothing, so they are words. */
 const isEffect = (node: Expression): boolean => {
+  const isWords = isFormula(node);
+
+  if (isWords) return false;
+
   if (isCallExpression(node)) return true;
 
   if (isAwaitExpression(node) || isDeleteExpression(node)) return !isIdentifier(node.expression);
@@ -123,7 +152,18 @@ const isAwaitedCall = (code: string, fileName: string): boolean => {
   return isAwaitExpression(expression) && isCallExpression(expression.expression);
 };
 
+/** A word on a line of its own above the rest, such as `Usage`, introduces an example. */
+const hasTitle = ([first, ...others]: Statement[]): boolean => {
+  if (first === undefined || others.length === 0 || !isExpressionStatement(first)) return false;
+
+  return isIdentifier(first.expression);
+};
+
 export const isScriptCode = (text: string, filename: string): boolean => {
+  const isExample = EXAMPLE_START.test(text);
+
+  if (isExample) return false;
+
   const fileName = JSX_FILE.test(filename) ? 'comment.tsx' : 'comment.ts';
   const isAwaited = AWAITED_CALL.test(text);
 
@@ -136,6 +176,10 @@ export const isScriptCode = (text: string, filename: string): boolean => {
   const code = text.endsWith('{') ? `${text}}` : text;
 
   const statements = statementsOf(code, fileName);
+
+  const isTitled = hasTitle(statements);
+
+  if (isTitled) return false;
 
   return statements.some(isCodeStatement) || holdsMembers(code, fileName);
 };

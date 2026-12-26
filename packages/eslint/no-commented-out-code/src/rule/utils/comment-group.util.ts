@@ -1,9 +1,12 @@
+import { joinOpenGroups } from '@lint-suite/rule-internals/utils/open-groups.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import type { CommentedText } from '../common/no-commented-out-code.type.ts';
 
 type SourceCode = Readonly<TSESLint.SourceCode>;
+
+type CommentGroup = [TSESTree.Comment, ...TSESTree.Comment[]];
 
 const DIRECTIVE = /^\s*(eslint|oxlint|prettier|tslint|biome|v8|c8|istanbul|globals?|exported|@ts-|#(end)?region)\b/;
 const DOC_OR_LICENSE = /^[*!]/;
@@ -53,12 +56,18 @@ const textOf = (group: TSESTree.Comment[]): string => {
   return text.trim();
 };
 
-/**
- * The comments that may hold code, with `//` comments on neighbouring lines joined to one text. A comment behind code
- * is left out: it often shows an equal call, as in `merge(a, b); // a.merge(b);`.
- */
-export const commentedTexts = (sourceCode: SourceCode): CommentedText[] => {
-  const groups: [TSESTree.Comment, ...TSESTree.Comment[]][] = [];
+/** Whether only empty lines separate the two `//` groups. */
+const isAfterEmptyLines = (previous: CommentGroup, next: CommentGroup, sourceCode: SourceCode): boolean => {
+  const last = previous.at(-1) ?? previous[0];
+  const [first] = next;
+  const between = sourceCode.lines.slice(last.loc.end.line, first.loc.start.line - 1);
+  const isBothLines = isLine(last) && isLine(first);
+
+  return isBothLines && between.every((line) => line.trim() === '');
+};
+
+const neighbourGroups = (sourceCode: SourceCode): CommentGroup[] => {
+  const groups: CommentGroup[] = [];
   const comments = sourceCode.getAllComments();
   const candidates = comments.filter((comment) => isCandidate(comment) && isOnOwnLine(comment, sourceCode));
 
@@ -70,7 +79,19 @@ export const commentedTexts = (sourceCode: SourceCode): CommentedText[] => {
     else groups.push([comment]);
   }
 
-  return groups.map((group) => {
+  return groups;
+};
+
+/**
+ * The comments that may hold code, with `//` comments on neighbouring lines joined to one text. An empty line ends a text,
+ * unless a bracket is still open there. A comment behind code is left out: it often shows an equal call, as in
+ * `merge(a, b); // a.merge(b);`.
+ */
+export const commentedTexts = (sourceCode: SourceCode): CommentedText[] => {
+  const groups = neighbourGroups(sourceCode);
+  const joined = joinOpenGroups(groups, textOf, (previous, next) => isAfterEmptyLines(previous, next, sourceCode));
+
+  return joined.map((group) => {
     const [first] = group;
     const last = group.at(-1) ?? first;
     const loc = { start: first.loc.start, end: last.loc.end };

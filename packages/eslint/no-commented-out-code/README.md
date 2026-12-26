@@ -52,7 +52,7 @@ This rule has no options and needs no type information.
 
 ## What it reports in TypeScript
 
-`//` comments on neighbouring lines are read as one text. The text is code when it ends in `;`, `{` or `}`, TypeScript parses it without an error, and it holds a statement that does something:
+`//` comments on neighbouring lines are read as one text. An empty line ends a text, unless a bracket is still open there. The text is code when it ends in `;`, `{` or `}`, TypeScript parses it without an error, and it holds a statement that does something:
 
 - A declaration, an import, an `if`, a loop, a `return`, a `throw`, a `break`.
 - A call, an assignment, `count++`, `delete order.name`, `new Order()`.
@@ -65,10 +65,12 @@ These pass:
 - JSDoc comments, with the examples in them, and license headers that start with `/*!`.
 - `/// <reference …>`, lint, TypeScript, Prettier and coverage directives, and `#region`.
 - Links.
+- Examples that start with `e.g.` or `i.e.`, or with a title such as `Usage` on a line of its own.
+- A formula: a name, `=` and arithmetic with names and numbers, such as `total = price * quantity;`.
 
 ## What it reports in Angular templates
 
-An HTML comment is code when it starts with a tag or with `@if`, `@for`, `@switch` or `@defer`, ends with a tag or `}`, and closes every tag it opens. A comment that only names a tag passes, such as `<!-- The <main> of the page -->` or `<!-- <header> -->`.
+An HTML comment is code when it starts with a tag or with `@if`, `@for`, `@switch` or `@defer`, ends with a tag or `}`, and closes every tag it opens. A comment that only names a tag passes, such as `<!-- The <main> of the page -->`, `<!-- <header> -->` or `<!-- <br> -->`. Words between tags without attributes pass too: `<!-- <order-list /> is replaced by <order-table /> -->`.
 
 ## Known limits
 
