@@ -212,7 +212,11 @@ Read files, databases and servers only in `data-access/`, and pass the result to
 
 **Error**
 
-Only in `src/feature/*.ts`
+Off in `*.ts`, `package.json`, `*.stories.ts`
+
+Other options in `src/data-access/*.ts`
+
+See [`packages/lint-suite/src/lib/layer-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/src/lib/layer-restrictions.const.ts)
 
 **Options**
 
@@ -243,6 +247,8 @@ import { readFileSync } from 'node:fs';
 
 export const readOrders = (): string => readFileSync('orders.txt', 'utf8');
 ```
+
+In `feature/`, `domain-logic/`, `ui/` and `data-access/`, `env` from `node:process` is reported too: use it in a `*.schema.ts` or `config/` file.
 
 [Rule documentation](https://typescript-eslint.io/rules/no-restricted-imports/)
 
@@ -333,7 +339,7 @@ Off in `*.ts`, `package.json`, `*.stories.ts`
   {
     "object": "process",
     "property": "env",
-    "message": "Read it once in a *.schema.ts or config/ file, and pass the parsed value in."
+    "message": "Use the environment only in a *.schema.ts or config/ file, and pass the parsed value in."
   }
 ]
 ```

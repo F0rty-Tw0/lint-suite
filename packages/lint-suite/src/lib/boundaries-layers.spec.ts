@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { recommended } from '../eslint.ts';
 import { boundaries } from './boundaries.ts';
-import { LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.const.ts';
+import { ENVIRONMENT_IMPORTS, LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.const.ts';
 import { TYPESCRIPT_FILES } from './test/common/typescript-files.const.ts';
 import { calculatedConfig } from './test/utils/calculated-config.spec.util.ts';
 import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
@@ -106,6 +106,14 @@ const ENV_READERS = [
   'vite.config.ts'
 ];
 
+const ENV_IMPORTS = [
+  "import { env } from 'node:process';",
+  "import { env as settings } from 'process';",
+  "import { cwd, env } from 'node:process';"
+];
+
+const ENV_FREE_IMPORTS = ["import { cwd } from 'node:process';", "import { env } from './config/env';"];
+
 describe('boundaries, the outside world', () => {
   it.each(OUTSIDE_IMPORTS)('reports %s in a layer that only computes', async (code) => {
     const ruleIds = await layerIds(code, 'src/domain-logic/orders.ts');
@@ -168,6 +176,31 @@ describe('boundaries, process.env', () => {
     expect(ruleIds).toStrictEqual([]);
   });
 
+  it.each(ENV_IMPORTS)('reports %s in each layer', async (code) => {
+    const fromFeature = await layerIds(code, 'src/feature/orders.ts');
+    const fromDataAccess = await layerIds(code, 'src/data-access/orders.ts');
+
+    expect([fromFeature, fromDataAccess]).toStrictEqual([[IMPORTS_ID], [IMPORTS_ID]]);
+  });
+
+  it.each(ENV_READERS)('accepts an imported env in %s', async (filePath) => {
+    const ruleIds = await layerIds("import { env } from 'node:process';", filePath);
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
+  it.each(ENV_FREE_IMPORTS)('accepts %s', async (code) => {
+    const ruleIds = await layerIds(code, 'src/feature/orders.ts');
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
+  it.each(['src/feature/env.schema.ts', 'src/feature/vite.config.ts'])('still reports node:fs in %s', async (filePath) => {
+    const ruleIds = await layerIds("import { readFileSync } from 'node:fs';", filePath);
+
+    expect(ruleIds).toStrictEqual([IMPORTS_ID]);
+  });
+
   it('accepts another member of process', async () => {
     const ruleIds = await layerIds('export const folder = process.cwd();', 'src/feature/orders.ts');
 
@@ -193,7 +226,7 @@ describe('boundaries, folder of the config', () => {
 
 describe('recommended, layer files', () => {
   it.each([
-    [IMPORTS_ID, [{ paths: LAYER_IMPORTS }]],
+    [IMPORTS_ID, [{ paths: [...LAYER_IMPORTS, ...ENVIRONMENT_IMPORTS] }]],
     [FETCH_ID, [LAYER_FETCH]],
     [ENV_ID, [PROCESS_ENV]],
     ['no-restricted-syntax', TYPESCRIPT_RESTRICTIONS]

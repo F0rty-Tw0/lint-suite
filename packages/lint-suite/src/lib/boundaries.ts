@@ -41,7 +41,7 @@ import { localPlugin } from './typescript-local-plugin.ts';
  *
  * Rules for files in a layer folder below `src/`, except tests, stories and `config/`:
  * - `@typescript-eslint/no-restricted-imports`: Angular's `HttpClient` and Node's file, HTTP and SQLite modules are imported
- *   only in `data-access/`. Type imports are allowed.
+ *   only in `data-access/`. Type imports are allowed. `env` from `node:process` follows the rule for `process.env`.
  * - `no-restricted-globals`: the global `fetch` is called only in `data-access/`.
  * - `no-restricted-properties`: `process.env` is read only in `*.schema.ts` and `config/`. Not checked in a `utils/` or
  *   `common/` folder that is in no other layer folder.

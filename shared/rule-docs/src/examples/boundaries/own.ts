@@ -136,6 +136,7 @@ export const orderCount = (): number => readFileSync('orders.txt', 'utf8').split
 
 export const readOrders = (): string => readFileSync('orders.txt', 'utf8');
 `
-    }
+    },
+    note: 'In `feature/`, `domain-logic/`, `ui/` and `data-access/`, `env` from `node:process` is reported too: use it in a `*.schema.ts` or `config/` file.'
   }
 ];

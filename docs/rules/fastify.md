@@ -93,7 +93,7 @@ Other options in `src/data-access/*.ts`
   {
     "object": "process",
     "property": "env",
-    "message": "Read it once in a *.schema.ts or config/ file, and pass the parsed value in."
+    "message": "Use the environment only in a *.schema.ts or config/ file, and pass the parsed value in."
   }
 ]
 ```
@@ -130,7 +130,7 @@ Other options in `src/feature/*.ts`
   {
     "object": "process",
     "property": "env",
-    "message": "Read it once in a *.schema.ts or config/ file, and pass the parsed value in."
+    "message": "Use the environment only in a *.schema.ts or config/ file, and pass the parsed value in."
   }
 ]
 ```

@@ -895,7 +895,7 @@ export class Viewport {
 }
 ```
 
-The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
+The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-globals)
 
@@ -978,7 +978,7 @@ Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main
   {
     "object": "process",
     "property": "env",
-    "message": "Read it once in a *.schema.ts or config/ file, and pass the parsed value in."
+    "message": "Use the environment only in a *.schema.ts or config/ file, and pass the parsed value in."
   }
 ]
 ```
@@ -1034,7 +1034,7 @@ Other options in `src/*.routes.ts`
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
-    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
@@ -1077,7 +1077,7 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
-    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
@@ -1116,7 +1116,7 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
-    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > Identifier.params:first-child > TSTypeAnnotation > :not(TSUnknownKeyword)",
+    "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
