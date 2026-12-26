@@ -96,7 +96,9 @@ const HANDLERS: [string, string[]][] = [
   ['const handler = class extends ErrorHandler { public handleError(error: Error): void {} };', ['handler']],
   ['class AppHandler implements ErrorHandler { public handleError = (error: unknown): void => {}; }', []],
   ['class AppHandler implements ErrorHandler { public handleError(error: unknown): void {} }', []],
-  ['class OrdersApi { public handleError(error: HttpErrorResponse): void {} }', []]
+  ['class OrdersApi { public handleError(error: HttpErrorResponse): void {} }', []],
+  ['class AppHandler implements ErrorHandler { public handleError(this: AppHandler, error: unknown): void {} }', []],
+  ['class AppHandler implements ErrorHandler { public handleError(this: AppHandler, error: Error): void {} }', ['handler']]
 ];
 
 const MEMBERS: [string, string[]][] = [
