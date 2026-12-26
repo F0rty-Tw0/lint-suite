@@ -85,6 +85,7 @@ These are not reported:
 - A URL that does not look like one, for example a parameter `input` without a type.
 - A `const` that stands below the call in the file.
 - `signal: undefined`.
+- `window.fetch(url)`, `self.fetch(url)` and a cast such as `(fetch as Loader)(url)`. Of the member calls, only `globalThis.fetch(url)` is checked.
 - A `fetch` that was imported, for example from `undici`, or stored under another name.
 
 This is reported although it may be fine: a `Request` whose name ends in `url`, `uri`, `href` or `endpoint`, when the variable has no type annotation of its own.

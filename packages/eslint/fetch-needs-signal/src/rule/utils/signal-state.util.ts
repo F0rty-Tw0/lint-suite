@@ -24,11 +24,20 @@ const propertyState = (property: TSESTree.Property): SignalState => {
   return name === 'signal' ? 'present' : 'missing';
 };
 
+const isEmptyOptions = (value: TSESTree.Node): boolean => {
+  if (value.type === TSESTree.AST_NODE_TYPES.Literal) return value.value === null;
+
+  return ASTUtils.isIdentifier(value) && value.name === 'undefined';
+};
+
 /** Whether the options of `fetch` or `Request` hold a `signal`. */
 const optionsState = (options: TSESTree.Node | undefined, sourceCode: SourceCode): SignalState => {
   if (options === undefined) return 'missing';
 
   const value = withoutTypeWrapper(options);
+  const isEmpty = isEmptyOptions(value);
+
+  if (isEmpty) return 'missing';
 
   if (value.type === TSESTree.AST_NODE_TYPES.ObjectExpression) {
     const states = value.properties.map((property) => {
