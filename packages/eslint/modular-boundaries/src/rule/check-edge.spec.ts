@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { checkEdge } from './check-edge.ts';
-import type { ConstraintSet, EdgeReport, Project, RuleOptions, Target } from './common/modular-boundaries.type.ts';
+import type { Constraint, ConstraintSet, EdgeReport, Project, RuleOptions, Target } from './common/modular-boundaries.type.ts';
 import { constraintSetStub, constraintStub, projectStub, sourceConstraintSetStub } from './test/utils/check-edge.spec.util.ts';
 
 type EdgeOverrides = {
@@ -263,6 +263,19 @@ test('a mistyped tag of the source or the target reports mistypedTag', (): void 
   assert.deepEqual(check({ target, constraints: constraintsWith(app) }), expectedFor('app'));
   assert.deepEqual(check({ target, constraints: constraintsWith(lib) }), expectedFor('lib'));
   assert.equal(check({ target, constraints: constraintsWith(bare) }), undefined);
+});
+
+test('a mistyped tag comes before the constraint that fails because of it', (): void => {
+  const mistyped = { tag: 'type:uis', known: 'type:ui' };
+  const constraint = constraintStub({ onlyTags: ['type:ui'] });
+  const mistypedTags: [Project, typeof mistyped][] = [[bare, mistyped]];
+  const sourceMatches: [Project, Constraint[]][] = [[app, [constraint]]];
+  const failing = constraintSetStub({ constraints: [constraint], sourceMatches, eslintSourceMatched: [app], mistypedTags });
+  const untagged = constraintSetStub({ constraints: [constraint], mistypedTags });
+  const target = viaPackage(bare);
+
+  assert.equal(check({ target, constraints: failing })?.messageId, 'mistypedTag');
+  assert.equal(check({ target, constraints: untagged })?.messageId, 'mistypedTag');
 });
 
 test('an edge failing two checks gets the earlier one', (): void => {

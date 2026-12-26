@@ -34,6 +34,7 @@ const misspelled = { depConstraints: misspelledConstraints };
 const pageConstraint: DepConstraint = { sourceTag: 'type:page', notDependOnLibsWithTags: ['type:page'] };
 const pageConstraints = [pageConstraint, anyProject];
 const otherTags = { depConstraints: pageConstraints };
+const targetTypo = constraintOptions({ sourceTag: 'type:feature', onlyDependOnLibsWithTags: ['type:dat'] });
 
 const valid: RuleTester.ValidTestCase[] = [
   validCase('allows a target carrying an allowed tag', featureFile, IMPORT_UI, ONLY_UI_OPTIONS),
@@ -67,6 +68,15 @@ const invalid: RuleTester.InvalidTestCase[] = [
       featureFile,
       `${IMPORT_DATA}\n${IMPORT_UI}`,
       misspelled
+    ),
+    'mistypedTag'
+  ),
+  invalidCase(
+    validCase(
+      'reports a mistyped tag of the imported project once per file, not as a failed constraint',
+      featureFile,
+      `${IMPORT_DATA}\n${IMPORT_DATA}`,
+      targetTypo
     ),
     'mistypedTag'
   )

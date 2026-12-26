@@ -105,11 +105,15 @@ const crossProjectReport = (input: CheckEdgeInput, target: ProjectTarget): EdgeR
 
   if (circular) return circular;
 
+  const mistyped = mistypedTagReport(constraints, source, project);
+
+  if (mistyped) return mistyped;
+
   const isMatched = constraints.eslintSourceMatched.has(source);
   const isUntagged = constraints.hasEslintConstraints && !isMatched;
   const edge = { source, target: project };
 
-  if (!isUntagged) return findConstraintViolation(constraints, edge) ?? mistypedTagReport(constraints, source, project);
+  if (!isUntagged) return findConstraintViolation(constraints, edge);
 
   const data = { source: source.id, target: project.id };
   const report: EdgeReport = {
