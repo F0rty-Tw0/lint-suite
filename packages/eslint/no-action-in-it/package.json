@@ -1,0 +1,51 @@
+{
+  "name": "@lint-suite/eslint-no-action-in-it",
+  "version": "1.0.0",
+  "description": "Report an action inside a Vitest `it` or `test` block, so that the block only asserts",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/F0rty-Tw0/lint-suite.git",
+    "directory": "packages/eslint/no-action-in-it"
+  },
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "rule/**/*.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@typescript-eslint/utils": "catalog:typescript"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:base",
+    "typescript": "catalog:typescript-compatibility"
+  },
+  "devDependencies": {
+    "vitest": "catalog:dev",
+    "@lint-suite/rule-internals": "workspace:*",
+    "typescript-eslint": "catalog:dev"
+  },
+  "nx": {
+    "name": "eslint-no-action-in-it",
+    "sourceRoot": "packages/eslint/no-action-in-it/src",
+    "projectType": "library",
+    "targets": {
+      "typecheck": {}
+    }
+  }
+}
