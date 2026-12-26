@@ -333,6 +333,25 @@ A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
 `data-access/` or `ui/`) and stands beside another such folder in `src/` or
 `src/app/`. Slices do not import each other, and never import `shell/`.
 
+### The outside world stays in `data-access/`
+
+The `boundaries` config also limits what a file in a layer folder below `src/`
+may reach. Tests, stories, stubs, mocks and test folders are exempt.
+
+- In `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/`: no import of
+  `HttpClient`, `HttpBackend` or `httpResource`, none of `node:fs`, `node:http`,
+  `node:https` or `node:sqlite`, and no global `fetch`. Type imports are fine.
+- In these folders and in `data-access/`: no `process.env`, except in
+  `*.schema.ts` and `*.config.*` files.
+
+A `config/` or `configs/` folder may do all of this. A project without layer
+folders is not checked.
+
+The rules are `@typescript-eslint/no-restricted-imports`,
+`no-restricted-globals` and `no-restricted-properties`. ESLint replaces options
+rather than merging them: if you set one of them yourself, your list is the only
+one that counts for those files.
+
 ### Unused Angular instance fields
 
 The `angular` config enables `lint-suite-angular/no-unused-angular-fields`.

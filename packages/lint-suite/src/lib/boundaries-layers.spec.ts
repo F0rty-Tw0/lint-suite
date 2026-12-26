@@ -1,0 +1,178 @@
+import { ESLint } from 'eslint';
+import { describe, expect, it } from 'vitest';
+
+import { recommended } from '../eslint.ts';
+import { boundaries } from './boundaries.ts';
+import { LAYER_FETCH, LAYER_IMPORTS, PROCESS_ENV } from './layer-restrictions.const.ts';
+import { ENUM_RESTRICTION, NAMESPACE_RESTRICTION } from './restricted-syntax.const.ts';
+import { TYPESCRIPT_FILES } from './test/common/typescript-files.const.ts';
+import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
+
+const IMPORTS_ID = '@typescript-eslint/no-restricted-imports';
+const FETCH_ID = 'no-restricted-globals';
+const ENV_ID = 'no-restricted-properties';
+const LAYER_IDS = new Set<string | null>([IMPORTS_ID, FETCH_ID, ENV_ID]);
+
+const eslint = new ESLint({
+  overrideConfigFile: true,
+  overrideConfig: [...boundaries, TYPESCRIPT_FILES]
+});
+
+const recommendedEslint = new ESLint({ overrideConfigFile: true, overrideConfig: recommended });
+
+const layerIds = async (code: string, filePath: string): Promise<(string | null)[]> => {
+  const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+  return ruleIds.filter((ruleId) => LAYER_IDS.has(ruleId));
+};
+
+const recommendedRule = async (filePath: string, ruleId: string): Promise<unknown> => {
+  const config = (await recommendedEslint.calculateConfigForFile(filePath)) as ESLint.CalculatedConfig;
+
+  return config.rules?.[ruleId];
+};
+
+const OUTSIDE_IMPORTS = [
+  "import { HttpClient } from '@angular/common/http';",
+  "import { HttpBackend } from '@angular/common/http';",
+  "import { httpResource } from '@angular/common/http';",
+  "import { HttpClient, type HttpErrorResponse } from '@angular/common/http';",
+  "import { readFileSync } from 'node:fs';",
+  "import fs from 'fs';",
+  "import { readFile } from 'node:fs/promises';",
+  "import { readFile } from 'fs/promises';",
+  "import { request } from 'node:http';",
+  "import { request } from 'http';",
+  "import { request } from 'node:https';",
+  "import { request } from 'https';",
+  "import { DatabaseSync } from 'node:sqlite';",
+  "import { DatabaseSync } from 'sqlite';"
+];
+
+const HARMLESS_IMPORTS = [
+  "import type { HttpClient } from '@angular/common/http';",
+  "import { type HttpClient } from '@angular/common/http';",
+  "import { HttpErrorResponse } from '@angular/common/http';",
+  "import { provideHttpClient } from '@angular/common/http';",
+  "import type { Stats } from 'node:fs';",
+  "import { join } from 'node:path';"
+];
+
+const PURE_FILES = [
+  'src/domain-logic/orders.ts',
+  'src/feature/orders.ts',
+  'src/ui/orders.ts',
+  'src/utils/orders.ts',
+  'src/common/orders.ts',
+  'libs/shop/src/app/orders/domain-logic/load/orders.ts'
+];
+
+const OUTSIDE_FILES = [
+  'src/data-access/orders.ts',
+  'src/feature/data-access/orders.ts',
+  'src/common/config/orders.ts',
+  'src/common/configs/orders.ts',
+  'src/utils/orders.spec.ts',
+  'src/utils/orders.test.ts',
+  'src/ui/orders.stories.ts',
+  'src/test/utils/orders.ts',
+  'src/utils/testing/orders.ts',
+  'src/orders.ts',
+  'libs/common/scripts/orders.ts',
+  'ui/orders.ts'
+];
+
+const ENV_FILES = [...PURE_FILES, 'src/data-access/orders.ts'];
+
+const ENV_READERS = [
+  'src/common/env.schema.ts',
+  'src/feature/config/orders.ts',
+  'src/feature/configs/orders.ts',
+  'src/utils/orders.spec.ts',
+  'src/test/utils/orders.ts',
+  'src/feature/vitest.config.ts',
+  'src/main.ts',
+  'vite.config.ts'
+];
+
+describe('boundaries, the outside world', () => {
+  it.each(OUTSIDE_IMPORTS)('reports %s in a layer that only computes', async (code) => {
+    const ruleIds = await layerIds(code, 'src/domain-logic/orders.ts');
+
+    expect(ruleIds).toStrictEqual([IMPORTS_ID]);
+  });
+
+  it.each(HARMLESS_IMPORTS)('accepts %s', async (code) => {
+    const ruleIds = await layerIds(code, 'src/domain-logic/orders.ts');
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
+  it.each(PURE_FILES)('reports an import and a fetch in %s', async (filePath) => {
+    const code = "import { readFileSync } from 'node:fs';\nfetch('/orders');";
+    const ruleIds = await layerIds(code, filePath);
+
+    expect(ruleIds).toStrictEqual([IMPORTS_ID, FETCH_ID]);
+  });
+
+  it.each(OUTSIDE_FILES)('accepts both in %s', async (filePath) => {
+    const code = "import { readFileSync } from 'node:fs';\nfetch('/orders');";
+    const ruleIds = await layerIds(code, filePath);
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
+  it.each(["globalThis.fetch('/orders');", "window.fetch('/orders');"])('reports %s', async (code) => {
+    const ruleIds = await layerIds(code, 'src/feature/orders.ts');
+
+    expect(ruleIds).toStrictEqual([FETCH_ID]);
+  });
+
+  it.each(['const load = (fetch: () => void): void => fetch();', 'type Load = typeof fetch;', 'service.fetch();'])(
+    'accepts %s, which does not call the global',
+    async (code) => {
+      const ruleIds = await layerIds(code, 'src/feature/orders.ts');
+
+      expect(ruleIds).toStrictEqual([]);
+    }
+  );
+});
+
+describe('boundaries, process.env', () => {
+  it.each(ENV_FILES)('reports process.env in %s', async (filePath) => {
+    const ruleIds = await layerIds('export const key = process.env.KEY;', filePath);
+
+    expect(ruleIds).toStrictEqual([ENV_ID]);
+  });
+
+  it('reports a destructured env', async () => {
+    const ruleIds = await layerIds('const { env } = process;', 'src/utils/orders.ts');
+
+    expect(ruleIds).toStrictEqual([ENV_ID]);
+  });
+
+  it.each(ENV_READERS)('accepts process.env in %s', async (filePath) => {
+    const ruleIds = await layerIds('export const key = process.env.KEY;', filePath);
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
+  it('accepts another member of process', async () => {
+    const ruleIds = await layerIds('export const folder = process.cwd();', 'src/utils/orders.ts');
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+});
+
+describe('recommended, layer files', () => {
+  it.each([
+    [IMPORTS_ID, [{ paths: LAYER_IMPORTS }]],
+    [FETCH_ID, [LAYER_FETCH]],
+    [ENV_ID, [PROCESS_ENV]],
+    ['no-restricted-syntax', [ENUM_RESTRICTION, NAMESPACE_RESTRICTION]]
+  ])('keeps every entry of %s', async (ruleId, options) => {
+    const rule = await recommendedRule('src/utils/orders.ts', ruleId);
+
+    expect(rule).toStrictEqual([2, ...options]);
+  });
+});

@@ -219,6 +219,16 @@ shows how to turn it on.
   `src/orders/` with a `feature/` folder, imports from another slice. Migration:
   move the shared code to `src/common/`.
 
+### Files, servers and the environment in one place
+
+In a layer folder below `src/`, `boundaries` now reports imports of Angular's
+`HttpClient` and of Node's file, HTTP and SQLite modules, and the global `fetch`,
+outside `data-access/` and `config/`. It reports `process.env` outside
+`*.schema.ts` and `config/`. This is breaking. Migration: move the call to
+`data-access/` and pass the result in. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#the-outside-world-stays-in-data-access)
+lists the folders.
+
 ### Less work by hand
 
 - `eslint --fix` now fixes `local/no-inline-return-object` when the function

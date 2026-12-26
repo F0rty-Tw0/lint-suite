@@ -6,6 +6,7 @@ import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { defineConfig } from 'eslint/config';
 import boundariesPlugin from 'eslint-plugin-boundaries';
 
+import { boundariesLayers } from './boundaries-layers.ts';
 import { PROJECT_CONSTRAINTS } from './project-constraints.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
@@ -37,6 +38,12 @@ import { localPlugin } from './typescript-local-plugin.ts';
  *   - A barrel (`index.ts`) outside `test` exports no stub, no mock and nothing below `test`.
  * - `local/file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example. A file
  *   outside the layer folders and a test file are not checked.
+ *
+ * Rules for files in a layer folder below `src/`, except tests, stories and `config/`:
+ * - `@typescript-eslint/no-restricted-imports`: Angular's `HttpClient` and Node's file, HTTP and SQLite modules are imported
+ *   only in `data-access/`. Type imports are allowed.
+ * - `no-restricted-globals`: the global `fetch` is called only in `data-access/`.
+ * - `no-restricted-properties`: `process.env` is read only in `*.schema.ts` and `config/`.
  *
  * Rules for `package.json`:
  * - `modular-boundaries/dependency-checks`: a project's `package.json` dependencies stay in step with its imports, the
@@ -101,6 +108,7 @@ export const boundaries = defineConfig([
       'modular-boundaries/dependency-checks': 'error'
     }
   },
+  ...boundariesLayers,
   {
     files: ['**/*.stories.ts'],
     rules: {
