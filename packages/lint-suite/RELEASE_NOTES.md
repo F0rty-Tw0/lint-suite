@@ -148,6 +148,9 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 instead of merging them, so your own entry for one of these three rules has to
 repeat what you want to keep. In Oxlint, put `vitest` after `angular`.
 
+`@lint-suite/oxlint-config` now accepts `lint-suite` 5 too. Version 2.0.1 and older do
+not, so update both packages together.
+
 ### Commented-out code
 
 Three presets now report a comment that holds code. This is breaking. Migration:

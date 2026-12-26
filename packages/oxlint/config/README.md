@@ -72,7 +72,7 @@ import { recommended, angular, defineLintSuiteConfig } from '@lint-suite/oxlint-
 export default defineLintSuiteConfig(recommended, angular);
 ```
 
-It needs `lint-suite` installed (optional peer `^3.0.0 || ^4.0.0`).
+It needs `lint-suite` installed (optional peer `^3.0.0 || ^4.0.0 || ^5.0.0`).
 
 Exports:
 
