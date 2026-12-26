@@ -1,4 +1,4 @@
-import { ENVIRONMENT_FILES, LAYER_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
+import { ENVIRONMENT_FILES, LAYER_FILES, TEST_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
 
@@ -6,15 +6,14 @@ import { ACTION_FILES } from './action-files.const.ts';
 import { FASTIFY_RESTRICTIONS, PROCESS_OUTPUT_RESTRICTIONS, SERVER_LOG_RESTRICTIONS } from './fastify-restrictions.const.ts';
 import { PROCESS_ENV } from './layer-restrictions.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
+import { filesInBoth } from './utils/files-in-both.util.ts';
 
 const NON_PRODUCTION_FILES = [
-  '**/*.spec.ts',
-  '**/*.test.ts',
-  '**/*.e2e.ts',
-  '**/*.stories.ts',
+  ...TEST_FILES,
   '**/*.config.ts',
   '**/*.setup.ts',
   '**/test-setup.ts',
+  '**/__mocks__/**',
   '**/__tests__/**',
   '**/e2e/**',
   '**/test/**',
@@ -25,16 +24,12 @@ const NON_PRODUCTION_FILES = [
 const HANDLER_FILES = ['**/feature/**/*.ts', '**/domain-logic/**/*.ts'];
 const HANDLER_RESTRICTIONS = [...PROCESS_OUTPUT_RESTRICTIONS, ...SERVER_LOG_RESTRICTIONS];
 
-const inLayers = (pattern: string): string[] => {
-  return [pattern, ...LAYER_FILES];
-};
-
-const LAYER_TS_FILES = [inLayers('**/*.ts')];
-const LAYER_HANDLER_FILES = HANDLER_FILES.map(inLayers);
+const LAYER_TS_FILES = filesInBoth(['**/*.ts'], LAYER_FILES);
+const LAYER_HANDLER_FILES = filesInBoth(HANDLER_FILES, LAYER_FILES);
 
 /**
- * Rules for the production `.ts` files of a server on Fastify and Pino; tests, stories, `*.config.ts`, `*.setup.ts` and
- * the folders `__tests__/`, `e2e/`, `test/`, `testing/` and `tests/` are left out. Not part of `recommended`: add it after
+ * Rules for the production `.ts` files of a server on Fastify and Pino; tests, stories, stubs, mocks, `*.config.ts`,
+ * `*.setup.ts` and the folders `__mocks__/`, `__tests__/`, `e2e/`, `test/`, `testing/` and `tests/` are left out. Not part of `recommended`: add it after
  * `recommended` in the config of a server.
  *
  * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/fastify.md).
