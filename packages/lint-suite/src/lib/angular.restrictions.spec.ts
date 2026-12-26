@@ -83,6 +83,12 @@ const NON_PRODUCTION_FILES = [
 
 const GUARD = 'export const ordersGuard: CanActivateFn = () => true;';
 const RESOLVER = 'export const ordersResolver: ResolveFn<Order> = () => ORDER;';
+const LAYERS = ['common', 'data-access', 'domain-logic', 'ui', 'utils'];
+const GUARD_PLACES = [
+  'shop/src/app/feature/orders.guard.ts',
+  'shop/src/app/feature-list/orders.guard.ts',
+  'shop/src/app/orders.guard.spec.ts'
+];
 
 const component = (body: string): string => {
   return `@Component({ selector: 'app-orders', template: '' })\nexport class Orders {\n${body}\n}\n`;
@@ -143,20 +149,23 @@ describe('FEATURE: restrictions of the angular preset', () => {
       expect(rules).toStrictEqual([TYPES_RULE]);
     });
 
+    it.each(LAYERS)('WHEN it stands in the layer folder %s of a library THEN it is reported', async (layer) => {
+      const rules = await reported(eslint, GUARD, `orders/src/lib/${layer}/orders.guard.ts`);
+
+      expect(rules).toStrictEqual([TYPES_RULE]);
+    });
+
     it('WHEN it stands in src/app/ of an app THEN it is reported', async () => {
       const rules = await reported(eslint, GUARD, 'shop/src/app/orders.guard.ts');
 
       expect(rules).toStrictEqual([TYPES_RULE]);
     });
 
-    it.each(['orders/feature/orders.guard.ts', 'orders/feature-list/orders.guard.ts', 'orders/domain-logic/orders.guard.spec.ts'])(
-      'WHEN it stands in %s THEN it is not reported',
-      async (file) => {
-        const rules = await reported(eslint, GUARD, file);
+    it.each(GUARD_PLACES)('WHEN it stands in %s THEN it is not reported', async (file) => {
+      const rules = await reported(eslint, GUARD, file);
 
-        expect(rules).toStrictEqual([]);
-      }
-    );
+      expect(rules).toStrictEqual([]);
+    });
   });
 
   describe('GIVEN a project below feature/ with a config of its own', () => {
