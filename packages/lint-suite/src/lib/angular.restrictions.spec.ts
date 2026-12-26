@@ -7,7 +7,7 @@ import {
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { angular } from './angular.ts';
 
@@ -143,6 +143,12 @@ describe('FEATURE: restrictions of the angular preset', () => {
       expect(rules).toStrictEqual([TYPES_RULE]);
     });
 
+    it('WHEN it stands in src/app/ of an app THEN it is reported', async () => {
+      const rules = await reported(eslint, GUARD, 'shop/src/app/orders.guard.ts');
+
+      expect(rules).toStrictEqual([TYPES_RULE]);
+    });
+
     it.each(['orders/feature/orders.guard.ts', 'orders/feature-list/orders.guard.ts', 'orders/domain-logic/orders.guard.spec.ts'])(
       'WHEN it stands in %s THEN it is not reported',
       async (file) => {
@@ -153,28 +159,28 @@ describe('FEATURE: restrictions of the angular preset', () => {
     );
   });
 
-  describe('GIVEN a project that itself lies below feature/', () => {
+  describe('GIVEN a project below feature/ with a config of its own', () => {
     const project = join(import.meta.dirname, 'feature', 'orders');
-    let preset: Linter.Config[];
+    const nested = angular.map((config) => {
+      const scoped: Linter.Config = { ...config, basePath: project };
 
-    beforeAll(async () => {
-      vi.resetModules();
-      vi.spyOn(process, 'cwd').mockReturnValue(project);
-
-      const module = await import('./angular.ts');
-
-      preset = module.angular;
+      return scoped;
     });
+    const linters: [string, ESLint][] = [
+      ['the workspace root', linterFor(process.cwd(), nested)],
+      ['the project folder', linterFor(project, nested)]
+    ];
 
-    afterAll(() => {
-      vi.restoreAllMocks();
-    });
-
-    it('WHEN it holds a route guard THEN it is not reported', async () => {
-      const linter = linterFor(project, preset);
-      const rules = await reported(linter, GUARD, 'feature/orders/orders.guard.ts');
+    it.each(linters)('WHEN ESLint runs in %s THEN a guard in no layer folder is not reported', async (_name, linter) => {
+      const rules = await reported(linter, GUARD, 'feature/orders/src/lib/orders.guard.ts');
 
       expect(rules).toStrictEqual([]);
+    });
+
+    it.each(linters)('WHEN ESLint runs in %s THEN a guard in another layer folder is reported', async (_name, linter) => {
+      const rules = await reported(linter, GUARD, 'feature/orders/src/lib/domain-logic/orders.guard.ts');
+
+      expect(rules).toStrictEqual([TYPES_RULE]);
     });
   });
 

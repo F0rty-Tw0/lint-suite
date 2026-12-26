@@ -42,7 +42,7 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   },
   {
     rule: 'typescript/no-restricted-types',
-    file: 'apps/shell/src/orders.guard.ts'
+    file: 'apps/shell/src/app/orders.guard.ts'
   },
   {
     rule: 'eslint-js/no-restricted-syntax',

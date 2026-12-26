@@ -15,6 +15,14 @@ const TYPED_RULES: string[] = [
   'lint-suite-angular/no-unused-angular-fields'
 ];
 
+const GUARD_SEVERITIES: [string, string | undefined][] = [
+  ['src/app/orders.guard.ts', 'error'],
+  ['src/lib/domain-logic/orders.guard.ts', 'error'],
+  ['src/lib/orders.guard.ts', undefined],
+  ['src/app/feature/orders.guard.ts', 'off'],
+  ['src/app/orders.guard.spec.ts', 'off']
+];
+
 describe('FEATURE: angular', () => {
   describe('GIVEN the config', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
@@ -57,6 +65,15 @@ describe('FEATURE: angular', () => {
         window: 'readonly',
         process: 'readonly'
       });
+    });
+  });
+
+  describe('GIVEN the entry for route guard types', () => {
+    it.each(GUARD_SEVERITIES)('WHEN it is read for %s THEN it is %s', (file, expected) => {
+      const entries = [ruleAt(angular, file, 'typescript/no-restricted-types')];
+      const [severity] = entries.flat();
+
+      expect(severity).toBe(expected);
     });
   });
 

@@ -2,7 +2,12 @@ import {
   DEV_MODE_RESTRICTIONS,
   ROUTE_FUNCTION_RESTRICTION
 } from '@lint-suite/rule-internals/common/angular-app-restrictions.const.ts';
-import { BROWSER_GLOBAL_FILES, GUARD_FILES, TEST_FILES } from '@lint-suite/rule-internals/common/angular-files.const.ts';
+import {
+  BROWSER_GLOBAL_FILES,
+  GUARD_FILES,
+  OUTSIDE_FEATURE_FILES,
+  TEST_FILES
+} from '@lint-suite/rule-internals/common/angular-files.const.ts';
 import {
   ANGULAR_RESTRICTIONS,
   BROWSER_GLOBAL_RESTRICTIONS,
@@ -10,8 +15,6 @@ import {
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
-import { isBelowFeature } from '@lint-suite/rule-internals/utils/feature-project.util.ts';
-import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
@@ -25,12 +28,6 @@ const SYNTAX_RESTRICTIONS = [...ANGULAR_RESTRICTIONS, ...DEV_MODE_RESTRICTIONS];
 const LAYER_GLOBALS = [...BROWSER_GLOBAL_RESTRICTIONS, ...LAYER_FETCH.globals];
 
 const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
-
-const cwd = process.cwd();
-const root = workspaceRoot(cwd);
-const isFeatureProject = isBelowFeature(root, cwd);
-// The patterns match paths below the config file, so they cannot see that the whole project lies in feature/.
-const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
 
 /**
  * Angular rules from `@angular-eslint/eslint-plugin` for every `.ts` file, with browser, ES2025 and Node globals.
@@ -85,7 +82,7 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of
  *   `boundaries` for its layer folders.
  * - `typescript/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like) only below
- *   `feature/` or `feature-…/`.
+ *   `feature/` or `feature-…/`; checks `src/app/` and the other layer folders below `src/`.
  *
  * Turned off:
  * - `eslint/no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup, `main.ts` and `*.util.ts`; there
@@ -139,8 +136,7 @@ export const angular: OxlintConfig = {
         '@angular-eslint/relative-url-prefix': 'error',
         '@angular-eslint/use-component-selector': 'error',
         'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS],
-        'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS],
-        'typescript/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }]
+        'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS]
       }
     },
     {
@@ -159,7 +155,8 @@ export const angular: OxlintConfig = {
     { files: BROWSER_GLOBAL_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
     { files: LAYER_BROWSER_FILES, rules: { 'eslint/no-restricted-globals': ['error', LAYER_FETCH] } },
     { files: UNRESTRICTED_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
-    { files: guardFiles, rules: { 'typescript/no-restricted-types': 'off' } },
+    { files: OUTSIDE_FEATURE_FILES, rules: { 'typescript/no-restricted-types': ['error', { types: GUARD_TYPE_RESTRICTIONS }] } },
+    { files: GUARD_FILES, rules: { 'typescript/no-restricted-types': 'off' } },
     { files: ANGULAR_TEST_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS] } },
     { files: TEST_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS] } },
     { files: ACTION_FILES, rules: { 'eslint-js/no-restricted-syntax': ['error', ...ACTION_RESTRICTIONS] } }

@@ -557,18 +557,18 @@ export class Viewport {
     rule: '@typescript-eslint/no-restricted-types',
     summary: 'Put route guards and resolvers in the `feature` folder. They belong to the pages, not to the rules of your domain.',
     wrong: {
-      'domain-logic/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
+      'src/app/domain-logic/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
 
 export const cartGuard: CanActivateFn = () => true;
 `
     },
     right: {
-      'feature/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
+      'src/app/feature/cart.guard.ts': `import type { CanActivateFn } from '@angular/router';
 
 export const cartGuard: CanActivateFn = () => true;
 `
     },
-    note: 'The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMatchFn` and `ResolveFn`. A folder that starts with `feature-` counts too. A guard without a type inside the routes array is not found. Tests, stories, stubs and mocks are not checked.'
+    note: 'The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMatchFn` and `ResolveFn`. It checks `src/app/` and the folders `domain-logic/`, `data-access/`, `ui/`, `utils/` and `common/` below `src/`. A folder that starts with `feature-` counts as `feature/`. A guard in no layer folder of a library, such as `src/lib/cart.guard.ts`, is not reported, because the whole library may lie in `feature/`. A guard without a type inside the routes array is not found. Tests, stories, stubs and mocks are not checked.'
   },
   {
     rule: 'no-restricted-imports',

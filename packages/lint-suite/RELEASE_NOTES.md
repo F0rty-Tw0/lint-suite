@@ -165,7 +165,7 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 - An input, output or model after another field, and a field after the
   constructor.
 - Route guard and resolver types, such as `CanActivateFn`, outside a `feature` or
-  `feature-*` folder.
+  `feature-*` folder: in `src/app/`, and in the other layer folders below `src/`.
 
 `vitest` and `angular` now set `no-restricted-syntax`, with the entries of
 `typescript` included. `angular` also sets `no-restricted-globals` and

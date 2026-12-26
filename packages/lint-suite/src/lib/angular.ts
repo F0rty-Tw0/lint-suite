@@ -1,12 +1,15 @@
 import noUnusedAngularInstanceFieldPlugin from '@lint-suite/eslint-no-unused-angular-fields';
-import { BROWSER_GLOBAL_FILES, GUARD_FILES, TEST_FILES } from '@lint-suite/rule-internals/common/angular-files.const.ts';
+import {
+  BROWSER_GLOBAL_FILES,
+  GUARD_FILES,
+  OUTSIDE_FEATURE_FILES,
+  TEST_FILES
+} from '@lint-suite/rule-internals/common/angular-files.const.ts';
 import {
   ANGULAR_RESTRICTIONS,
   BROWSER_GLOBAL_RESTRICTIONS,
   GUARD_TYPE_RESTRICTIONS
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
-import { isBelowFeature } from '@lint-suite/rule-internals/utils/feature-project.util.ts';
-import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { configs, createProcessor } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
@@ -16,12 +19,6 @@ import { ACTION_FILES } from './action-files.const.ts';
 import { angularArchitecture } from './angular-architecture.ts';
 
 const ANGULAR_FILES = ['**/*.ts'];
-
-const cwd = process.cwd();
-const root = workspaceRoot(cwd);
-const isFeatureProject = isBelowFeature(root, cwd);
-// The patterns match paths below the config file, so they cannot see that the whole project lies in feature/.
-const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
 
 /**
  * Angular rules for components, directives and services in `.ts` files. Also makes inline templates
@@ -69,7 +66,7 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
  *   `boundaries` preset for its layer folders.
  * - `@typescript-eslint/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like)
- *   only below `feature/` or `feature-…/`.
+ *   only below `feature/` or `feature-…/`; checks `src/app/` and the other layer folders below `src/`.
  *
  * Rules for files below `src/`, except tests and stories:
  * - `no-restricted-syntax`: `developmentMode` of NGXS and `disabled` of its devtools plugin are not a literal or an
@@ -152,8 +149,8 @@ export const angular = defineConfig([
     }
   },
   {
-    files: ANGULAR_FILES,
-    ignores: guardFiles,
+    files: OUTSIDE_FEATURE_FILES,
+    ignores: GUARD_FILES,
     plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
       // Bad: domain-logic/orders.guard.ts   Good: feature/orders.guard.ts
