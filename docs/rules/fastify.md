@@ -2,7 +2,7 @@
 
 <!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
-This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has two more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, and log an error as `{ err: error }`.
+This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has two more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, and log an error as `{ err: error }`. `no-restricted-properties` reports `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`: use `request.log`, which knows the request.
 
 - [Rules added by lint-suite](#rules-added-by-lint-suite)
 
@@ -72,6 +72,65 @@ Other options in `feature/**/*.ts`
     "object": "fastify",
     "property": "log",
     "message": "Use `request.log`, which knows the request."
+  }
+]
+```
+
+Other options in `src/data-access/*.ts`
+
+```json
+[
+  {
+    "object": "process",
+    "property": "stdout",
+    "message": "Log with Pino instead."
+  },
+  {
+    "object": "process",
+    "property": "stderr",
+    "message": "Log with Pino instead."
+  },
+  {
+    "object": "process",
+    "property": "env",
+    "message": "Read it once in a *.schema.ts or config/ file, and pass the parsed value in."
+  }
+]
+```
+
+Other options in `src/feature/*.ts`
+
+```json
+[
+  {
+    "object": "process",
+    "property": "stdout",
+    "message": "Log with Pino instead."
+  },
+  {
+    "object": "process",
+    "property": "stderr",
+    "message": "Log with Pino instead."
+  },
+  {
+    "object": "app",
+    "property": "log",
+    "message": "Use `request.log`, which knows the request."
+  },
+  {
+    "object": "server",
+    "property": "log",
+    "message": "Use `request.log`, which knows the request."
+  },
+  {
+    "object": "fastify",
+    "property": "log",
+    "message": "Use `request.log`, which knows the request."
+  },
+  {
+    "object": "process",
+    "property": "env",
+    "message": "Read it once in a *.schema.ts or config/ file, and pass the parsed value in."
   }
 ]
 ```

@@ -50,7 +50,9 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
   fastify: [
     { name: 'x.ts', label: '*.ts' },
     { name: 'x.action.ts', label: '*.action.ts' },
-    { name: 'feature/x.ts', label: 'feature/**/*.ts' }
+    { name: 'feature/x.ts', label: 'feature/**/*.ts' },
+    { name: 'src/data-access/x.ts', label: 'src/data-access/*.ts' },
+    { name: 'src/feature/x.ts', label: 'src/feature/*.ts' }
   ],
   json: [
     { name: 'x.json', label: '*.json' },

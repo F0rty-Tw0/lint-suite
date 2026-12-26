@@ -551,7 +551,7 @@ export class Viewport {
   }
 }
 `,
-    note: 'The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed.'
+    note: 'The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.'
   },
   {
     rule: '@typescript-eslint/no-restricted-types',
@@ -610,6 +610,6 @@ export const title = HOME_TITLE;
 export const ordersUrl = \`\${apiUrl}/orders\`;
 `
     },
-    note: 'The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`.'
+    note: 'The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.'
   }
 ];

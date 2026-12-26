@@ -2,7 +2,7 @@
 
 <!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
-This preset checks imports in JavaScript and TypeScript files, and each `package.json`.
+This preset checks imports in JavaScript and TypeScript files, and each `package.json`. Below `src/`, it also keeps `fetch` in `data-access/` and `process.env` in `config/`.
 
 - [Rules added by lint-suite](#rules-added-by-lint-suite)
 - [From eslint-plugin-boundaries `recommended`](#from-eslint-plugin-boundaries-recommended)

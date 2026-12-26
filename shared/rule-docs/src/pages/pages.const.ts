@@ -97,7 +97,7 @@ export const PAGES: RulePage[] = [
     id: 'fastify',
     title: 'Fastify',
     intro:
-      'This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has two more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, and log an error as `{ err: error }`.',
+      'This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has two more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, and log an error as `{ err: error }`. `no-restricted-properties` reports `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`: use `request.log`, which knows the request.',
     preset: { linter: 'eslint', config: fastify },
     longOptionSources: {},
     samples: PAGE_SAMPLES.fastify,
@@ -124,7 +124,8 @@ export const PAGES: RulePage[] = [
   {
     id: 'boundaries',
     title: 'Boundaries',
-    intro: 'This preset checks imports in JavaScript and TypeScript files, and each `package.json`.',
+    intro:
+      'This preset checks imports in JavaScript and TypeScript files, and each `package.json`. Below `src/`, it also keeps `fetch` in `data-access/` and `process.env` in `config/`.',
     preset: { linter: 'eslint', config: boundaries },
     longOptionSources: LONG_OPTION_SOURCES.boundaries,
     samples: PAGE_SAMPLES.boundaries,

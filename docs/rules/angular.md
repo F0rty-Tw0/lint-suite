@@ -895,7 +895,7 @@ export class Viewport {
 }
 ```
 
-The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed.
+The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-globals)
 
@@ -1007,7 +1007,7 @@ import { apiUrl } from './config/env';
 export const ordersUrl = `${apiUrl}/orders`;
 ```
 
-The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`.
+The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-properties)
 

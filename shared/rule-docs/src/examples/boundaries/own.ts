@@ -137,17 +137,5 @@ export const orderCount = (): number => readFileSync('orders.txt', 'utf8').split
 export const readOrders = (): string => readFileSync('orders.txt', 'utf8');
 `
     }
-  },
-  {
-    rule: 'no-restricted-globals',
-    summary: 'Call `fetch` only in `data-access/`, and pass the result to the other layers.',
-    wrong: {
-      'src/feature/orders.ts': `export const loadOrders = (): Promise<Response> => fetch('/api/orders');
-`
-    },
-    right: {
-      'src/data-access/orders.ts': `export const loadOrders = (): Promise<Response> => fetch('/api/orders');
-`
-    }
   }
 ];
