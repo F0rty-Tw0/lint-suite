@@ -70,9 +70,10 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  * - `@typescript-eslint/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like)
  *   only below `feature/` or `feature-…/`.
  *
- * Rules for all files except tests and stories:
- * - `no-restricted-syntax`: `developmentMode` of NGXS and `disabled` of its devtools plugin take their value from
- *   `isDevMode()`; a `*.routes.ts` file with an Angular route table holds no function.
+ * Rules for files below `src/`, except tests and stories:
+ * - `no-restricted-syntax`: `developmentMode` of NGXS and `disabled` of its devtools plugin are not a literal or an
+ *   environment value; a `*.routes.ts` file with an Angular route table holds no other function. Repeats the
+ *   entries for all files.
  *
  * Rules for files below `src/app/`, except tests and stories:
  * - `no-restricted-imports`: no import from the `feature/` barrel or the root barrel of the app, which pull lazy pages into
