@@ -36,7 +36,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 31 custom rules also have independently versioned scoped packages.
+All 32 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -163,6 +163,8 @@ import { recommended, fastify } from 'lint-suite/eslint';
 
 export default defineConfig(...recommended, { files: ['apps/api/**/*.ts'], extends: [fastify] });
 ```
+
+`angular` and `fastify` each set the list of `no-restricted-syntax`, so in one config the later one wins. Keep them on separate files, as above.
 
 The preset sees only fixed names in `.ts` files, not in `.mts` and `.cts` files:
 
@@ -362,7 +364,10 @@ ESLint stops with "Cannot redefine plugin". Install one version of
 The rules are `@typescript-eslint/no-restricted-imports`,
 `no-restricted-globals` and `no-restricted-properties`. ESLint replaces options
 rather than merging them: if you set one of them yourself, your list is the only
-one that counts for those files.
+one that counts for those files. `angular` sets the last two again and `fastify`
+the last one; both repeat these entries, so add them after `recommended` or
+`boundaries`, never before. In a layer folder of an Angular project,
+`window.fetch` gets two reports, one for `window` and one for `fetch`.
 
 ### Structure of an Angular app
 

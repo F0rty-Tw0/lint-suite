@@ -171,7 +171,7 @@ const PASSING: [code: string, file: string][] = [
   ["server.log.info('stopped');", 'src/shell/server.ts'],
   ["request.log.info('sent');", FEATURE_FILE],
   ["request.server.log.info('sent');", FEATURE_FILE],
-  ['const port = process.env.PORT;', ORDER_FILE]
+  ['const port = process.env.PORT;', 'src/order.ts']
 ];
 
 describe('FEATURE: fastify preset', () => {

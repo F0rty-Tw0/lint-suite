@@ -3,6 +3,8 @@ import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { FASTIFY_RESTRICTIONS, PROCESS_OUTPUT_RESTRICTIONS, SERVER_LOG_RESTRICTIONS } from './fastify-restrictions.const.ts';
+import { ENVIRONMENT_FILES, LAYER_FILES } from './layer-files.const.ts';
+import { PROCESS_ENV } from './layer-restrictions.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
 const NON_PRODUCTION_FILES = [
@@ -20,6 +22,16 @@ const NON_PRODUCTION_FILES = [
   '**/tests/**'
 ];
 
+const HANDLER_FILES = ['**/feature/**/*.ts', '**/domain-logic/**/*.ts'];
+const HANDLER_RESTRICTIONS = [...PROCESS_OUTPUT_RESTRICTIONS, ...SERVER_LOG_RESTRICTIONS];
+
+const inLayers = (pattern: string): string[] => {
+  return [pattern, ...LAYER_FILES];
+};
+
+const LAYER_TS_FILES = [inLayers('**/*.ts')];
+const LAYER_HANDLER_FILES = HANDLER_FILES.map(inLayers);
+
 /**
  * Rules for the production `.ts` files of a server on Fastify and Pino; tests, stories, `*.config.ts`, `*.setup.ts` and
  * the folders `__tests__/`, `e2e/`, `test/`, `testing/` and `tests/` are left out. Not part of `recommended`: add it after
@@ -31,7 +43,8 @@ const NON_PRODUCTION_FILES = [
  * - `local/fetch-needs-signal`: `fetch()` gets a `signal`, such as `AbortSignal.timeout(5000)`, so that it cannot hang.
  * - `no-console`: no `console` calls, also not `console.warn` and `console.error`; log with Pino.
  * - `no-restricted-properties`: no `process.stdout` and `process.stderr`. In `feature/` and `domain-logic/` also no
- *   `app.log`, `server.log` and `fastify.log`; use `request.log`, which knows the request.
+ *   `app.log`, `server.log` and `fastify.log`; use `request.log`, which knows the request. Repeats the `process.env` entry
+ *   of the `boundaries` config for its layer folders.
  * - `no-restricted-syntax`: no `response.status` as an argument of a new `HttpError`, `ApiException` and the like, and
  *   no `{ error }`, `{ e }` or `{ exception }` as the first argument of a Pino call; use `{ err: error }`. Repeats the
  *   entries of the `typescript` config, which this list replaces.
@@ -59,10 +72,25 @@ export const fastify = defineConfig([
     }
   },
   {
-    files: ['**/feature/**/*.ts', '**/domain-logic/**/*.ts'],
+    files: HANDLER_FILES,
     ignores: NON_PRODUCTION_FILES,
     rules: {
-      'no-restricted-properties': ['error', ...PROCESS_OUTPUT_RESTRICTIONS, ...SERVER_LOG_RESTRICTIONS]
+      'no-restricted-properties': ['error', ...HANDLER_RESTRICTIONS]
+    }
+  },
+  {
+    files: LAYER_TS_FILES,
+    ignores: [...NON_PRODUCTION_FILES, ...ENVIRONMENT_FILES],
+    rules: {
+      // This list replaces the one of the boundaries config, so it repeats the entry.
+      'no-restricted-properties': ['error', ...PROCESS_OUTPUT_RESTRICTIONS, PROCESS_ENV]
+    }
+  },
+  {
+    files: LAYER_HANDLER_FILES,
+    ignores: [...NON_PRODUCTION_FILES, ...ENVIRONMENT_FILES],
+    rules: {
+      'no-restricted-properties': ['error', ...HANDLER_RESTRICTIONS, PROCESS_ENV]
     }
   }
 ]);

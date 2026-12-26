@@ -187,6 +187,8 @@ import { recommended, fastify } from 'lint-suite/eslint';
 export default defineConfig(...recommended, { files: ['apps/api/**/*.ts'], extends: [fastify] });
 ```
 
+`angular` and `fastify` each set the list of `no-restricted-syntax`, so in one config the later one wins. Keep them on separate files, as above.
+
 The preset sees only fixed names in `.ts` files, not in `.mts` and `.cts` files:
 
 - `new HttpError(status)` passes, and so does the status of a variable that is not called `response`.

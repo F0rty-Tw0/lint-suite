@@ -5,7 +5,7 @@ export const PURE_LAYER_FILES: string[] = ['**/src/**/{common,domain-logic,featu
 /** Without a lone `utils/` or `common/`, which a library without layers has too. */
 export const LAYER_FILES: string[] = ['**/src/**/{data-access,domain-logic,feature,ui}/**/*.{js,jsx,ts,tsx,cts,mts}'];
 
-export const DATA_ACCESS_FOLDERS: string[] = ['**/src/**/data-access/**'];
+const DATA_ACCESS_FOLDERS: string[] = ['**/src/**/data-access/**'];
 
 export const TEST_FILES: string[] = [
   '**/*.{spec,test,e2e,e2e-spec,stories,story}.*',
@@ -14,3 +14,9 @@ export const TEST_FILES: string[] = [
 ];
 
 export const CONFIG_FOLDERS: string[] = ['**/src/**/{config,configs}/**'];
+
+/** Files of a pure layer that may still talk to files and servers. */
+export const OUTSIDE_FILES: string[] = [...CONFIG_FOLDERS, ...DATA_ACCESS_FOLDERS, ...TEST_FILES];
+
+/** Files of a layer that may still read `process.env`. */
+export const ENVIRONMENT_FILES: string[] = [...CONFIG_FOLDERS, ...TEST_FILES, '**/*.schema.ts', '**/*.config.*'];

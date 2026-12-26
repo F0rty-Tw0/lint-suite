@@ -857,48 +857,13 @@ Do not read `window` and other browser objects from the global scope, because th
 
 Off in `*.spec.ts`, `*.stories.ts`, `main.ts`
 
+Other options in `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
+
+See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/angular-restrictions.const.ts)
+
 **Options**
 
-```json
-[
-  {
-    "name": "window",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "navigator",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "sessionStorage",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "matchMedia",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "IntersectionObserver",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "MutationObserver",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "ResizeObserver",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "requestAnimationFrame",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  },
-  {
-    "name": "CSS",
-    "message": "It does not exist during server-side rendering; read it from inject(DOCUMENT).defaultView."
-  }
-]
-```
+See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/angular-restrictions.const.ts)
 
 **Wrong**
 

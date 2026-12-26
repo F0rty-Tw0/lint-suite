@@ -66,7 +66,8 @@ const guardFiles = isFeatureProject ? ANGULAR_FILES : GUARD_FILES;
  * - `no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand before the
  *   other fields; no field after the constructor. Repeats the entries of the `typescript` preset, which this list replaces.
  * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
- *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
+ *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
+ *   `boundaries` preset for its layer folders.
  * - `@typescript-eslint/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like)
  *   only below `feature/` or `feature-…/`.
  *
