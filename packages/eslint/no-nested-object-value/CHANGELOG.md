@@ -1,3 +1,7 @@
+## 2.1.0 (2026-12-27)
+
+This was a version bump only for eslint-no-nested-object-value to align it with other projects, there were no code changes.
+
 ## 2.0.1 (2026-12-20)
 
 ### 🩹 Fixes
