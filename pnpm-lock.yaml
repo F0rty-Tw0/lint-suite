@@ -1325,6 +1325,9 @@ importers:
       '@lint-suite/eslint-max-condition-operands':
         specifier: workspace:*
         version: link:../../eslint/max-condition-operands
+      '@lint-suite/eslint-meaningful-barrel':
+        specifier: workspace:*
+        version: link:../../eslint/meaningful-barrel
       '@lint-suite/eslint-modular-boundaries':
         specifier: workspace:*
         version: link:../../eslint/modular-boundaries

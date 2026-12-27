@@ -20,6 +20,11 @@ export const LOCAL_PLUGIN: JsPluginEntry = {
   specifier: import.meta.resolve('@lint-suite/oxlint-config/local-plugin')
 };
 
+export const MEANINGFUL_BARREL_PLUGIN: JsPluginEntry = {
+  name: 'meaningful-barrel',
+  specifier: import.meta.resolve('@lint-suite/eslint-meaningful-barrel')
+};
+
 export const MODULAR_BOUNDARIES_PLUGIN: JsPluginEntry = {
   name: 'modular-boundaries',
   specifier: import.meta.resolve('@lint-suite/eslint-modular-boundaries')
@@ -60,6 +65,7 @@ export const JS_PLUGINS: JsPluginEntry[] = [
   BOUNDARIES_PLUGIN,
   ESLINT_JS_PLUGIN,
   LOCAL_PLUGIN,
+  MEANINGFUL_BARREL_PLUGIN,
   MODULAR_BOUNDARIES_PLUGIN,
   NO_CROSS_SLICE_IMPORT_PLUGIN,
   NO_UNUSED_ANGULAR_FIELDS_PLUGIN,
