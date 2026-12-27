@@ -1,8 +1,8 @@
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
+import { isPackageEntryPoint } from '@lint-suite/rule-internals/package-entry-points.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
 import type { CompilerOptions } from 'typescript';
 
-import { isPackageEntryPoint } from './package-entry-points.ts';
 import { aliasBarrelMatcher } from './utils/alias-barrels.util.ts';
 import { testSupportMatcher } from './utils/test-support.util.ts';
 

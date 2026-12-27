@@ -1,8 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 
-import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
-
+import type { GlobMatcher } from './common/glob-matcher.type.ts';
 import { targetMatcher } from './utils/export-targets.util.ts';
 import { manifestTargets } from './utils/manifest-targets.util.ts';
 
