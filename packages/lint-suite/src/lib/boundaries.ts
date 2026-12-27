@@ -1,4 +1,5 @@
 import jsonPlugin from '@eslint/json';
+import meaningfulBarrelPlugin from '@lint-suite/eslint-meaningful-barrel';
 import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
 import noCrossSliceImportPlugin from '@lint-suite/eslint-no-cross-slice-import';
 import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
@@ -27,6 +28,8 @@ import { localPlugin } from './typescript-local-plugin.ts';
  *     `layer:shared`; `layer:shared` may import only `layer:shared`.
  * - `no-cross-slice-import/no-cross-slice-import`: feature slices (folders with layer folders, side by side in `src/` or
  *   `src/app/`) do not import each other, and never `shell/`.
+ * - `meaningful-barrel/meaningful-barrel`: a barrel gathers two or more files and names what it exports. The root barrel of a
+ *   project is always allowed.
  * - `boundaries/dependencies`: layer imports flow one way; anything not listed is disallowed:
  *   - `feature` may import feature, ui, domain-logic, utils, common, config.
  *   - `domain-logic` may import domain-logic, data-access, utils, common, config.
@@ -59,6 +62,7 @@ export const boundaries = defineConfig([
     plugins: {
       boundaries: boundariesPlugin,
       local: localPlugin,
+      'meaningful-barrel': meaningfulBarrelPlugin,
       'modular-boundaries': modularBoundariesPlugin,
       'no-cross-slice-import': noCrossSliceImportPlugin
     },
@@ -86,6 +90,9 @@ export const boundaries = defineConfig([
       // Feature slices side by side in src/ do not import each other.
       // Bad: orders/ imports ../books/   Good: move the shared part to common/
       'no-cross-slice-import/no-cross-slice-import': 'error',
+      // A barrel that hides nothing only adds a file. The root barrel of a project is exempt.
+      // Bad: export * from './total'   Good: export { total } from './total', next to a second file
+      'meaningful-barrel/meaningful-barrel': 'error',
       ...boundariesPlugin.configs.recommended.rules,
       'boundaries/dependencies': [
         'error',

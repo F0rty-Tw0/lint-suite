@@ -340,6 +340,16 @@ A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
 `data-access/` or `ui/`) and stands beside another such folder in `src/` or
 `src/app/`. Slices do not import each other, and never import `shell/`.
 
+### Barrels
+
+The `boundaries` config enables `meaningful-barrel/meaningful-barrel` from
+[`@lint-suite/eslint-meaningful-barrel`](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/meaningful-barrel#readme).
+It reports an `index.ts` that hides nothing: one that re-exports a single file, or
+one that uses `export *`. Import the files directly and delete the barrel, or name
+the exports of two or more files. The root barrel of a project, such as
+`libs/orders/src/index.ts`, is always allowed. The rule has no options and no
+autofix.
+
 ### The outside world stays in `data-access/`
 
 The `boundaries` config also limits what a file in a layer folder below `src/`
@@ -395,8 +405,9 @@ The `angular` config checks where the parts of an app belong:
   literal or an environment value. Any other value passes, because it may come
   from `isDevMode()`.
 - In `src/app/`, up to three folders deep: no import from the barrel of
-  `src/app/` or of `src/app/feature/`. Other barrels pass, also a `feature/`
-  barrel inside a slice.
+  `src/app/` or of `src/app/feature/`. This check skips other barrels, also a
+  `feature/` barrel inside a slice. `meaningful-barrel` of `boundaries` checks
+  those, see [Barrels](#barrels).
 - In `src/app/`: no `process.env`, except in `*.schema.ts` and `config/`. The
   import of `env` from `node:process` is reported in layer folders only.
 

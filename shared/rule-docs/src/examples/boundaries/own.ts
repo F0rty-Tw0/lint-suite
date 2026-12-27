@@ -27,6 +27,27 @@ export const BOUNDARIES_OWN_EXAMPLES: RuleExample[] = [
     note: 'A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option.'
   },
   {
+    rule: 'meaningful-barrel/meaningful-barrel',
+    summary:
+      'Keep a barrel only when it hides something: it gathers two or more files and names what it exports. Otherwise delete it and import the files directly.',
+    wrong: {
+      'src/orders/index.ts': `export { total } from './total';
+`,
+      'src/orders/total.ts': `export const total = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+`
+    },
+    right: {
+      'src/orders/index.ts': `export { tax } from './tax';
+export { total } from './total';
+`,
+      'src/orders/tax.ts': `export const tax = (price: number): number => price * 0.2;
+`,
+      'src/orders/total.ts': `export const total = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+`
+    },
+    note: 'The root barrel of a project is always allowed: `src/index.ts` or `index.ts` in the project folder, or one that the `package.json` or a tsconfig `paths` alias names.'
+  },
+  {
     rule: 'modular-boundaries/dependency-checks',
     summary:
       'Keep the dependencies in the `package.json` of a project in step with its code: add packages it imports, remove packages it does not use, and match the installed versions and the pnpm catalogs.',
