@@ -46,6 +46,7 @@ describe('FEATURE: barrels named by a tsconfig alias', () => {
       ['a wildcard for any file', false, 'tsconfig.json', withPaths({ '@/*': ['./src/*'] })],
       ['a target without the file name', false, 'tsconfig.json', withPaths({ '@shop/orders': ['./src/orders'] })],
       ['an alias to another barrel', false, 'tsconfig.json', withPaths({ '@shop/users': ['./src/users/index.ts'] })],
+      ['no paths', false, 'tsconfig.json', '{ "compilerOptions": { "strict": true } }'],
       ['paths that is no object', false, 'tsconfig.json', withPaths(1)],
       ['a target list that is no array', false, 'tsconfig.json', withPaths({ '@shop/orders': './src/orders/index.ts' })],
       ['missing closing braces', false, 'tsconfig.json', UNCLOSED]
