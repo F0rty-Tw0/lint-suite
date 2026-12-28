@@ -1,3 +1,7 @@
+## 1.1.0 (2026-12-28)
+
+This was a version bump only for eslint-no-cross-slice-import to align it with other projects, there were no code changes.
+
 # Changelog
 
 ## 1.0.0

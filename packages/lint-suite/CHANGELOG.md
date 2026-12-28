@@ -1,3 +1,54 @@
+## 4.2.0 (2026-12-28)
+
+### 🚀 Features
+
+- ⚠️  **lint-suite:** 💥 report barrels that hide nothing ([fdb5c3f](https://github.com/F0rty-Tw0/lint-suite/commit/fdb5c3f))
+
+### ⚠️  Breaking Changes
+
+- **lint-suite:** 💥 report barrels that hide nothing  ([fdb5c3f](https://github.com/F0rty-Tw0/lint-suite/commit/fdb5c3f))
+  existing code may get new errors. A barrel that re-exports one file, or that uses `export *`, fails lint unless it is the root barrel of a project or package. Import the files directly and delete the barrel, or name the exports of two or more files.
+
+### 🧱 Updated Dependencies
+
+- Updated eslint-arrow-fits-line to 2.2.0
+- Updated eslint-chain-fits-line to 2.2.0
+- Updated eslint-chain-receiver-name to 2.2.0
+- Updated eslint-explicit-accessibility to 2.2.0
+- Updated eslint-fetch-needs-signal to 1.1.0
+- Updated eslint-file-kind-placement to 1.1.0
+- Updated eslint-max-condition-operands to 2.2.0
+- Updated eslint-meaningful-barrel to 1.0.0
+- Updated eslint-modular-boundaries to 2.2.0
+- Updated eslint-no-action-in-it to 1.1.0
+- Updated eslint-no-call-in-condition to 2.2.0
+- Updated eslint-no-cross-slice-import to 1.1.0
+- Updated eslint-no-commented-out-code to 1.1.0
+- Updated eslint-no-grouped-condition to 2.2.0
+- Updated eslint-no-inline-object-types to 2.2.0
+- Updated eslint-no-inline-return-object to 2.2.0
+- Updated eslint-no-nested-object-value to 2.2.0
+- Updated eslint-no-spread-expression to 2.2.0
+- Updated eslint-no-unused-exports to 2.2.0
+- Updated eslint-no-weak-optional-expect to 1.2.0
+- Updated eslint-one-line-guard to 2.2.0
+- Updated eslint-readonly-type-properties to 2.2.0
+- Updated eslint-ternary-branch-shape to 2.2.0
+- Updated eslint-test-file-shape to 2.2.0
+- Updated eslint-type-placement to 2.2.0
+- Updated eslint-util-purity to 2.2.0
+- Updated eslint-no-unused-angular-fields to 2.2.0
+- Updated eslint-no-unstyled-classes to 2.2.0
+- Updated eslint-no-modifier-without-base to 1.2.0
+- Updated eslint-bem-class-pattern to 1.2.0
+- Updated stylelint-bem-pattern to 1.2.0
+- Updated stylelint-no-commented-out-code to 1.1.0
+- Updated stylelint-no-unused-classes to 3.2.0
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 4.1.0 (2026-12-27)
 
 ### 🚀 Features

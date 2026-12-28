@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-no-action-in-it",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Report an action inside a Vitest `it` or `test` block, so that the block only asserts",
   "type": "module",
   "license": "MIT",

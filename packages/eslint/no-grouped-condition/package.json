@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-no-grouped-condition",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Disallow mixed-operator groups in conditions",
   "type": "module",
   "license": "MIT",

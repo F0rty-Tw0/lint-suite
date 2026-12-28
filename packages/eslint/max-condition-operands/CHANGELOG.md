@@ -1,3 +1,7 @@
+## 2.2.0 (2026-12-28)
+
+This was a version bump only for eslint-max-condition-operands to align it with other projects, there were no code changes.
+
 ## 2.1.0 (2026-12-27)
 
 This was a version bump only for eslint-max-condition-operands to align it with other projects, there were no code changes.

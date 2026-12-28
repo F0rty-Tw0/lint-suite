@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/stylelint-no-commented-out-code",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Report commented-out code in CSS and SCSS, and stylesheets that hold only comments",
   "type": "module",
   "license": "MIT",

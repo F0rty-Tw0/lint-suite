@@ -1,3 +1,7 @@
+## 1.2.0 (2026-12-28)
+
+This was a version bump only for stylelint-bem-pattern to align it with other projects, there were no code changes.
+
 ## 1.1.0 (2026-12-27)
 
 This was a version bump only for stylelint-bem-pattern to align it with other projects, there were no code changes.
