@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { manifestTargets } from './manifest-targets.util.ts';
+import { manifestFiles, manifestTargets } from './manifest-targets.util.ts';
 
 describe('FEATURE: files a package.json names', () => {
   describe('GIVEN a parsed package.json', () => {
@@ -15,6 +15,12 @@ describe('FEATURE: files a package.json names', () => {
       const targets = manifestTargets(manifest);
 
       expect(targets).toStrictEqual(expected);
+    });
+
+    it('WHEN it names a built file THEN that file is listed as written', () => {
+      const files = manifestFiles({ main: './lib/index.js' });
+
+      expect(files).toStrictEqual(['lib/index.js']);
     });
 
     it('WHEN it is no object THEN nothing is listed', () => {

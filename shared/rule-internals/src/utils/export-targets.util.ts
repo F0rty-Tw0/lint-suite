@@ -1,5 +1,5 @@
-import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
-import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
+import type { GlobMatcher } from '../common/glob-matcher.type.ts';
+import { compileGlobs } from './glob-matcher.util.ts';
 
 const RELATIVE_PREFIX = './';
 

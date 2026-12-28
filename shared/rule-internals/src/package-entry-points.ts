@@ -1,23 +1,27 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 
-import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
-
+import type { GlobMatcher } from './common/glob-matcher.type.ts';
 import { targetMatcher } from './utils/export-targets.util.ts';
-import { manifestTargets } from './utils/manifest-targets.util.ts';
+import { manifestFiles, manifestTargets } from './utils/manifest-targets.util.ts';
 
 type PackageLookup = {
   readonly root: string;
+  /** Looser than `isProject`: it accepts a package.json that does not parse, as `no-unused-exports` always did. */
   readonly isProjectRoot: boolean;
+  readonly isProject: boolean;
   readonly isExported: GlobMatcher;
+  readonly isNamed: GlobMatcher;
   readonly checkedAt: number;
 };
 
 /** An editor keeps the rule loaded, so a package.json is read again after this time. */
 const STALE_AFTER_MS = 10_000;
 
+const MARKER_FILES: string[] = ['project.json', 'ng-package.json'];
+
 /** A folder with one of these files is a project of its own, so its `index.ts` is the public barrel. */
-const PROJECT_FILES: string[] = ['package.json', 'project.json', 'ng-package.json'];
+const PROJECT_FILES: string[] = ['package.json', ...MARKER_FILES];
 
 const BARREL_NAME = 'index.ts';
 
@@ -43,7 +47,7 @@ const readManifest = (root: string): unknown => {
   }
 };
 
-const hasProjectFile = (directory: string): boolean => PROJECT_FILES.some((name) => existsSync(join(directory, name)));
+const hasOneOf = (directory: string, names: string[]): boolean => names.some((name) => existsSync(join(directory, name)));
 
 const packageLookup = (directory: string): PackageLookup => {
   const now = Date.now();
@@ -53,9 +57,16 @@ const packageLookup = (directory: string): PackageLookup => {
   if (isFresh) return cached;
 
   const root = packageRoot(directory);
-  const targets = manifestTargets(readManifest(root));
-  const isProjectRoot = hasProjectFile(directory);
-  const lookup: PackageLookup = { root, isProjectRoot, isExported: targetMatcher(targets), checkedAt: now };
+  const manifest = readManifest(root);
+  const targets = manifestTargets(manifest);
+  const files = manifestFiles(manifest);
+  const isProjectRoot = hasOneOf(directory, PROJECT_FILES);
+  const hasMarker = hasOneOf(directory, MARKER_FILES);
+  const isParsedRoot = root === directory && manifest !== undefined;
+  const isProject = hasMarker || isParsedRoot;
+  const isExported = targetMatcher(targets);
+  const isNamed = targetMatcher([...files, ...targets]);
+  const lookup: PackageLookup = { root, isProjectRoot, isProject, isExported, isNamed, checkedAt: now };
 
   lookups.set(directory, lookup);
 
@@ -76,4 +87,19 @@ export const isPackageEntryPoint: GlobMatcher = (file) => {
   const packagePath = relative(root, file);
 
   return isExported(packagePath);
+};
+
+/** Whether the nearest package.json names `file`, as written or as the file it is built to. */
+export const isNamedByPackage: GlobMatcher = (file) => {
+  const { root, isNamed } = packageLookup(dirname(file));
+  const packagePath = relative(root, file);
+
+  return isNamed(packagePath);
+};
+
+/** Whether `directory` holds a `project.json`, an `ng-package.json`, or a `package.json` that parses. */
+export const isProjectFolder = (directory: string): boolean => {
+  const { isProject } = packageLookup(directory);
+
+  return isProject;
 };

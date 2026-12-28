@@ -7,15 +7,20 @@ const RELATIVE_PREFIX = /^\.\//;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-/** Globs, relative to the package, for the source files that `exports`, `main`, `module` and `types` of a package.json name. */
-export const manifestTargets = (manifest: unknown): string[] => {
+/** The files that `exports`, `main`, `module`, `types` and `typings` of a package.json name, as written, without a leading `./`. */
+export const manifestFiles = (manifest: unknown): string[] => {
   if (!isRecord(manifest)) return [];
 
   const exported = exportTargets(manifest['exports']);
   const fields = FILE_FIELDS.map((field) => manifest[field]);
   const files = fields.filter((value) => typeof value === 'string').map((file) => file.replace(RELATIVE_PREFIX, ''));
 
-  const targets = [...exported, ...files];
+  return [...exported, ...files];
+};
 
-  return targets.flatMap(sourceTargets);
+/** Globs, relative to the package, for the source files that a package.json names or that its named files are built from. */
+export const manifestTargets = (manifest: unknown): string[] => {
+  const files = manifestFiles(manifest);
+
+  return files.flatMap(sourceTargets);
 };
