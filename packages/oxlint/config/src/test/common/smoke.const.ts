@@ -53,6 +53,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'libs/shared/src/orders/feature/orders.ts'
   },
   {
+    rule: 'meaningful-barrel/meaningful-barrel',
+    file: 'libs/shared/src/cards/index.ts'
+  },
+  {
     rule: '@stylistic/padding-line-between-statements',
     file: 'apps/shell/src/stylistic-padding-line.ts'
   },

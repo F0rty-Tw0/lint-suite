@@ -50,8 +50,9 @@ A root barrel is the public entry of a project or package, so it is always allow
 
 - Its folder holds `package.json`, `project.json` or `ng-package.json`. When its folder is named `src`, the folder above counts too.
 - The nearest `package.json` names it, or the file it is built to, in `exports`, `main`, `module`, `types` or `typings`. For example, `./dist/cart/index.js` stands for `src/cart/index.ts`. Only a TypeScript source is found that way, so name a JavaScript one as it is written. A folder, as in `"main": "./lib"`, names no barrel. A wildcard export such as `"./*": "./dist/*.js"` makes every file below `src/` public, so it allows every TypeScript barrel there.
+- A `compilerOptions.paths` alias names it, in a `tsconfig.base.json` or `tsconfig.json` in its folder or any folder above. Only a target that ends in an index file name counts, with or without the extension: `./src/*/index.ts` and `./src/orders/index` do, but `./src/*` and `./src/orders` name no barrel. `extends` is not followed, and `${configDir}` is not filled in.
 
-A `package.json` that is not valid JSON counts for neither.
+A `package.json` that is not valid JSON counts for neither of the first two, and a tsconfig with a syntax error names no barrel.
 
 ## What it reports
 

@@ -2,6 +2,8 @@ import type { ESLintUtils, TSESLint } from '@typescript-eslint/utils';
 
 import type { MessageIds, Options } from './meaningful-barrel.type.ts';
 
+export const INDEX_FILE = /^index\.[cm]?[jt]sx?$/;
+
 const docs: TSESLint.RuleMetaDataDocs = {
   description: 'Disallow an `index.ts` barrel that re-exports one file or uses `export *`'
 };

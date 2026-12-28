@@ -63,5 +63,5 @@ const featureFolder = (depth: number): Linter.Config => {
 const appFolders = FOLDER_DEPTHS.map(appFolder);
 const featureFolders = FEATURE_FOLDER_DEPTHS.map(featureFolder);
 
-/** The feature barrel and the root barrel of the app; every other barrel is fine. */
+/** The feature barrel and the root barrel of the app; this check skips every other barrel. */
 export const angularBarrels: Linter.Config[] = [...appFolders, ...featureFolders];

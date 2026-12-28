@@ -252,6 +252,53 @@ In `feature/`, `domain-logic/`, `ui/` and `data-access/`, `env` from `node:proce
 
 [Rule documentation](https://typescript-eslint.io/rules/no-restricted-imports/)
 
+### `meaningful-barrel/meaningful-barrel`
+
+Keep a barrel only when it hides something: it gathers two or more files and names what it exports. Otherwise delete it and import the files directly.
+
+**Error**
+
+Off in `package.json`
+
+**Wrong**
+
+`src/orders/index.ts`
+
+```ts
+export { total } from './total';
+```
+
+`src/orders/total.ts`
+
+```ts
+export const total = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+```
+
+**Right**
+
+`src/orders/index.ts`
+
+```ts
+export { tax } from './tax';
+export { total } from './total';
+```
+
+`src/orders/tax.ts`
+
+```ts
+export const tax = (price: number): number => price * 0.2;
+```
+
+`src/orders/total.ts`
+
+```ts
+export const total = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+```
+
+The root barrel of a project is always allowed: `src/index.ts` or `index.ts` in the project folder, or one that the `package.json` or a tsconfig `paths` alias names.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/meaningful-barrel#readme)
+
 ### `no-cross-slice-import/no-cross-slice-import`
 
 Do not import from one feature slice into another. Move the shared code to a folder that is no slice, such as `common/`.

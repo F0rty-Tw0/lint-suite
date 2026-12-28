@@ -18,6 +18,13 @@ describe('FEATURE: boundaries', () => {
       expect(entry).toBe('error');
     });
 
+    it('WHEN meaningful-barrel is read THEN it is an error', () => {
+      const rule = 'meaningful-barrel/meaningful-barrel';
+      const entry = ruleAt(boundaries, 'src/a.ts', rule);
+
+      expect(entry).toBe('error');
+    });
+
     it('WHEN its settings are resolved THEN the elements and the resolver are set', () => {
       const resolved = resolveOxlintConfig(boundaries, 'src/a.ts');
 
@@ -61,7 +68,7 @@ describe('FEATURE: boundaries', () => {
     it('WHEN its JS plugin specifiers are read THEN all plugins are file URLs', () => {
       const flags = fileUrlFlags(boundaries);
 
-      expect(flags).toStrictEqual([true, true, true, true]);
+      expect(flags).toStrictEqual([true, true, true, true, true]);
     });
   });
 });

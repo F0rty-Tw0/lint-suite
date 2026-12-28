@@ -3,12 +3,10 @@ import { basename } from 'node:path';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
-import { meta } from './common/meaningful-barrel.const.ts';
+import { INDEX_FILE, meta } from './common/meaningful-barrel.const.ts';
 import type { MessageIds, Options, ReExport } from './common/meaningful-barrel.type.ts';
 import { isRootBarrel } from './root-barrel.ts';
 import { reExportsOf } from './utils/barrel-statements.util.ts';
-
-const INDEX_FILE = /^index\.[cm]?[jt]sx?$/;
 
 const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/meaningful-barrel#readme'

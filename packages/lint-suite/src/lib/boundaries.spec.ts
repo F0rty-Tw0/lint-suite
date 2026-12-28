@@ -13,6 +13,7 @@ import { boundaries } from './boundaries.ts';
 const RULE_ID = 'modular-boundaries/modular-boundaries';
 const FILE_KIND_ID = 'local/file-kind-placement';
 const CROSS_SLICE_ID = 'no-cross-slice-import/no-cross-slice-import';
+const BARREL_ID = 'meaningful-barrel/meaningful-barrel';
 const DEPENDENCY_CHECKS_ID = 'modular-boundaries/dependency-checks';
 
 const workspaceEntry = (dependency: string): [string, string] => {
@@ -103,6 +104,14 @@ const fileKindReports = async (path: string): Promise<number> => {
   return messages.filter((message) => message.ruleId === FILE_KIND_ID).length;
 };
 
+const barrelReports = async (path: string): Promise<number> => {
+  const filePath = join(workspace, 'packages/web/src', path);
+  const [result] = await eslint.lintText("export * from './order.js';", { filePath });
+  const messages = result?.messages ?? [];
+
+  return messages.filter((message) => message.ruleId === BARREL_ID).length;
+};
+
 const manifestMessages = async (overrideConfig: CompatibleConfigArray): Promise<Linter.LintMessage[]> => {
   const linter = new ESLint({
     cwd: manifestWorkspace,
@@ -173,6 +182,14 @@ describe('boundaries', () => {
     const messages = await sliceMessages("import '../ui/table.js';");
 
     expect(messages).toStrictEqual([]);
+  });
+  it.each([
+    ['orders/index.js', 1],
+    ['index.js', 0]
+  ])('checks what the barrel src/%s hides', async (path, count) => {
+    const reports = await barrelReports(path);
+
+    expect(reports).toBe(count);
   });
   it('lets a type:app import a type:lib', async () => {
     const ids = await reportedIds('web', "import '@ws/ui';");

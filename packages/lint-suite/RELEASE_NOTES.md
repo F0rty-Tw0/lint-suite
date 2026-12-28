@@ -221,6 +221,25 @@ shows how to turn it on.
   `src/orders/` with a `feature/` folder, imports from another slice. Migration:
   move the shared code to `src/common/`.
 
+### Barrels that hide nothing
+
+The `boundaries` presets for ESLint and oxlint, and so `recommended`, now enable
+`meaningful-barrel/meaningful-barrel` from `@lint-suite/eslint-meaningful-barrel`.
+This is breaking. It reports an index file, such as `index.ts`, that only
+re-exports, when it:
+
+- names one file, in any form.
+- names two or more files, some of them with `export *`, `export * as` or an
+  exported `import * as`.
+
+The root barrel of a project is always allowed: `index.ts` or `src/index.ts` of a
+folder with a `package.json`, `project.json` or `ng-package.json`, and one that the
+`package.json` or a tsconfig `paths` alias names. Migration: import the files
+directly and delete the barrel, or name the exports of two or more files. There
+is no autofix. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/meaningful-barrel/README.md)
+has examples.
+
 ### Files, servers and the environment in one place
 
 In a layer folder below `src/`, `boundaries` now reports imports of Angular's

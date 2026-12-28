@@ -12,7 +12,8 @@ const FILES = {
   'package.json': '{ "exports": { "./cart": "./dist/cart/index.js", "./old": "./old/index.js" } }',
   'libs/ui/project.json': '{}',
   'libs/kit/ng-package.json': '{}',
-  'broken/package.json': '{ "exports": '
+  'broken/package.json': '{ "exports": ',
+  'tsconfig.json': '{ "compilerOptions": { "paths": { "@shop/users": ["./src/users/index.ts"] } } }'
 };
 
 const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-meaningful-barrel-'));
@@ -51,7 +52,7 @@ const invalidCase = (name: string, code: string, errors: RuleTester.TestCaseErro
   return testCase;
 };
 
-const rootCase = (path: string): RuleTester.ValidTestCase => validCase(`accepts ${path}`, ONE_FILE, path);
+const acceptedCase = (path: string): RuleTester.ValidTestCase => validCase(`accepts ${path}`, ONE_FILE, path);
 
 const innerCase = (path: string): RuleTester.InvalidTestCase => {
   return invalidCase(`reports the inner barrel ${path}`, ONE_FILE, [singleFile], path);
@@ -80,13 +81,14 @@ const INNER_BARRELS = [
   'broken/src/index.ts'
 ];
 
-const rootCases = ROOT_BARRELS.map(rootCase);
-const otherFileCases = OTHER_FILES.map(rootCase);
+const rootCases = ROOT_BARRELS.map(acceptedCase);
+const otherFileCases = OTHER_FILES.map(acceptedCase);
 const innerCases = INNER_BARRELS.map(innerCase);
 
 const valid: RuleTester.ValidTestCase[] = [
   ...rootCases,
   ...otherFileCases,
+  validCase('accepts a barrel that a tsconfig alias names', ONE_FILE, 'src/users/index.ts'),
   validCase('accepts `export *` from two files in a root barrel', TWO_FILES, 'src/index.ts'),
   validCase('accepts named exports from two files', "export { a } from './a';\nexport { b } from './b';"),
   validCase(

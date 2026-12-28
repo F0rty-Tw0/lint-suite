@@ -35,7 +35,7 @@ describe('FEATURE: active rules', () => {
       ['fastify', 4],
       ['json', 4],
       ['storybook', 14],
-      ['boundaries', 8],
+      ['boundaries', 9],
       ['stylelint', 113]
     ])('WHEN the %s rules are read THEN %i rules are on', async (id, expected) => {
       const page = pageOf(id);
