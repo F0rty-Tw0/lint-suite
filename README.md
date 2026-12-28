@@ -72,6 +72,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-fetch-needs-signal](packages/eslint/fetch-needs-signal/README.md)             | `fetch-needs-signal`               |
 | [@lint-suite/eslint-file-kind-placement](packages/eslint/file-kind-placement/README.md)           | `file-kind-placement`              |
 | [@lint-suite/eslint-max-condition-operands](packages/eslint/max-condition-operands/README.md)     | `max-condition-operands`           |
+| [@lint-suite/eslint-meaningful-barrel](packages/eslint/meaningful-barrel/README.md)               | `meaningful-barrel`                |
 | [@lint-suite/eslint-modular-boundaries](packages/eslint/modular-boundaries/README.md)             | `modular-boundaries`               |
 | [@lint-suite/eslint-no-action-in-it](packages/eslint/no-action-in-it/README.md)                   | `no-action-in-it`                  |
 | [@lint-suite/eslint-no-call-in-condition](packages/eslint/no-call-in-condition/README.md)         | `no-call-in-condition`             |
