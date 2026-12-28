@@ -49,7 +49,7 @@ An index file with anything else is a normal module, and the rule ignores it: a 
 A root barrel is the public entry of a project or package, so it is always allowed. One of these is enough:
 
 - Its folder holds `package.json`, `project.json` or `ng-package.json`. When its folder is named `src`, the folder above counts too.
-- The nearest `package.json` names it, or the file it is built to, in `exports`, `main`, `module`, `types` or `typings`. For example, `./dist/cart/index.js` stands for `src/cart/index.ts`. Only a TypeScript source is found that way, so name a JavaScript one as it is written. A folder, as in `"main": "./lib"`, names no barrel. A wildcard export such as `"./*": "./dist/*.js"` makes every file of the package public, so it allows every barrel of that package.
+- The nearest `package.json` names it, or the file it is built to, in `exports`, `main`, `module`, `types` or `typings`. For example, `./dist/cart/index.js` stands for `src/cart/index.ts`. Only a TypeScript source is found that way, so name a JavaScript one as it is written. A folder, as in `"main": "./lib"`, names no barrel. A wildcard export such as `"./*": "./dist/*.js"` makes every file below `src/` public, so it allows every TypeScript barrel there.
 
 A `package.json` that is not valid JSON counts for neither.
 
