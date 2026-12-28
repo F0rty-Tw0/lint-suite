@@ -347,7 +347,8 @@ The `boundaries` config enables `meaningful-barrel/meaningful-barrel` from
 It reports an `index.ts` that hides nothing: one that re-exports a single file, or
 one that uses `export *`. Import the files directly and delete the barrel, or name
 the exports of two or more files. The root barrel of a project, such as
-`libs/orders/src/index.ts`, is always allowed. The rule has no options and no
+`libs/orders/src/index.ts`, is always allowed, and so is a barrel that a
+`package.json` or a tsconfig `paths` alias names. The rule has no options and no
 autofix.
 
 ### The outside world stays in `data-access/`
