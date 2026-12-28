@@ -49,6 +49,17 @@ describe('FEATURE: package.json entry points', () => {
 
       expect(isEntryPoint).toBe(false);
     });
+
+    it('WHEN the index.ts beside it is checked THEN it is an entry point', () => {
+      const root = join(directory, 'malformed-root');
+
+      mkdirSync(root);
+      writeFileSync(join(root, 'package.json'), '{ "exports": ');
+
+      const isEntryPoint = isPackageEntryPoint(join(root, 'index.ts'));
+
+      expect(isEntryPoint).toBe(true);
+    });
   });
 
   describe('GIVEN a package.json that names built files', () => {
@@ -69,6 +80,12 @@ describe('FEATURE: package.json entry points', () => {
 
       expect(isNamed).toBe(expected);
     });
+
+    it('WHEN the built file is checked as it is written THEN it is no entry point', () => {
+      const isEntryPoint = isPackageEntryPoint(join(root, 'lib/index.js'));
+
+      expect(isEntryPoint).toBe(false);
+    });
   });
 
   describe('GIVEN a folder with one project file', () => {
@@ -87,6 +104,20 @@ describe('FEATURE: package.json entry points', () => {
       const isProject = isProjectFolder(root);
 
       expect(isProject).toBe(expected);
+    });
+  });
+
+  describe('GIVEN a folder below a package.json', () => {
+    it('WHEN it holds no project file THEN it is no project folder', () => {
+      const root = join(directory, 'parent');
+      const child = join(root, 'src');
+
+      mkdirSync(child, { recursive: true });
+      writeFileSync(join(root, 'package.json'), '{}');
+
+      const isProject = isProjectFolder(child);
+
+      expect(isProject).toBe(false);
     });
   });
 
