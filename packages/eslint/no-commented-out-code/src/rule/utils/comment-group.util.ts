@@ -42,15 +42,16 @@ const isNextLine = (previous: TSESTree.Comment | undefined, comment: TSESTree.Co
   return isBothLines && comment.loc.start.line === previous.loc.end.line + 1;
 };
 
+const undecoratedText = (comment: TSESTree.Comment): string => {
+  const isLineComment = isLine(comment);
+
+  if (isLineComment) return comment.value;
+
+  return comment.value.replaceAll(LINE_DECORATION, '');
+};
+
 const textOf = (group: TSESTree.Comment[]): string => {
-  const values = group.map((comment) => {
-    const isLineComment = isLine(comment);
-
-    if (isLineComment) return comment.value;
-
-    return comment.value.replaceAll(LINE_DECORATION, '');
-  });
-
+  const values = group.map(undecoratedText);
   const text = values.join('\n');
 
   return text.trim();
@@ -82,6 +83,16 @@ const neighbourGroups = (sourceCode: SourceCode): CommentGroup[] => {
   return groups;
 };
 
+const toCommentedText = (group: CommentGroup): CommentedText => {
+  const [first] = group;
+  const last = group.at(-1) ?? first;
+  const loc = { start: first.loc.start, end: last.loc.end };
+
+  const commented: CommentedText = { text: textOf(group), loc };
+
+  return commented;
+};
+
 /**
  * The comments that may hold code, with `//` comments on neighbouring lines joined to one text. An empty line ends a text,
  * unless a bracket is still open there. A comment behind code is left out: it often shows an equal call, as in
@@ -91,13 +102,5 @@ export const commentedTexts = (sourceCode: SourceCode): CommentedText[] => {
   const groups = neighbourGroups(sourceCode);
   const joined = joinOpenGroups(groups, textOf, (previous, next) => isAfterEmptyLines(previous, next, sourceCode));
 
-  return joined.map((group) => {
-    const [first] = group;
-    const last = group.at(-1) ?? first;
-    const loc = { start: first.loc.start, end: last.loc.end };
-
-    const commented: CommentedText = { text: textOf(group), loc };
-
-    return commented;
-  });
+  return joined.map(toCommentedText);
 };
