@@ -14,8 +14,7 @@ const renderText = ({ active, owner }: OwnedRule, page: RulePage, example: RuleE
 
 const entriesOf = ({ page, rules }: PageRules, examples: RuleExamples): PageEntry[] => {
   const pageExamples = examples[page.preset.linter];
-
-  return rules.flatMap((owned): PageEntry[] => {
+  const entryOf = (owned: OwnedRule): PageEntry[] => {
     const { rule, section } = owned.active;
     const example = pageExamples.find((candidate) => candidate.rule === rule);
     const text = renderText(owned, page, example);
@@ -23,7 +22,9 @@ const entriesOf = ({ page, rules }: PageRules, examples: RuleExamples): PageEntr
     if (text === null) return [];
 
     return [{ rule, section, text }];
-  });
+  };
+
+  return rules.flatMap(entryOf);
 };
 
 /** File name to content, for every page and the index. */

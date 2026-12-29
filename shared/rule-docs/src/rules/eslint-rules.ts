@@ -9,6 +9,11 @@ import { markerOf } from './config-marker.ts';
 
 type NormalizedRule = [Linter.Severity, ...unknown[]];
 
+type SampleReading = {
+  readonly rules: SampleRules;
+  readonly result: ESLint.LintResult;
+};
+
 const OFF = 0;
 const WARN = 1;
 const SAMPLE_FOLDER = import.meta.dirname;
@@ -38,15 +43,17 @@ const settingOf = (entry: NormalizedRule): RuleSetting | null => {
   return setting;
 };
 
+const toMessage = ([ruleId]: [string, RuleSetting | null]): Linter.LintMessage => {
+  const message: Linter.LintMessage = { ruleId, message: '', severity: 2, line: 1, column: 1 };
+
+  return message;
+};
+
 /** A lint result with one message per enabled rule: ESLint only gives rule metadata for the rules in a result. */
 const resultNamingRules = (sample: SampleFile, { settings }: SampleRules): ESLint.LintResult => {
   const entries = [...settings];
   const enabled = entries.filter(([, setting]) => setting !== null);
-  const messages = enabled.map(([ruleId]): Linter.LintMessage => {
-    const message: Linter.LintMessage = { ruleId, message: '', severity: 2, line: 1, column: 1 };
-
-    return message;
-  });
+  const messages = enabled.map(toMessage);
   const result: ESLint.LintResult = {
     filePath: pathOf(sample),
     messages,
@@ -76,12 +83,13 @@ const sampleRulesOf = (label: string, config: ESLint.CalculatedConfig | undefine
 export const readEslintPreset = async (config: Linter.Config[], samples: SampleFile[]): Promise<PresetReading> => {
   const eslint = eslintWith(config);
   const resolved = await resolveSamples(eslint, samples);
-  const readings = samples.map((sample, index) => {
+  const toReading = (sample: SampleFile, index: number): SampleReading => {
     const rules = sampleRulesOf(sample.label, resolved[index]);
-    const reading = { rules, result: resultNamingRules(sample, rules) };
+    const reading: SampleReading = { rules, result: resultNamingRules(sample, rules) };
 
     return reading;
-  });
+  };
+  const readings = samples.map(toReading);
   const metas = eslint.getRulesMetaForResults(readings.map(({ result }) => result));
 
   const detailsOf = (rule: string, setting: RuleSetting): RuleDetails => {

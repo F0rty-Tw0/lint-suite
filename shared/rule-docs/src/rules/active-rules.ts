@@ -40,11 +40,12 @@ const onlyLabelOf = (samples: SampleRules[], rule: string): string | null => {
 const activeRuleOf = (rule: string, reading: PresetReading, extended: ExtendedConfig[]): ActiveRule[] => {
   const { samples, detailsOf } = reading;
   const compared = comparedSamples(samples, rule);
-  const sampleSettings = compared.map(({ label, settings }): SampleSetting => {
+  const toSampleSetting = ({ label, settings }: SampleRules): SampleSetting => {
     const sampleSetting = { label, setting: settings.get(rule) ?? null };
 
     return sampleSetting;
-  });
+  };
+  const sampleSettings = compared.map(toSampleSetting);
   const setting = sampleSettings.find((sample) => sample.setting)?.setting;
 
   if (!setting) return [];

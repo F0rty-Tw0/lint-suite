@@ -40,11 +40,12 @@ export const lintEslintPage = async (folder: string, id: PageId, preset: Linter.
     overrideConfig: [typedConfigOf(folder), ...preset]
   });
   const results = await eslint.lintFiles([`${id}/**/*`]);
-
-  return results.map(({ filePath, messages }) => {
+  const toLintedFile = ({ filePath, messages }: ESLint.LintResult): LintedFile => {
     const path = relative(folder, filePath);
     const file: LintedFile = { path, messages: messages.map(messageOf) };
 
     return file;
-  });
+  };
+
+  return results.map(toLintedFile);
 };
