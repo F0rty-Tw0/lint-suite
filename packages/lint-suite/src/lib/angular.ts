@@ -62,8 +62,8 @@ const ANGULAR_FILES = ['**/*.ts'];
  * - `@angular-eslint/no-experimental` (warn): flags APIs marked as experimental.
  * - `no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand before the
  *   other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal` read, use `rxResource`.
- *   Repeats the entries of the `typescript` preset, which this list replaces.
- *   A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it.
+ *   A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it. Repeats the entries of
+ *   the `typescript` preset, which this list replaces.
  * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
  *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
  *   `boundaries` preset for its layer folders.
