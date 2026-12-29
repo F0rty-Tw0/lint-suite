@@ -87,6 +87,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-no-weak-optional-expect](packages/eslint/no-weak-optional-expect/README.md)   | `no-weak-optional-expect`          |
 | [@lint-suite/eslint-one-line-guard](packages/eslint/one-line-guard/README.md)                     | `one-line-guard`                   |
 | [@lint-suite/eslint-readonly-type-properties](packages/eslint/readonly-type-properties/README.md) | `readonly-type-properties`         |
+| [@lint-suite/eslint-spec-beside-module](packages/eslint/spec-beside-module/README.md)             | `spec-beside-module`               |
 | [@lint-suite/eslint-ternary-branch-shape](packages/eslint/ternary-branch-shape/README.md)         | `ternary-branch-shape`             |
 | [@lint-suite/eslint-test-file-shape](packages/eslint/test-file-shape/README.md)                   | `test-file-shape`                  |
 | [@lint-suite/eslint-type-placement](packages/eslint/type-placement/README.md)                     | `type-placement`                   |

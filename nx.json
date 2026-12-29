@@ -142,6 +142,7 @@
       "eslint-no-weak-optional-expect",
       "eslint-one-line-guard",
       "eslint-readonly-type-properties",
+      "eslint-spec-beside-module",
       "eslint-ternary-branch-shape",
       "eslint-test-file-shape",
       "eslint-type-placement",
