@@ -33,8 +33,32 @@ export const DECLARATION_KINDS: ReadonlySet<string> = new Set([
 
 export const ENTRY_FILES: ReadonlySet<string> = new Set(['index.ts', 'main.ts', 'main.server.ts', 'server.ts', 'test-setup.ts']);
 
+export const LAYER_FOLDER = /^((feature|ui)(-.*)?|utils|data-access|domain-logic)$/;
+
+/** Layers whose files need a spec even when they decide nothing. */
+export const STRICT_LAYERS: ReadonlySet<string> = new Set(['domain-logic', 'utils']);
+
+const DECISION_NODES = [
+  'IfStatement',
+  'ConditionalExpression',
+  'SwitchStatement',
+  'ForStatement',
+  'ForOfStatement',
+  'ForInStatement',
+  'WhileStatement',
+  'DoWhileStatement',
+  'TryStatement',
+  'LogicalExpression',
+  'AssignmentExpression[operator="&&="]',
+  'AssignmentExpression[operator="||="]',
+  'AssignmentExpression[operator="??="]'
+];
+
+export const DECISION_SELECTOR = DECISION_NODES.join(', ');
+
 const docs: TSESLint.RuleMetaDataDocs = {
-  description: 'Require a spec file beside each module that holds a class or a function'
+  description:
+    'Require a spec file beside each module in `domain-logic` or `utils`, and beside each other module that decides something'
 };
 
 const messages: Record<MessageIds, string> = {

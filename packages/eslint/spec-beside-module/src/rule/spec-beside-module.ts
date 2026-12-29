@@ -6,8 +6,9 @@ import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { meta } from './common/spec-beside-module.const.ts';
+import { DECISION_SELECTOR, meta } from './common/spec-beside-module.const.ts';
 import type { MessageIds, Options } from './common/spec-beside-module.type.ts';
+import { isInStrictLayer } from './utils/file-layer.util.ts';
 import { hasOwnSpec, isCheckedModule } from './utils/module-name.util.ts';
 
 const FILE_START = { line: 1, column: 0 };
@@ -46,9 +47,14 @@ export default createRule<Options, MessageIds>({
     if (!isChecked || isIgnored) return noListeners;
 
     let hasBehavior = false;
+    let needsSpec = isInStrictLayer(path);
 
     const markBehavior = (): void => {
       hasBehavior = true;
+    };
+
+    const markDecision = (): void => {
+      needsSpec = true;
     };
 
     const listeners: TSESLint.RuleListener = {
@@ -57,8 +63,9 @@ export default createRule<Options, MessageIds>({
       FunctionDeclaration: markBehavior,
       FunctionExpression: markBehavior,
       ArrowFunctionExpression: markBehavior,
+      [DECISION_SELECTOR]: markDecision,
       'Program:exit'(node): void {
-        if (!hasBehavior) return;
+        if (!hasBehavior || !needsSpec) return;
 
         const isMissing = isMissingSpec(filename);
 

@@ -8,7 +8,7 @@ const rules = { 'spec-beside-module': specBesideModuleRule };
 
 /**
  * ESLint plugin providing `spec-beside-module`: reports a source file with a class or a function that has no spec file in its
- * folder.
+ * folder. Outside `domain-logic` and `utils`, only a file that decides something needs one.
  *
  * Rules:
  * - `spec-beside-module`: `order.ts` has an `order.spec.ts` or an `order.<part>.spec.ts` beside it.

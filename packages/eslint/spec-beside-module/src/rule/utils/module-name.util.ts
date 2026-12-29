@@ -16,7 +16,7 @@ const isExemptName = (name: string): boolean => {
   return ENTRY_FILES.has(name) || TEST_SUFFIXES.has(suffix) || DECLARATION_KINDS.has(suffix);
 };
 
-/** Whether a file needs a spec when it holds a class or a function. `path` is the path below the workspace root. */
+/** Whether the folder and the name of a file allow the rule to ask for a spec. `path` is the path below the workspace root. */
 export const isCheckedModule = (path: string): boolean => {
   const isSource = SOURCE_FOLDER.test(path);
   const isTypeScript = path.endsWith('.ts');
