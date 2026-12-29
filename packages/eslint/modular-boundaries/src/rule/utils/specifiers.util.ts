@@ -122,14 +122,15 @@ const methodArgumentStarts = (text: string, path: string): Set<number> => {
   if (!mentionsMember) return starts;
 
   const sourceFile = createSourceFile(path, text, ScriptTarget.Latest, false);
-
-  visitCalls(sourceFile, ({ expression, arguments: [first] }): void => {
+  const addMethodArgument = ({ expression, arguments: [first] }: CallExpression): void => {
     if (first === undefined) return;
 
     const isMethod = isMethodNamedRequire(expression, sourceFile);
 
     if (isMethod) starts.add(first.getStart(sourceFile));
-  });
+  };
+
+  visitCalls(sourceFile, addMethodArgument);
 
   return starts;
 };
