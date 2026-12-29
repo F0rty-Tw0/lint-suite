@@ -41,7 +41,8 @@ export default createRule<Options, MessageIds>({
     const { cwd, filename } = context;
     const path = workspacePath(filename, cwd);
     const isChecked = isCheckedModule(path);
-    const isIgnored = compileGlobs(ignore)(path);
+    const matchesIgnore = compileGlobs(ignore);
+    const isIgnored = matchesIgnore(path);
     const noListeners: TSESLint.RuleListener = {};
 
     if (!isChecked || isIgnored) return noListeners;
