@@ -40,16 +40,8 @@ export default createRule<Options, MessageIds>({
   name: 'named-callback',
   meta,
   create(context, [{ ignoreCallees }]) {
-    const isTestCode = TEST_FOLDER.test(workspacePath(context.filename, context.cwd));
-
-    // The globs of a config start at its own folder, so a config inside `apps/shop-e2e/` cannot exempt that folder.
-    if (isTestCode) {
-      const noListeners: TSESLint.RuleListener = {};
-
-      return noListeners;
-    }
-
     const ignored = new Set<string | undefined>(ignoreCallees);
+    let isTestCode: boolean | undefined;
 
     const checkCall = (node: Call): void => {
       const name = calleeName(node.callee);
@@ -61,6 +53,12 @@ export default createRule<Options, MessageIds>({
         const count = statementCount(argument);
 
         if (count < 2) continue;
+
+        // The globs of a config start at its own folder, so a config inside `apps/shop-e2e/` cannot exempt that folder.
+        // The lookup reads the disk, so it waits for the first long callback.
+        isTestCode ??= TEST_FOLDER.test(workspacePath(context.filename, context.cwd));
+
+        if (isTestCode) return;
 
         const data = { count };
 
