@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 
 import { build } from 'esbuild';
-import type { BuildOptions, OnLoadResult, Plugin } from 'esbuild';
+import type { BuildOptions, OnLoadArgs, OnLoadResult, Plugin } from 'esbuild';
 
 import type { BuildPackageContext, PackageDependencyMap } from './common/build-package.type.ts';
 
@@ -15,16 +15,17 @@ const owningPackageMetadataPlugin = (context: BuildPackageContext): Plugin => {
     name: context.manifest.name,
     version: context.manifest.version
   });
+  const loadManifest = ({ path }: OnLoadArgs): OnLoadResult | undefined => {
+    if (path !== manifestPath) return undefined;
+
+    const result: OnLoadResult = { contents, loader: 'json' };
+
+    return result;
+  };
   const plugin: Plugin = {
     name: 'owning-package-metadata',
     setup: (buildContext): void => {
-      buildContext.onLoad({ filter: /package\.json$/ }, (argument): OnLoadResult | undefined => {
-        if (argument.path !== manifestPath) return undefined;
-
-        const result: OnLoadResult = { contents, loader: 'json' };
-
-        return result;
-      });
+      buildContext.onLoad({ filter: /package\.json$/ }, loadManifest);
     }
   };
 
