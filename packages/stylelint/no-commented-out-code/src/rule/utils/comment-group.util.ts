@@ -45,15 +45,16 @@ const isNextLine = (previous: Comment | undefined, comment: Comment): boolean =>
   return isDirectlyBelow(previous, comment) && lineBreaks === 2;
 };
 
+const undecoratedText = (comment: Comment): string => {
+  const isInlineComment = isInline(comment);
+
+  if (isInlineComment) return comment.text;
+
+  return comment.text.replaceAll(LINE_DECORATION, '');
+};
+
 export const textOf = (group: Comment[]): string => {
-  const texts = group.map((comment) => {
-    const isInlineComment = isInline(comment);
-
-    if (isInlineComment) return comment.text;
-
-    return comment.text.replaceAll(LINE_DECORATION, '');
-  });
-
+  const texts = group.map(undecoratedText);
   const text = texts.join('\n');
 
   return text.trim();
@@ -65,8 +66,7 @@ export const textOf = (group: Comment[]): string => {
  */
 export const commentGroups = (root: Root): CommentGroup[] => {
   const groups: CommentGroup[] = [];
-
-  root.walkComments((comment) => {
+  const addToGroups = (comment: Comment): void => {
     const isPossibleCode = isCandidate(comment);
     const isAlone = isOnOwnLine(comment);
 
@@ -78,7 +78,9 @@ export const commentGroups = (root: Root): CommentGroup[] => {
 
     if (isContinued) group?.push(comment);
     else groups.push([comment]);
-  });
+  };
+
+  root.walkComments(addToGroups);
 
   return joinOpenGroups(groups, textOf, (previous, [next]) => isDirectlyBelow(previous.at(-1) ?? previous[0], next));
 };
