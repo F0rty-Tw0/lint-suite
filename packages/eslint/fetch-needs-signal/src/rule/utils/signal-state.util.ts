@@ -40,11 +40,12 @@ const optionsState = (options: TSESTree.Node | undefined, sourceCode: SourceCode
   if (isEmpty) return 'missing';
 
   if (value.type === TSESTree.AST_NODE_TYPES.ObjectExpression) {
-    const states = value.properties.map((property) => {
-      if (property.type === TSESTree.AST_NODE_TYPES.Property) return propertyState(property);
+    const memberState = (member: TSESTree.ObjectLiteralElement): SignalState => {
+      if (member.type === TSESTree.AST_NODE_TYPES.Property) return propertyState(member);
 
-      return optionsState(property.argument, sourceCode);
-    });
+      return optionsState(member.argument, sourceCode);
+    };
+    const states = value.properties.map(memberState);
 
     return mergedState(states);
   }
