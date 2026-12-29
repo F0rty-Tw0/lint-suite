@@ -76,11 +76,14 @@ export const RESOURCE_READ_RESTRICTION: SyntaxRestriction = {
     'This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`.'
 };
 
-/** Only `loading()` and `loading(true)` count: `toast.loading('Saving')` is no state. A call inside an `if` is not reported. */
+/**
+ * Only `loading()` and `loading(true)` count, on any object: `toast.loading('Saving')` passes, `toast.loading()` does not.
+ * Only a plain statement of the method body is read: no `if`, `try`, `void` or `?.`.
+ */
 export const EARLY_LOADING_RESTRICTION: SyntaxRestriction = {
   selector: `${PUBLIC_STREAM_METHOD} > :function > BlockStatement > ExpressionStatement > CallExpression[callee.property.name="loading"]:not(:has(> .arguments:not([value=true])))`,
   message:
-    'This sets loading when the method is called, also when nobody subscribes, and a retry does not set it again. Move the body to a private method, such as `startRequest$()`, and return `defer(() => this.startRequest$())`.'
+    'This sets loading when the method is called, also when nobody subscribes, and a retry does not set it again. Move the body to a private method, such as `startRequest$()`, and return `defer(() => this.startRequest$())`. Pass the parameters of the method on.'
 };
 
 export const ANGULAR_RESTRICTIONS: SyntaxRestriction[] = [

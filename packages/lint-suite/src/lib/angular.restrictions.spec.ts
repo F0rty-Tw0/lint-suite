@@ -129,8 +129,11 @@ const LOADERS: [string, string[]][] = [
   ['public load(): void { this.state.loading(true); }', []],
   ['public cancel$(): Read { this.state.loading(false); return EMPTY; }', []],
   ["public save$(): Read { this.toast.loading('Saving'); return this.api.save$(); }", []],
-  // Accepted gap: only a statement of the method body itself is read.
-  ['public load$(): Read { if (this.isIdle) this.state.loading(true); return this.api.get$(); }', []]
+  ['public load$(): Read { this.state.reset(); return this.api.get$(); }', []],
+  ['public load$Now(): Read { this.state.loading(true); return this.api.get$(); }', []],
+  // Accepted gaps: only a plain statement of the method body itself is read.
+  ['public load$(): Read { if (this.isIdle) this.state.loading(true); return this.api.get$(); }', []],
+  ['public load$(): Read { this.state?.loading(true); return this.api.get$(); }', []]
 ];
 
 const component = (body: string): string => {

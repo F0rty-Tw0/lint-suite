@@ -1050,6 +1050,10 @@ Other options in `src/*.routes.ts`
     "message": "This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`."
   },
   {
+    "selector": ":matches(MethodDefinition, PropertyDefinition)[key.type=\"Identifier\"][key.name=/\\$$/][accessibility!=/^(private|protected)$/] > :function > BlockStatement > ExpressionStatement > CallExpression[callee.property.name=\"loading\"]:not(:has(> .arguments:not([value=true])))",
+    "message": "This sets loading when the method is called, also when nobody subscribes, and a retry does not set it again. Move the body to a private method, such as `startRequest$()`, and return `defer(() => this.startRequest$())`. Pass the parameters of the method on."
+  },
+  {
     "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
     "message": "Take the value from isDevMode()."
   },
@@ -1097,6 +1101,10 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`."
   },
   {
+    "selector": ":matches(MethodDefinition, PropertyDefinition)[key.type=\"Identifier\"][key.name=/\\$$/][accessibility!=/^(private|protected)$/] > :function > BlockStatement > ExpressionStatement > CallExpression[callee.property.name=\"loading\"]:not(:has(> .arguments:not([value=true])))",
+    "message": "This sets loading when the method is called, also when nobody subscribes, and a retry does not set it again. Move the body to a private method, such as `startRequest$()`, and return `defer(() => this.startRequest$())`. Pass the parameters of the method on."
+  },
+  {
     "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
     "message": "Take the value from isDevMode()."
   },
@@ -1138,6 +1146,10 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
   {
     "selector": "CallExpression[callee.name=\"toSignal\"] > CallExpression.arguments:first-child[callee.property.name=\"pipe\"] > CallExpression.arguments[callee.name=\"catchError\"]",
     "message": "This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`."
+  },
+  {
+    "selector": ":matches(MethodDefinition, PropertyDefinition)[key.type=\"Identifier\"][key.name=/\\$$/][accessibility!=/^(private|protected)$/] > :function > BlockStatement > ExpressionStatement > CallExpression[callee.property.name=\"loading\"]:not(:has(> .arguments:not([value=true])))",
+    "message": "This sets loading when the method is called, also when nobody subscribes, and a retry does not set it again. Move the body to a private method, such as `startRequest$()`, and return `defer(() => this.startRequest$())`. Pass the parameters of the method on."
   }
 ]
 ```
