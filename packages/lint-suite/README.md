@@ -543,8 +543,9 @@ styled and bare `icon` does not.
   extending it.
 - `globalStyles` defaults to `[]`. Each path is looked up below the project
   folder of the template (the nearest `project.json` or `package.json`), then
-  the workspace root, then the ESLint working directory. The first file found is
-  merged into the known classes of the template. A path that does not exist is
+  the workspace root, then the ESLint working directory. Every file found is
+  merged into the known classes of the template, so a library with its own file
+  still knows the classes of the workspace file. A path that does not exist is
   ignored.
 - Elements whose tag name contains a dash are skipped: the classes on a child
   component, `ng-container`, or `ng-template` may be styled by that component's

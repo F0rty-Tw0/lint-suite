@@ -374,10 +374,10 @@ same way.
 ### Global stylesheets in a workspace
 
 `local/no-unstyled-classes` now finds the files of `globalStyles` from any
-working directory. It looks below the project folder of the template, then in the
-workspace root, then in the folder ESLint runs in. Until now it looked only in
-the last one, so a lint of a single library reported classes that the global
-stylesheet styles.
+working directory. It looks below the project folder of the template, in the
+workspace root and in the folder ESLint runs in, and merges every file it finds.
+Until now it looked only in the last one, so a lint of a single library reported
+classes that the global stylesheet styles.
 
 ### Inline component styles
 
