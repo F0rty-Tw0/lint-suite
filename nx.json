@@ -129,6 +129,7 @@
       "eslint-max-condition-operands",
       "eslint-meaningful-barrel",
       "eslint-modular-boundaries",
+      "eslint-named-callback",
       "eslint-no-action-in-it",
       "eslint-no-call-in-condition",
       "eslint-no-cross-slice-import",

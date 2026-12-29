@@ -74,6 +74,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-max-condition-operands](packages/eslint/max-condition-operands/README.md)     | `max-condition-operands`           |
 | [@lint-suite/eslint-meaningful-barrel](packages/eslint/meaningful-barrel/README.md)               | `meaningful-barrel`                |
 | [@lint-suite/eslint-modular-boundaries](packages/eslint/modular-boundaries/README.md)             | `modular-boundaries`               |
+| [@lint-suite/eslint-named-callback](packages/eslint/named-callback/README.md)                     | `named-callback`                   |
 | [@lint-suite/eslint-no-action-in-it](packages/eslint/no-action-in-it/README.md)                   | `no-action-in-it`                  |
 | [@lint-suite/eslint-no-call-in-condition](packages/eslint/no-call-in-condition/README.md)         | `no-call-in-condition`             |
 | [@lint-suite/eslint-no-cross-slice-import](packages/eslint/no-cross-slice-import/README.md)       | `no-cross-slice-import`            |
