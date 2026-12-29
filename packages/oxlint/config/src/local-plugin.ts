@@ -4,6 +4,7 @@ import { chainReceiverNameRule } from '@lint-suite/eslint-chain-receiver-name';
 import { explicitAccessibilityRule } from '@lint-suite/eslint-explicit-accessibility';
 import { fileKindPlacementRule } from '@lint-suite/eslint-file-kind-placement';
 import { maxConditionOperandsRule } from '@lint-suite/eslint-max-condition-operands';
+import { namedCallbackRule } from '@lint-suite/eslint-named-callback';
 import { noActionInItRule } from '@lint-suite/eslint-no-action-in-it';
 import { noCallInConditionRule } from '@lint-suite/eslint-no-call-in-condition';
 import { noCommentedOutCodeRule } from '@lint-suite/eslint-no-commented-out-code';
@@ -30,6 +31,7 @@ const rules = {
   'explicit-accessibility': explicitAccessibilityRule,
   'file-kind-placement': fileKindPlacementRule,
   'max-condition-operands': maxConditionOperandsRule,
+  'named-callback': namedCallbackRule,
   'no-action-in-it': noActionInItRule,
   'no-call-in-condition': noCallInConditionRule,
   'no-commented-out-code': noCommentedOutCodeRule,
@@ -58,6 +60,7 @@ const rules = {
  * - `explicit-accessibility`: class members state `public`, `private` or `protected`.
  * - `file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example.
  * - `max-condition-operands`: limits the logical operands in an `if` condition (default 3).
+ * - `named-callback`: an inline callback has at most one statement; a longer one gets a name above the call.
  * - `no-action-in-it`: an `it` or `test` block only asserts; the action runs before it. No preset sets it.
  * - `no-call-in-condition`: name the result of a non-predicate call before using it in an `if` condition; needs type
  *   information, so the `typescript` preset does not set it.

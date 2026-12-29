@@ -256,12 +256,12 @@ when a spec in another folder covers it.
 
 ### Long callbacks
 
-The `typescript` preset, and so `recommended`, now enables `local/named-callback`
-from `@lint-suite/eslint-named-callback`. This is breaking. It reports a function
-that is passed directly as an argument and has more than one statement. Test code
-is exempt, and so are callbacks of `computed`, `effect`, `Promise` and a few more.
-Migration: name the callback: move it to a function above the call and pass the
-name. For a function that should take a long callback, set
+The `typescript` presets for ESLint and oxlint, and so `recommended`, now enable
+`local/named-callback` from `@lint-suite/eslint-named-callback`. This is breaking.
+It reports a function that is passed directly as an argument and has more than one
+statement. Test code is exempt, and so are callbacks of `computed`, `effect`,
+`Promise` and a few more. Migration: name the callback: move it to a function above
+the call and pass the name. For a function that should take a long callback, set
 [`ignoreCallees`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/named-callback/README.md#options).
 
 ### Files, servers and the environment in one place

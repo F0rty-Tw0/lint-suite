@@ -43,6 +43,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/chain-receiver-name`: name an inline computed value before reading a property of it or chaining on it.
  * - `local/explicit-accessibility`: class members state `public`, `private` or `protected`.
  * - `local/max-condition-operands`: at most 3 logical operands in an `if` condition.
+ * - `local/named-callback`: an inline callback has at most one statement; a longer one gets a name above the call.
  * - `local/no-commented-out-code`: no comment that holds code; words, directives and JSDoc examples are fine.
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: object type literals only as the body of a named type alias.
@@ -105,6 +106,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *     in a namespace (`export namespace TodoActions`). The rest of the rule stays.
  *   - `typescript/no-extraneous-class`: an action without a payload is a class with only `static readonly type`.
  * - `typescript/no-inferrable-types` in `.stub.ts` files: `local/test-file-shape` requires typed stubs.
+ * - `local/named-callback` in all test code, files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as
+ *   `test/` and `*-e2e/`: test cases and their setup are long callbacks by nature.
  */
 export const typescript: OxlintConfig = {
   categories: { correctness: 'off' },

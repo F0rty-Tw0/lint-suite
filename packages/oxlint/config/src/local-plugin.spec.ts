@@ -9,6 +9,7 @@ const EXPECTED = [
   'explicit-accessibility',
   'file-kind-placement',
   'max-condition-operands',
+  'named-callback',
   'no-action-in-it',
   'no-call-in-condition',
   'no-commented-out-code',
@@ -35,7 +36,7 @@ describe('FEATURE: local plugin', () => {
       expect(name).toBe('local');
     });
 
-    it('WHEN it is loaded THEN it holds the 21 type-free rules plus the kept no-call-in-condition registration', () => {
+    it('WHEN it is loaded THEN it holds the 22 type-free rules plus the kept no-call-in-condition registration', () => {
       const rules = localPlugin.rules ?? {};
 
       const ruleNames = Object.keys(rules).sort();
