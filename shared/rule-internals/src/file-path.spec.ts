@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { sourcePath, workspacePath } from './file-path.ts';
+import { optionFolders, sourcePath, workspacePath } from './file-path.ts';
 
 const PROJECT_FILES = [
   'test/shop/pnpm-workspace.yaml',
@@ -53,6 +53,22 @@ describe('FEATURE: paths that do not depend on the working directory', () => {
       const path = workspacePath(join(temporary, file), join(temporary, cwd));
 
       expect(path).toBe(expected);
+    });
+  });
+
+  describe('GIVEN a path in a rule option', () => {
+    it('WHEN the linted file is in a project THEN it may start at the project, the workspace and the working directory', () => {
+      const cwd = join(temporary, 'loose');
+      const folders = optionFolders(join(temporary, COMMON, 'src/a.ts'), cwd);
+
+      expect(folders).toStrictEqual([join(temporary, COMMON), join(temporary, SHOP), cwd]);
+    });
+
+    it('WHEN the linted file is in no project THEN it starts at the working directory', () => {
+      const cwd = join(temporary, 'loose');
+      const folders = optionFolders('orders/a.ts', cwd);
+
+      expect(folders).toStrictEqual([cwd]);
     });
   });
 
