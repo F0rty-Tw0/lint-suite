@@ -120,6 +120,23 @@ use of the package: it asks for the missing entry and no longer calls an
 existing one unused. Migration: declare the package; `eslint --fix` adds it in
 a pnpm workspace.
 
+### Messages that show the code to write
+
+The messages of five rules now end with the constant to write, such as
+`const box = { width };`. Code that is longer than 80 characters or spans lines
+is printed as `…`, and `<name>` stands for a name that you choose. The rules:
+
+- `local/no-nested-object-value`
+- `local/chain-receiver-name`
+- `local/no-spread-expression`
+- `local/no-call-in-condition`
+- `local/ternary-branch-shape`
+
+What the rules report and how their fixes work is unchanged, with one exception:
+`local/no-nested-object-value` no longer suggests a fix for a key that is a
+reserved word, such as `default`, because `const default` is not valid code. If
+a snapshot holds the old text, update it.
+
 ### Layers, tests and Angular code
 
 These presets, and their Oxlint counterparts, report more. This is breaking.
