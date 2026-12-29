@@ -845,9 +845,10 @@ if (!user) return null;
 
 The `typescript` preset enables a family of small syntactic rules that make
 control flow and data shape visible by reading the code's outline. None of
-them reads type information or the content of other files; each listens to one
-node type and reports in microseconds per file. Where a fix needs a name the rule
-offers an IDE suggestion with a placeholder name instead of an auto-fix.
+them reads type information or other source files, and each takes microseconds
+per file. Only `local/named-callback` looks at the disk: when it finds a long
+callback, it looks up the workspace folder of the file. Where a fix needs a name
+the rule offers an IDE suggestion with a placeholder name instead of an auto-fix.
 `local/no-inline-return-object` also has an auto-fix, for functions that declare
 their return type.
 
