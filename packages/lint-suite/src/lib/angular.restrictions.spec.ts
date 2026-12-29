@@ -105,6 +105,8 @@ const READS: [string, string[]][] = [
   ['toSignal(ids$.pipe(switchMap((id) => getPlan$(id).pipe(catchError(() => of(null))))))', []],
   ['plans$.pipe(catchError(() => of(null)))', []],
   ['firstValueFrom(plans$.pipe(catchError(() => of(null))))', []],
+  ['toSignal(plans$.with(catchError(() => of(null))))', []],
+  ['toSignal(plans$, options$.pipe(catchError(() => of(null))))', []],
   // Accepted gaps: the selector follows one plain `.pipe()` call.
   ['toSignal(plans$.pipe(catchError(() => of(null))) as Observable<Plan[]>)', []],
   ['toSignal(plans$.pipe(catchError(() => of(null)))!)', []],
