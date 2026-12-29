@@ -94,7 +94,8 @@ const DECISION_FOLDERS = [
   'src/utils/ui',
   'src/domain-logic/data-access',
   'libs/shared/utils/src',
-  'src/libs/utils/src'
+  'src/libs/utils/src',
+  'apps/a/src/utils/src'
 ];
 
 const STRICT_FOLDERS = [

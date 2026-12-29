@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 
-import { workspacePath } from '@lint-suite/rule-internals/file-path.ts';
+import { sourcePath, workspacePath } from '@lint-suite/rule-internals/file-path.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
@@ -47,7 +47,7 @@ export default createRule<Options, MessageIds>({
     if (!isChecked || isIgnored) return noListeners;
 
     let hasBehavior = false;
-    let needsSpec = isInStrictLayer(path);
+    let needsSpec = isInStrictLayer(sourcePath(filename, cwd));
 
     const markBehavior = (): void => {
       hasBehavior = true;
