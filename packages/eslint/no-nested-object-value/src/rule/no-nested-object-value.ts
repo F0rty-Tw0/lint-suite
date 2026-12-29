@@ -9,8 +9,14 @@ import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { meta } from './common/no-nested-object-value.const.ts';
-import type { MessageData, MessageIds, Options } from './common/no-nested-object-value.type.ts';
+import type { MessageIds, Options } from './common/no-nested-object-value.type.ts';
 import { isInsideDecoratorConfig } from './utils/decorator-config.util.ts';
+
+type MessageData = {
+  readonly key: string;
+  readonly name: string;
+  readonly code: string;
+};
 
 const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-nested-object-value#readme'
