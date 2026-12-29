@@ -1,3 +1,5 @@
+import { TEST_FOLDER } from '@lint-suite/rule-internals/common/test-folder.const.ts';
+import { workspacePath } from '@lint-suite/rule-internals/file-path.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
@@ -38,6 +40,15 @@ export default createRule<Options, MessageIds>({
   name: 'named-callback',
   meta,
   create(context, [{ ignoreCallees }]) {
+    const isTestCode = TEST_FOLDER.test(workspacePath(context.filename, context.cwd));
+
+    // The globs of a config start at its own folder, so a config inside `apps/shop-e2e/` cannot exempt that folder.
+    if (isTestCode) {
+      const noListeners: TSESLint.RuleListener = {};
+
+      return noListeners;
+    }
+
     const ignored = new Set<string | undefined>(ignoreCallees);
 
     const checkCall = (node: Call): void => {
