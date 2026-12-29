@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
-import { test } from 'vitest';
+import { afterAll, test } from 'vitest';
 
 import { fixtureCase, fixtureDirectory, fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
 import { templateStylesheets } from './template-stylesheets.ts';
@@ -9,6 +12,27 @@ const globalDirectory = fixtureDirectory('global');
 const otherDirectory = fixtureDirectory('no-stylesheet');
 const appTemplate = fixtureFile('global', 'app.component.html');
 const plainTemplate = fixtureFile('no-stylesheet', 'plain.component.html');
+
+const WORKSPACE_FILES = {
+  'nx.json': '{}',
+  'src/styles.scss': '.root-one {}',
+  'libs/ui/package.json': '{}',
+  'libs/ui/src/styles.scss': '.lib-one {}'
+};
+
+const workspace = mkdtempSync(join(tmpdir(), 'lint-suite-template-stylesheets-'));
+const libraryTemplate = join(workspace, 'libs/ui/src/card.component.html');
+
+for (const [path, content] of Object.entries(WORKSPACE_FILES)) {
+  const file = join(workspace, path);
+
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, content);
+}
+
+afterAll(() => {
+  rmSync(workspace, { force: true, recursive: true });
+});
 
 test('knows the classes of the component stylesheet', () => {
   const lookup = templateStylesheets(appTemplate, '', globalDirectory, []);
@@ -37,6 +61,19 @@ test('finds a global stylesheet given from the workspace root when ESLint runs i
   const lookup = templateStylesheets(appTemplate, '', otherDirectory, [path]);
 
   assert.equal(lookup().has('global-one'), true);
+});
+
+test.each([
+  ['the workspace root', workspace],
+  ['the library', join(workspace, 'libs/ui')],
+  ['another folder', otherDirectory]
+])('merges the global stylesheets of the library and the workspace root when ESLint runs in %s', (_name, cwd) => {
+  const lookup = templateStylesheets(libraryTemplate, '', cwd, ['src/styles.scss']);
+  const classes = lookup();
+
+  assert.equal(classes.has('lib-one'), true);
+  assert.equal(classes.has('root-one'), true);
+  assert.equal(classes.size, 2);
 });
 
 test('ignores a global stylesheet that does not exist', () => {
