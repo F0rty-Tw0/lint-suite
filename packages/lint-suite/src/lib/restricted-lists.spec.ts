@@ -1,7 +1,8 @@
 import {
   BINDINGS_FIRST_RESTRICTION,
   ERROR_HANDLER_RESTRICTION,
-  FIELD_AFTER_CONSTRUCTOR_RESTRICTION
+  FIELD_AFTER_CONSTRUCTOR_RESTRICTION,
+  RESOURCE_READ_RESTRICTION
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import type { SyntaxRestriction } from '@lint-suite/rule-internals/common/preset-options.type.ts';
 import {
@@ -43,7 +44,8 @@ const ANGULAR_LIST: SyntaxRestriction[] = [
   ...BASE_LIST,
   ERROR_HANDLER_RESTRICTION,
   BINDINGS_FIRST_RESTRICTION,
-  FIELD_AFTER_CONSTRUCTOR_RESTRICTION
+  FIELD_AFTER_CONSTRUCTOR_RESTRICTION,
+  RESOURCE_READ_RESTRICTION
 ];
 
 const LISTS: [string, SyntaxRestriction[]][] = [

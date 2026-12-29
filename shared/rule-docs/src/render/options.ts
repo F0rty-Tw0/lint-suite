@@ -8,7 +8,7 @@ type DifferentSetting = {
   readonly setting: RuleSetting;
 };
 
-const MAX_OPTION_LINES = 40;
+const MAX_OPTION_LINES = 50;
 const SOURCE_URL = 'https://github.com/F0rty-Tw0/lint-suite/blob/master';
 
 /** Empty when the options hold nothing that can be printed. */

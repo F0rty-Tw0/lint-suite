@@ -1046,6 +1046,10 @@ Other options in `src/*.routes.ts`
     "message": "Declare fields before the constructor."
   },
   {
+    "selector": "CallExpression[callee.name=\"toSignal\"] > CallExpression.arguments:first-child[callee.property.name=\"pipe\"] > CallExpression.arguments[callee.name=\"catchError\"]",
+    "message": "This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`."
+  },
+  {
     "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
     "message": "Take the value from isDevMode()."
   },
@@ -1089,6 +1093,10 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "Declare fields before the constructor."
   },
   {
+    "selector": "CallExpression[callee.name=\"toSignal\"] > CallExpression.arguments:first-child[callee.property.name=\"pipe\"] > CallExpression.arguments[callee.name=\"catchError\"]",
+    "message": "This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`."
+  },
+  {
     "selector": "Program:has(ImportDeclaration[source.value=/^@ngxs/]) ObjectExpression > Property[key.name=\"developmentMode\"]:matches([value.type=\"Literal\"], [value.argument.type=\"Literal\"], :has(MemberExpression:matches([object.name=/^env(ironment)?$/], [object.name=\"process\"][property.name=\"env\"], [object.type=\"MetaProperty\"]))):not(:has([name=\"isDevMode\"]))",
     "message": "Take the value from isDevMode()."
   },
@@ -1126,6 +1134,10 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
   {
     "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
     "message": "Declare fields before the constructor."
+  },
+  {
+    "selector": "CallExpression[callee.name=\"toSignal\"] > CallExpression.arguments:first-child[callee.property.name=\"pipe\"] > CallExpression.arguments[callee.name=\"catchError\"]",
+    "message": "This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`."
   }
 ]
 ```

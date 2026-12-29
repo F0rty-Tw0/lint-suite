@@ -64,9 +64,18 @@ export const FIELD_AFTER_CONSTRUCTOR_RESTRICTION: SyntaxRestriction = {
   message: 'Declare fields before the constructor.'
 };
 
+/** A pipe behind a cast, `!`, `?.` or a second `.pipe()` is not reported. */
+export const RESOURCE_READ_RESTRICTION: SyntaxRestriction = {
+  selector:
+    'CallExpression[callee.name="toSignal"] > CallExpression.arguments:first-child[callee.property.name="pipe"] > CallExpression.arguments[callee.name="catchError"]',
+  message:
+    'This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`.'
+};
+
 export const ANGULAR_RESTRICTIONS: SyntaxRestriction[] = [
   ...TYPESCRIPT_RESTRICTIONS,
   ERROR_HANDLER_RESTRICTION,
   BINDINGS_FIRST_RESTRICTION,
-  FIELD_AFTER_CONSTRUCTOR_RESTRICTION
+  FIELD_AFTER_CONSTRUCTOR_RESTRICTION,
+  RESOURCE_READ_RESTRICTION
 ];
