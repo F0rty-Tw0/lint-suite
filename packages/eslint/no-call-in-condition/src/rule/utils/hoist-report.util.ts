@@ -1,4 +1,5 @@
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import { HOISTABLE_PARENTS } from '../common/no-call-in-condition.const.ts';
@@ -57,7 +58,8 @@ const reportOf = (
 ): TSESLint.ReportDescriptor<MessageIds> => {
   const suggest = suggestionsOf(call, statement, sourceCode);
   const callee = sourceCode.getText(call.callee);
-  const data = { callee };
+  const code = shortCode(call, sourceCode);
+  const data = { callee, code };
   const report: TSESLint.ReportDescriptor<MessageIds> = {
     node: call,
     messageId: 'callInCondition',

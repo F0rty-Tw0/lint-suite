@@ -49,9 +49,10 @@ const hoistSuggestion = (name: string, output: string): RuleTester.SuggestionOut
   return hoistCall;
 };
 
-const hoisted = (callee: string, name: string, output: string): RuleTester.TestCaseError[] => {
+const hoisted = (call: string, name: string, output: string): RuleTester.TestCaseError[] => {
   const suggestions = [hoistSuggestion(name, output)];
-  const data = { callee };
+  const callee = call.slice(0, call.indexOf('('));
+  const data = { callee, code: call };
   const error: RuleTester.TestCaseError = {
     messageId: 'callInCondition',
     data,
@@ -147,56 +148,74 @@ const valid: RuleTester.ValidTestCase[] = [
   }
 ];
 
+const messageWith = (code: string): string => {
+  return `Call 'validate' decides inside a condition. Write \`const <name> = ${code};\` above the statement and test \`<name>\`. If the call may only run after an earlier check, put that check in its own guard first.`;
+};
+
+const shortSuggestion = hoistSuggestion('validateResult', `const validateResult = validate(order);\nif (validateResult) {}`);
+const shortErrors: RuleTester.TestCaseError[] = [{ message: messageWith('validate(order)'), suggestions: [shortSuggestion] }];
+const longSuggestion = hoistSuggestion('validateResult', `const validateResult = validate(\n  order\n);\nif (validateResult) {}`);
+const longErrors: RuleTester.TestCaseError[] = [{ message: messageWith('…'), suggestions: [longSuggestion] }];
+
 const invalid: RuleTester.InvalidTestCase[] = [
   {
-    name: 'reports a bare call in the condition',
+    name: 'reports a bare call in the condition with the constant to write',
     code: `if (validate(order)) {}`,
-    errors: hoisted('validate', 'validateResult', `const validateResult = validate(order);\nif (validateResult) {}`)
+    errors: shortErrors
+  },
+  {
+    name: 'prints an ellipsis for a call on two lines',
+    code: `if (validate(\n  order\n)) {}`,
+    errors: longErrors
   },
   {
     name: 'reports a negated call',
     code: `if (!validate(order)) {}`,
-    errors: hoisted('validate', 'validateResult', `const validateResult = validate(order);\nif (!validateResult) {}`)
+    errors: hoisted('validate(order)', 'validateResult', `const validateResult = validate(order);\nif (!validateResult) {}`)
   },
   {
     name: 'reports a call joined by a logical operator',
     code: `if (isReady && validate(order)) {}`,
-    errors: hoisted('validate', 'validateResult', `const validateResult = validate(order);\nif (isReady && validateResult) {}`)
+    errors: hoisted('validate(order)', 'validateResult', `const validateResult = validate(order);\nif (isReady && validateResult) {}`)
   },
   {
     name: 'reports a call compared to a value',
     code: `if (countLines(order) > 2) {}`,
-    errors: hoisted('countLines', 'countLinesResult', `const countLinesResult = countLines(order);\nif (countLinesResult > 2) {}`)
+    errors: hoisted(
+      'countLines(order)',
+      'countLinesResult',
+      `const countLinesResult = countLines(order);\nif (countLinesResult > 2) {}`
+    )
   },
   {
     name: 'reports a call inside a boolean const feeding an if',
     code: boolConst,
-    errors: hoisted('validate', 'validateResult', boolConstOutput)
+    errors: hoisted('validate(order)', 'validateResult', boolConstOutput)
   },
   {
     name: 'reports a call inside a const declared after the if reading it',
     code: laterConst,
-    errors: hoisted('validate', 'validateResult', laterConstOutput)
+    errors: hoisted('validate(order)', 'validateResult', laterConstOutput)
   },
   {
     name: 'reports a call inside a destructured const read by an if',
     code: destructuredConst,
-    errors: hoisted('load', 'loadResult', destructuredConstOutput)
+    errors: hoisted('load(key)', 'loadResult', destructuredConstOutput)
   },
   {
     name: 'reports a this call that takes arguments',
     code: signalClass,
-    errors: hoisted('this.check', 'checkResult', signalClassOutput)
+    errors: hoisted('this.check(1)', 'checkResult', signalClassOutput)
   },
   {
     name: 'reports a method call on another object',
     code: `if (order.validate()) {}`,
-    errors: hoisted('order.validate', 'validateResult', `const validateResult = order.validate();\nif (validateResult) {}`)
+    errors: hoisted('order.validate()', 'validateResult', `const validateResult = order.validate();\nif (validateResult) {}`)
   },
   {
     name: 'hoists with the CRLF line break of a CRLF file',
     code: `a();\r\nif (validate(order)) {}`,
-    errors: hoisted('validate', 'validateResult', `a();\r\nconst validateResult = validate(order);\r\nif (validateResult) {}`)
+    errors: hoisted('validate(order)', 'validateResult', `a();\r\nconst validateResult = validate(order);\r\nif (validateResult) {}`)
   },
   {
     name: 'reports without a suggestion when the callee has no name',
@@ -235,7 +254,7 @@ const typedInvalid: RuleTester.InvalidTestCase[] = [
     name: 'reports a member call the checker cannot exempt',
     code: memberCallCode,
     filename: join(fixtures, 'member-call.ts'),
-    errors: hoisted('helpers.compute', 'computeResult', memberCallOutput)
+    errors: hoisted('helpers.compute(value)', 'computeResult', memberCallOutput)
   }
 ];
 

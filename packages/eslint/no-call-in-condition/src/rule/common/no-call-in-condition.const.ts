@@ -18,7 +18,8 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  callInCondition: "Call '{{ callee }}' decides inside a condition; assign it to a named const first.",
+  callInCondition:
+    "Call '{{ callee }}' decides inside a condition. Write `const <name> = {{ code }};` above the statement and test `<name>`. If the call may only run after an earlier check, put that check in its own guard first.",
   hoistCall: "Assign the call to '{{ name }}' above the statement."
 };
 
