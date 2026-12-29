@@ -209,7 +209,7 @@ The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your o
 | [`angular`](docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                             |
 | [`angularTemplate`](docs/rules/angular-template.md) | HTML template rules with accessibility and performance                                                                           |
 | [`rxjs`](docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                          |
-| [`vitest`](docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                    |
+| [`vitest`](docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements, and a spec beside each module                                                     |
 | [`playwright`](docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                |
 | [`fastify`](docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                                    |
 | [`json`](docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                            |
