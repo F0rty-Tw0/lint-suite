@@ -242,9 +242,9 @@ has examples.
 
 ### Specs beside modules
 
-The `vitest` preset now enables `local/spec-beside-module` from
-`@lint-suite/eslint-spec-beside-module`. This is breaking. It reports a `.ts` file
-below `src/` that has no spec in its own folder:
+The `vitest` presets for ESLint and oxlint now enable `local/spec-beside-module`
+from `@lint-suite/eslint-spec-beside-module`. This is breaking. It reports a `.ts`
+file below `src/` that has no spec in its own folder:
 
 - in `domain-logic/` and `utils/`, every file with a class or a function.
 - in `feature/`, `ui/` and `data-access/`, and outside the layer folders, only a

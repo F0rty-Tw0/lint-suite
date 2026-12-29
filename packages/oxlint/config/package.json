@@ -62,6 +62,7 @@
     "@lint-suite/eslint-no-weak-optional-expect": "workspace:*",
     "@lint-suite/eslint-one-line-guard": "workspace:*",
     "@lint-suite/eslint-readonly-type-properties": "workspace:*",
+    "@lint-suite/eslint-spec-beside-module": "workspace:*",
     "@lint-suite/eslint-ternary-branch-shape": "workspace:*",
     "@lint-suite/eslint-test-file-shape": "workspace:*",
     "@lint-suite/eslint-type-placement": "workspace:*",

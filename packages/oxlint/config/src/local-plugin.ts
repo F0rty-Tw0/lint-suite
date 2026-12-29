@@ -15,6 +15,7 @@ import { noSpreadExpressionRule } from '@lint-suite/eslint-no-spread-expression'
 import { noWeakOptionalExpectRule } from '@lint-suite/eslint-no-weak-optional-expect';
 import { oneLineGuardRule } from '@lint-suite/eslint-one-line-guard';
 import { readonlyTypePropertiesRule } from '@lint-suite/eslint-readonly-type-properties';
+import { specBesideModuleRule } from '@lint-suite/eslint-spec-beside-module';
 import { ternaryBranchShapeRule } from '@lint-suite/eslint-ternary-branch-shape';
 import { testFileShapeRule } from '@lint-suite/eslint-test-file-shape';
 import { typePlacementRule } from '@lint-suite/eslint-type-placement';
@@ -40,6 +41,7 @@ const rules = {
   'no-weak-optional-expect': noWeakOptionalExpectRule,
   'one-line-guard': oneLineGuardRule,
   'readonly-type-properties': readonlyTypePropertiesRule,
+  'spec-beside-module': specBesideModuleRule,
   'ternary-branch-shape': ternaryBranchShapeRule,
   'test-file-shape': testFileShapeRule,
   'type-placement': typePlacementRule,
@@ -71,6 +73,8 @@ const rules = {
  *   fits.
  * - `readonly-type-properties`: primitive-valued type and interface properties must be `readonly`; arrays are written
  *   `T[]`, not `readonly T[]`.
+ * - `spec-beside-module`: a spec stands beside each file with a class or a function in `domain-logic/` and `utils/`, and
+ *   beside each other file that also decides something.
  * - `ternary-branch-shape`: each ternary branch is a name, literal or plain member access, not a computation.
  * - `test-file-shape`: stubs, mocks, fixtures and test utilities live in fixed paths; stub exports are typed
  *   `UPPER_SNAKE_CASE_STUB` constants and mock factories end in `Mock`.

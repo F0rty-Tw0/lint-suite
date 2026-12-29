@@ -5,7 +5,8 @@ import { VITEST_FILES } from '../common/file-globs.const.ts';
 import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
 
 /**
- * Vitest rules from oxlint's native `vitest` plugin for `.spec` and `.test` files (`.ts` and `.js`).
+ * Vitest rules from oxlint's native `vitest` plugin for `.spec` and `.test` files (`.ts` and `.js`), and one rule for the
+ * `.ts` files below `src/` that need such a file.
  *
  * Categories: `correctness` off. Enables oxlint's native `vitest` plugin and the `eslint-js` and `local` JS plugins.
  * Put it after `angular`, whose lists it replaces in test files.
@@ -51,6 +52,10 @@ import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
  * - `eslint-js/no-restricted-syntax`: a test does not end on `toBeTruthy()` or `toBeDefined()` of a plain name
  *   without a sharper check beside it, for `toBeDefined()` also in a test beside it; no `expect` in a `subscribe` or
  *   `addEventListener` callback that may never run; one TestBed `override*` call per statement. Repeats the entries of the `typescript` preset, which this list replaces.
+ *
+ * Rules for `.ts` files below `src/`:
+ * - `local/spec-beside-module`: a spec stands beside each file with a class or a function in `domain-logic/` and `utils/`, and
+ *   beside each other file that also decides something.
  */
 export const vitest: OxlintConfig = {
   categories: { correctness: 'off' },
@@ -115,6 +120,10 @@ export const vitest: OxlintConfig = {
         'local/no-weak-optional-expect': 'error',
         'eslint-js/no-restricted-syntax': ['error', ...VITEST_RESTRICTIONS]
       }
+    },
+    {
+      files: ['**/src/**/*.ts'],
+      rules: { 'local/spec-beside-module': 'error' }
     }
   ]
 };
