@@ -42,6 +42,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   },
   {
     rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/early-loading.service.ts'
+  },
+  {
+    rule: 'eslint-js/no-restricted-syntax',
     file: 'apps/shell/src/ends-on-existence.spec.ts'
   },
   {

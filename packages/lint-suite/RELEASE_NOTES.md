@@ -184,6 +184,10 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 - A `catchError` in the pipe of a `toSignal` read, because the value then hides the
   loading and error state. This is breaking. Migration, for Angular 22 or later: use
   `rxResource`. Below Angular 22, disable the report on that line.
+- A public method whose name ends in `$` and that calls `loading()` or
+  `loading(true)` before it returns the Observable. This is breaking. Migration:
+  move the body to a private method and return `defer(() => this.start$())`.
+  Pass the parameters of the method on.
 - An input, output or model after another field, and a field after the
   constructor.
 - Route guard and resolver types, such as `CanActivateFn`, outside a `feature` or
