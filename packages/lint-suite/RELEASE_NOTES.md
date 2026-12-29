@@ -136,7 +136,8 @@ What the rules report and how their fixes work is unchanged, with one exception:
 `local/no-nested-object-value` no longer suggests a fix when the key cannot name
 the constant, and prints `<name>` in the message. That is a reserved word, such
 as `default`, or a name that is already in use, as in
-`{ user: { ...user, id } }`. If a snapshot holds the old text, update it.
+`{ user: { ...user, id } }`. Two equal keys in one block get the name only once.
+If a snapshot holds the old text, update it.
 
 ### Layers, tests and Angular code
 

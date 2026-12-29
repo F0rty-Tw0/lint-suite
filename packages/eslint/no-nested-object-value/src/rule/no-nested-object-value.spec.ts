@@ -172,6 +172,11 @@ const unnamedErrors = (key: string, code = '{ width }'): RuleTester.TestCaseErro
   return [{ message, suggestions: noSuggestions }];
 };
 
+const namedBoxError: RuleTester.TestCaseError = { message: shortMessage, suggestions: 1 };
+const [unnamedBoxError] = unnamedErrors('box');
+
+assert.ok(unnamedBoxError);
+
 const invalid: RuleTester.InvalidTestCase[] = [
   {
     name: 'prints the constant to write',
@@ -246,6 +251,18 @@ const invalid: RuleTester.InvalidTestCase[] = [
     code: `const f = (box) => box;\nconst a = { box: { width } };`,
     output: null,
     errors: otherScopeErrors
+  },
+  {
+    name: 'prints a name only once per block',
+    code: `const a = [{ box: { width } }, { box: { width } }];`,
+    output: null,
+    errors: [namedBoxError, unnamedBoxError]
+  },
+  {
+    name: 'prints the same name again in another block',
+    code: `function f() { return g({ box: { width } }); }\nfunction h() { return g({ box: { width } }); }`,
+    output: null,
+    errors: [namedBoxError, namedBoxError]
   },
   {
     name: 'hoists a nested object value',

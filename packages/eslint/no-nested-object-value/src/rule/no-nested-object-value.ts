@@ -88,13 +88,13 @@ const isTaken = (name: string, property: TSESTree.Property, sourceCode: TSESLint
   return undeclared.some(({ identifier }) => identifier.name === name);
 };
 
-const constantName = (property: TSESTree.Property, sourceCode: TSESLint.SourceCode): string => {
+const constantName = (property: TSESTree.Property, sourceCode: TSESLint.SourceCode, givenNames: Set<string>): string => {
   const { key, computed } = property;
 
   if (computed || key.type !== TSESTree.AST_NODE_TYPES.Identifier) return UNKNOWN_NAME;
 
   const { name } = key;
-  const isUnusable = isReservedWord(name) || isTaken(name, property, sourceCode);
+  const isUnusable = isReservedWord(name) || givenNames.has(name) || isTaken(name, property, sourceCode);
 
   return isUnusable ? UNKNOWN_NAME : name;
 };
@@ -144,6 +144,8 @@ export default createRule<Options, MessageIds>({
     }
 
     const { sourceCode } = context;
+    // Two reports in one block with the same name would declare that constant twice.
+    const givenNamesByBlock = new Map<TSESTree.Node | undefined, Set<string>>();
 
     const listeners: TSESLint.RuleListener = {
       Property(node): void {
@@ -159,7 +161,13 @@ export default createRule<Options, MessageIds>({
         if (isDecoratorConfig) return;
 
         const key = sourceCode.getText(node.key);
-        const name = constantName(node, sourceCode);
+        const block = enclosingStatement(node).parent;
+        const givenNames = givenNamesByBlock.get(block) ?? new Set<string>();
+        const name = constantName(node, sourceCode, givenNames);
+
+        givenNames.add(name);
+        givenNamesByBlock.set(block, givenNames);
+
         const code = shortCode(node.value, sourceCode);
         const data: MessageData = { key, name, code };
         const suggest = suggestionsFor(node, data, sourceCode);
