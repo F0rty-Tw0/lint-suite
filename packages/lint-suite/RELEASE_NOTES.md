@@ -122,7 +122,7 @@ a pnpm workspace.
 
 ### Messages that show the code to write
 
-The messages of five rules now end with the constant to write, such as
+The messages of five rules now contain the constant to write, such as
 `const box = { width };`. Code that is longer than 80 characters or spans lines
 is printed as `…`, and `<name>` stands for a name that you choose. The rules:
 
