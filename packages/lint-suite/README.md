@@ -208,6 +208,10 @@ Direct rule usage also defaults to project analysis; select `analysis:
 cross-file or template changes, do not use ESLint `--cache` for correctness
 gates; run a full non-cached lint such as `eslint --no-cache`.
 
+The same goes for `local/spec-beside-module` of the `vitest` preset. With
+`eslint --cache`, its error stays after you add the spec, because the module
+itself did not change.
+
 ## Disk cache
 
 `no-unstyled-classes` and `no-unused-classes` cache parsed component metadata,
