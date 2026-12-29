@@ -133,9 +133,10 @@ is printed as `…`, and `<name>` stands for a name that you choose. The rules:
 - `local/ternary-branch-shape`
 
 What the rules report and how their fixes work is unchanged, with one exception:
-`local/no-nested-object-value` no longer suggests a fix for a key that is a
-reserved word, such as `default`, because `const default` is not valid code. If
-a snapshot holds the old text, update it.
+`local/no-nested-object-value` no longer suggests a fix when the key cannot name
+the constant, and prints `<name>` in the message. That is a reserved word, such
+as `default`, or a name that is already in use, as in
+`{ user: { ...user, id } }`. If a snapshot holds the old text, update it.
 
 ### Layers, tests and Angular code
 

@@ -5,7 +5,7 @@ import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
 import { isReservedWord } from '@lint-suite/rule-internals/utils/reserved-word.util.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
-import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
+import { ASTUtils, ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { meta } from './common/no-nested-object-value.const.ts';
@@ -72,12 +72,31 @@ const isConfigFile = (filename: string, configFiles: string[]): boolean => {
 
 const UNKNOWN_NAME = '<name>';
 
-const constantName = ({ key, computed }: TSESTree.Property): string => {
+/**
+ * Whether a declaration that `property` can see has this name, or the file reads a global with this name. An unread global is
+ * free: a config can declare hundreds, such as `status` and `name` of the browser.
+ */
+const isTaken = (name: string, property: TSESTree.Property, sourceCode: TSESLint.SourceCode): boolean => {
+  const variable = ASTUtils.findVariable(sourceCode.getScope(property), name);
+  const definitions = variable?.defs ?? [];
+  const references = variable?.references ?? [];
+
+  if (definitions.length > 0 || references.length > 0) return true;
+
+  const undeclared = sourceCode.scopeManager?.globalScope?.through ?? [];
+
+  return undeclared.some(({ identifier }) => identifier.name === name);
+};
+
+const constantName = (property: TSESTree.Property, sourceCode: TSESLint.SourceCode): string => {
+  const { key, computed } = property;
+
   if (computed || key.type !== TSESTree.AST_NODE_TYPES.Identifier) return UNKNOWN_NAME;
 
-  const isReserved = isReservedWord(key.name);
+  const { name } = key;
+  const isUnusable = isReservedWord(name) || isTaken(name, property, sourceCode);
 
-  return isReserved ? UNKNOWN_NAME : key.name;
+  return isUnusable ? UNKNOWN_NAME : name;
 };
 
 const suggestionsFor = (
@@ -140,7 +159,7 @@ export default createRule<Options, MessageIds>({
         if (isDecoratorConfig) return;
 
         const key = sourceCode.getText(node.key);
-        const name = constantName(node);
+        const name = constantName(node, sourceCode);
         const code = shortCode(node.value, sourceCode);
         const data: MessageData = { key, name, code };
         const suggest = suggestionsFor(node, data, sourceCode);

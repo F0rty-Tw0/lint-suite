@@ -150,8 +150,24 @@ const longSuggestion: RuleTester.SuggestionOutput = {
 };
 const longErrors: RuleTester.TestCaseError[] = [{ message: longMessage, suggestions: [longSuggestion] }];
 
-const unnamedErrors = (key: string): RuleTester.TestCaseError[] => {
-  const message = `Property '${key}' holds a nested value inline. Write \`const <name> = { width };\` above the statement and use \`<name>\` here.`;
+const statusMessage =
+  "Property 'status' holds a nested value inline. Write `const status = ready ? 1 : 2;` above the statement and use `status` here.";
+const statusSuggestion: RuleTester.SuggestionOutput = {
+  desc: statusMessage,
+  output: `const status = ready ? 1 : 2;\nconst a = { status: status };`
+};
+const statusErrors: RuleTester.TestCaseError[] = [{ message: statusMessage, suggestions: [statusSuggestion] }];
+const globals: Linter.Globals = { status: 'readonly' };
+const statusGlobals: Linter.LanguageOptions = { globals };
+
+const otherScopeSuggestion: RuleTester.SuggestionOutput = {
+  desc: shortMessage,
+  output: `const f = (box) => box;\nconst box = { width };\nconst a = { box: box };`
+};
+const otherScopeErrors: RuleTester.TestCaseError[] = [{ message: shortMessage, suggestions: [otherScopeSuggestion] }];
+
+const unnamedErrors = (key: string, code = '{ width }'): RuleTester.TestCaseError[] => {
+  const message = `Property '${key}' holds a nested value inline. Write \`const <name> = ${code};\` above the statement and use \`<name>\` here.`;
 
   return [{ message, suggestions: noSuggestions }];
 };
@@ -186,6 +202,50 @@ const invalid: RuleTester.InvalidTestCase[] = [
     code: `const a = { [name]: { width } };`,
     output: null,
     errors: unnamedErrors('name')
+  },
+  {
+    name: 'prints a placeholder for a name that the statement itself declares',
+    code: `const box = { box: { width } };`,
+    output: null,
+    errors: unnamedErrors('box')
+  },
+  {
+    name: 'prints a placeholder for a name that an outer scope declares',
+    code: `import { box } from './box';\nfunction f() { return g({ box: { width } }); }`,
+    output: null,
+    errors: unnamedErrors('box')
+  },
+  {
+    name: 'prints a placeholder for a name that a parameter inside the statement declares',
+    code: `run((box) => g({ box: { width } }));`,
+    output: null,
+    errors: unnamedErrors('box')
+  },
+  {
+    name: 'prints a placeholder for an undeclared name that the value reads',
+    code: `store.setState({ user: { ...user, id } });`,
+    output: null,
+    errors: unnamedErrors('user', '{ ...user, id }')
+  },
+  {
+    name: 'prints a placeholder for a global that the value reads',
+    code: `const a = { status: status ? 1 : 2 };`,
+    languageOptions: statusGlobals,
+    output: null,
+    errors: unnamedErrors('status', 'status ? 1 : 2')
+  },
+  {
+    name: 'prints the name of a global that the file does not read',
+    code: `const a = { status: ready ? 1 : 2 };`,
+    languageOptions: statusGlobals,
+    output: null,
+    errors: statusErrors
+  },
+  {
+    name: 'prints a name that only another scope declares',
+    code: `const f = (box) => box;\nconst a = { box: { width } };`,
+    output: null,
+    errors: otherScopeErrors
   },
   {
     name: 'hoists a nested object value',
