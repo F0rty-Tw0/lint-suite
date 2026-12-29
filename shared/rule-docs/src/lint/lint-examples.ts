@@ -49,11 +49,11 @@ const reportsOf = (files: LintedFile[], page: RulePage, rule: string): ExampleRe
 export const lintExamples = async (page: RulePage, examples: RuleExample[]): Promise<ExampleReport[]> => {
   if (examples.length === 0) return [];
 
-  const lintFolder = async (folder: string): Promise<ExampleReport[]> => {
+  const reportsInFolder = async (folder: string): Promise<ExampleReport[]> => {
     const files = await lintPage(folder, page);
 
     return examples.flatMap(({ rule }) => reportsOf(files, page, rule));
   };
 
-  return inExampleFolder(page, examples, lintFolder);
+  return inExampleFolder(page, examples, reportsInFolder);
 };

@@ -43,7 +43,7 @@ const settingOf = (entry: NormalizedRule): RuleSetting | null => {
   return setting;
 };
 
-const toMessage = ([ruleId]: [string, RuleSetting | null]): Linter.LintMessage => {
+const messageNamingRule = ([ruleId]: [string, RuleSetting | null]): Linter.LintMessage => {
   const message: Linter.LintMessage = { ruleId, message: '', severity: 2, line: 1, column: 1 };
 
   return message;
@@ -53,7 +53,7 @@ const toMessage = ([ruleId]: [string, RuleSetting | null]): Linter.LintMessage =
 const resultNamingRules = (sample: SampleFile, { settings }: SampleRules): ESLint.LintResult => {
   const entries = [...settings];
   const enabled = entries.filter(([, setting]) => setting !== null);
-  const messages = enabled.map(toMessage);
+  const messages = enabled.map(messageNamingRule);
   const result: ESLint.LintResult = {
     filePath: pathOf(sample),
     messages,
