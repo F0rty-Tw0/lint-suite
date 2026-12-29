@@ -1,3 +1,5 @@
+import { optionFolders } from '@lint-suite/rule-internals/file-path.ts';
+
 import type { StylesheetClasses, StylesheetLookup, StylesheetSource } from '../common/no-unstyled-classes.type.ts';
 import { componentStylesheets, stylesheetFiles } from './component-stylesheets.ts';
 import { linkedStylesheets } from './linked-stylesheets.ts';
@@ -16,7 +18,8 @@ export const templateStylesheets = (
 
     const component = componentStylesheets(templateFilename);
     const linked = linkedStylesheets(template, templateFilename);
-    const global = stylesheetFiles(globalStyles, cwd);
+    const folders = optionFolders(templateFilename, cwd);
+    const global = folders.flatMap((folder) => stylesheetFiles(globalStyles, folder));
     const sources: StylesheetSource[] = [...component, ...linked, ...global];
 
     known = stylesheetClasses(sources);

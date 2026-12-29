@@ -25,6 +25,16 @@ const pathBelow = (root: string, file: string): string => {
   return path.replaceAll('\\', '/');
 };
 
+/** The folders that a path in a rule option may start from: the project of `filename`, its workspace, `cwd`. */
+export const optionFolders = (filename: string, cwd: string): string[] => {
+  const file = resolve(cwd, filename);
+  const project = projectRoot(dirname(file));
+
+  if (project === undefined) return [cwd];
+
+  return [project, workspaceRoot(project), cwd];
+};
+
 /** The path of `filename` below the workspace that holds it, so that the working directory changes nothing. */
 export const workspacePath = (filename: string, cwd: string): string => {
   const file = resolve(cwd, filename);

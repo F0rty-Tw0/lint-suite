@@ -66,7 +66,7 @@ SCSS nesting, selector lists, interpolated selectors, and `@use`, `@import`, and
 ```
 
 - `ignoreClassPatterns` defaults to `['^(js|qa|mat|cdk|mdc)-']`. Each string is compiled with the Unicode regular-expression flag. A configured array replaces the default.
-- `globalStyles` defaults to `[]`. Paths are resolved from ESLint's working directory and merged into every template's known classes. Missing files are ignored.
+- `globalStyles` defaults to `[]`. Each path is looked up below the project folder of the template (the nearest `project.json` or `package.json`), then the workspace root, then ESLint's working directory; every file found is merged into the template's known classes. Missing files are ignored.
 
 ## Examples
 

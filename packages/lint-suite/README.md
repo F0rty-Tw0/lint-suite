@@ -541,9 +541,12 @@ styled and bare `icon` does not.
   compiled with `new RegExp(pattern, 'u')`, and a class matching any of them is
   never reported. A configured list replaces the default one instead of
   extending it.
-- `globalStyles` defaults to `[]`. Paths are resolved against the ESLint
-  working directory and merged into the known classes of every template. A path
-  that does not exist is ignored.
+- `globalStyles` defaults to `[]`. Each path is looked up below the project
+  folder of the template (the nearest `project.json` or `package.json`), then
+  the workspace root, then the ESLint working directory. Every file found is
+  merged into the known classes of the template, so a library with its own file
+  still knows the classes of the workspace file. A path that does not exist is
+  ignored.
 - Elements whose tag name contains a dash are skipped: the classes on a child
   component, `ng-container`, or `ng-template` may be styled by that component's
   own `:host(.x)`, which this rule cannot see.
