@@ -1,7 +1,6 @@
+import { isReservedWord } from '@lint-suite/rule-internals/utils/reserved-word.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
-
-import { isReservedWord } from './reserved-word.util.ts';
 
 type Place = {
   readonly scope: TSESLint.Scope.Scope;

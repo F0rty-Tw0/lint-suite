@@ -48,7 +48,14 @@ rules: {
 
 ## Scope and exemptions
 
-Object literals used as decorator arguments are exempt. So are files matching `configFiles`, including the default `*.config.*` (TypeScript and JavaScript), `eslint.config.*`, and `*.schema.ts` patterns. Empty objects and arrays, arrays without object-literal elements, member access, and a single non-chained call are also exempt. The rule offers a hoisting suggestion only when the property key is a non-computed identifier; string and computed keys are reported without a suggestion.
+Object literals used as decorator arguments are exempt. So are files matching `configFiles`, including the default `*.config.*` (TypeScript and JavaScript), `eslint.config.*`, and `*.schema.ts` patterns. Empty objects and arrays, arrays without object-literal elements, member access, and a single non-chained call are also exempt.
+
+The message and the hoisting suggestion name the constant after the property key. In these cases the message prints `<name>` instead, and there is no suggestion:
+
+- The key is a string or is computed.
+- The key is a reserved word, such as `default`.
+- The name is already in use: a declaration that the property can see has it, or the file reads a global with that name. In `store.setState({ user: { ...user, id } })`, a new `user` would read itself.
+- An earlier report in the same block already used the name. In `[{ meta: { a } }, { meta: { b } }]`, only the first message says `const meta`.
 
 ## Examples
 

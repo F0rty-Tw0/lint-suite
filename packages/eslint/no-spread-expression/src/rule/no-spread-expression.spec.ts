@@ -80,7 +80,37 @@ const crlfSuggestion: RuleTester.SuggestionOutput = {
 };
 const crlfErrors: RuleTester.TestCaseError[] = [{ ...spreadExpressionError, suggestions: [crlfSuggestion] }];
 
+const messageWith = (code: string): string => {
+  return `Spread argument is an inline expression. Write \`const <name> = ${code};\` above the statement and spread \`<name>\`.`;
+};
+
+const shortMessage = messageWith('list ?? []');
+const shortSuggestion: RuleTester.SuggestionOutput = {
+  desc: shortMessage,
+  output: `const spread = list ?? [];\nconst a = [...(spread)];`
+};
+const shortErrors: RuleTester.TestCaseError[] = [{ message: shortMessage, suggestions: [shortSuggestion] }];
+
+const longMessage = messageWith('…');
+const longSuggestion: RuleTester.SuggestionOutput = {
+  desc: longMessage,
+  output: `const spread = list ??\n  [];\nconst a = [...(spread)];`
+};
+const longErrors: RuleTester.TestCaseError[] = [{ message: longMessage, suggestions: [longSuggestion] }];
+
 const invalid: RuleTester.InvalidTestCase[] = [
+  {
+    name: 'prints the constant to write',
+    code: `const a = [...(list ?? [])];`,
+    output: null,
+    errors: shortErrors
+  },
+  {
+    name: 'prints an ellipsis for an argument on two lines',
+    code: `const a = [...(list ??\n  [])];`,
+    output: null,
+    errors: longErrors
+  },
   {
     name: 'hoists a call spread into a call argument',
     code: `f(...getArgs());`,
