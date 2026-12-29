@@ -63,6 +63,7 @@ const ANGULAR_FILES = ['**/*.ts'];
  * - `no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand before the
  *   other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal` read, use `rxResource`.
  *   Repeats the entries of the `typescript` preset, which this list replaces.
+ *   A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it.
  * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
  *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
  *   `boundaries` preset for its layer folders.
@@ -139,6 +140,7 @@ export const angular = defineConfig([
       // Bad: handleError(error: Error)        Good: handleError(error: unknown)
       // Bad: api = inject(Api); id = input()  Good: id = input(); api = inject(Api);
       // Bad: toSignal(plans$.pipe(catchError(() => of(null))))  Good: rxResource({ stream: () => plans$ })
+      // Bad: load$() { this.state.loading(true); return get$(); }  Good: load$() { return defer(() => this.start$()); }
       'no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS]
     }
   },

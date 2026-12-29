@@ -32,6 +32,10 @@ const BINDING = ':matches([value.callee.name=/^(input|output|model)$/], [value.c
 const DERIVED_BINDING = '[value.callee.name="outputFromObservable"]';
 const LEGACY_BINDING = ':has(> Decorator[expression.callee.name=/^(Input|Output)$/])';
 
+// By house style, a method that returns an Observable ends in `$`. A private one may be the start that `defer()` calls.
+const PUBLIC_STREAM_METHOD =
+  ':matches(MethodDefinition, PropertyDefinition)[key.type="Identifier"][key.name=/\\$$/][accessibility!=/^(private|protected)$/]';
+
 const browserGlobal = (name: string): GlobalRestriction => {
   const restriction: GlobalRestriction = { name, message: INJECTED_WINDOW };
 
@@ -72,10 +76,18 @@ export const RESOURCE_READ_RESTRICTION: SyntaxRestriction = {
     'This hides the loading and error state in the value. Read it with `rxResource({ stream: () => <the read> })` without `catchError` (Angular 22 or later): it has `isLoading()`, `error()` and `hasValue()`. Check `hasValue()` before `value()`, which throws after an error. If the read depends on a signal, return its value from `params` and use it in `stream`, without `toObservable()`.'
 };
 
+/** Only `loading()` and `loading(true)` count: `toast.loading('Saving')` is no state. A call inside an `if` is not reported. */
+export const EARLY_LOADING_RESTRICTION: SyntaxRestriction = {
+  selector: `${PUBLIC_STREAM_METHOD} > :function > BlockStatement > ExpressionStatement > CallExpression[callee.property.name="loading"]:not(:has(> .arguments:not([value=true])))`,
+  message:
+    'This sets loading when the method is called, also when nobody subscribes, and a retry does not set it again. Move the body to a private method, such as `startRequest$()`, and return `defer(() => this.startRequest$())`.'
+};
+
 export const ANGULAR_RESTRICTIONS: SyntaxRestriction[] = [
   ...TYPESCRIPT_RESTRICTIONS,
   ERROR_HANDLER_RESTRICTION,
   BINDINGS_FIRST_RESTRICTION,
   FIELD_AFTER_CONSTRUCTOR_RESTRICTION,
-  RESOURCE_READ_RESTRICTION
+  RESOURCE_READ_RESTRICTION,
+  EARLY_LOADING_RESTRICTION
 ];

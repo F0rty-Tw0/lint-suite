@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import {
   BINDINGS_FIRST_RESTRICTION,
+  EARLY_LOADING_RESTRICTION,
   ERROR_HANDLER_RESTRICTION,
   FIELD_AFTER_CONSTRUCTOR_RESTRICTION,
   RESOURCE_READ_RESTRICTION
@@ -20,7 +21,8 @@ const RESTRICTION_NAMES = new Map([
   [ERROR_HANDLER_RESTRICTION.message, 'handler'],
   [BINDINGS_FIRST_RESTRICTION.message, 'bindings'],
   [FIELD_AFTER_CONSTRUCTOR_RESTRICTION.message, 'constructor'],
-  [RESOURCE_READ_RESTRICTION.message, 'resource']
+  [RESOURCE_READ_RESTRICTION.message, 'resource'],
+  [EARLY_LOADING_RESTRICTION.message, 'loading']
 ]);
 const SOURCE_FILE = 'orders/orders.component.ts';
 
@@ -112,6 +114,23 @@ const READS: [string, string[]][] = [
   ['toSignal(plans$.pipe(catchError(() => of(null)))!)', []],
   ['toSignal(plans$?.pipe(catchError(() => of(null))))', []],
   ['toSignal(plans$.pipe(catchError(() => of(null))).pipe(map(toPlans)))', []]
+];
+
+const LOADERS: [string, string[]][] = [
+  ['public load$(): Read { this.state.loading(true); return this.api.get$(); }', ['loading']],
+  ['public load$(): Read { this.state.loading(); return this.api.get$(); }', ['loading']],
+  ['load$(): Read { this.state.loading(true); return this.api.get$(); }', ['loading']],
+  ['public load$ = (): Read => { this.state.loading(true); return this.api.get$(); };', ['loading']],
+  ['public load$(): Read { return defer(() => this.start$()); }', []],
+  ['public load$(): Read { return defer(() => { this.state.loading(true); return this.api.get$(); }); }', []],
+  ['private start$(): Read { this.state.loading(true); return this.api.get$(); }', []],
+  ['protected start$(): Read { this.state.loading(true); return this.api.get$(); }', []],
+  ['#start$(): Read { this.state.loading(true); return this.api.get$(); }', []],
+  ['public load(): void { this.state.loading(true); }', []],
+  ['public cancel$(): Read { this.state.loading(false); return EMPTY; }', []],
+  ["public save$(): Read { this.toast.loading('Saving'); return this.api.save$(); }", []],
+  // Accepted gap: only a statement of the method body itself is read.
+  ['public load$(): Read { if (this.isIdle) this.state.loading(true); return this.api.get$(); }', []]
 ];
 
 const component = (body: string): string => {
@@ -228,6 +247,14 @@ describe('FEATURE: restrictions of the angular preset', () => {
   describe('GIVEN a read in a field', () => {
     it.each(READS)('WHEN it is %s THEN %j is reported', async (read, expected) => {
       const rules = await reported(eslint, component(`public plans = ${read};`), SOURCE_FILE);
+
+      expect(rules).toStrictEqual(expected);
+    });
+  });
+
+  describe('GIVEN a method that sets loading', () => {
+    it.each(LOADERS)('WHEN it is %s THEN %j is reported', async (method, expected) => {
+      const rules = await reported(eslint, `export class Orders {\n${method}\n}\n`, SOURCE_FILE);
 
       expect(rules).toStrictEqual(expected);
     });
