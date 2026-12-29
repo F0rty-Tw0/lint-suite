@@ -67,7 +67,7 @@ A file decides something when it holds one of these, anywhere in the file:
 
 Optional chaining (`a?.b`) and a comparison alone are no decision. Neither is a conditional type.
 
-The nearest layer wins: `src/feature/orders/utils/x.ts` is in `utils`, and `src/utils/ui/x.ts` is in `ui`. A project folder is no layer, so `libs/shared/utils/src/x.ts` is in none.
+The nearest layer wins: `src/feature/orders/utils/x.ts` is in `utils`, and `src/utils/ui/x.ts` is in `ui`. A project folder is no layer, so `libs/shared/utils/src/x.ts` is in none. A folder with its own `package.json` or `project.json` is a project folder too, also below `src/`.
 
 A spec counts when it is in the same folder:
 
