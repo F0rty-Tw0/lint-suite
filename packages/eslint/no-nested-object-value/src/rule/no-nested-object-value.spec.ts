@@ -259,6 +259,12 @@ const invalid: RuleTester.InvalidTestCase[] = [
     errors: [namedBoxError, unnamedBoxError]
   },
   {
+    name: 'prints a name only once for two statements of one block',
+    code: `const p = { box: { width } };\nconst q = { box: { width } };`,
+    output: null,
+    errors: [namedBoxError, unnamedBoxError]
+  },
+  {
     name: 'prints the same name again in another block',
     code: `function f() { return g({ box: { width } }); }\nfunction h() { return g({ box: { width } }); }`,
     output: null,
