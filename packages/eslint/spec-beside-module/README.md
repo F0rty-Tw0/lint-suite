@@ -84,6 +84,8 @@ These files are not checked:
 
 A spec without a module is not reported.
 
+With `eslint --cache`, ESLint does not re-lint unchanged files, so the error of a module stays after its spec is added, and a deleted spec is not reported, until the module is linted again.
+
 ## Valid examples
 
 ```text
