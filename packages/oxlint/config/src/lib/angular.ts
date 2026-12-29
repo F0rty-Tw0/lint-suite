@@ -77,7 +77,8 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   before the other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal` read, use
  *   `rxResource`. Below `src/`, except in tests and stories, `developmentMode` of NGXS and `disabled` of its devtools
  *   plugin are not a literal or an environment value, and a `*.routes.ts` file with an Angular route table holds no other
- *   function. Repeats the entries of `typescript`, which this list replaces.
+ *   function. A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it. Repeats the
+ *   entries of `typescript`, which this list replaces.
  * - `eslint/no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS`
  *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of
  *   `boundaries` for its layer folders.
