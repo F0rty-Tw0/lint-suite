@@ -35,6 +35,7 @@
     "@lint-suite/eslint-max-condition-operands": "workspace:*",
     "@lint-suite/eslint-meaningful-barrel": "workspace:*",
     "@lint-suite/eslint-modular-boundaries": "workspace:*",
+    "@lint-suite/eslint-named-callback": "workspace:*",
     "@lint-suite/eslint-no-action-in-it": "workspace:*",
     "@lint-suite/eslint-no-call-in-condition": "workspace:*",
     "@lint-suite/eslint-no-cross-slice-import": "workspace:*",

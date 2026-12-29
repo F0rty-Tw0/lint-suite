@@ -1200,6 +1200,9 @@ importers:
       '@lint-suite/eslint-modular-boundaries':
         specifier: workspace:*
         version: link:../eslint/modular-boundaries
+      '@lint-suite/eslint-named-callback':
+        specifier: workspace:*
+        version: link:../eslint/named-callback
       '@lint-suite/eslint-no-action-in-it':
         specifier: workspace:*
         version: link:../eslint/no-action-in-it

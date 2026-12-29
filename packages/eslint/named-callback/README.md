@@ -34,7 +34,7 @@ export default [
 ];
 ```
 
-The rule itself also skips the folders of the second glob, matched below the workspace root: the globs of a config inside `apps/shop-e2e/` start at that folder, so they cannot match its name. The rule does not look at file names, so the first glob stays necessary. The `typescript` preset of `lint-suite` will leave out files that match the same globs; no preset turns the rule on yet.
+The rule itself also skips the folders of the second glob, matched below the workspace root: the globs of a config inside `apps/shop-e2e/` start at that folder, so they cannot match its name. The rule does not look at file names, so the first glob stays necessary. The `typescript` preset of `lint-suite` turns the rule on and leaves out files that match the same globs.
 
 ## Options
 

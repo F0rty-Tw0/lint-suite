@@ -1,13 +1,19 @@
 import { TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
+import { TEST_CODE_FILES } from '@lint-suite/rule-internals/common/test-folder.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { ACTION_FILES } from './action-files.const.ts';
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
+const TYPESCRIPT_FILES = ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'];
+
+// Both globs of a pair have to match. The test globs alone would make ESLint lint `a.stories.mdx`.
+const TYPESCRIPT_TEST_FILES = TEST_CODE_FILES.flatMap((testFile) => TYPESCRIPT_FILES.map((file) => [file, testFile]));
+
 export const typescriptSafety = defineConfig([
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: TYPESCRIPT_FILES,
     plugins: { local: localPlugin },
     rules: {
       // Expression arrow whose body wraps gets a block body. Fixes.
@@ -25,6 +31,9 @@ export const typescriptSafety = defineConfig([
       // An if condition holds at most 3 operands joined by && or ||.
       // Bad: if (a && b && c && d)   Good: const isAll = a && b && c && d;
       'local/max-condition-operands': 'error',
+      // A callback with two or more statements gets a name.
+      // Bad: ids.forEach((id) => { check(id); save(id); })   Good: ids.forEach(saveId)
+      'local/named-callback': 'error',
       // No call inside an if; type predicates and this.x() reads are exempt.
       // Bad: if (validate(o))   Good: const isValid = validate(o); if (isValid)
       'local/no-call-in-condition': 'error',
@@ -169,6 +178,13 @@ export const typescriptSafety = defineConfig([
     rules: {
       // NGXS handlers destructure the context: `({ patchState }: StateContext<T>)`.
       '@typescript-eslint/unbound-method': 'off'
+    }
+  },
+  {
+    files: TYPESCRIPT_TEST_FILES,
+    rules: {
+      // Test cases and their setup are long callbacks by nature.
+      'local/named-callback': 'off'
     }
   }
 ]);

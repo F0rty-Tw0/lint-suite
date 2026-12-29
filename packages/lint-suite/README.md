@@ -924,6 +924,47 @@ To turn the rule off, set `'local/spec-beside-module': 'off'`. The
 [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/spec-beside-module/README.md)
 lists every exception.
 
+### Long callbacks
+
+The `typescript` preset enables `local/named-callback`. It reports a function that
+is passed directly as an argument and has more than one statement in its body.
+Move it to a named function above the call:
+
+```ts
+// Before
+orders.forEach((order) => {
+  validate(order);
+  store.save(order);
+});
+
+// After
+const saveOrder = (order: Order): void => {
+  validate(order);
+  store.save(order);
+};
+
+orders.forEach(saveOrder);
+```
+
+The rule is off in test code, such as `*.spec.ts`, `*.stories.ts` and files below
+`test/`. `ignoreCallees` names the functions that take a long callback. Your list
+replaces the default, so repeat the names that you want to keep. Leave out your
+test files here, or this block turns the rule on for them:
+
+```js
+{
+  files: ['**/*.ts'],
+  ignores: ['**/*.spec.ts', '**/test/**'],
+  rules: {
+    'local/named-callback': ['error', { ignoreCallees: ['computed', 'effect', 'Promise', 'transaction'] }]
+  }
+}
+```
+
+To turn the rule off, set `'local/named-callback': 'off'`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/named-callback/README.md)
+lists the default names.
+
 ### No commented-out code
 
 Three presets report a comment that holds code:

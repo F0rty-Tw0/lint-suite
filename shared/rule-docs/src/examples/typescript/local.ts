@@ -113,6 +113,33 @@ const errorOf = (user: User, cart: Cart): string | null => {
 `
   },
   {
+    rule: 'local/named-callback',
+    summary: 'Pass a function with two or more statements by its name. Write the function above the call.',
+    wrong: `type Order = { readonly id: string; readonly total: number };
+
+declare const orders: Order[];
+
+orders.forEach((order) => {
+  const label = \`\${order.id}: \${order.total}\`;
+
+  console.info(label);
+});
+`,
+    right: `type Order = { readonly id: string; readonly total: number };
+
+declare const orders: Order[];
+
+const printOrder = (order: Order): void => {
+  const label = \`\${order.id}: \${order.total}\`;
+
+  console.info(label);
+};
+
+orders.forEach(printOrder);
+`,
+    note: 'Only the statements directly in the body count, so an `if` with five lines is one statement. `computed`, `effect`, `linkedSignal`, `afterNextRender`, `afterRenderEffect`, `Promise` and `Observable` take a long callback. The rule is off in test code.'
+  },
+  {
     rule: 'local/no-call-in-condition',
     summary: 'Do not call a function inside an `if` condition. Store the result in a `const` with a clear name and check that.',
     wrong: `const errorOf = (email: string): string | null => {

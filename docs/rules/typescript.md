@@ -172,6 +172,48 @@ const errorOf = (user: User, cart: Cart): string | null => {
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/max-condition-operands#readme)
 
+### `local/named-callback`
+
+Pass a function with two or more statements by its name. Write the function above the call.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stub.ts`, `*.stories.ts`, `*.e2e.ts`
+
+**Wrong**
+
+```ts
+type Order = { readonly id: string; readonly total: number };
+
+declare const orders: Order[];
+
+orders.forEach((order) => {
+  const label = `${order.id}: ${order.total}`;
+
+  console.info(label);
+});
+```
+
+**Right**
+
+```ts
+type Order = { readonly id: string; readonly total: number };
+
+declare const orders: Order[];
+
+const printOrder = (order: Order): void => {
+  const label = `${order.id}: ${order.total}`;
+
+  console.info(label);
+};
+
+orders.forEach(printOrder);
+```
+
+Only the statements directly in the body count, so an `if` with five lines is one statement. `computed`, `effect`, `linkedSignal`, `afterNextRender`, `afterRenderEffect`, `Promise` and `Observable` take a long callback. The rule is off in test code.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/named-callback#readme)
+
 ### `local/no-call-in-condition`
 
 Do not call a function inside an `if` condition. Store the result in a `const` with a clear name and check that.

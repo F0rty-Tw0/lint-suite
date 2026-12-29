@@ -5,6 +5,7 @@ import { explicitAccessibilityRule } from '@lint-suite/eslint-explicit-accessibi
 import { fetchNeedsSignalRule } from '@lint-suite/eslint-fetch-needs-signal';
 import { fileKindPlacementRule } from '@lint-suite/eslint-file-kind-placement';
 import { maxConditionOperandsRule } from '@lint-suite/eslint-max-condition-operands';
+import { namedCallbackRule } from '@lint-suite/eslint-named-callback';
 import { noActionInItRule } from '@lint-suite/eslint-no-action-in-it';
 import { noCallInConditionRule } from '@lint-suite/eslint-no-call-in-condition';
 import { noCommentedOutCodeRule } from '@lint-suite/eslint-no-commented-out-code';
@@ -33,6 +34,7 @@ const rules = {
   'fetch-needs-signal': fetchNeedsSignalRule,
   'file-kind-placement': fileKindPlacementRule,
   'max-condition-operands': maxConditionOperandsRule,
+  'named-callback': namedCallbackRule,
   'no-action-in-it': noActionInItRule,
   'no-call-in-condition': noCallInConditionRule,
   'no-commented-out-code': noCommentedOutCodeRule,
