@@ -1,3 +1,4 @@
+import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
@@ -10,7 +11,8 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  ternaryBranch: 'Ternary {{ branch }} must be a name, literal, or plain member access; name the expression first.'
+  ternaryBranch:
+    'Ternary {{ branch }} must be a name, literal, or plain member access. Write `const <name> = {{ code }};` above the statement and use `<name>`. If it may only run on this side, use an `if` guard instead of the ternary.'
 };
 
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
@@ -52,12 +54,15 @@ export default createRule<Options, MessageIds>({
   name: 'ternary-branch-shape',
   meta,
   create(context) {
+    const { sourceCode } = context;
+
     const check = (node: TSESTree.Expression, branch: Branch): void => {
       const isAllowed = isAllowedBranch(node);
 
       if (isAllowed) return;
 
-      const data = { branch };
+      const code = shortCode(node, sourceCode);
+      const data = { branch, code };
       const report: TSESLint.ReportDescriptor<MessageIds> = {
         node,
         messageId: 'ternaryBranch',

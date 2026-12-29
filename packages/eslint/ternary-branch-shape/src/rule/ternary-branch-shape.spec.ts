@@ -23,19 +23,19 @@ const languageOptions: Linter.LanguageOptions = {
 
 const ruleTester = new RuleTester({ languageOptions });
 
-const consequentData = { branch: 'consequent' };
+const branchError = (branch: string, code: string): RuleTester.TestCaseError => {
+  const data = { branch, code };
+  const error: RuleTester.TestCaseError = { messageId: 'ternaryBranch', data };
 
-const consequentError: RuleTester.TestCaseError = {
-  messageId: 'ternaryBranch',
-  data: consequentData
+  return error;
 };
 
-const alternateData = { branch: 'alternate' };
-
-const alternateError: RuleTester.TestCaseError = {
-  messageId: 'ternaryBranch',
-  data: alternateData
+const messageWith = (code: string): string => {
+  return `Ternary consequent must be a name, literal, or plain member access. Write \`const <name> = ${code};\` above the statement and use \`<name>\`. If it may only run on this side, use an \`if\` guard instead of the ternary.`;
 };
+
+const shortErrors: RuleTester.TestCaseError[] = [{ message: messageWith('load()') }];
+const longErrors: RuleTester.TestCaseError[] = [{ message: messageWith('…') }];
 
 const valid: RuleTester.ValidTestCase[] = [
   {
@@ -66,29 +66,39 @@ const valid: RuleTester.ValidTestCase[] = [
 
 const invalid: RuleTester.InvalidTestCase[] = [
   {
+    name: 'prints the constant to write',
+    code: `isReady ? load() : null;`,
+    errors: shortErrors
+  },
+  {
+    name: 'prints an ellipsis for a branch on two lines',
+    code: `isReady ? load(\n  key\n) : null;`,
+    errors: longErrors
+  },
+  {
     name: 'reports a call expression in the consequent',
     code: `cond ? foo() : b;`,
-    errors: [consequentError]
+    errors: [branchError('consequent', 'foo()')]
   },
   {
     name: 'reports a binary expression in the alternate',
     code: `cond ? a : b + c;`,
-    errors: [alternateError]
+    errors: [branchError('alternate', 'b + c')]
   },
   {
     name: 'reports a member chain with a call in the object chain',
     code: `cond ? a.b().c : d;`,
-    errors: [consequentError]
+    errors: [branchError('consequent', 'a.b().c')]
   },
   {
     name: 'reports a unary expression whose argument is not a literal',
     code: `cond ? -x : y;`,
-    errors: [consequentError]
+    errors: [branchError('consequent', '-x')]
   },
   {
     name: 'reports both branches when both are calls',
     code: `cond ? foo() : bar();`,
-    errors: [consequentError, alternateError]
+    errors: [branchError('consequent', 'foo()'), branchError('alternate', 'bar()')]
   }
 ];
 
