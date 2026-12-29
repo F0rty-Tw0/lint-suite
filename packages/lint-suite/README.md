@@ -845,8 +845,8 @@ if (!user) return null;
 
 The `typescript` preset enables a family of small syntactic rules that make
 control flow and data shape visible by reading the code's outline. None of
-them reads type information or the filesystem; each listens to one node
-type and reports in microseconds per file. Where a fix needs a name the rule
+them reads type information or the content of other files; each listens to one
+node type and reports in microseconds per file. Where a fix needs a name the rule
 offers an IDE suggestion with a placeholder name instead of an auto-fix.
 `local/no-inline-return-object` also has an auto-fix, for functions that declare
 their return type.
@@ -861,6 +861,7 @@ their return type.
 | `local/chain-fits-line`         | A chain of two or more calls whose `.method(` parts sit on different lines. A multi-line callback argument does not count.                                                                                                                                                                                                                                                                                   | none                                               |
 | `local/arrow-fits-line`         | An expression-bodied arrow whose body wraps onto more lines.                                                                                                                                                                                                                                                                                                                                                 | Fix: block body with `return`                      |
 | `local/no-nested-object-value`  | A property value that is a non-empty object literal, an array holding object literals, a ternary, or a call chain. Decorator arguments (`@Component({...})`) and files matching `configFiles` (default `**/*.config.*`, `**/eslint.config.*`, `**/*.schema.ts`) are exempt.                                                                                                                                  | Suggestion: hoist to a `const`                     |
+| `local/named-callback`          | A function passed directly as an argument whose body has more than one statement, see [Long callbacks](#long-callbacks).                                                                                                                                                                                                                                                                                     | none                                               |
 | `local/no-spread-expression`    | `...(expr)` where the argument is not a name or member access.                                                                                                                                                                                                                                                                                                                                               | Suggestion: hoist to a `const`                     |
 | `local/no-inline-return-object` | `return {...}` and `=> ({...})`.                                                                                                                                                                                                                                                                                                                                                                             | Autofix with a return type, otherwise a suggestion |
 
@@ -958,7 +959,10 @@ test files here, or this block turns the rule on for them:
 ```js
 {
   files: ['**/*.ts'],
-  ignores: ['**/*.spec.ts', '**/test/**'],
+  ignores: [
+    '**/*.{spec,test,e2e,e2e-spec,bench,suite,stories,story,stub,mock}.*',
+    '**/{test,tests,testing,e2e,*-e2e,__tests__,__mocks__,fixtures,stubs,mocks}/**'
+  ],
   rules: {
     'local/named-callback': ['error', { ignoreCallees: ['computed', 'effect', 'Promise', 'transaction'] }]
   }
