@@ -36,7 +36,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 32 custom rules also have independently versioned scoped packages.
+All 35 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
