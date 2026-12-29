@@ -181,6 +181,9 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
   not exist during server-side rendering. Migration: use
   `inject(DOCUMENT).defaultView`.
 - A `handleError` parameter of an `ErrorHandler` that is not typed as `unknown`.
+- A `catchError` in the pipe of a `toSignal` read, because the value then hides the
+  loading and error state. This is breaking. Migration, for Angular 22 or later: use
+  `rxResource`. Below Angular 22, disable the report on that line.
 - An input, output or model after another field, and a field after the
   constructor.
 - Route guard and resolver types, such as `CanActivateFn`, outside a `feature` or

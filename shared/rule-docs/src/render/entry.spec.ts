@@ -40,7 +40,7 @@ Off in \`*.spec.ts\`
 
 [Full entry on the Base page](base.md#eqeqeq)`;
 
-const LONG_OPTIONS = Array.from({ length: 39 }, (_item, index) => index);
+const LONG_OPTIONS = Array.from({ length: 49 }, (_item, index) => index);
 
 const renderActive = (overrides: Partial<ActiveRule>): string => {
   const active: ActiveRule = { ...ACTIVE_RULE_STUB, ...overrides };
@@ -142,7 +142,7 @@ describe('FEATURE: rule entry', () => {
     });
   });
 
-  describe('GIVEN a rule with options around 40 lines', () => {
+  describe('GIVEN a rule with options around 50 lines', () => {
     it('WHEN the page names the source THEN the entry links to it', () => {
       const setting = settingWith([LONG_OPTIONS]);
       const active: ActiveRule = { ...ACTIVE_RULE_STUB, setting };
@@ -162,12 +162,12 @@ describe('FEATURE: rule entry', () => {
       expect(() => renderActive({ setting })).toThrow('json/no-duplicate-keys');
     });
 
-    it('WHEN they take exactly 40 lines THEN they are printed', () => {
+    it('WHEN they take exactly 50 lines THEN they are printed', () => {
       const setting = settingWith(LONG_OPTIONS.slice(1));
 
       const entry = renderActive({ setting });
 
-      expect(entry).toContain('\n  38\n]\n```');
+      expect(entry).toContain('\n  48\n]\n```');
     });
   });
 

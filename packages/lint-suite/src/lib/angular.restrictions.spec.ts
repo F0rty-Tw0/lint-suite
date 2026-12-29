@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import {
   BINDINGS_FIRST_RESTRICTION,
   ERROR_HANDLER_RESTRICTION,
-  FIELD_AFTER_CONSTRUCTOR_RESTRICTION
+  FIELD_AFTER_CONSTRUCTOR_RESTRICTION,
+  RESOURCE_READ_RESTRICTION
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
@@ -18,7 +19,8 @@ const AST_RULES = [GLOBALS_RULE, TYPES_RULE, SYNTAX_RULE];
 const RESTRICTION_NAMES = new Map([
   [ERROR_HANDLER_RESTRICTION.message, 'handler'],
   [BINDINGS_FIRST_RESTRICTION.message, 'bindings'],
-  [FIELD_AFTER_CONSTRUCTOR_RESTRICTION.message, 'constructor']
+  [FIELD_AFTER_CONSTRUCTOR_RESTRICTION.message, 'constructor'],
+  [RESOURCE_READ_RESTRICTION.message, 'resource']
 ]);
 const SOURCE_FILE = 'orders/orders.component.ts';
 
@@ -88,6 +90,28 @@ const GUARD_PLACES = [
   'shop/src/app/feature/orders.guard.ts',
   'shop/src/app/feature-list/orders.guard.ts',
   'shop/src/app/orders.guard.spec.ts'
+];
+
+const READS: [string, string[]][] = [
+  ['toSignal(plans$.pipe(catchError(() => of(null))))', ['resource']],
+  ['toSignal(plans$.pipe(map(toPlans), catchError(() => of(null))))', ['resource']],
+  ['toSignal(plans$.pipe(catchError(() => of(null)), map(toPlans)))', ['resource']],
+  ['toSignal(plans$.pipe(catchError(() => of(null))), { initialValue: undefined })', ['resource']],
+  ['toSignal<Plan[] | null>(plans$.pipe(catchError(() => of(null))))', ['resource']],
+  ['toSignal(this.api.getPlans$().pipe(catchError(() => of(null))))', ['resource']],
+  ['toSignal(toObservable(this.id).pipe(switchMap(getPlan$), catchError(() => of(null))))', ['resource']],
+  ['toSignal(plans$)', []],
+  ['toSignal(plans$.pipe(map(toPlans)))', []],
+  ['toSignal(ids$.pipe(switchMap((id) => getPlan$(id).pipe(catchError(() => of(null))))))', []],
+  ['plans$.pipe(catchError(() => of(null)))', []],
+  ['firstValueFrom(plans$.pipe(catchError(() => of(null))))', []],
+  ['toSignal(plans$.with(catchError(() => of(null))))', []],
+  ['toSignal(plans$, options$.pipe(catchError(() => of(null))))', []],
+  // Accepted gaps: the selector follows one plain `.pipe()` call.
+  ['toSignal(plans$.pipe(catchError(() => of(null))) as Observable<Plan[]>)', []],
+  ['toSignal(plans$.pipe(catchError(() => of(null)))!)', []],
+  ['toSignal(plans$?.pipe(catchError(() => of(null))))', []],
+  ['toSignal(plans$.pipe(catchError(() => of(null))).pipe(map(toPlans)))', []]
 ];
 
 const component = (body: string): string => {
@@ -196,6 +220,14 @@ describe('FEATURE: restrictions of the angular preset', () => {
   describe('GIVEN a class with handleError', () => {
     it.each(HANDLERS)('WHEN %s is linted THEN %j is reported', async (code, expected) => {
       const rules = await reported(eslint, code, SOURCE_FILE);
+
+      expect(rules).toStrictEqual(expected);
+    });
+  });
+
+  describe('GIVEN a read in a field', () => {
+    it.each(READS)('WHEN it is %s THEN %j is reported', async (read, expected) => {
+      const rules = await reported(eslint, component(`public plans = ${read};`), SOURCE_FILE);
 
       expect(rules).toStrictEqual(expected);
     });
