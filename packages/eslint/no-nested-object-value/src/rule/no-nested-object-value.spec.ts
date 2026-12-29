@@ -23,8 +23,8 @@ const languageOptions: Linter.LanguageOptions = {
 
 const ruleTester = new RuleTester({ languageOptions });
 
-const nestedValueError = (key: string): RuleTester.TestCaseError => {
-  const data = { key };
+const nestedValueError = (key: string, name: string, code: string): RuleTester.TestCaseError => {
+  const data = { key, name, code };
   const error: RuleTester.TestCaseError = { messageId: 'nestedValue', data };
 
   return error;
@@ -81,42 +81,42 @@ const valid: RuleTester.ValidTestCase[] = [
   }
 ];
 
-const hoistsObjectData = { key: 'a' };
+const hoistsObjectData = { key: 'a', name: 'a', code: '{ b: 1 }' };
 const hoistsObjectSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'nestedValue',
   data: hoistsObjectData,
   output: `const a = { b: 1 };\nconst o = { a: a };`
 };
-const hoistsObjectBaseError = nestedValueError('a');
+const hoistsObjectBaseError = nestedValueError('a', 'a', '{ b: 1 }');
 const hoistsObjectErrors: RuleTester.TestCaseError[] = [{ ...hoistsObjectBaseError, suggestions: [hoistsObjectSuggestion] }];
 
-const hoistsArrayData = { key: 'list' };
+const hoistsArrayData = { key: 'list', name: 'list', code: '[{ x: 1 }]' };
 const hoistsArraySuggestion: RuleTester.SuggestionOutput = {
   messageId: 'nestedValue',
   data: hoistsArrayData,
   output: `const list = [{ x: 1 }];\nconst o = { list: list };`
 };
-const hoistsArrayBaseError = nestedValueError('list');
+const hoistsArrayBaseError = nestedValueError('list', 'list', '[{ x: 1 }]');
 const hoistsArrayErrors: RuleTester.TestCaseError[] = [{ ...hoistsArrayBaseError, suggestions: [hoistsArraySuggestion] }];
 
-const hoistsConditionalData = { key: 'a' };
+const hoistsConditionalData = { key: 'a', name: 'a', code: 'cond ? 1 : 2' };
 const hoistsConditionalSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'nestedValue',
   data: hoistsConditionalData,
   output: `const a = cond ? 1 : 2;\nconst o = { a: a };`
 };
-const hoistsConditionalBaseError = nestedValueError('a');
+const hoistsConditionalBaseError = nestedValueError('a', 'a', 'cond ? 1 : 2');
 const hoistsConditionalErrors: RuleTester.TestCaseError[] = [
   { ...hoistsConditionalBaseError, suggestions: [hoistsConditionalSuggestion] }
 ];
 
-const hoistsChainedCallData = { key: 'a' };
+const hoistsChainedCallData = { key: 'a', name: 'a', code: 'foo().bar()' };
 const hoistsChainedCallSuggestion: RuleTester.SuggestionOutput = {
   messageId: 'nestedValue',
   data: hoistsChainedCallData,
   output: `const a = foo().bar();\nconst o = { a: a };`
 };
-const hoistsChainedCallBaseError = nestedValueError('a');
+const hoistsChainedCallBaseError = nestedValueError('a', 'a', 'foo().bar()');
 const hoistsChainedCallErrors: RuleTester.TestCaseError[] = [
   { ...hoistsChainedCallBaseError, suggestions: [hoistsChainedCallSuggestion] }
 ];
@@ -129,13 +129,64 @@ const crlfObjectSuggestion: RuleTester.SuggestionOutput = {
 const crlfObjectErrors: RuleTester.TestCaseError[] = [{ ...hoistsObjectBaseError, suggestions: [crlfObjectSuggestion] }];
 
 const noSuggestions: RuleTester.SuggestionOutput[] = [];
-const computedKeyBaseError = nestedValueError('computedKey');
+const computedKeyBaseError = nestedValueError('computedKey', '<name>', '{ b: 1 }');
 const computedKeyErrors: RuleTester.TestCaseError[] = [{ ...computedKeyBaseError, suggestions: noSuggestions }];
 
-const stringKeyBaseError = nestedValueError("'complex-key'");
+const stringKeyBaseError = nestedValueError("'complex-key'", '<name>', '{ b: 1 }');
 const stringKeyErrors: RuleTester.TestCaseError[] = [{ ...stringKeyBaseError, suggestions: noSuggestions }];
 
+const shortMessage =
+  "Property 'box' holds a nested value inline. Write `const box = { width };` above the statement and use `box` here.";
+const shortSuggestion: RuleTester.SuggestionOutput = {
+  desc: shortMessage,
+  output: `const box = { width };\nconst a = { box: box };`
+};
+const shortErrors: RuleTester.TestCaseError[] = [{ message: shortMessage, suggestions: [shortSuggestion] }];
+
+const longMessage = "Property 'box' holds a nested value inline. Write `const box = …;` above the statement and use `box` here.";
+const longSuggestion: RuleTester.SuggestionOutput = {
+  desc: longMessage,
+  output: `const box = {\n  width\n};\nconst a = { box: box };`
+};
+const longErrors: RuleTester.TestCaseError[] = [{ message: longMessage, suggestions: [longSuggestion] }];
+
+const unnamedErrors = (key: string): RuleTester.TestCaseError[] => {
+  const message = `Property '${key}' holds a nested value inline. Write \`const <name> = { width };\` above the statement and use \`<name>\` here.`;
+
+  return [{ message, suggestions: noSuggestions }];
+};
+
 const invalid: RuleTester.InvalidTestCase[] = [
+  {
+    name: 'prints the constant to write',
+    code: `const a = { box: { width } };`,
+    output: null,
+    errors: shortErrors
+  },
+  {
+    name: 'prints an ellipsis for a value on two lines',
+    code: `const a = { box: {\n  width\n} };`,
+    output: null,
+    errors: longErrors
+  },
+  {
+    name: 'prints a placeholder and suggests nothing for a reserved word',
+    code: `const a = { default: { width } };`,
+    output: null,
+    errors: unnamedErrors('default')
+  },
+  {
+    name: 'prints a placeholder for a string key',
+    code: `const a = { 'content-type': { width } };`,
+    output: null,
+    errors: unnamedErrors("'content-type'")
+  },
+  {
+    name: 'prints a placeholder for a computed key',
+    code: `const a = { [name]: { width } };`,
+    output: null,
+    errors: unnamedErrors('name')
+  },
   {
     name: 'hoists a nested object value',
     code: `const o = { a: { b: 1 } };`,

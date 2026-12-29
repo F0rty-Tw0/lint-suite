@@ -10,7 +10,8 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  nestedValue: "Property '{{ key }}' holds a nested value inline; name it as a constant first."
+  nestedValue:
+    "Property '{{ key }}' holds a nested value inline. Write `const {{ name }} = {{ code }};` above the statement and use `{{ name }}` here."
 };
 
 const configFilesItemsSchema: JSONSchema.JSONSchema4 = { type: 'string' };
