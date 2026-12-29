@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-fetch-needs-signal",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Report a fetch() call without a signal, which can hang",
   "type": "module",
   "license": "MIT",

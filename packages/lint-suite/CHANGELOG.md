@@ -1,3 +1,77 @@
+## 4.3.0 (2026-12-29)
+
+### 🚀 Features
+
+- ⚠️  **oxlint-config:** 💥 report long inline callbacks ([247b154](https://github.com/F0rty-Tw0/lint-suite/commit/247b154))
+- ⚠️  **oxlint-config:** 💥 report modules without a spec beside them ([7b6005e](https://github.com/F0rty-Tw0/lint-suite/commit/7b6005e))
+- ⚠️  **lint-suite:** 💥 report long inline callbacks ([50e9fea](https://github.com/F0rty-Tw0/lint-suite/commit/50e9fea))
+- ⚠️  **lint-suite:** 💥 report modules without a spec beside them ([45ab9ef](https://github.com/F0rty-Tw0/lint-suite/commit/45ab9ef))
+- ⚠️  **lint-suite:** 💥 report loading that is set before anyone subscribes ([4e4606d](https://github.com/F0rty-Tw0/lint-suite/commit/4e4606d))
+- ⚠️  **lint-suite:** 💥 report a toSignal read that hides its error state ([6b97308](https://github.com/F0rty-Tw0/lint-suite/commit/6b97308))
+
+### 🩹 Fixes
+
+- **lint-suite:** 🐛 tell the reader to pass the parameters on to the deferred method ([533d5b0](https://github.com/F0rty-Tw0/lint-suite/commit/533d5b0))
+- **no-nested-object-value:** 🐛 print a constant name only once per block ([fa217fe](https://github.com/F0rty-Tw0/lint-suite/commit/fa217fe))
+- **no-nested-object-value:** 🐛 print no constant name that is already in use ([e1121f3](https://github.com/F0rty-Tw0/lint-suite/commit/e1121f3))
+- **no-unstyled-classes:** 🐛 find global stylesheets from any working directory ([3b8863e](https://github.com/F0rty-Tw0/lint-suite/commit/3b8863e))
+
+### ⚠️  Breaking Changes
+
+- **oxlint-config:** 💥 report long inline callbacks  ([247b154](https://github.com/F0rty-Tw0/lint-suite/commit/247b154))
+  existing code may get new errors, the same ones as in the ESLint `typescript` preset.
+- **oxlint-config:** 💥 report modules without a spec beside them  ([7b6005e](https://github.com/F0rty-Tw0/lint-suite/commit/7b6005e))
+  existing code may get new errors, the same ones as in the ESLint `vitest` preset.
+- **lint-suite:** 💥 report long inline callbacks  ([50e9fea](https://github.com/F0rty-Tw0/lint-suite/commit/50e9fea))
+  existing code may get new errors. A function that is passed directly as an argument may have only one statement in its body. Move a longer one to a named function above the call, or name the callee under `ignoreCallees`.
+- **lint-suite:** 💥 report modules without a spec beside them  ([45ab9ef](https://github.com/F0rty-Tw0/lint-suite/commit/45ab9ef))
+  existing code may get new errors. In `domain-logic/` and `utils/`, every file with a class or a function needs a spec in its own folder; elsewhere below `src/`, only a file that also decides something. Add the spec, or list the file under `ignore` when a spec in another folder covers it.
+- **lint-suite:** 💥 report loading that is set before anyone subscribes  ([4e4606d](https://github.com/F0rty-Tw0/lint-suite/commit/4e4606d))
+  existing Angular code may get new errors. Move the body of the method to a private method and return `defer(() => this.start$())`.
+- **lint-suite:** 💥 report a toSignal read that hides its error state  ([6b97308](https://github.com/F0rty-Tw0/lint-suite/commit/6b97308))
+
+### 🧱 Updated Dependencies
+
+- Updated eslint-arrow-fits-line to 2.3.0
+- Updated eslint-chain-fits-line to 2.3.0
+- Updated eslint-chain-receiver-name to 2.3.0
+- Updated eslint-explicit-accessibility to 2.3.0
+- Updated eslint-fetch-needs-signal to 1.2.0
+- Updated eslint-file-kind-placement to 1.2.0
+- Updated eslint-max-condition-operands to 2.3.0
+- Updated eslint-meaningful-barrel to 1.1.0
+- Updated eslint-modular-boundaries to 2.3.0
+- Updated eslint-named-callback to 1.0.0
+- Updated eslint-no-action-in-it to 1.2.0
+- Updated eslint-no-call-in-condition to 2.3.0
+- Updated eslint-no-cross-slice-import to 1.2.0
+- Updated eslint-no-commented-out-code to 1.2.0
+- Updated eslint-no-grouped-condition to 2.3.0
+- Updated eslint-no-inline-object-types to 2.3.0
+- Updated eslint-no-inline-return-object to 2.3.0
+- Updated eslint-no-nested-object-value to 2.3.0
+- Updated eslint-no-spread-expression to 2.3.0
+- Updated eslint-no-unused-exports to 2.3.0
+- Updated eslint-no-weak-optional-expect to 1.3.0
+- Updated eslint-one-line-guard to 2.3.0
+- Updated eslint-readonly-type-properties to 2.3.0
+- Updated eslint-spec-beside-module to 1.0.0
+- Updated eslint-ternary-branch-shape to 2.3.0
+- Updated eslint-test-file-shape to 2.3.0
+- Updated eslint-type-placement to 2.3.0
+- Updated eslint-util-purity to 2.3.0
+- Updated eslint-no-unused-angular-fields to 2.3.0
+- Updated eslint-no-unstyled-classes to 2.3.0
+- Updated eslint-no-modifier-without-base to 1.3.0
+- Updated eslint-bem-class-pattern to 1.3.0
+- Updated stylelint-bem-pattern to 1.3.0
+- Updated stylelint-no-commented-out-code to 1.2.0
+- Updated stylelint-no-unused-classes to 3.3.0
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 4.2.0 (2026-12-28)
 
 ### 🚀 Features

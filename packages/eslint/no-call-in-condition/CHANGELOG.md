@@ -1,3 +1,13 @@
+## 2.3.0 (2026-12-29)
+
+### 🚀 Features
+
+- **no-call-in-condition:** ✨ print the constant to write ([3b95f67](https://github.com/F0rty-Tw0/lint-suite/commit/3b95f67))
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 2.2.0 (2026-12-28)
 
 This was a version bump only for eslint-no-call-in-condition to align it with other projects, there were no code changes.

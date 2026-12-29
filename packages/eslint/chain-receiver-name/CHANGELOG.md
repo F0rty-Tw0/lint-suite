@@ -1,3 +1,13 @@
+## 2.3.0 (2026-12-29)
+
+### 🚀 Features
+
+- **chain-receiver-name:** ✨ print the constant to write ([a07cbee](https://github.com/F0rty-Tw0/lint-suite/commit/a07cbee))
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 2.2.0 (2026-12-28)
 
 This was a version bump only for eslint-chain-receiver-name to align it with other projects, there were no code changes.

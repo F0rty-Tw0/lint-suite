@@ -1,3 +1,14 @@
+## 2.3.0 (2026-12-29)
+
+### 🩹 Fixes
+
+- **no-unstyled-classes:** 🐛 merge every global stylesheet that a path matches ([fa53e12](https://github.com/F0rty-Tw0/lint-suite/commit/fa53e12))
+- **no-unstyled-classes:** 🐛 find global stylesheets from any working directory ([3b8863e](https://github.com/F0rty-Tw0/lint-suite/commit/3b8863e))
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 2.2.0 (2026-12-28)
 
 This was a version bump only for eslint-no-unstyled-classes to align it with other projects, there were no code changes.

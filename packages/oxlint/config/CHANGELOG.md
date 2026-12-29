@@ -1,3 +1,52 @@
+## 2.3.0 (2026-12-29)
+
+### 🚀 Features
+
+- ⚠️  **oxlint-config:** 💥 report long inline callbacks ([247b154](https://github.com/F0rty-Tw0/lint-suite/commit/247b154))
+- ⚠️  **oxlint-config:** 💥 report modules without a spec beside them ([7b6005e](https://github.com/F0rty-Tw0/lint-suite/commit/7b6005e))
+
+### ⚠️  Breaking Changes
+
+- **oxlint-config:** 💥 report long inline callbacks  ([247b154](https://github.com/F0rty-Tw0/lint-suite/commit/247b154))
+  existing code may get new errors, the same ones as in the ESLint `typescript` preset.
+- **oxlint-config:** 💥 report modules without a spec beside them  ([7b6005e](https://github.com/F0rty-Tw0/lint-suite/commit/7b6005e))
+  existing code may get new errors, the same ones as in the ESLint `vitest` preset.
+
+### 🧱 Updated Dependencies
+
+- Updated eslint-arrow-fits-line to 2.3.0
+- Updated eslint-chain-fits-line to 2.3.0
+- Updated eslint-chain-receiver-name to 2.3.0
+- Updated eslint-explicit-accessibility to 2.3.0
+- Updated eslint-file-kind-placement to 1.2.0
+- Updated eslint-max-condition-operands to 2.3.0
+- Updated eslint-meaningful-barrel to 1.1.0
+- Updated eslint-modular-boundaries to 2.3.0
+- Updated eslint-named-callback to 1.0.0
+- Updated eslint-no-action-in-it to 1.2.0
+- Updated eslint-no-call-in-condition to 2.3.0
+- Updated eslint-no-cross-slice-import to 1.2.0
+- Updated eslint-no-commented-out-code to 1.2.0
+- Updated eslint-no-grouped-condition to 2.3.0
+- Updated eslint-no-inline-object-types to 2.3.0
+- Updated eslint-no-inline-return-object to 2.3.0
+- Updated eslint-no-nested-object-value to 2.3.0
+- Updated eslint-no-spread-expression to 2.3.0
+- Updated eslint-no-weak-optional-expect to 1.3.0
+- Updated eslint-one-line-guard to 2.3.0
+- Updated eslint-readonly-type-properties to 2.3.0
+- Updated eslint-spec-beside-module to 1.0.0
+- Updated eslint-ternary-branch-shape to 2.3.0
+- Updated eslint-test-file-shape to 2.3.0
+- Updated eslint-type-placement to 2.3.0
+- Updated eslint-util-purity to 2.3.0
+- Updated eslint-no-unused-angular-fields to 2.3.0
+- Updated lint-suite to 4.3.0
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 2.2.0 (2026-12-28)
 
 ### 🚀 Features

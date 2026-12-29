@@ -1,3 +1,13 @@
+## 2.3.0 (2026-12-29)
+
+### 🚀 Features
+
+- **ternary-branch-shape:** ✨ print the constant to write ([b0497c1](https://github.com/F0rty-Tw0/lint-suite/commit/b0497c1))
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 2.2.0 (2026-12-28)
 
 This was a version bump only for eslint-ternary-branch-shape to align it with other projects, there were no code changes.

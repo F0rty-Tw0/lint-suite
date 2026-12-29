@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-arrow-fits-line",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Require expression-bodied arrow functions to fit on one line",
   "type": "module",
   "license": "MIT",

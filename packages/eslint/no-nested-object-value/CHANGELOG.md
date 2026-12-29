@@ -1,3 +1,18 @@
+## 2.3.0 (2026-12-29)
+
+### 🚀 Features
+
+- **no-nested-object-value:** ✨ print the constant to write ([a23b1d0](https://github.com/F0rty-Tw0/lint-suite/commit/a23b1d0))
+
+### 🩹 Fixes
+
+- **no-nested-object-value:** 🐛 print a constant name only once per block ([fa217fe](https://github.com/F0rty-Tw0/lint-suite/commit/fa217fe))
+- **no-nested-object-value:** 🐛 print no constant name that is already in use ([e1121f3](https://github.com/F0rty-Tw0/lint-suite/commit/e1121f3))
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 2.2.0 (2026-12-28)
 
 This was a version bump only for eslint-no-nested-object-value to align it with other projects, there were no code changes.

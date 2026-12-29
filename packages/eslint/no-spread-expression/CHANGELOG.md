@@ -1,3 +1,13 @@
+## 2.3.0 (2026-12-29)
+
+### 🚀 Features
+
+- **no-spread-expression:** ✨ print the constant to write ([836328c](https://github.com/F0rty-Tw0/lint-suite/commit/836328c))
+
+### ❤️ Thank You
+
+- Artiom Tofan @F0rty-Tw0
+
 ## 2.2.0 (2026-12-28)
 
 This was a version bump only for eslint-no-spread-expression to align it with other projects, there were no code changes.

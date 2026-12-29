@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-no-spread-expression",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Require spread arguments to be names or member access",
   "type": "module",
   "license": "MIT",
