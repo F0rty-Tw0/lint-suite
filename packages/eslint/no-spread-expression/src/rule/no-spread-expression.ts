@@ -1,6 +1,7 @@
 import { enclosingStatement } from '@lint-suite/rule-internals/utils/enclosing-statement.util.ts';
 import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
@@ -12,7 +13,8 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  spreadExpression: 'Spread argument is an inline expression; name it as a constant first.'
+  spreadExpression:
+    'Spread argument is an inline expression. Write `const <name> = {{ code }};` above the statement and spread `<name>`.'
 };
 
 const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
@@ -52,13 +54,17 @@ export default createRule<Options, MessageIds>({
 
           return fixes;
         };
+        const code = shortCode(node.argument, sourceCode);
+        const data = { code };
         const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
           messageId: 'spreadExpression',
+          data,
           fix
         };
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'spreadExpression',
+          data,
           suggest: [suggestion]
         };
 
