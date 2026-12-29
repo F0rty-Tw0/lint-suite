@@ -45,7 +45,10 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
     { name: 'x.ts', label: '*.ts' },
     { name: 'x.spec.ts', label: '*.spec.ts' }
   ],
-  vitest: [{ name: 'x.spec.ts', label: '*.spec.ts' }],
+  vitest: [
+    { name: 'x.spec.ts', label: '*.spec.ts' },
+    { name: 'src/x.ts', label: 'src/**/*.ts' }
+  ],
   playwright: [{ name: 'x.e2e.ts', label: '*.e2e.ts' }],
   fastify: [
     { name: 'x.ts', label: '*.ts' },

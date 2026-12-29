@@ -893,6 +893,37 @@ Change the folders of a kind, or turn a kind off with an empty list:
 The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md)
 lists the default folders of each kind.
 
+### Specs beside modules
+
+The `vitest` preset enables `local/spec-beside-module` for `.ts` files below a
+`src/` folder. It reports a file without a `<module>.spec.ts` or a
+`<module>.<part>.spec.ts` in the same folder. Which files need a spec depends on
+the layer:
+
+- In `domain-logic/` and `utils/`: every file with a class or a function.
+- In `feature/`, `ui/` and `data-access/`, and outside the layer folders: only a
+  file that also decides something, with an `if`, a ternary, a `switch`, a loop,
+  a `try`, `&&`, `||` or `??`.
+
+Test code, entry files such as `index.ts` and `main.ts`, and files such as
+`*.type.ts`, `*.const.ts` and `*.routes.ts` need no spec.
+
+When a spec in another folder covers a file, list the file under `ignore`. The
+globs start at the workspace root:
+
+```js
+{
+  files: ['**/src/**/*.ts'],
+  rules: {
+    'local/spec-beside-module': ['error', { ignore: ['libs/orders/src/order.ts', 'libs/legacy/**'] }]
+  }
+}
+```
+
+To turn the rule off, set `'local/spec-beside-module': 'off'`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/spec-beside-module/README.md)
+lists every exception.
+
 ### No commented-out code
 
 Three presets report a comment that holds code:

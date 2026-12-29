@@ -270,5 +270,27 @@ const saveUser = vi.fn().mockRejectedValue(new Error('Offline'));
 });
 `,
     note: "`expect(result?.error).toBe('timeout')` is fine, because it fails when `result` is missing."
+  },
+  {
+    rule: 'local/spec-beside-module',
+    summary:
+      'Put a spec beside each file with a class or a function in `domain-logic/` and `utils/`. Elsewhere below `src/`, only a file that also decides something needs one, such as with an `if`, a loop or `??`.',
+    wrong: {
+      'src/domain-logic/order-total.ts': `export const orderTotal = (price: number, amount: number): number => price * amount;
+`
+    },
+    right: {
+      'src/domain-logic/order-total.ts': `export const orderTotal = (price: number, amount: number): number => price * amount;
+`,
+      'src/domain-logic/order-total.spec.ts': `import { expect, it } from 'vitest';
+
+import { orderTotal } from './order-total';
+
+it('multiplies the price by the amount', () => {
+  expect(orderTotal(20, 2)).toBe(40);
+});
+`
+    },
+    note: 'A spec for one part counts too, such as `order-total.discount.spec.ts`. Files such as `*.type.ts`, `*.const.ts`, `*.routes.ts`, `index.ts` and `main.ts` need no spec. List a file that a spec in another folder covers under `ignore`.'
   }
 ];

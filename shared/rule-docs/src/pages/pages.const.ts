@@ -78,7 +78,8 @@ export const PAGES: RulePage[] = [
   {
     id: 'vitest',
     title: 'Vitest',
-    intro: 'This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.test.js`.',
+    intro:
+      'This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.test.js`. One rule checks the `.ts` files below `src/`.',
     preset: { linter: 'eslint', config: vitest },
     longOptionSources: {},
     samples: PAGE_SAMPLES.vitest,

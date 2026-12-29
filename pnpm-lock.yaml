@@ -1248,6 +1248,9 @@ importers:
       '@lint-suite/eslint-readonly-type-properties':
         specifier: workspace:*
         version: link:../eslint/readonly-type-properties
+      '@lint-suite/eslint-spec-beside-module':
+        specifier: workspace:*
+        version: link:../eslint/spec-beside-module
       '@lint-suite/eslint-ternary-branch-shape':
         specifier: workspace:*
         version: link:../eslint/ternary-branch-shape

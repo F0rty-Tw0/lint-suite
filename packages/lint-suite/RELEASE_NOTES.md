@@ -240,6 +240,20 @@ is no autofix. The
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/meaningful-barrel/README.md)
 has examples.
 
+### Specs beside modules
+
+The `vitest` preset now enables `local/spec-beside-module` from
+`@lint-suite/eslint-spec-beside-module`. This is breaking. It reports a `.ts` file
+below `src/` that has no spec in its own folder:
+
+- in `domain-logic/` and `utils/`, every file with a class or a function.
+- in `feature/`, `ui/` and `data-access/`, and outside the layer folders, only a
+  file that also decides something, such as with an `if`, a loop or `??`.
+
+Migration: add the spec, or list the file under
+[`ignore`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/spec-beside-module/README.md#options)
+when a spec in another folder covers it.
+
 ### Files, servers and the environment in one place
 
 In a layer folder below `src/`, `boundaries` now reports imports of Angular's

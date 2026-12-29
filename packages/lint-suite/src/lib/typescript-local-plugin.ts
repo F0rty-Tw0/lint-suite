@@ -17,6 +17,7 @@ import { noUnusedExportsRule } from '@lint-suite/eslint-no-unused-exports';
 import { noWeakOptionalExpectRule } from '@lint-suite/eslint-no-weak-optional-expect';
 import { oneLineGuardRule } from '@lint-suite/eslint-one-line-guard';
 import { readonlyTypePropertiesRule } from '@lint-suite/eslint-readonly-type-properties';
+import { specBesideModuleRule } from '@lint-suite/eslint-spec-beside-module';
 import { ternaryBranchShapeRule } from '@lint-suite/eslint-ternary-branch-shape';
 import { testFileShapeRule } from '@lint-suite/eslint-test-file-shape';
 import { typePlacementRule } from '@lint-suite/eslint-type-placement';
@@ -44,6 +45,7 @@ const rules = {
   'no-weak-optional-expect': noWeakOptionalExpectRule,
   'one-line-guard': oneLineGuardRule,
   'readonly-type-properties': readonlyTypePropertiesRule,
+  'spec-beside-module': specBesideModuleRule,
   'ternary-branch-shape': ternaryBranchShapeRule,
   'test-file-shape': testFileShapeRule,
   'type-placement': typePlacementRule,
