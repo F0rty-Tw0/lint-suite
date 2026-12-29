@@ -254,6 +254,13 @@ Migration: add the spec, or list the file under
 [`ignore`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/spec-beside-module/README.md#options)
 when a spec in another folder covers it.
 
+The ESLint preset now also matches every `.ts` file below `src/`. If your config
+uses `vitest` without a preset that sets a TypeScript parser, ESLint reports a
+parsing error in those files. Migration: add `recommended` or `typescript`, or
+set the parser yourself with
+`{ files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } }`, where
+`tseslint` is `typescript-eslint`.
+
 ### Long callbacks
 
 The `typescript` presets for ESLint and oxlint, and so `recommended`, now enable
