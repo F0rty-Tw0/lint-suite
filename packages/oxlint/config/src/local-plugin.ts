@@ -4,6 +4,7 @@ import { chainReceiverNameRule } from '@lint-suite/eslint-chain-receiver-name';
 import { explicitAccessibilityRule } from '@lint-suite/eslint-explicit-accessibility';
 import { fileKindPlacementRule } from '@lint-suite/eslint-file-kind-placement';
 import { maxConditionOperandsRule } from '@lint-suite/eslint-max-condition-operands';
+import { namedCallbackRule } from '@lint-suite/eslint-named-callback';
 import { noActionInItRule } from '@lint-suite/eslint-no-action-in-it';
 import { noCallInConditionRule } from '@lint-suite/eslint-no-call-in-condition';
 import { noCommentedOutCodeRule } from '@lint-suite/eslint-no-commented-out-code';
@@ -15,6 +16,7 @@ import { noSpreadExpressionRule } from '@lint-suite/eslint-no-spread-expression'
 import { noWeakOptionalExpectRule } from '@lint-suite/eslint-no-weak-optional-expect';
 import { oneLineGuardRule } from '@lint-suite/eslint-one-line-guard';
 import { readonlyTypePropertiesRule } from '@lint-suite/eslint-readonly-type-properties';
+import { specBesideModuleRule } from '@lint-suite/eslint-spec-beside-module';
 import { ternaryBranchShapeRule } from '@lint-suite/eslint-ternary-branch-shape';
 import { testFileShapeRule } from '@lint-suite/eslint-test-file-shape';
 import { typePlacementRule } from '@lint-suite/eslint-type-placement';
@@ -29,6 +31,7 @@ const rules = {
   'explicit-accessibility': explicitAccessibilityRule,
   'file-kind-placement': fileKindPlacementRule,
   'max-condition-operands': maxConditionOperandsRule,
+  'named-callback': namedCallbackRule,
   'no-action-in-it': noActionInItRule,
   'no-call-in-condition': noCallInConditionRule,
   'no-commented-out-code': noCommentedOutCodeRule,
@@ -40,6 +43,7 @@ const rules = {
   'no-weak-optional-expect': noWeakOptionalExpectRule,
   'one-line-guard': oneLineGuardRule,
   'readonly-type-properties': readonlyTypePropertiesRule,
+  'spec-beside-module': specBesideModuleRule,
   'ternary-branch-shape': ternaryBranchShapeRule,
   'test-file-shape': testFileShapeRule,
   'type-placement': typePlacementRule,
@@ -56,6 +60,7 @@ const rules = {
  * - `explicit-accessibility`: class members state `public`, `private` or `protected`.
  * - `file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example.
  * - `max-condition-operands`: limits the logical operands in an `if` condition (default 3).
+ * - `named-callback`: an inline callback has at most one statement; a longer one gets a name above the call.
  * - `no-action-in-it`: an `it` or `test` block only asserts; the action runs before it. No preset sets it.
  * - `no-call-in-condition`: name the result of a non-predicate call before using it in an `if` condition; needs type
  *   information, so the `typescript` preset does not set it.
@@ -71,6 +76,8 @@ const rules = {
  *   fits.
  * - `readonly-type-properties`: primitive-valued type and interface properties must be `readonly`; arrays are written
  *   `T[]`, not `readonly T[]`.
+ * - `spec-beside-module`: a spec stands beside each file with a class or a function in `domain-logic/` and `utils/`, and
+ *   beside each other file that also decides something.
  * - `ternary-branch-shape`: each ternary branch is a name, literal or plain member access, not a computation.
  * - `test-file-shape`: stubs, mocks, fixtures and test utilities live in fixed paths; stub exports are typed
  *   `UPPER_SNAKE_CASE_STUB` constants and mock factories end in `Mock`.

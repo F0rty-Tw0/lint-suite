@@ -8,6 +8,7 @@ import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 import { ruleSeverity } from './test/utils/rule-severity.spec.util.ts';
 import { typescript } from './typescript.ts';
 
+const NAMED_CALLBACK = 'local/named-callback';
 const CLASS_INSTANCE = '@typescript-eslint/no-unsafe-class-instance-assignment';
 const RESTRICTED_SYNTAX = 'no-restricted-syntax';
 const TYPE_ASSERTIONS = '@typescript-eslint/consistent-type-assertions';
@@ -147,6 +148,24 @@ export const results = values.map(Rules.required);
     const ruleIds = await reportedRuleIds(eslint, `${comment}\nexport const total = 1;\n`, lintedPath);
 
     expect(ruleIds.includes('local/no-commented-out-code')).toBe(isReported);
+  });
+
+  it.each(['src/order.ts', 'tools/build.ts'])('errors on a long callback in %s', async (file) => {
+    const config = await calculate(file);
+
+    expect(ruleSeverity(config, NAMED_CALLBACK)).toBe(2);
+  });
+
+  it.each(['src/order.spec.ts', 'src/test/utils/order.ts', 'apps/shop-e2e/login.ts'])('allows a long callback in %s', async (file) => {
+    const config = await calculate(file);
+
+    expect(ruleSeverity(config, NAMED_CALLBACK)).toBe(0);
+  });
+
+  it('does not lint a story in MDX', async () => {
+    const config: unknown = await eslint.calculateConfigForFile('src/a.stories.mdx');
+
+    expect(config).toBeUndefined();
   });
 
   it('offers no-action-in-it and leaves it off', async () => {

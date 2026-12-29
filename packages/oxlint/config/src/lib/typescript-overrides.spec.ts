@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { typescriptOverrides } from './typescript-overrides.ts';
+import { typescript } from './typescript.ts';
+
+const NAMED_CALLBACK = 'local/named-callback';
 
 describe('FEATURE: typescriptOverrides', () => {
   describe('GIVEN a spec file', () => {
@@ -40,7 +43,24 @@ describe('FEATURE: typescriptOverrides', () => {
     });
   });
 
+  describe('GIVEN test code', () => {
+    it.each(['src/order.spec.ts', 'src/test/utils/order.ts', 'apps/shop-e2e/login.ts'])(
+      'WHEN named-callback is read for %s THEN it is off',
+      (file) => {
+        const entry = ruleAt(typescript, file, NAMED_CALLBACK);
+
+        expect(entry).toBe('off');
+      }
+    );
+  });
+
   describe('GIVEN a plain TypeScript file', () => {
+    it.each(['src/order.ts', 'tools/build.ts'])('WHEN named-callback is read for %s THEN it is an error', (file) => {
+      const entry = ruleAt(typescript, file, NAMED_CALLBACK);
+
+      expect(entry).toBe('error');
+    });
+
     it('WHEN typescript/no-namespace is read THEN nothing is overridden', () => {
       const rule = 'typescript/no-namespace';
       const entry = ruleAt(typescriptOverrides, 'src/a.ts', rule);

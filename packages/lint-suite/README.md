@@ -36,7 +36,7 @@ pnpm add -D lint-suite
 
 ## Standalone custom rules
 
-All 32 custom rules also have independently versioned scoped packages.
+All 35 custom rules also have independently versioned scoped packages.
 Installing one does not install this umbrella or its unrelated presets.
 For example:
 
@@ -187,7 +187,7 @@ The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your o
 | [`angular`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular.md)                  | Angular component best practices with Signal support                                                                                                            |
 | [`angularTemplate`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/angular-template.md) | HTML template rules with accessibility and performance, plus `no-unstyled-classes`, `no-modifier-without-base`, `bem-class-pattern` and `no-commented-out-code` |
 | [`rxjs`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/rxjs.md)                        | Observable patterns, operator safety, and subscriptions                                                                                                         |
-| [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements                                                                                                                   |
+| [`vitest`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/vitest.md)                    | Vitest testing rules and matcher improvements, and a spec beside each module                                                                                    |
 | [`playwright`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md)            | Playwright e2e locator and matcher best practices                                                                                                               |
 | [`fastify`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/fastify.md)                  | Fastify and Pino server rules: `fetch` with a `signal`, error logs, own status codes (opt-in)                                                                   |
 | [`json`](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/json.md)                        | JSON linting with comment support for tsconfig/vscode                                                                                                           |
@@ -207,6 +207,10 @@ Direct rule usage also defaults to project analysis; select `analysis:
 'local'` explicitly for local analysis. `allowEffectFields` is opt-in. After
 cross-file or template changes, do not use ESLint `--cache` for correctness
 gates; run a full non-cached lint such as `eslint --no-cache`.
+
+The same goes for `local/spec-beside-module` of the `vitest` preset. With
+`eslint --cache`, its error stays after you add the spec, because the module
+itself did not change.
 
 ## Disk cache
 
@@ -844,9 +848,11 @@ if (!user) return null;
 
 The `typescript` preset enables a family of small syntactic rules that make
 control flow and data shape visible by reading the code's outline. None of
-them reads type information or the filesystem; each listens to one node
-type and reports in microseconds per file. Where a fix needs a name the rule
-offers an IDE suggestion with a placeholder name instead of an auto-fix.
+them reads other source files, and each takes microseconds per file. Only
+`local/no-call-in-condition` uses type information, when the parser has it. Only
+`local/named-callback` looks at the disk: when it finds a long
+callback, it looks up the workspace folder of the file. Where a fix needs a name
+the rule offers an IDE suggestion with a placeholder name instead of an auto-fix.
 `local/no-inline-return-object` also has an auto-fix, for functions that declare
 their return type.
 
@@ -860,6 +866,7 @@ their return type.
 | `local/chain-fits-line`         | A chain of two or more calls whose `.method(` parts sit on different lines. A multi-line callback argument does not count.                                                                                                                                                                                                                                                                                   | none                                               |
 | `local/arrow-fits-line`         | An expression-bodied arrow whose body wraps onto more lines.                                                                                                                                                                                                                                                                                                                                                 | Fix: block body with `return`                      |
 | `local/no-nested-object-value`  | A property value that is a non-empty object literal, an array holding object literals, a ternary, or a call chain. Decorator arguments (`@Component({...})`) and files matching `configFiles` (default `**/*.config.*`, `**/eslint.config.*`, `**/*.schema.ts`) are exempt.                                                                                                                                  | Suggestion: hoist to a `const`                     |
+| `local/named-callback`          | A function passed directly as an argument whose body has more than one statement, see [Long callbacks](#long-callbacks).                                                                                                                                                                                                                                                                                     | none                                               |
 | `local/no-spread-expression`    | `...(expr)` where the argument is not a name or member access.                                                                                                                                                                                                                                                                                                                                               | Suggestion: hoist to a `const`                     |
 | `local/no-inline-return-object` | `return {...}` and `=> ({...})`.                                                                                                                                                                                                                                                                                                                                                                             | Autofix with a return type, otherwise a suggestion |
 
@@ -895,6 +902,81 @@ Change the folders of a kind, or turn a kind off with an empty list:
 
 The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md)
 lists the default folders of each kind.
+
+### Specs beside modules
+
+The `vitest` preset enables `local/spec-beside-module` for `.ts` files below a
+`src/` folder. It reports a file without a `<module>.spec.ts` or a
+`<module>.<part>.spec.ts` in the same folder. Which files need a spec depends on
+the layer:
+
+- In `domain-logic/` and `utils/`: every file with a class or a function.
+- In `feature/`, `ui/` and `data-access/`, and outside the layer folders: only a
+  file that also decides something, with an `if`, a ternary, a `switch`, a loop,
+  a `try`, `&&`, `||` or `??`.
+
+Test code, entry files such as `index.ts` and `main.ts`, and files such as
+`*.type.ts`, `*.const.ts` and `*.routes.ts` need no spec.
+
+When a spec in another folder covers a file, list the file under `ignore`. The
+globs start at the workspace root:
+
+```js
+{
+  files: ['**/src/**/*.ts'],
+  rules: {
+    'local/spec-beside-module': ['error', { ignore: ['libs/orders/src/order.ts', 'libs/legacy/**'] }]
+  }
+}
+```
+
+To turn the rule off, set `'local/spec-beside-module': 'off'`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/spec-beside-module/README.md)
+lists every exception.
+
+### Long callbacks
+
+The `typescript` preset enables `local/named-callback`. It reports a function that
+is passed directly as an argument and has more than one statement in its body.
+Move it to a named function above the call:
+
+```ts
+// Before
+orders.forEach((order) => {
+  validate(order);
+  store.save(order);
+});
+
+// After
+const saveOrder = (order: Order): void => {
+  validate(order);
+  store.save(order);
+};
+
+orders.forEach(saveOrder);
+```
+
+The rule is off in test code, such as `*.spec.ts`, `*.stories.ts` and files below
+`test/`. `ignoreCallees` names the functions that take a long callback. Your list
+replaces the default, so repeat the names that you want to keep. Leave out your
+test files here, or this block turns the rule on for them:
+
+```js
+{
+  files: ['**/*.ts'],
+  ignores: [
+    '**/*.{spec,test,e2e,e2e-spec,bench,suite,stories,story,stub,mock}.*',
+    '**/{test,tests,testing,e2e,*-e2e,__tests__,__mocks__,fixtures,stubs,mocks}/**'
+  ],
+  rules: {
+    'local/named-callback': ['error', { ignoreCallees: ['computed', 'effect', 'Promise', 'transaction'] }]
+  }
+}
+```
+
+To turn the rule off, set `'local/named-callback': 'off'`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/named-callback/README.md)
+lists the default names.
 
 ### No commented-out code
 

@@ -10,7 +10,8 @@ const vitestPlugin = {
 };
 
 /**
- * Vitest rules for test files (`*.spec.ts`, `*.spec.js`, `*.test.ts`, `*.test.js`).
+ * Vitest rules for test files (`*.spec.ts`, `*.spec.js`, `*.test.ts`, `*.test.js`), and one rule for the `.ts` files below
+ * `src/` that need such a file.
  *
  * Extends: [@vitest/eslint-plugin `recommended`](https://github.com/vitest-dev/eslint-plugin-vitest#readme).
  *
@@ -38,6 +39,10 @@ const vitestPlugin = {
  * - `no-restricted-syntax`: a test does not end on `toBeTruthy()` or `toBeDefined()` of a plain name without a sharper
  *   check beside it, for `toBeDefined()` also in a test beside it; no `expect` in a `subscribe` or `addEventListener`
  *   callback that may never run; one TestBed `override*` call per statement. Repeats the entries of the `typescript` preset, which this list replaces.
+ *
+ * Rules for `.ts` files below `src/`:
+ * - `local/spec-beside-module`: a spec stands beside each file with a class or a function in `domain-logic/` and `utils/`, and
+ *   beside each other file that also decides something.
  */
 export const vitest = defineConfig([
   {
@@ -67,6 +72,14 @@ export const vitest = defineConfig([
       'local/no-weak-optional-expect': 'error',
       // Bad: expect(order).toBeTruthy()   Good: expect(order.total).toBe(12)
       'no-restricted-syntax': ['error', ...VITEST_RESTRICTIONS]
+    }
+  },
+  {
+    files: ['**/src/**/*.ts'],
+    plugins: { local: localPlugin },
+    rules: {
+      // Bad: utils/total.util.ts alone   Good: utils/total.util.ts and utils/total.util.spec.ts
+      'local/spec-beside-module': 'error'
     }
   }
 ]);

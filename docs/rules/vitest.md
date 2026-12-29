@@ -2,7 +2,7 @@
 
 <!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
-This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.test.js`.
+This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.test.js`. One rule checks the `.ts` files below `src/`.
 
 - [Rules added by lint-suite](#rules-added-by-lint-suite)
 - [From @vitest/eslint-plugin `recommended`](#from-vitesteslint-plugin-recommended)
@@ -14,6 +14,8 @@ This preset checks Vitest tests: `*.spec.ts`, `*.spec.js`, `*.test.ts` and `*.te
 Do not use `?.` in `expect()` when the check also passes on a missing value. Check the value with `assert()` first.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -41,9 +43,51 @@ it('saves without an error', () => {
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-weak-optional-expect#readme)
 
+### `local/spec-beside-module`
+
+Put a spec beside each file with a class or a function in `domain-logic/` and `utils/`. Elsewhere below `src/`, only a file that also decides something needs one, such as with an `if`, a loop or `??`.
+
+**Error**
+
+Only in `src/**/*.ts`
+
+**Wrong**
+
+`src/domain-logic/order-total.ts`
+
+```ts
+export const orderTotal = (price: number, amount: number): number => price * amount;
+```
+
+**Right**
+
+`src/domain-logic/order-total.ts`
+
+```ts
+export const orderTotal = (price: number, amount: number): number => price * amount;
+```
+
+`src/domain-logic/order-total.spec.ts`
+
+```ts
+import { expect, it } from 'vitest';
+
+import { orderTotal } from './order-total';
+
+it('multiplies the price by the amount', () => {
+  expect(orderTotal(20, 2)).toBe(40);
+});
+```
+
+A spec for one part counts too, such as `order-total.discount.spec.ts`. Files such as `*.type.ts`, `*.const.ts`, `*.routes.ts`, `index.ts` and `main.ts` need no spec. List a file that a spec in another folder covers under `ignore`.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/spec-beside-module#readme)
+
 ### `no-restricted-syntax`
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Options**
 
@@ -83,6 +127,8 @@ it('saves without an error', () => {
 Nest `describe` blocks at most 3 deep. Join two levels into one, or move a group into its own file.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Options**
 
@@ -132,6 +178,8 @@ Do not use `if` in a test. Check that a value exists with `assert()` from `vites
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -165,6 +213,8 @@ In Wrong, the test passes when the order is missing. `0` and an empty string fai
 Use each hook, such as `beforeEach`, only once in a `describe` block. Put both steps into one hook.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -202,6 +252,8 @@ Do not return a value from a test. Make the test `async` and `await` the promise
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -226,6 +278,8 @@ Compare numbers with a matcher such as `toBeGreaterThan()` or `toBeLessThanOrEqu
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -249,6 +303,8 @@ it('charges for shipping', () => {
 Create similar tests with `it.each` instead of a loop.
 
 **Warning**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -277,6 +333,8 @@ A loop inside one test is not reported. For a loop around a `describe` block, us
 Put hooks such as `beforeEach` above the tests of their block. They run for every test in the block, also for tests written above them.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -314,6 +372,8 @@ Let a mock return a promise with `mockResolvedValue()` or `mockRejectedValue()`.
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -335,6 +395,8 @@ const saveUser = vi.fn().mockRejectedValue(new Error('Offline'));
 Replace a method with `vi.spyOn()` instead of assigning `vi.fn()` to it. Vitest can then put the original back with `vi.restoreAllMocks()`.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -364,6 +426,8 @@ Compare objects and arrays with `toStrictEqual()`. `toEqual()` ignores keys that
 
 **Warning**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -390,6 +454,8 @@ Compare numbers, strings and booleans with `toBe()`. Use `toBeNull()`, `toBeUnde
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -413,6 +479,8 @@ it('adds up the prices', () => {
 Check for an item with `toContain()` instead of `includes()`. A failed test then shows the list, not only `false`.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -438,6 +506,8 @@ Check a length with `toHaveLength()`. A failed test then shows the list, not onl
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -462,6 +532,8 @@ Use `vi.mocked()` to get the mock type of a function instead of `as Mock`. It ke
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -485,6 +557,8 @@ it('loads the user', () => {
 Put `await` in front of `expect.poll()`. Without it, the test can end before the check has run.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -512,6 +586,8 @@ Tell `toThrow()` which error you expect: a message, a pattern or an error class.
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -537,6 +613,8 @@ it('rejects an empty cart', () => {
 Check a result with `expect` or `assert` in every test. A test without a check passes as long as nothing throws.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -566,6 +644,8 @@ Do not leave tests in comments, where nobody notices that they no longer run. Tu
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -593,6 +673,8 @@ it('removes an item', () => {
 Do not call `expect` inside `if`, `catch` or another condition. If the condition is not met, the check never runs and the test still passes.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -622,6 +704,8 @@ Do not skip tests. Fix the test and remove `skip`, or delete the test.
 
 **Warning**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -648,6 +732,8 @@ Remove `only` before you commit. It switches off all other tests in the file.
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -671,6 +757,8 @@ it('applies the coupon', () => {
 Give each test in a block its own title, so that a failure tells you which test it was.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -708,6 +796,8 @@ Import `it`, `describe` and the hooks from `vitest`. Vitest does not run tests m
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -737,6 +827,8 @@ Write the full text in an inline snapshot, without `${}`. Vitest replaces the sn
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -764,6 +856,8 @@ it('greets the user', () => {
 Do not import from a `__mocks__` folder. Call `vi.mock()` and import the original file; Vitest then uses the mock from `__mocks__`.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -795,6 +889,8 @@ Call `expect` inside `it` or `test`. Elsewhere in a `describe` block it runs whi
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -825,6 +921,8 @@ Pass the promise to `expect` directly, without an `async` function around it.
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -850,6 +948,8 @@ it('rejects an unknown user', async () => {
 Use `toHaveBeenCalledExactlyOnceWith()` instead of `toHaveBeenCalledOnce()` together with `toHaveBeenCalledWith()`.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -879,6 +979,8 @@ it('sends one email', () => {
 Take `expect` from the parameter of a concurrent test when it checks a snapshot. With the shared `expect`, Vitest cannot tell which test the snapshot belongs to.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -912,6 +1014,8 @@ Give `describe` a name and a function that takes no parameters and returns nothi
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -940,6 +1044,8 @@ Without braces, the arrow function in Wrong returns the result of `it()`. Parame
 Give `expect` one value, call a matcher on it, and `await` it when you use `resolves` or `rejects`. Otherwise the test passes without a check.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 
@@ -973,6 +1079,8 @@ Use `await` on a promise that has an `expect` in its `then` or `catch`. Otherwis
 
 **Error**
 
+Only in `*.spec.ts`
+
 **Wrong**
 
 ```ts
@@ -1002,6 +1110,8 @@ Shorter: `const user = await loadUser(1);`, then `expect` on the next line.
 Write the title as text that is not empty, has no spaces at the start or end, and does not repeat the function name, such as `it`.
 
 **Error**
+
+Only in `*.spec.ts`
 
 **Wrong**
 

@@ -21,6 +21,14 @@ export const MINIFIED_GUARD_FILE = 'apps/shell/src/minified-one-line-guard.min.t
 export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   { rule: ONE_LINE_GUARD_RULE, file: GUARD_FILE },
   {
+    rule: 'local/named-callback',
+    file: 'apps/shell/src/local-named-callback.ts'
+  },
+  {
+    rule: 'local/spec-beside-module',
+    file: 'apps/shell/src/local-spec-beside-module.ts'
+  },
+  {
     rule: 'eslint-js/no-restricted-syntax',
     file: 'apps/shell/src/eslint-js-no-restricted-syntax.ts'
   },

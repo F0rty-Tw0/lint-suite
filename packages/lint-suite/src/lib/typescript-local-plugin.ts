@@ -5,6 +5,7 @@ import { explicitAccessibilityRule } from '@lint-suite/eslint-explicit-accessibi
 import { fetchNeedsSignalRule } from '@lint-suite/eslint-fetch-needs-signal';
 import { fileKindPlacementRule } from '@lint-suite/eslint-file-kind-placement';
 import { maxConditionOperandsRule } from '@lint-suite/eslint-max-condition-operands';
+import { namedCallbackRule } from '@lint-suite/eslint-named-callback';
 import { noActionInItRule } from '@lint-suite/eslint-no-action-in-it';
 import { noCallInConditionRule } from '@lint-suite/eslint-no-call-in-condition';
 import { noCommentedOutCodeRule } from '@lint-suite/eslint-no-commented-out-code';
@@ -17,6 +18,7 @@ import { noUnusedExportsRule } from '@lint-suite/eslint-no-unused-exports';
 import { noWeakOptionalExpectRule } from '@lint-suite/eslint-no-weak-optional-expect';
 import { oneLineGuardRule } from '@lint-suite/eslint-one-line-guard';
 import { readonlyTypePropertiesRule } from '@lint-suite/eslint-readonly-type-properties';
+import { specBesideModuleRule } from '@lint-suite/eslint-spec-beside-module';
 import { ternaryBranchShapeRule } from '@lint-suite/eslint-ternary-branch-shape';
 import { testFileShapeRule } from '@lint-suite/eslint-test-file-shape';
 import { typePlacementRule } from '@lint-suite/eslint-type-placement';
@@ -32,6 +34,7 @@ const rules = {
   'fetch-needs-signal': fetchNeedsSignalRule,
   'file-kind-placement': fileKindPlacementRule,
   'max-condition-operands': maxConditionOperandsRule,
+  'named-callback': namedCallbackRule,
   'no-action-in-it': noActionInItRule,
   'no-call-in-condition': noCallInConditionRule,
   'no-commented-out-code': noCommentedOutCodeRule,
@@ -44,6 +47,7 @@ const rules = {
   'no-weak-optional-expect': noWeakOptionalExpectRule,
   'one-line-guard': oneLineGuardRule,
   'readonly-type-properties': readonlyTypePropertiesRule,
+  'spec-beside-module': specBesideModuleRule,
   'ternary-branch-shape': ternaryBranchShapeRule,
   'test-file-shape': testFileShapeRule,
   'type-placement': typePlacementRule,

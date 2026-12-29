@@ -4,6 +4,8 @@ import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
 import { ruleAt } from '../test/utils/preset.spec.util.ts';
 import { vitest } from './vitest.ts';
 
+const SPEC_BESIDE_MODULE = 'local/spec-beside-module';
+
 describe('FEATURE: vitest', () => {
   describe('GIVEN the config', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
@@ -57,8 +59,24 @@ describe('FEATURE: vitest', () => {
   });
 
   describe('GIVEN a non-spec file', () => {
-    it.each(['src/a.ts', 'src/a.e2e.ts'])('WHEN %s is read THEN vitest rules are absent', (file) => {
+    it.each(['src/a.ts', 'src/a.e2e.ts'])('WHEN %s is read THEN the rules for test files are absent', (file) => {
       const entry = ruleAt(vitest, file, 'vitest/valid-title');
+
+      expect(entry).toBeUndefined();
+    });
+  });
+
+  describe('GIVEN a module below src/', () => {
+    it('WHEN spec-beside-module is read THEN it is an error', () => {
+      const entry = ruleAt(vitest, 'src/order.ts', SPEC_BESIDE_MODULE);
+
+      expect(entry).toBe('error');
+    });
+  });
+
+  describe('GIVEN a module outside src/', () => {
+    it('WHEN spec-beside-module is read THEN it is absent', () => {
+      const entry = ruleAt(vitest, 'order.ts', SPEC_BESIDE_MODULE);
 
       expect(entry).toBeUndefined();
     });

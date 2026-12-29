@@ -25,6 +25,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/chain-receiver-name`: a member chain starts on a name, never on an inline expression.
  * - `local/explicit-accessibility`: every class member states `public`, `private` or `protected`. Fixes.
  * - `local/max-condition-operands`: an `if` condition holds at most 3 operands joined by `&&` or `||`.
+ * - `local/named-callback`: an inline callback has at most one statement; a longer one gets a name above the call.
  * - `local/no-call-in-condition`: no call inside an `if` condition, or inside a compound `const` (`a && f()`, `!f()`)
  *   that feeds one; `const ok = f()` and `f() ?? x` are fine. Type predicates and `this.x()` reads are exempt.
  * - `local/no-commented-out-code`: no comment that holds code; words, directives and JSDoc examples are fine.
@@ -176,6 +177,10 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Turned off in test files (`*.spec.ts`, `*.test.ts`, `*.spec.js`, `*.test.js`, `*.e2e.ts`, `*.e2e.js`):
  * - `no-empty-function`, `@typescript-eslint/no-empty-function`: stubs and mocks may be empty functions.
  * - `@typescript-eslint/unbound-method`: methods may be passed unbound, as in `expect(obj.method)`.
+ *
+ * Turned off in all test code: files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as `test/` and
+ * `*-e2e/`:
+ * - `local/named-callback`: test cases and their setup are long callbacks by nature.
  *
  * Turned off in `*.stories.ts`:
  * - `@typescript-eslint/naming-convention`: story exports are PascalCase, as in `export const Primary`.

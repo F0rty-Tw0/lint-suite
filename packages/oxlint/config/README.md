@@ -47,7 +47,7 @@ Add the layers you need next to each other, or start from `recommended`.
 | `typescriptTypeAware`   | The 42 type-aware `typescript/*` rules. Add next to `recommended` |
 | `angular`               | Angular rules (opt-in)                                            |
 | `rxjs`                  | The 5 type-free rxjs rules (opt-in)                               |
-| `vitest`                | Vitest rules (opt-in)                                             |
+| `vitest`                | Vitest rules and a spec beside each module (opt-in)               |
 | `playwright`            | Playwright rules (opt-in)                                         |
 | `storybook`             | Storybook rules (opt-in)                                          |
 | `defineLintSuiteConfig` | Helper that composes the configs above                            |

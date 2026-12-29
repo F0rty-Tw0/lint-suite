@@ -262,6 +262,37 @@ is no autofix. The
 [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/meaningful-barrel/README.md)
 has examples.
 
+### Specs beside modules
+
+The `vitest` presets for ESLint and oxlint now enable `local/spec-beside-module`
+from `@lint-suite/eslint-spec-beside-module`. This is breaking. It reports a `.ts`
+file below `src/` that has no spec in its own folder:
+
+- in `domain-logic/` and `utils/`, every file with a class or a function.
+- in `feature/`, `ui/` and `data-access/`, and outside the layer folders, only a
+  file that also decides something, such as with an `if`, a loop or `??`.
+
+Migration: add the spec, or list the file under
+[`ignore`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/spec-beside-module/README.md#options)
+when a spec in another folder covers it.
+
+The ESLint preset now also matches every `.ts` file below `src/`. If your config
+uses `vitest` without a preset that sets a TypeScript parser, ESLint reports a
+parsing error in those files. Migration: add `recommended` or `typescript`, or
+set the parser yourself with
+`{ files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } }`, where
+`tseslint` is `typescript-eslint`.
+
+### Long callbacks
+
+The `typescript` presets for ESLint and oxlint, and so `recommended`, now enable
+`local/named-callback` from `@lint-suite/eslint-named-callback`. This is breaking.
+It reports a function that is passed directly as an argument and has more than one
+statement. Test code is exempt, and so are callbacks of `computed`, `effect`,
+`Promise` and a few more. Migration: name the callback: move it to a function above
+the call and pass the name. For a function that should take a long callback, set
+[`ignoreCallees`](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/named-callback/README.md#options).
+
 ### Files, servers and the environment in one place
 
 In a layer folder below `src/`, `boundaries` now reports imports of Angular's
