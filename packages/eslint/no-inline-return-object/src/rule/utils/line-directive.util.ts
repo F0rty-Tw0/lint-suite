@@ -24,10 +24,11 @@ const linesOf = (comment: TSESTree.Comment, sourceCode: TSESLint.SourceCode): nu
 export const hasLineDirective = (nodes: TSESTree.Node[], sourceCode: TSESLint.SourceCode): boolean => {
   const edgeLines = nodes.flatMap(({ loc }) => [loc.start.line, loc.end.line]);
   const comments = sourceCode.getAllComments();
-
-  return comments.some((comment) => {
+  const appliesToEdgeLine = (comment: TSESTree.Comment): boolean => {
     const lines = linesOf(comment, sourceCode);
 
     return lines.some((line) => edgeLines.includes(line));
-  });
+  };
+
+  return comments.some(appliesToEdgeLine);
 };
