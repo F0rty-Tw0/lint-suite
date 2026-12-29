@@ -675,9 +675,6 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      '@lint-suite/rule-test-support':
-        specifier: workspace:*
-        version: link:../../../shared/rule-test-support
       typescript-eslint:
         specifier: catalog:dev
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)

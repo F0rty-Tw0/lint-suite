@@ -38,8 +38,7 @@
   "devDependencies": {
     "vitest": "catalog:dev",
     "typescript-eslint": "catalog:dev",
-    "@lint-suite/rule-internals": "workspace:*",
-    "@lint-suite/rule-test-support": "workspace:*"
+    "@lint-suite/rule-internals": "workspace:*"
   },
   "nx": {
     "name": "eslint-named-callback",
