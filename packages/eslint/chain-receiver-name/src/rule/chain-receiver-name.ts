@@ -1,5 +1,6 @@
 import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
@@ -11,7 +12,8 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  chainReceiver: 'Call chain starts from an inline expression; extract it to a named constant first.',
+  chainReceiver:
+    'Call chain starts from an inline expression. Write `const <name> = {{ code }};` above the statement and start the chain from `<name>`.',
   extractReceiver: "Extract the receiver to a 'value' constant."
 };
 
@@ -85,10 +87,13 @@ export default createRule<Options, MessageIds>({
 
         if (!isUnnamedReceiver) return;
 
+        const code = shortCode(node.object, sourceCode);
+        const data = { code };
         const suggest = [suggestionOf(node, sourceCode)];
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'chainReceiver',
+          data,
           suggest
         };
 

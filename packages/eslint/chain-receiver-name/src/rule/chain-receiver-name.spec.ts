@@ -48,7 +48,35 @@ const valid: RuleTester.ValidTestCase[] = [
   }
 ];
 
+const messageWith = (code: string): string => {
+  return `Call chain starts from an inline expression. Write \`const <name> = ${code};\` above the statement and start the chain from \`<name>\`.`;
+};
+
+const shortSuggestion: RuleTester.SuggestionOutput = {
+  messageId: 'extractReceiver',
+  output: `const value = list ?? [];\n(value).length;`
+};
+const shortErrors: RuleTester.TestCaseError[] = [{ message: messageWith('list ?? []'), suggestions: [shortSuggestion] }];
+
+const longSuggestion: RuleTester.SuggestionOutput = {
+  messageId: 'extractReceiver',
+  output: `const value = list ??\n  [];\n(value).length;`
+};
+const longErrors: RuleTester.TestCaseError[] = [{ message: messageWith('…'), suggestions: [longSuggestion] }];
+
 const invalid: RuleTester.InvalidTestCase[] = [
+  {
+    name: 'prints the constant to write',
+    code: `(list ?? []).length;`,
+    output: null,
+    errors: shortErrors
+  },
+  {
+    name: 'prints an ellipsis for a receiver on two lines',
+    code: `(list ??\n  []).length;`,
+    output: null,
+    errors: longErrors
+  },
   {
     name: 'reports and fixes a logical expression receiver',
     code: `(a || b).c;`,
