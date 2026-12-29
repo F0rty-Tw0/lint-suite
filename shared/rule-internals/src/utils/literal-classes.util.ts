@@ -21,11 +21,13 @@ const namedClasses = (node: TmplAstElement): TemplateClass[] => {
 };
 
 const classesAt = (names: string[], span: ParseSourceSpan): TemplateClass[] => {
-  return names.map((name): TemplateClass => {
+  const toTemplateClass = (name: string): TemplateClass => {
     const templateClass: TemplateClass = { name, span };
 
     return templateClass;
-  });
+  };
+
+  return names.map(toTemplateClass);
 };
 
 export const expressionUsage = (input: TmplAstBoundAttribute): ClassExpressionUsage => {

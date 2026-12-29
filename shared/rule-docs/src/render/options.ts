@@ -63,19 +63,21 @@ const renderOtherSeverity = (active: ActiveRule, others: DifferentSetting[]): st
   return [`${name} in ${labelsOf(different)}`];
 };
 
+const renderOptionGroup = ([options, samples]: [string, DifferentSetting[]]): string[] => {
+  const line = `Other options in ${labelsOf(samples)}`;
+
+  if (options === '') return [line];
+
+  return [line, options];
+};
+
 const renderOtherOptions = (active: ActiveRule, others: DifferentSetting[], page: RulePage): string[] => {
   const { rule, setting: main } = active;
   const different = others.filter(({ setting }) => !isDeepStrictEqual(setting.options, main.options));
   const byOptions = Map.groupBy(different, ({ setting }) => renderOptions(rule, setting.options, page));
   const groups = Array.from(byOptions);
 
-  return groups.flatMap(([options, samples]) => {
-    const line = `Other options in ${labelsOf(samples)}`;
-
-    if (options === '') return [line];
-
-    return [line, options];
-  });
+  return groups.flatMap(renderOptionGroup);
 };
 
 const renderOthers = (active: ActiveRule, page: RulePage): string[] => {

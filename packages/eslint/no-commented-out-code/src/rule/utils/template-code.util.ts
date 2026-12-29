@@ -1,4 +1,4 @@
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import type { CommentedText } from '../common/no-commented-out-code.type.ts';
 
@@ -77,14 +77,16 @@ export const isMarkup = (text: string): boolean => {
   return hasMarkupEnds && isBalanced(text) && !isAboutTags(text);
 };
 
+const toCommentedText = ({ value, loc }: TSESTree.Comment): CommentedText => {
+  const commented: CommentedText = { text: value.trim(), loc };
+
+  return commented;
+};
+
 /** The HTML comments of an Angular template. Its parser also lists the comments inside expressions and tags. */
 export const commentedMarkup = (sourceCode: Readonly<TSESLint.SourceCode>): CommentedText[] => {
   const allComments = sourceCode.getAllComments();
   const comments = allComments.filter((comment) => sourceCode.text.startsWith(COMMENT_START, comment.range[0]));
 
-  return comments.map(({ value, loc }) => {
-    const commented: CommentedText = { text: value.trim(), loc };
-
-    return commented;
-  });
+  return comments.map(toCommentedText);
 };
