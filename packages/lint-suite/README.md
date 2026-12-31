@@ -778,6 +778,12 @@ Known limits:
 
 - A color in the argument of a mixin, such as `@include badge(#fff)`, is not
   reported.
+- Only the file name decides. A component without `.component` in its name, such
+  as `color-palette.scss`, counts as a file that defines colors.
+- A color name is reported wherever it stands, also as a key in
+  `map.get($palette, red)`, and so is a Sass function of your own called
+  `color()`. Quote the key, or call the function through its module, as in
+  `theme.color(primary)`.
 - Stylelint does not merge the lists of `function-disallowed-list`. If you set
   this rule in a later override, or in a config with `extends`, your list
   replaces the color functions, so repeat them in it. In a config that spreads
