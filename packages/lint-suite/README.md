@@ -731,6 +731,77 @@ export default {
   never reported. A configured list replaces the default one instead of
   extending it.
 
+### Colors
+
+The `stylelint` preset reports a color that is written out in a declaration: a
+name (`red`), a hex value (`#fff`) or a color function (`rgb()`, `hsl()`,
+`hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and `color()`). Use a custom
+property instead:
+
+```scss
+.card {
+  color: #18211f; // reported
+  color: var(--app-color-text); // passes
+}
+```
+
+`transparent`, `currentcolor`, `color-mix()` and `light-dark()` pass, as long as
+the colors inside them are custom properties. Write
+`color-mix(in srgb, var(--app-color-text) 50%, transparent)` instead of
+`rgb(from var(--app-color-text) r g b / 50%)`.
+
+Files that define the colors are not checked. Their name is, or ends after a `-`
+or `.` in, `token`, `theme`, `color` or `palette`, also in the plural. Examples
+are `_tokens.scss`, `theme.css` and `dark-theme.scss`. `theme.component.scss` is
+a component, so it is checked.
+
+If your colors are in another file, turn the three rules off for it after the
+preset's own overrides:
+
+```js
+// stylelint.config.mjs
+import { stylelint } from 'lint-suite/stylelint';
+
+export default {
+  ...stylelint,
+  overrides: [
+    ...stylelint.overrides,
+    {
+      files: ['src/styles/brand.scss'],
+      rules: { 'color-named': null, 'color-no-hex': null, 'function-disallowed-list': null }
+    }
+  ]
+};
+```
+
+Known limits:
+
+- A color in the argument of a mixin, such as `@include badge(#fff)`, is not
+  reported.
+- Stylelint does not merge the lists of `function-disallowed-list`. If you set
+  this rule in a later override, or in a config with `extends`, your list
+  replaces the color functions, so repeat them in it. In a config that spreads
+  the preset, as above, a list in the top-level `rules` has no effect.
+
+### Disable comments
+
+The `stylelint` preset reports a `stylelint-disable` comment that:
+
+- names no rule (`reportUnscopedDisables`),
+- gives no reason after `--` (`reportDescriptionlessDisables`),
+- hides no problem (`reportNeedlessDisables`).
+
+This one passes:
+
+```scss
+.logo {
+  /* stylelint-disable-next-line color-no-hex -- the brand sets this color */
+  color: #ff5a00;
+}
+```
+
+Set one of the three to `false` in your config to turn it off.
+
 ### Explicit accessibility
 
 The `typescript` preset enables `local/explicit-accessibility`, which reports
@@ -1236,6 +1307,8 @@ covers the later components in the same file.
 - `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file, and in inline component styles; ignores `--mdc`/`--sys` custom properties (see [BEM pattern](#bem-pattern))
 - `lint-suite/no-commented-out-code`: reports comments that hold code and stylesheets that hold only comments (see [No commented-out code](#no-commented-out-code))
 - `lint-suite/no-unused-classes`: reports a class selector no template of the component uses (see [No unused classes](#no-unused-classes))
+- `color-named`, `color-no-hex`, `function-disallowed-list`: report colors written out as a name, a hex value or a function such as `rgb()`, except in files that define them, such as `_tokens.scss` (see [Colors](#colors))
+- `reportDescriptionlessDisables`, `reportNeedlessDisables`, `reportUnscopedDisables`: report a `stylelint-disable` comment without a reason, without a problem to hide or without a rule name (see [Disable comments](#disable-comments))
 - `no-descending-specificity`: disabled
 - `selector-no-unmatchable`: reports selectors that can never match, such as a pseudo-element inside `:is()`
 

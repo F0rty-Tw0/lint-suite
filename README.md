@@ -264,6 +264,8 @@ The Prettier preset is published with `prettier` as a peer dependency. The Style
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
 - `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file, and in inline component styles; ignores `--mdc`/`--sys` custom properties (see [its README](packages/stylelint/bem-pattern/README.md))
 - `lint-suite/no-commented-out-code`: reports comments that hold code and stylesheets that hold only comments (see [its README](packages/stylelint/no-commented-out-code/README.md))
+- `color-named`, `color-no-hex`, `function-disallowed-list`: report colors written out as a name, a hex value or a function such as `rgb()`, except in files that define them, such as `_tokens.scss` (see [Colors](packages/lint-suite/README.md#colors))
+- `reportDescriptionlessDisables`, `reportNeedlessDisables`, `reportUnscopedDisables`: report a `stylelint-disable` comment without a reason, without a problem to hide or without a rule name (see [Disable comments](packages/lint-suite/README.md#disable-comments))
 - `no-descending-specificity`: disabled
 
 ### prettier (format config)
