@@ -7,7 +7,8 @@ const PROJECT_FILES = ['project.json', 'package.json'];
 
 const SOURCE_FOLDER = /^(.*\/)?src\//;
 
-const projectRoot = (directory: string): string | undefined => {
+/** The nearest folder at or above `directory` with a `project.json` or `package.json`. */
+export const projectRoot = (directory: string): string | undefined => {
   const hasProjectFile = PROJECT_FILES.some((name) => existsSync(join(directory, name)));
 
   if (hasProjectFile) return directory;
