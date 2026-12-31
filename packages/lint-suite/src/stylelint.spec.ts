@@ -132,7 +132,12 @@ describe('FEATURE: stylelint preset', () => {
       ['#fff', 'color-no-hex'],
       ['rgb(0 0 0)', 'function-disallowed-list'],
       ['hsl(0deg 0% 0%)', 'function-disallowed-list'],
-      ['oklch(50% 0.1 20deg)', 'function-disallowed-list']
+      ['hwb(0deg 0% 0%)', 'function-disallowed-list'],
+      ['lab(50% 40 20)', 'function-disallowed-list'],
+      ['lch(50% 40 20deg)', 'function-disallowed-list'],
+      ['oklab(50% 0.1 0.1)', 'function-disallowed-list'],
+      ['oklch(50% 0.1 20deg)', 'function-disallowed-list'],
+      ['color(display-p3 1 0 0)', 'function-disallowed-list']
     ];
 
     it.each(writtenOut)('WHEN a stylesheet writes out %s THEN %s reports it', async (color, rule) => {
@@ -150,6 +155,17 @@ describe('FEATURE: stylelint preset', () => {
 
       expect(rules).toStrictEqual([rule]);
     });
+
+    it.each(['rgba(0 0 0)', 'hsla(0deg 0% 0%)'])(
+      'WHEN a stylesheet uses the old name in %s THEN it is reported too',
+      async (color) => {
+        const code = `.menu {\n  color: ${color};\n}\n`;
+
+        const rules = await reportedRules(import.meta.dirname, 'menu.scss', code);
+
+        expect(rules.toSorted()).toStrictEqual(['color-function-alias-notation', 'function-disallowed-list']);
+      }
+    );
 
     it.each([
       'var(--app-text)',
@@ -169,14 +185,23 @@ describe('FEATURE: stylelint preset', () => {
   describe('GIVEN a file named after the colors it defines', () => {
     const code = ':root {\n  --app-text: light-dark(#fff, rgb(0 0 0));\n  --app-accent: red;\n}\n';
 
-    it.each(['_tokens.scss', 'tokens.css', 'theme.scss', 'dark-theme.scss', '_list.tokens.scss', '_colors.scss', 'palette.css'])(
-      'WHEN %s writes out colors THEN nothing is reported',
-      async (fileName) => {
-        const rules = await reportedRules(import.meta.dirname, fileName, code);
+    it.each([
+      '_tokens.scss',
+      'tokens.css',
+      '_token.scss',
+      'theme.scss',
+      '_themes.scss',
+      'dark-theme.scss',
+      '_list.tokens.scss',
+      '_color.scss',
+      '_colors.scss',
+      'palette.css',
+      '_palettes.scss'
+    ])('WHEN %s writes out colors THEN nothing is reported', async (fileName) => {
+      const rules = await reportedRules(import.meta.dirname, fileName, code);
 
-        expect(rules).toStrictEqual([]);
-      }
-    );
+      expect(rules).toStrictEqual([]);
+    });
 
     it.each(['styles.scss', 'mytheme.scss', 'theme-picker.scss'])(
       'WHEN the name is only similar, as in %s, THEN each color is reported',
@@ -191,6 +216,14 @@ describe('FEATURE: stylelint preset', () => {
       const styles = '.theme {\n  color: #fff;\n}\n';
 
       const rules = await reportedRules(import.meta.dirname, 'theme.component.scss', styles);
+
+      expect(rules).toStrictEqual(['color-no-hex']);
+    });
+
+    it('WHEN the styles are inline in theme.ts THEN their colors are reported', async () => {
+      const styles = componentSource('`.theme { color: #fff; }`');
+
+      const rules = await reportedRules(import.meta.dirname, 'theme.ts', styles);
 
       expect(rules).toStrictEqual(['color-no-hex']);
     });
