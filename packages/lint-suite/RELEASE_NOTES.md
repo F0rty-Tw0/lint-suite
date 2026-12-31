@@ -468,6 +468,20 @@ workspace root and in the folder ESLint runs in, and merges every file it finds.
 Until now it looked only in the last one, so a lint of a single library reported
 classes that the global stylesheet styles.
 
+### Global styles of the Angular build
+
+`lint-suite-angular-template/no-unstyled-classes` now finds the global
+stylesheets of an Angular build by itself. It reads `styles` and `includePaths`
+from the targets in `project.json`, `package.json`, `angular.json` and
+`nx.json`. An app knows its own global styles. A library, or a project without
+`styles`, knows those of every project in the workspace. This can only remove
+reports.
+
+You can delete `globalStyles` when it only repeats the `styles` of the build.
+Keep it for files that no build names, such as one that a `.ts` file imports. The
+[README of the rule](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-unstyled-classes/README.md#global-styles-of-the-build)
+lists what is read and the limits.
+
 ### Inline component styles
 
 The `stylelint` preset now checks the inline `styles` of Angular components in
