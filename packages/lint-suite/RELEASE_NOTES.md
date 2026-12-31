@@ -526,7 +526,7 @@ has an example for each rule. To turn one off, add this after the preset:
 
 ### More upstream rules
 
-The presets now enable 15 more rules from ESLint and its plugins, all at `error`.
+The presets now enable 16 more rules from ESLint and its plugins, all at `error`.
 This is breaking: existing code may get new errors.
 
 `base`, and so `recommended`:
@@ -565,6 +565,11 @@ This is breaking: existing code may get new errors.
 - `@angular-eslint/template/prefer-let-for-async-pipe`: the same `async` pipe
   twice in one view. Migration: put the result in a `@let`.
 - `@angular-eslint/template/no-outerhtml`: the `outerHTML` property or attribute.
+- `@angular-eslint/template/require-switch-default`: a `@switch` without a
+  default. Migration: add `@default never;`, which fails the build when a case
+  is missing. Read a signal into a `@let` first, and write
+  `@default never(item);` for a union of objects. A plain `string` needs a
+  `@default` block.
 
 `vitest`:
 

@@ -28,6 +28,30 @@ describe('angularTemplate', () => {
     expect(ruleIds).toContain('@angular-eslint/template/prefer-style-binding');
   });
 
+  it('reports a @switch without a default', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = "@switch (status()) { @case ('open') { <p>Open</p> } }";
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toStrictEqual(['@angular-eslint/template/require-switch-default']);
+  });
+
+  it('accepts a @switch that ends with @default never', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = "@let current = status(); @switch (current) { @case ('open') { <p>Open</p> } @default never; }";
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
+  it('accepts a @default that holds only a comment', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = "@switch (status()) { @case ('open') { <p>Open</p> } @default { <!-- nothing to show --> } }";
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
   it('reports a modifier class without its base class', async () => {
     const filePath = join(import.meta.dirname, 'x.component.html');
     const code = '<p class="table__row--active">x</p>';

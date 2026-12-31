@@ -770,6 +770,44 @@ Build text with a template literal instead of `+`.
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/prefer-template-literal.md)
 
+### `@angular-eslint/template/require-switch-default`
+
+End every `@switch` with `@default never;` or a `@default` block. Without one, a value that has no `@case` shows nothing, and no error tells you.
+
+**Error**
+
+**Wrong**
+
+```html
+@switch (status()) {
+  @case ('open') {
+    <p>Open</p>
+  }
+  @case ('paid') {
+    <p>Paid</p>
+  }
+}
+```
+
+**Right**
+
+```html
+@let current = status();
+@switch (current) {
+  @case ('open') {
+    <p>Open</p>
+  }
+  @case ('paid') {
+    <p>Paid</p>
+  }
+  @default never;
+}
+```
+
+With `@default never;`, the build fails when a value of the type has no `@case`. A signal needs the `@let`, because Angular cannot narrow a call. For a union of objects, as in `@switch (item.kind)`, write `@default never(item);`. For a plain `string`, use `@default { … }`. To show nothing on purpose, put a comment in the block, because `no-empty-control-flow` reports an empty one.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/require-switch-default.md)
+
 ### `@angular-eslint/template/use-track-by-function`
 
 Tell Angular how to recognize each item of a list, so it keeps the elements of unchanged items. `@for` does this with `track`.

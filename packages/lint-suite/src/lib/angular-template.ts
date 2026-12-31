@@ -65,6 +65,7 @@ const lintSuiteAngularTemplatePlugin: ESLint.Plugin = { meta, rules };
  * - `@angular-eslint/template/prefer-contextual-for-variables`: use `$index`, `$first` and friends in `@for` instead of
  *   aliasing them.
  * - `@angular-eslint/template/no-empty-control-flow`: no empty control flow blocks, usually left from a refactor.
+ * - `@angular-eslint/template/require-switch-default`: every `@switch` has a `@default` block or `@default never`.
  * - `@angular-eslint/template/prefer-class-binding`: use `[class]` bindings instead of `ngClass`.
  * - `@angular-eslint/template/prefer-style-binding`: use `[style]` bindings instead of `ngStyle`.
  * - `@angular-eslint/template/no-multi-token-class-key`: a key in a `[class]` object holds one class name.
@@ -130,6 +131,7 @@ export const angularTemplate = defineConfig([
       '@angular-eslint/template/prefer-at-empty': 'error', // v21: @for/@empty syntax
       '@angular-eslint/template/prefer-contextual-for-variables': 'error', // v21: Use $index, $first, etc.
       '@angular-eslint/template/no-empty-control-flow': 'error', // v21: Catch incomplete refactoring
+      '@angular-eslint/template/require-switch-default': 'error', // A value without a @case would show nothing
       '@angular-eslint/template/prefer-class-binding': 'error', // v21.2.0: Prefer [class] over ngClass
       '@angular-eslint/template/prefer-style-binding': 'error', // v22.4: Prefer [style] over ngStyle
       '@angular-eslint/template/no-multi-token-class-key': 'error', // Angular drops such a key without an error

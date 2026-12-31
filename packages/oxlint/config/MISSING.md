@@ -130,6 +130,7 @@ Already ported in `typescriptTypeAware`; needs `oxlint-tsgolint` and TypeScript 
 | `@angular-eslint/template/prefer-static-string-properties` | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-style-binding`            | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/prefer-template-literal`         | oxc RFC #21936, PR #24262 |         |
+| `@angular-eslint/template/require-switch-default`          | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/role-has-required-aria`          | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/table-scope`                     | oxc RFC #21936, PR #24262 |         |
 | `@angular-eslint/template/use-track-by-function`           | oxc RFC #21936, PR #24262 |         |
