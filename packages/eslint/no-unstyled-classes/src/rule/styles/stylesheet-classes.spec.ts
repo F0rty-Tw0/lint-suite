@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'vitest';
 
 import type { StylesheetSource } from '../common/no-unstyled-classes.type.ts';
+import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
 import { stylesheetClasses } from './stylesheet-classes.ts';
 
@@ -130,4 +131,18 @@ test('sees a partial created after the stylesheet that uses it was read', () => 
 
   assert.equal(before.has('late-token'), false);
   assert.equal(after.has('late-token'), true);
+});
+
+test('follows an import through the include paths, also from an imported file', () => {
+  const root = buildWorkspace({
+    'app/card.scss': "@use 'theme';",
+    'scss/_theme.scss': "@forward 'tokens/base';",
+    'scss/tokens/_base.scss': '.based {}'
+  });
+  const source: StylesheetSource = { kind: 'file', path: join(root, 'app/card.scss') };
+  const without = stylesheetClasses([source]);
+  const classes = stylesheetClasses([source], [join(root, 'scss')]);
+
+  assert.equal(without.has('based'), false);
+  assert.equal(classes.has('based'), true);
 });

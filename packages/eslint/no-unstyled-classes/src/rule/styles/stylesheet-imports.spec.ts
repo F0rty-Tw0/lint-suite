@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { test } from 'vitest';
 
+import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { fixtureDirectory } from '../test/utils/fixture-template.spec.util.ts';
 import { importSpecifier, resolveStylesheetImport } from './stylesheet-imports.ts';
 
@@ -46,4 +47,19 @@ test('resolves a nested specifier that already names the partial', () => {
 
 test('resolves to null when no candidate exists on disk', () => {
   assert.equal(resolveStylesheetImport('./absent', partials), null);
+});
+
+test('looks beside the importer first, then in each include path in order', () => {
+  const root = buildWorkspace({
+    'app/_near.scss': '',
+    'first/_near.scss': '',
+    'first/theme/_index.scss': '',
+    'second/_theme.scss': ''
+  });
+  const includePaths = [join(root, 'first'), join(root, 'second')];
+  const near = resolveStylesheetImport('near', join(root, 'app'), includePaths);
+  const theme = resolveStylesheetImport('theme', join(root, 'app'), includePaths);
+
+  assert.equal(near, join(root, 'app', '_near.scss'));
+  assert.equal(theme, join(root, 'first', 'theme', '_index.scss'));
 });

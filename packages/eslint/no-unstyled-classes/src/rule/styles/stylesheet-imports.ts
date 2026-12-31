@@ -50,11 +50,11 @@ const candidatesOf = (path: string): string[] => {
 /**
  * The file a specifier names right now. Resolved on every read, never with
  * the parse: a partial created after the `@use` was written must show up
- * without the importer changing.
+ * without the importer changing. Looked up beside the importer first, then in each include path.
  */
-export const resolveStylesheetImport = (specifier: string, directory: string): string | null => {
-  const path = resolve(directory, specifier);
-  const candidates = candidatesOf(path);
+export const resolveStylesheetImport = (specifier: string, directory: string, includePaths: string[] = []): string | null => {
+  const folders = [directory, ...includePaths];
+  const candidates = folders.flatMap((folder) => candidatesOf(resolve(folder, specifier)));
   const existing = candidates.find((candidate) => existsSync(candidate));
 
   return existing ?? null;
