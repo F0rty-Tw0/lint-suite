@@ -28,7 +28,7 @@ const reports = invalid.results
   .flatMap((result) => result.warnings)
   .filter((warning) => warning.rule === 'lint-suite/no-unused-classes');
 assert.equal(reports.length, 1);
-writeFileSync(stylesheet, '.card {\n  color: red;\n}\n');
+writeFileSync(stylesheet, '.card {\n  color: inherit;\n}\n');
 const valid = await engine.lint({
   cwd: process.cwd(),
   files: [stylesheet],
@@ -83,6 +83,8 @@ const inlineWarnings = inline.results.flatMap((result) => result.warnings);
 const inlineRules = inlineWarnings.map((warning) => warning.rule);
 assert.deepEqual(inlineRules.toSorted(), [
   'color-hex-length',
+  'color-named',
+  'color-no-hex',
   'lint-suite/bem-pattern'
 ]);
 const inlineReports = inlineWarnings.filter(

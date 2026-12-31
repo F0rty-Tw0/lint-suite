@@ -217,6 +217,30 @@ delete the comment, or say in words what a reader should know.
   inline `styles`, with nothing but comments. Migration: delete the file and its
   `styleUrl`.
 
+### Colors in stylesheets
+
+The `stylelint` preset now reports colors that are written out: `color-named`
+reports names such as `red`, `color-no-hex` reports `#fff`, and
+`function-disallowed-list` reports `rgb()`, `hsl()`, `oklch()` and the other
+color functions. Inline `styles` are checked too. This is breaking. Migration:
+move the color to a custom property in a file such as `_tokens.scss` and use
+`var()`. If your colors are in a file with another name, turn the rules off for
+it. The
+[README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/lint-suite/README.md#colors)
+lists the file names and shows the override.
+
+If you set `function-disallowed-list` yourself, your list can replace this one.
+The README says when.
+
+### Disable comments in stylesheets
+
+The `stylelint` preset now reports a `stylelint-disable` comment that names no
+rule, gives no reason or hides no problem. This is breaking. Migration: write the
+rule and the reason, as in
+`/* stylelint-disable-next-line color-no-hex -- the brand sets this color */`, and
+delete comments that hide nothing. That includes comments for a color rule in a
+file such as `_tokens.scss`, where the rule is off.
+
 ### File kinds in their layer folder
 
 The `boundaries` presets for ESLint and oxlint now enable

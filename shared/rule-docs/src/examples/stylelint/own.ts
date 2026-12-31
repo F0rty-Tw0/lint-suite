@@ -5,7 +5,49 @@ const CARD_TEMPLATE = `<article class="card">
 </article>
 `;
 
+const TOKEN_FILES_NOTE = 'Files that define the colors, such as `_tokens.scss` and `dark-theme.scss`, are not checked.';
+
 export const STYLELINT_OWN_EXAMPLES: RuleExample[] = [
+  {
+    rule: 'color-named',
+    summary: 'Do not write a color by its name. Use a custom property, so that the color follows the theme.',
+    wrong: `.card {
+  color: navy;
+}
+`,
+    right: `.card {
+  color: var(--app-color-text);
+}
+`,
+    note: `\`transparent\` and \`currentcolor\` are allowed. ${TOKEN_FILES_NOTE}`
+  },
+  {
+    rule: 'color-no-hex',
+    summary: 'Do not write a hex color. Use a custom property, so that the color follows the theme.',
+    wrong: `.card {
+  background-color: #f6f8f7;
+}
+`,
+    right: `.card {
+  background-color: var(--app-color-surface);
+}
+`,
+    note: TOKEN_FILES_NOTE
+  },
+  {
+    rule: 'function-disallowed-list',
+    summary:
+      'Do not write a color with a color function such as `rgb()`, `hsl()` or `oklch()`. Use a custom property, and `color-mix()` to make it transparent.',
+    wrong: `.card {
+  border-color: rgb(0 0 0 / 20%);
+}
+`,
+    right: `.card {
+  border-color: color-mix(in srgb, var(--app-color-text) 20%, transparent);
+}
+`,
+    note: `\`color-mix()\` and \`light-dark()\` are allowed. ${TOKEN_FILES_NOTE}`
+  },
   {
     rule: 'lint-suite/bem-pattern',
     summary:

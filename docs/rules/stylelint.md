@@ -2,7 +2,7 @@
 
 <!-- Generated file. Edit the examples in shared/rule-docs/src/examples, then run: pnpm exec nx run rule-docs:generate -->
 
-This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components.
+This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components. It also reports a `stylelint-disable` comment that names no rule, gives no reason after `--` or hides no problem. Examples of other rules may write out colors to stay short.
 
 - [Rules added by lint-suite](#rules-added-by-lint-suite)
 - [From stylelint-config-standard](#from-stylelint-config-standard)
@@ -140,6 +140,108 @@ Off in `*.ts`
 Nothing is reported when a template builds its class names in a way the rule cannot read, such as `[ngClass]="classes"`.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/no-unused-classes#readme)
+
+### `color-named`
+
+Do not write a color by its name. Use a custom property, so that the color follows the theme.
+
+**Error**
+
+Off in `_tokens.scss`
+
+**Options**
+
+```json
+[
+  "never"
+]
+```
+
+**Wrong**
+
+```scss
+.card {
+  color: navy;
+}
+```
+
+**Right**
+
+```scss
+.card {
+  color: var(--app-color-text);
+}
+```
+
+`transparent` and `currentcolor` are allowed. Files that define the colors, such as `_tokens.scss` and `dark-theme.scss`, are not checked.
+
+[Rule documentation](https://stylelint.io/user-guide/rules/color-named/)
+
+### `color-no-hex`
+
+Do not write a hex color. Use a custom property, so that the color follows the theme.
+
+**Error**
+
+Off in `_tokens.scss`
+
+**Wrong**
+
+```scss
+.card {
+  background-color: #f6f8f7;
+}
+```
+
+**Right**
+
+```scss
+.card {
+  background-color: var(--app-color-surface);
+}
+```
+
+Files that define the colors, such as `_tokens.scss` and `dark-theme.scss`, are not checked.
+
+[Rule documentation](https://stylelint.io/user-guide/rules/color-no-hex/)
+
+### `function-disallowed-list`
+
+Do not write a color with a color function such as `rgb()`, `hsl()` or `oklch()`. Use a custom property, and `color-mix()` to make it transparent.
+
+**Error**
+
+Off in `_tokens.scss`
+
+**Options**
+
+```json
+[
+  [
+    "/^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)$/i"
+  ]
+]
+```
+
+**Wrong**
+
+```scss
+.card {
+  border-color: rgb(0 0 0 / 20%);
+}
+```
+
+**Right**
+
+```scss
+.card {
+  border-color: color-mix(in srgb, var(--app-color-text) 20%, transparent);
+}
+```
+
+`color-mix()` and `light-dark()` are allowed. Files that define the colors, such as `_tokens.scss` and `dark-theme.scss`, are not checked.
+
+[Rule documentation](https://stylelint.io/user-guide/rules/function-disallowed-list/)
 
 ## From stylelint-config-standard
 
