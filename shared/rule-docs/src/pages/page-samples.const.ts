@@ -75,6 +75,7 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
   stylelint: [
     { name: 'x.scss', label: '*.scss' },
     { name: 'x.css', label: '*.css' },
-    { name: 'x.ts', label: '*.ts' }
+    { name: 'x.ts', label: '*.ts' },
+    { name: '_tokens.scss', label: '_tokens.scss' }
   ]
 };

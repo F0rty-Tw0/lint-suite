@@ -135,7 +135,8 @@ export const PAGES: RulePage[] = [
   {
     id: 'stylelint',
     title: 'Stylelint',
-    intro: 'This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components.',
+    intro:
+      'This preset checks `.css` and `.scss` files, and the inline `styles` of Angular components. It also reports a `stylelint-disable` comment that names no rule, gives no reason after `--` or hides no problem. Examples of other rules may write out colors to stay short.',
     preset: { linter: 'stylelint', config: stylelint },
     longOptionSources: LONG_OPTION_SOURCES.stylelint,
     samples: PAGE_SAMPLES.stylelint,

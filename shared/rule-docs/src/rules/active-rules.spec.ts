@@ -36,7 +36,7 @@ describe('FEATURE: active rules', () => {
       ['json', 4],
       ['storybook', 14],
       ['boundaries', 9],
-      ['stylelint', 113]
+      ['stylelint', 116]
     ])('WHEN the %s rules are read THEN %i rules are on', async (id, expected) => {
       const page = pageOf(id);
 
@@ -112,7 +112,7 @@ describe('FEATURE: active rules', () => {
           ['stylelint-config-standard', 72],
           ['stylelint-config-standard-scss', 37],
           ['stylelint-config-recess-order', 1],
-          [null, 3]
+          [null, 6]
         ])
       );
     });
