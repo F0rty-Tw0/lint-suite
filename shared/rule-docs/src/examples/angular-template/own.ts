@@ -248,6 +248,32 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
 `
   },
   {
+    rule: '@angular-eslint/template/require-switch-default',
+    summary:
+      'End every `@switch` with `@default never;` or a `@default` block. Without one, a value that has no `@case` shows nothing, and no error tells you.',
+    wrong: `@switch (status()) {
+  @case ('open') {
+    <p>Open</p>
+  }
+  @case ('paid') {
+    <p>Paid</p>
+  }
+}
+`,
+    right: `@let current = status();
+@switch (current) {
+  @case ('open') {
+    <p>Open</p>
+  }
+  @case ('paid') {
+    <p>Paid</p>
+  }
+  @default never;
+}
+`,
+    note: 'With `@default never;`, the build fails when a value of the type has no `@case`. A signal needs the `@let`, because Angular cannot narrow a call. For a union of objects, as in `@switch (item.kind)`, write `@default never(item);`. For a plain `string`, use `@default { … }`. To show nothing on purpose, put a comment in the block, because `no-empty-control-flow` reports an empty one.'
+  },
+  {
     rule: '@angular-eslint/template/prefer-class-binding',
     summary: 'Use `[class.name]` or `[class]` instead of `[ngClass]`. Both are part of Angular templates and need no import.',
     wrong: `<li [ngClass]="{ 'tab--active': isActive() }" class="tab">Orders</li>
