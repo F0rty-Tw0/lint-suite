@@ -1,3 +1,4 @@
+import { PAGE_ASSERTIONS } from '@lint-suite/rule-internals/common/playwright-assertions.const.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
@@ -14,6 +15,8 @@ const environment = globals['shared-node-browser'];
  * Categories: `correctness` off.
  *
  * Examples: [rules of the `playwright` ESLint preset](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md).
+ *
+ * A call of a function or method named `expect...`, such as `cartPage.expectTotal()`, counts as an assertion.
  *
  * Rules (e2e files):
  * - `playwright/consistent-spacing-between-blocks` (warn): a blank line between test blocks such as `test`, `test.step`
@@ -84,7 +87,7 @@ export const playwright: OxlintConfig = {
       rules: {
         'eslint/no-empty-pattern': 'off',
         'playwright/consistent-spacing-between-blocks': 'warn',
-        'playwright/expect-expect': 'warn',
+        'playwright/expect-expect': ['warn', PAGE_ASSERTIONS],
         'playwright/max-nested-describe': 'warn',
         'playwright/missing-playwright-await': 'error',
         'playwright/no-conditional-expect': 'warn',
@@ -128,7 +131,7 @@ export const playwright: OxlintConfig = {
         'playwright/no-export': 'error',
         'playwright/no-test-return-statement': 'error',
         'playwright/no-template-literal-title': 'error',
-        'playwright/prefer-ending-with-an-expect': 'error',
+        'playwright/prefer-ending-with-an-expect': ['error', PAGE_ASSERTIONS],
         'playwright/require-annotation-reason': 'error',
         'playwright/no-action-timeout': 'error',
         'playwright/no-magic-timeouts': 'error'

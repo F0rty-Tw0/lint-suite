@@ -30,6 +30,36 @@ test.describe('suite', () => {
 });
 `;
 
+const pageObjectCode = `
+import { test } from './app.fixture';
+
+test.describe('suite', () => {
+  test('asserts through the page object', async ({ appPage }) => {
+    await appPage.open('/');
+    await appPage.expectTitle('x');
+  });
+
+  test('ends with a step that asserts', async ({ appPage }) => {
+    await test.step('open', async () => appPage.open('/'));
+
+    await test.step('title', async () => appPage.expectTitle('x'));
+  });
+});
+`;
+
+const noAssertionCode = `
+import { test } from './app.fixture';
+
+test.describe('suite', () => {
+  test('only acts', async ({ appPage }) => {
+    await appPage.open('/');
+    await appPage.expectedTitle();
+  });
+});
+`;
+
+const ASSERTION_RULES = ['playwright/expect-expect', 'playwright/prefer-ending-with-an-expect'];
+
 describe('playwright', () => {
   it.each([
     'playwright/no-export',
@@ -42,6 +72,20 @@ describe('playwright', () => {
   ])('reports %s', async (ruleId) => {
     const filePath = join(import.meta.dirname, 'x.e2e.js');
     const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toContain(ruleId);
+  });
+
+  it('counts an expect method of a page object as an assertion', async () => {
+    const filePath = join(import.meta.dirname, 'x.e2e.js');
+    const ruleIds = await reportedRuleIds(eslint, pageObjectCode, filePath);
+
+    expect(ruleIds).toStrictEqual([]);
+  });
+
+  it.each(ASSERTION_RULES)('reports %s when no called name is expect followed by a capital', async (ruleId) => {
+    const filePath = join(import.meta.dirname, 'x.e2e.js');
+    const ruleIds = await reportedRuleIds(eslint, noAssertionCode, filePath);
 
     expect(ruleIds).toContain(ruleId);
   });
