@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-spec-beside-module",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Require a spec file beside each module in `domain-logic` or `utils`, and beside each other module that decides something",
   "type": "module",
   "license": "MIT",

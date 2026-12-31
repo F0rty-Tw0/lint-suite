@@ -1,3 +1,56 @@
+## 4.3.1 (2026-12-31)
+
+### 🚀 Features
+
+- **lint-suite:** ✨ count page object assertions in the playwright presets ([76da25c](https://github.com/F0rty-Tw0/lint-suite/commit/76da25c))
+- ⚠️  **lint-suite:** 💥 report written-out colors and careless disable comments in stylesheets ([4415a64](https://github.com/F0rty-Tw0/lint-suite/commit/4415a64))
+
+### ⚠️  Breaking Changes
+
+- **lint-suite:** 💥 report written-out colors and careless disable comments in stylesheets  ([4415a64](https://github.com/F0rty-Tw0/lint-suite/commit/4415a64))
+
+### 🧱 Updated Dependencies
+
+- Updated eslint-arrow-fits-line to 2.3.1
+- Updated eslint-chain-fits-line to 2.3.1
+- Updated eslint-chain-receiver-name to 2.3.1
+- Updated eslint-explicit-accessibility to 2.3.1
+- Updated eslint-fetch-needs-signal to 1.2.1
+- Updated eslint-file-kind-placement to 1.2.1
+- Updated eslint-max-condition-operands to 2.3.1
+- Updated eslint-meaningful-barrel to 1.1.1
+- Updated eslint-modular-boundaries to 2.3.1
+- Updated eslint-named-callback to 1.0.1
+- Updated eslint-no-action-in-it to 1.2.1
+- Updated eslint-no-call-in-condition to 2.3.1
+- Updated eslint-no-cross-slice-import to 1.2.1
+- Updated eslint-no-commented-out-code to 1.2.1
+- Updated eslint-no-grouped-condition to 2.3.1
+- Updated eslint-no-inline-object-types to 2.3.1
+- Updated eslint-no-inline-return-object to 2.3.1
+- Updated eslint-no-nested-object-value to 2.3.1
+- Updated eslint-no-spread-expression to 2.3.1
+- Updated eslint-no-unused-exports to 2.3.1
+- Updated eslint-no-weak-optional-expect to 1.3.1
+- Updated eslint-one-line-guard to 2.3.1
+- Updated eslint-readonly-type-properties to 2.3.1
+- Updated eslint-spec-beside-module to 1.0.1
+- Updated eslint-ternary-branch-shape to 2.3.1
+- Updated eslint-test-file-shape to 2.3.1
+- Updated eslint-type-placement to 2.3.1
+- Updated eslint-util-purity to 2.3.1
+- Updated eslint-no-unused-angular-fields to 2.3.1
+- Updated eslint-no-unstyled-classes to 2.3.1
+- Updated eslint-no-modifier-without-base to 1.3.1
+- Updated eslint-bem-class-pattern to 1.3.1
+- Updated stylelint-bem-pattern to 1.3.1
+- Updated stylelint-no-commented-out-code to 1.2.1
+- Updated stylelint-no-unused-classes to 3.3.1
+
+### ❤️ Thank You
+
+- F0rty-Tw0
+
 ## 4.3.0 (2026-12-29)
 
 ### 🚀 Features

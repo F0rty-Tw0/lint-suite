@@ -1,6 +1,6 @@
 {
   "name": "@lint-suite/eslint-named-callback",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Require a name for a callback with more than one statement",
   "type": "module",
   "license": "MIT",
