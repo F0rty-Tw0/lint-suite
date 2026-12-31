@@ -34,6 +34,14 @@ export const rule: NonNullable<ESLint.Plugin['rules']>[string] = registeredRule;
 
 export const ruleName = `${pluginName}/no-unstyled-classes`;
 
+const plugins: Linter.Config['plugins'] = { [pluginName]: plugin };
+
+export const templateConfig: Linter.Config = {
+  files: ['**/*.html'],
+  languageOptions,
+  plugins
+};
+
 export const ruleTester = new RuleTester({ languageOptions });
 
 export const unstyledClassError = (name: string): RuleTester.TestCaseError => {

@@ -5,8 +5,9 @@ import { dirname, join } from 'node:path';
 
 import { afterAll, test } from 'vitest';
 
+import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { fixtureCase, fixtureDirectory, fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
-import { templateStylesheets } from './template-stylesheets.ts';
+import { buildStylesheets, templateStylesheets } from './template-stylesheets.ts';
 
 const globalDirectory = fixtureDirectory('global');
 const otherDirectory = fixtureDirectory('no-stylesheet');
@@ -102,4 +103,23 @@ test('resolves the stylesheets once and reuses the result', () => {
   const lookup = templateStylesheets(appTemplate, '', globalDirectory, []);
 
   assert.equal(lookup(), lookup());
+});
+
+test('adds the styles that the build names to every other stylesheet', () => {
+  const root = buildWorkspace({
+    'project.json': '{ "targets": { "build": { "options": { "styles": ["built.scss"] } } } }',
+    'built.scss': '.built {}',
+    'extra.scss': '.extra {}',
+    'linked.css': '.linked {}',
+    'x.component.html': '',
+    'x.component.scss': '.own {}'
+  });
+  const link = '<link rel="stylesheet" href="./linked.css" />';
+  const lookup = buildStylesheets('x.component.html', link, root, ['extra.scss']);
+  const classes = lookup();
+
+  assert.equal(classes.has('built'), true);
+  assert.equal(classes.has('extra'), true);
+  assert.equal(classes.size, 2);
+  assert.equal(lookup(), classes);
 });

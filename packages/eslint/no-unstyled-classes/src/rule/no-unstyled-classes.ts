@@ -6,7 +6,7 @@ import { ESLintUtils } from '@typescript-eslint/utils';
 import type { JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
 import type { MessageIds, RuleOptions, TemplateParserServices } from './common/no-unstyled-classes.type.ts';
-import { templateStylesheets } from './styles/template-stylesheets.ts';
+import { buildStylesheets, templateStylesheets } from './styles/template-stylesheets.ts';
 
 type Options = [RuleOptions];
 
@@ -76,14 +76,16 @@ export default createRule<Options, MessageIds>({
   name: 'no-unstyled-classes',
   meta,
   create(context, [options]): TSESLint.RuleListener {
-    const { parserServices } = context.sourceCode;
+    const { filename, cwd, sourceCode } = context;
+    const { parserServices } = sourceCode;
 
     if (parserServices === undefined) throw new Error(PARSER_REQUIRED);
 
     if (!isTemplateServices(parserServices)) throw new Error(PARSER_REQUIRED);
 
     const ignored = options.ignoreClassPatterns.map(toRegExp);
-    const stylesheets = templateStylesheets(context.filename, context.sourceCode.text, context.cwd, options.globalStyles);
+    const stylesheets = templateStylesheets(filename, sourceCode.text, cwd, options.globalStyles);
+    const withBuildStyles = buildStylesheets(filename, sourceCode.text, cwd, options.globalStyles);
     const listeners: TSESLint.RuleListener = {
       Element(node: TmplAstElement): void {
         const isCustomElement = node.name.includes('-');
@@ -106,6 +108,10 @@ export default createRule<Options, MessageIds>({
           const isStyled = known.has(name);
 
           if (isStyled) continue;
+
+          const isStyledByBuild = withBuildStyles().has(name);
+
+          if (isStyledByBuild) continue;
 
           const loc = parserServices.convertNodeSourceSpanToLoc(span);
           const data = { name };
