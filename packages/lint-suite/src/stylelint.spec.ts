@@ -38,7 +38,7 @@ describe('FEATURE: stylelint preset', () => {
     });
 
     it('WHEN a comment holds code THEN it is reported', async () => {
-      const code = '.a {\n  color: red;\n\n  // gap: 1px;\n}\n';
+      const code = '.a {\n  color: inherit;\n\n  // gap: 1px;\n}\n';
 
       const rules = await reportedRules(import.meta.dirname, 'x.scss', code);
 
@@ -73,13 +73,13 @@ describe('FEATURE: stylelint preset', () => {
 
   describe('GIVEN a component file with inline styles', () => {
     it('WHEN they break two rules THEN both are reported', async () => {
-      const code = componentSource('`.card { color: #ffffff; }`');
+      const code = componentSource('`.card { margin: 0px; }`');
 
       const rules = await reportedRules(FIXTURES, 'table.ts', code);
 
       expect(rules).toHaveLength(2);
       expect(rules).toContain('lint-suite/bem-pattern');
-      expect(rules).toContain('color-hex-length');
+      expect(rules).toContain('length-zero-no-unit');
     });
 
     it('WHEN an emoji and a longer name come first THEN the BEM problem is at its selector', async () => {
@@ -100,7 +100,7 @@ describe('FEATURE: stylelint preset', () => {
     });
 
     it('WHEN a comment in them holds code THEN it is reported at its line', async () => {
-      const code = componentSource('`\n  .table {\n    color: red;\n\n    // gap: 1px;\n  }`');
+      const code = componentSource('`\n  .table {\n    color: inherit;\n\n    // gap: 1px;\n  }`');
 
       const warnings = await reportedWarnings(FIXTURES, 'table.ts', code);
 
@@ -118,11 +118,112 @@ describe('FEATURE: stylelint preset', () => {
     });
 
     it('WHEN they follow the rules THEN nothing is reported', async () => {
-      const code = componentSource('`.table { color: red; }`');
+      const code = componentSource('`.table { color: inherit; }`');
 
       const rules = await reportedRules(FIXTURES, 'table.ts', code);
 
       expect(rules).toStrictEqual([]);
+    });
+  });
+
+  describe('GIVEN a color in a declaration', () => {
+    const writtenOut: [string, string][] = [
+      ['red', 'color-named'],
+      ['#fff', 'color-no-hex'],
+      ['rgb(0 0 0)', 'function-disallowed-list'],
+      ['hsl(0deg 0% 0%)', 'function-disallowed-list'],
+      ['oklch(50% 0.1 20deg)', 'function-disallowed-list']
+    ];
+
+    it.each(writtenOut)('WHEN a stylesheet writes out %s THEN %s reports it', async (color, rule) => {
+      const code = `.menu {\n  color: ${color};\n}\n`;
+
+      const rules = await reportedRules(import.meta.dirname, 'menu.scss', code);
+
+      expect(rules).toStrictEqual([rule]);
+    });
+
+    it.each(writtenOut)('WHEN inline styles write out %s THEN %s reports it', async (color, rule) => {
+      const code = componentSource(`\`.table { color: ${color}; }\``);
+
+      const rules = await reportedRules(FIXTURES, 'table.ts', code);
+
+      expect(rules).toStrictEqual([rule]);
+    });
+
+    it.each([
+      'var(--app-text)',
+      'transparent',
+      'currentcolor',
+      'light-dark(var(--app-light), var(--app-dark))',
+      'color-mix(in srgb, var(--app-text) 50%, transparent)'
+    ])('WHEN it is %s THEN nothing is reported', async (color) => {
+      const code = `.menu {\n  color: ${color};\n}\n`;
+
+      const rules = await reportedRules(import.meta.dirname, 'menu.scss', code);
+
+      expect(rules).toStrictEqual([]);
+    });
+  });
+
+  describe('GIVEN a file named after the colors it defines', () => {
+    const code = ':root {\n  --app-text: light-dark(#fff, rgb(0 0 0));\n  --app-accent: red;\n}\n';
+
+    it.each(['_tokens.scss', 'tokens.css', 'theme.scss', 'dark-theme.scss', '_list.tokens.scss', '_colors.scss', 'palette.css'])(
+      'WHEN %s writes out colors THEN nothing is reported',
+      async (fileName) => {
+        const rules = await reportedRules(import.meta.dirname, fileName, code);
+
+        expect(rules).toStrictEqual([]);
+      }
+    );
+
+    it.each(['styles.scss', 'mytheme.scss', 'theme-picker.scss'])(
+      'WHEN the name is only similar, as in %s, THEN each color is reported',
+      async (fileName) => {
+        const rules = await reportedRules(import.meta.dirname, fileName, code);
+
+        expect(rules.toSorted()).toStrictEqual(['color-named', 'color-no-hex', 'function-disallowed-list']);
+      }
+    );
+
+    it('WHEN a component is called theme THEN its colors are reported', async () => {
+      const styles = '.theme {\n  color: #fff;\n}\n';
+
+      const rules = await reportedRules(import.meta.dirname, 'theme.component.scss', styles);
+
+      expect(rules).toStrictEqual(['color-no-hex']);
+    });
+
+    it('WHEN it breaks another rule THEN that is reported', async () => {
+      const rules = await reportedRules(import.meta.dirname, '_tokens.scss', ':root {\n  --app-text: #ffffff;\n}\n');
+
+      expect(rules).toStrictEqual(['color-hex-length']);
+    });
+  });
+
+  describe('GIVEN a disable comment', () => {
+    const disabled = (comment: string, color: string): string => `  /* ${comment} */\n  color: ${color};`;
+
+    const comments: [string, string, string[]][] = [
+      ['has no reason', disabled('stylelint-disable-next-line color-no-hex', '#fff'), ['--report-descriptionless-disables']],
+      ['hides nothing', disabled('stylelint-disable-next-line color-no-hex -- brand', 'inherit'), ['--report-needless-disables']],
+      ['names no rule', disabled('stylelint-disable-next-line -- brand', '#fff'), ['--report-unscoped-disables']],
+      ['names its rule and a reason', disabled('stylelint-disable-next-line color-no-hex -- brand', '#fff'), []]
+    ];
+
+    it.each(comments)('WHEN it %s in a stylesheet THEN the report fits', async (_title, declaration, expected) => {
+      const rules = await reportedRules(import.meta.dirname, 'menu.scss', `.menu {\n${declaration}\n}\n`);
+
+      expect(rules).toStrictEqual(expected);
+    });
+
+    it.each(comments)('WHEN it %s in inline styles THEN the report fits', async (_title, declaration, expected) => {
+      const code = componentSource(`\`\n.table {\n${declaration}\n}\``);
+
+      const rules = await reportedRules(FIXTURES, 'table.ts', code);
+
+      expect(rules).toStrictEqual(expected);
     });
   });
 

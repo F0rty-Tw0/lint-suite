@@ -12,6 +12,9 @@ const standardUrl = import.meta.resolve('stylelint-config-standard');
 const standardScssUrl = import.meta.resolve('stylelint-config-standard-scss');
 const recessOrderUrl = import.meta.resolve('stylelint-config-recess-order');
 
+/** Files that define the colors: `_tokens.scss`, `theme.css`, `dark-theme.scss`. */
+const TOKEN_FILES = '**/{,_,*.,*-,_*.,_*-}{token,tokens,theme,themes,color,colors,palette,palettes}.{css,scss}';
+
 const stylesheetRules: Config = {
   extends: [fileURLToPath(standardUrl), fileURLToPath(standardScssUrl), fileURLToPath(recessOrderUrl)],
   plugins: [...stylelintScss, bemPattern, noCommentedOutCode, noUnusedClasses],
@@ -29,7 +32,13 @@ const stylesheetRules: Config = {
     // A stylesheet class no linked template uses is reported.
     // Bad: .ghost {} used by no template
     // Good: delete it, or use it in a template
-    'lint-suite/no-unused-classes': true
+    'lint-suite/no-unused-classes': true,
+    // A color written out is reported, except in a token file.
+    // Bad: color: red; color: #fff; color: rgb(0 0 0 / 50%);
+    // Good: color: var(--app-color-text);
+    'color-named': 'never',
+    'color-no-hex': true,
+    'function-disallowed-list': ['/^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)$/i']
   }
 };
 
@@ -51,6 +60,12 @@ const stylesheetRules: Config = {
  * - `selector-no-unmatchable`: no selectors that can never match an element.
  * - `lint-suite/no-commented-out-code`: no comment that holds code, and no stylesheet with nothing but comments.
  * - `lint-suite/no-unused-classes`: a stylesheet class that no linked template uses; inline styles are not checked.
+ * - `color-named`, `color-no-hex` and `function-disallowed-list`: no color names, no hex colors and no color functions
+ *   such as `rgb()`, `hsl()` and `oklch()`. Use a custom property. Files that define the colors are not checked: their
+ *   name is or ends in `token`, `theme`, `color` or `palette`, also in the plural, such as `_tokens.scss` and
+ *   `dark-theme.scss`.
+ *
+ * Disable comments: a `stylelint-disable` comment names its rules, gives a reason after `--` and hides a problem.
  *
  * Turned off:
  * - `no-descending-specificity`: selectors may come after higher-specificity selectors for the same element.
@@ -59,6 +74,9 @@ export const stylelint: Config = {
   // Stylelint resolves config for cwd when picking a formatter; without a
   // top-level `rules` an overrides-only config fails with "No rules found".
   rules: {},
+  reportDescriptionlessDisables: true,
+  reportNeedlessDisables: true,
+  reportUnscopedDisables: true,
   overrides: [
     {
       files: ['**/*.scss', '**/*.css'],
@@ -72,6 +90,14 @@ export const stylelint: Config = {
         ...stylesheetRules.rules,
         // It would read the `.ts` file itself as the template.
         'lint-suite/no-unused-classes': null
+      }
+    },
+    {
+      files: [TOKEN_FILES],
+      rules: {
+        'color-named': null,
+        'color-no-hex': null,
+        'function-disallowed-list': null
       }
     }
   ]
