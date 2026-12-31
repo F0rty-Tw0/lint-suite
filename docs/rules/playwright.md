@@ -265,6 +265,18 @@ End every test with an `expect`, so that the result of the last action is checke
 
 **Error**
 
+**Options**
+
+```json
+[
+  {
+    "assertFunctionPatterns": [
+      "^expect[A-Z]"
+    ]
+  }
+]
+```
+
 **Wrong**
 
 ```ts
@@ -287,6 +299,8 @@ test.describe('Checkout', () => {
   });
 });
 ```
+
+A call whose name is `expect` and a capital letter, such as `cartPage.expectTotal()`, counts too. The rule does not check that the method really asserts.
 
 [Rule documentation](https://github.com/mskelton/eslint-plugin-playwright/tree/main/docs/rules/prefer-ending-with-an-expect.md)
 
@@ -465,6 +479,18 @@ Check a result with `expect` in every test. A test without it passes as long as 
 
 **Warning**
 
+**Options**
+
+```json
+[
+  {
+    "assertFunctionPatterns": [
+      "^expect[A-Z]"
+    ]
+  }
+]
+```
+
 **Wrong**
 
 ```ts
@@ -485,6 +511,8 @@ test.describe('Checkout', () => {
   });
 });
 ```
+
+A call whose name is `expect` and a capital letter, such as `cartPage.expectTotal()`, counts too. The rule does not check that the method really asserts.
 
 [Rule documentation](https://github.com/mskelton/eslint-plugin-playwright/tree/main/docs/rules/expect-expect.md)
 

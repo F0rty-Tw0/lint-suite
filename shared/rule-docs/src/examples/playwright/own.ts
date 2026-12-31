@@ -197,7 +197,8 @@ test.describe('Cart', () => {
     await expect(page.getByText('Thank you')).toBeVisible();
   });
 });
-`
+`,
+    note: 'A call whose name is `expect` and a capital letter, such as `cartPage.expectTotal()`, counts too. The rule does not check that the method really asserts.'
   },
   {
     rule: 'playwright/require-annotation-reason',

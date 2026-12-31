@@ -364,6 +364,14 @@ entries you keep.
   with a double leading underscore, such as `__typename`, for properties in types
   and object literals. You can remove disable comments for those.
 
+### Assertions in page objects
+
+In the `playwright` presets for ESLint and Oxlint, `playwright/expect-expect` and
+`playwright/prefer-ending-with-an-expect` now count a call whose name is `expect`
+followed by a capital letter, such as `cartPage.expectTotal()`. If you set
+`assertFunctionPatterns: ['^expect[A-Z]']` for them yourself, you can remove it.
+The rules trust the name: they do not check that the method really asserts.
+
 ### BEM selector rule
 
 The `stylelint` preset now checks BEM selectors with its own rule,

@@ -35,3 +35,7 @@ export type BoundaryPolicy = {
   readonly allow?: BoundaryTarget[];
   readonly disallow?: BoundaryTarget[];
 };
+
+export type AssertionOptions = {
+  assertFunctionPatterns: string[];
+};

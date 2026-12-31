@@ -1,3 +1,4 @@
+import { PAGE_ASSERTIONS } from '@lint-suite/rule-internals/common/playwright-assertions.const.ts';
 import { defineConfig } from 'eslint/config';
 import playwrightEslint from 'eslint-plugin-playwright';
 
@@ -7,6 +8,8 @@ import playwrightEslint from 'eslint-plugin-playwright';
  * Extends: [eslint-plugin-playwright `flat/recommended`](https://github.com/mskelton/eslint-plugin-playwright#readme).
  *
  * [All rules with examples](https://github.com/F0rty-Tw0/lint-suite/blob/master/docs/rules/playwright.md).
+ *
+ * A call of a function or method named `expect...`, such as `cartPage.expectTotal()`, counts as an assertion.
  *
  * Rules:
  * - `playwright/prefer-locator`: use locators instead of page methods such as `page.click()`.
@@ -21,6 +24,7 @@ import playwrightEslint from 'eslint-plugin-playwright';
  * - `playwright/no-export`: test files export nothing.
  * - `playwright/no-test-return-statement`: tests must not return a value.
  * - `playwright/no-template-literal-title`: test, describe and step titles are plain strings, not template literals.
+ * - `playwright/expect-expect` (warn): every test makes an assertion.
  * - `playwright/prefer-ending-with-an-expect`: the last statement of a test is an assertion.
  * - `playwright/require-annotation-reason`: `.skip()` and `.fixme()` need a reason.
  * - `playwright/no-action-timeout`: no `timeout` option on actions.
@@ -47,7 +51,8 @@ export const playwright = defineConfig([
       'playwright/no-export': 'error',
       'playwright/no-test-return-statement': 'error',
       'playwright/no-template-literal-title': 'error',
-      'playwright/prefer-ending-with-an-expect': 'error',
+      'playwright/expect-expect': ['warn', PAGE_ASSERTIONS],
+      'playwright/prefer-ending-with-an-expect': ['error', PAGE_ASSERTIONS],
       'playwright/require-annotation-reason': 'error',
       // Timeouts
       'playwright/no-action-timeout': 'error',
