@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { isProgram } from '@lint-suite/rule-test-support/utils/parsed-program.spec.util.ts';
+import { programOf } from '@lint-suite/rule-test-support/utils/parsed-program.spec.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
-import tseslint from 'typescript-eslint';
 import { test } from 'vitest';
 
 import { parseCondition } from '../test/utils/parsed-condition.spec.util.ts';
@@ -27,11 +26,8 @@ const feedInitType = (code: string): string | undefined => {
 };
 
 const declaresFeed = (code: string): boolean => {
-  const { ast } = tseslint.parser.parseForESLint(code);
-
-  assert.ok(isProgram(ast), 'parser must return a Program');
-
-  const statement = ast.body.at(0);
+  const program = programOf(code);
+  const statement = program.body.at(0);
 
   assert.ok(statement?.type === TSESTree.AST_NODE_TYPES.VariableDeclaration);
 
