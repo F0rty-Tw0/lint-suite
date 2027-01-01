@@ -1,11 +1,10 @@
 import { exportTargets } from './export-targets.util.ts';
+import { isRecord } from './record.util.ts';
 import { sourceTargets } from './source-targets.util.ts';
 
 const FILE_FIELDS: string[] = ['main', 'module', 'types', 'typings'];
 
 const RELATIVE_PREFIX = /^\.\//;
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 /** The files that `exports`, `main`, `module`, `types` and `typings` of a package.json name, as written, without a leading `./`. */
 export const manifestFiles = (manifest: unknown): string[] => {

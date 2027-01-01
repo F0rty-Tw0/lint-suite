@@ -1,7 +1,9 @@
 import { join, resolve } from 'node:path';
 
+import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
+
 import type { ConfigError, DiscoveredRoot, DiscoveredRoots, ReadSet, WorkspaceListing } from '../common/modular-boundaries.type.ts';
-import { isRecord, isStringArray } from './guards.util.ts';
+import { isStringArray } from './guards.util.ts';
 import { readTrackedRecord } from './tracked-read.util.ts';
 import { globRoots, manifestDirectories, normalizeEntry, toRoot } from './workspace-globs.util.ts';
 

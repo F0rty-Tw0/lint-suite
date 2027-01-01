@@ -2,6 +2,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import { targetMatcher } from '@lint-suite/rule-internals/utils/export-targets.util.ts';
+import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
 import { readConfigFile, sys } from 'typescript';
 
 import { INDEX_FILE } from './common/meaningful-barrel.const.ts';
@@ -22,10 +23,6 @@ const BARE_INDEX = 'index';
 const RESOLVED_SUFFIX = '.{ts,tsx,js,jsx}';
 
 const aliasesByFolder = new Map<string, FolderAliases>();
-
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-};
 
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);
 

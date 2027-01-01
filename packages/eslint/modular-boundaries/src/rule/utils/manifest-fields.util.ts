@@ -1,5 +1,7 @@
+import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
+
 import type { JsonObject } from '../common/modular-boundaries.type.ts';
-import { isRecord, isStringArray } from './guards.util.ts';
+import { isStringArray } from './guards.util.ts';
 
 const field = (record: JsonObject, key: string): unknown => {
   return record?.[key];

@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
 import semver from 'semver';
 
 import type { WorkspaceModel } from './common/modular-boundaries.type.ts';
-import { isRecord } from './utils/guards.util.ts';
 
 type VersionCache = {
   readonly at: number;
