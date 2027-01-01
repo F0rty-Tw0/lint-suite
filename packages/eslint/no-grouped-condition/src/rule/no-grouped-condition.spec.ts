@@ -98,6 +98,8 @@ const invalid: RuleTester.InvalidTestCase[] = [
   reportedOnly('suggests nothing when a constant has the name', `const isGroup = 1;\nif (a && (b || c)) {}`),
   reportedOnly('suggests nothing for a call that the condition can skip', `if (a && (load() || c)) {}`),
   reportedOnly('suggests nothing for a member read that the condition can skip', `if (a && (a.b || c)) {}`),
+  reportedOnly('suggests nothing for an in check that the condition can skip', `if (b && ('x' in b || a)) {}`),
+  reportedOnly('suggests nothing for an instanceof check that the condition can skip', `if (B && (v instanceof B || a)) {}`),
   reportedOnly('suggests nothing for an else-if', `if (x) {} else if (a && (b || c)) {}`),
   reportedOnly('suggests nothing for a later constant of a declaration', `const x = 1, y = a && (x || c);`),
   reportedOnly('suggests nothing for an if without a block around it', `while (x) if (a && (b || c)) {}`)

@@ -175,6 +175,7 @@ const invalid: RuleTester.InvalidTestCase[] = [
   reportedOnly('suggests nothing for a parameter of an arrow function without a block', `run((x) => [...x.values()]);`),
   reportedOnly('suggests nothing for a loop body without braces', `for (const x of xs) f(...load(x));`),
   reportedOnly('suggests nothing for a call that a conditional expression can skip', `const o = x ? [...load()] : [];`),
+  reportedOnly('suggests nothing for a list spread that an operator can skip', `b && run(...[...b, 1]);`),
   reportedOnly('suggests nothing for a call that an optional call can skip', `a?.b(...load());`)
 ];
 

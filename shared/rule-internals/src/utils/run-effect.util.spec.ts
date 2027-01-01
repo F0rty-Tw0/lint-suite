@@ -24,14 +24,22 @@ test.each([
   '(«delete this.a || b»);',
   '(«a.b || c»);',
   '(«this.a.b || c»);',
-  '(«[{ a: load() }]»);'
+  '(«[{ a: load() }]»);',
+  '(«[...b, 1]»);',
+  '(«"x" in b || a»);',
+  '(«v instanceof B || a»);'
 ])('finds the effect in %s', (marked) => {
   assert.equal(isEffect(marked), true);
 });
 
-test.each(['(«a || b»);', '(«a?.b || this.c»);', '(«!a || typeof b»);', '(«{ a: [b, , 1] }»);', '(«`${a}`»);'])(
-  'finds no effect in %s',
-  (marked) => {
-    assert.equal(isEffect(marked), false);
-  }
-);
+test.each([
+  '(«a || b»);',
+  '(«a?.b || this.c»);',
+  '(«!a || typeof b»);',
+  '(«{ a: [b, , 1] }»);',
+  '(«{ ...b }»);',
+  '(«a === b»);',
+  '(«`${a}`»);'
+])('finds no effect in %s', (marked) => {
+  assert.equal(isEffect(marked), false);
+});
