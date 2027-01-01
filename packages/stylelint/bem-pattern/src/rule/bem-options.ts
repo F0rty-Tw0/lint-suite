@@ -1,4 +1,4 @@
-import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
+import { hasListValues, isPattern } from '@lint-suite/rule-internals/utils/list-options.util.ts';
 import type { RuleOptions as OptionDescription } from 'stylelint';
 
 import { HYPHENATED_WORDS } from './common/bem-pattern.const.ts';
@@ -12,18 +12,6 @@ const isPrefix = (value: unknown): boolean => {
   return isString(value) && HYPHENATED_WORDS.test(value);
 };
 
-const isPattern = (value: unknown): boolean => {
-  if (!isString(value)) return false;
-
-  try {
-    toRegExp(value);
-
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 const possibleOptions = {
   prefixes: [isUnset, isPrefix],
   include: [isUnset, isString],
@@ -32,21 +20,7 @@ const possibleOptions = {
   ignoreCustomProperties: [isUnset, isPattern]
 };
 
-// validateOptions flattens each value, so it cannot tell a list from its bare entry.
-const hasListValues = (secondary: unknown): boolean => {
-  if (typeof secondary !== 'object' || secondary === null) return true;
-
-  const isListOrForeign = ([name, value]: [string, unknown]): boolean => {
-    const isOwn = Object.hasOwn(possibleOptions, name);
-
-    if (!isOwn || value === undefined) return true;
-
-    return Array.isArray(value) && !value.includes(undefined);
-  };
-  const entries = Object.entries(secondary);
-
-  return entries.every(isListOrForeign);
-};
+const hasLists = hasListValues(Object.keys(possibleOptions));
 
 export const optionDescriptions = (primary: true, secondary: RuleOptions | undefined): OptionDescription[] => {
   const primaryOptions = { actual: primary, possible: [true] };
@@ -57,7 +31,7 @@ export const optionDescriptions = (primary: true, secondary: RuleOptions | undef
   };
   const listOptions = {
     actual: secondary,
-    possible: hasListValues,
+    possible: hasLists,
     optional: true
   };
 

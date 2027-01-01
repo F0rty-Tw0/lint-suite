@@ -57,6 +57,8 @@ The rule resolves SCSS nesting and selector lists. It ignores selectors beyond `
 
 `ignoreClassPatterns` defaults to `['^(js|qa|mat|cdk|mdc)-']`. Each string is compiled with the Unicode regular-expression flag. A configured array replaces the default.
 
+A value that is not an array, or a string that is not a valid regular expression, gives the invalid-option warning of Stylelint, and the stylesheet is not checked.
+
 ## Examples
 
 Each fixture is checked by this Stylelint rule alone. The stylesheet filename and listed companion files are required to resolve template usage. The `ignoreClassPatterns` example uses a non-default option; all other examples use default options.
