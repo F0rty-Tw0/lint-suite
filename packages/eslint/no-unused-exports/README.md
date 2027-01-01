@@ -67,6 +67,8 @@ rules: {
 }
 ```
 
+A pattern such as `src/public-api.ts` starts from the project folder of the file, the nearest one with a `package.json` or `project.json`, or from its workspace root. A pattern that starts with `**/` matches at any depth.
+
 Your array replaces the default list, so repeat the defaults that you still need.
 
 Some files are entry points whatever `entryPoints` says:
