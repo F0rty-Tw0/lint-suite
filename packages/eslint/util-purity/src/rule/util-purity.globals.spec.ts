@@ -122,6 +122,11 @@ const valid: RuleTester.ValidTestCase[] = [
     code: `const pick = (Math: Dice, Date: Clock): number[] => [Math.random(), Date.now(), new Date()];`
   },
   {
+    name: 'allows a computed member whose key is named like a nondeterministic function',
+    filename: UTIL_FILE,
+    code: `const pick = (random: MathKey, now: ClockKey, randomUUID: CryptoKey): unknown[] => [Math[random], Date[now](), performance[now](), crypto[randomUUID]()];`
+  },
+  {
     name: 'allows browser types in type positions',
     filename: UTIL_FILE,
     code: `const widthOf = (view: Window, observer: ResizeObserver, state: typeof navigator.onLine): Location => view.location;`
