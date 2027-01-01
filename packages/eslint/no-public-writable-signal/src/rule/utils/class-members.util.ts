@@ -83,17 +83,11 @@ const membersOf = (element: TSESTree.ClassElement): ClassMember[] => {
   return [namedMember(element)];
 };
 
-const isOverload = (element: TSESTree.ClassElement | undefined): element is TSESTree.MethodDefinition => {
-  if (element?.type !== TSESTree.AST_NODE_TYPES.MethodDefinition) return false;
+/** A method with a question mark has no body either, but no other member belongs to it. */
+const isOverload = (element: TSESTree.ClassElement | undefined): boolean => {
+  if (element?.type !== TSESTree.AST_NODE_TYPES.MethodDefinition || element.optional) return false;
 
   return element.kind === 'method' && element.value.type === TSESTree.AST_NODE_TYPES.TSEmptyBodyFunctionExpression;
-};
-
-/** The body of a method stands right behind its last overload. An optional method has no body, so the name has to match. */
-const isBodyOfOverload = (element: TSESTree.ClassElement, before: TSESTree.ClassElement | undefined): boolean => {
-  if (element.type !== TSESTree.AST_NODE_TYPES.MethodDefinition || isOverload(element)) return false;
-
-  return isOverload(before) && keyName(element) === keyName(before);
 };
 
 /**
@@ -102,7 +96,8 @@ const isBodyOfOverload = (element: TSESTree.ClassElement, before: TSESTree.Class
  */
 export const classMembersOf = (node: ClassNode): ClassMember[] => {
   const elements = node.body.body;
-  const visible = elements.filter((element, index) => !isBodyOfOverload(element, elements[index - 1]));
+  // The body of a method stands right behind its last overload.
+  const visible = elements.filter((element, index) => isOverload(element) || !isOverload(elements[index - 1]));
 
   return visible.flatMap(membersOf);
 };

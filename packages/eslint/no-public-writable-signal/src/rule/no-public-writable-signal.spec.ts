@@ -110,6 +110,9 @@ const WRONG_MEMBERS = [
   'private readonly current = resource({ loader }); public get count() { return this.current; }',
   'public count(): WritableSignal<number>; public count(start: number): WritableSignal<number>; public count(start = 0) { return signal(start); }',
   'public load?(): void; public readonly count = signal(0);',
+  'public load?(): void; public count() { return signal(0); }',
+  'public [load]?(): void; public ["count"]() { return signal(0); }',
+  'public count?(): void; public static count() { return signal(0); }',
   'readonly #first = signal(0); private get second() { return this.#first; } public get count() { return this.second; }',
   'public readonly count = this.second; private readonly second = this.first; private readonly first = signal(0);'
 ];
