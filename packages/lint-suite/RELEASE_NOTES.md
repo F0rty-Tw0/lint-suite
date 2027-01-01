@@ -2,6 +2,53 @@
 
 ## Unreleased
 
+### Rules for structure that lint did not see
+
+Five new rules and two extended ones. Six of them report more in existing code,
+at `error`. This is breaking. No rule here needs type information, and the Oxlint
+presets run them too.
+
+In `angular`:
+
+- `local/component-folder`: two components with a template or style file in one
+  folder, and a component in a folder with another name. Migration: move each
+  one to a folder with the name of its file, such as
+  `ui/order-card/order-card.component.ts`. A component that is alone in its
+  layer folder may stay. Set `requireFolder: true` to ask for the folder there
+  too.
+- `local/no-public-writable-signal`: a public writable signal, or a public
+  `ResourceRef`, in a class with `@Service()` or `@Injectable()`. Migration: make
+  it private, give out `asReadonly()`, and add a method that changes the value.
+- `local/no-component-tag-query`: `querySelector`, `querySelectorAll`, `closest`,
+  `matches` and `getElementsByTagName` with a custom element, such as
+  `'app-language-menu select'`. Migration: use `viewChild()`, an input or output,
+  or a method on a shared service.
+
+In `boundaries`, and so in `recommended`:
+
+- `local/barrel-layers`: an import that reaches a forbidden layer through a
+  barrel, such as a service from `@shop/core` in a `ui/` file. Until now only the
+  barrel itself was checked. Migration: pass the value in as an input, or inject
+  the service in `feature/`. If you set your own `policies` for
+  `boundaries/dependencies`, give this rule the same list.
+- `local/layer-packages`: an app-wide service from npm in the wrong layer.
+  `Router`, `Location`, `Title`, `Meta`, `SwUpdate`, `SwPush` and
+  `TranslocoService` belong in `feature/` and `domain-logic/`; `ActivatedRoute`,
+  `FastifyRequest` and `FastifyReply` in `feature/`; `Actions` of NGXS not in
+  `ui/`, `utils/` and `common/`. `Store`, `select`, `dispatch` and their helpers
+  are imported only in `*.state.service.ts`. Migration: use the service in an
+  allowed layer and pass the value on, or change the list of a package with the
+  [`packages` option](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/layer-packages/README.md#options).
+- `no-cross-slice-import/no-cross-slice-import` now looks below `src/lib/` too.
+  There it reports only two slices that import each other. Migration: move what
+  both need to a folder outside both, such as `src/lib/common/`.
+- `local/file-kind-placement` has a new option `filesWithoutLayer`. It reports
+  files below `src/` that are in no layer folder, except in the places that you
+  list. Without the option nothing changes.
+
+A glob in an option of our own rules now reads `*` and `?` inside braces, as in
+`**/{main,setup-*}.ts`. Until now such a part matched only a literal star.
+
 ### Preset for Fastify servers
 
 The new preset `fastify` checks the production `.ts` files of a server on

@@ -17,6 +17,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 import { angularArchitecture } from './angular-architecture.ts';
+import { localPlugin } from './typescript-local-plugin.ts';
 
 const ANGULAR_FILES = ['**/*.ts'];
 
@@ -32,6 +33,10 @@ const ANGULAR_FILES = ['**/*.ts'];
  * Rules:
  * - `lint-suite-angular/no-unused-angular-fields`: component and directive members that nothing reads (class, template or
  *   host) are dead; checks the whole project.
+ * - `local/component-folder`: a component with a template or style file has a folder of its own, with the name of its file.
+ *   One that is alone in its layer folder may stay there.
+ * - `local/no-public-writable-signal`: a service keeps its writable signals and resources private and gives out `asReadonly()`.
+ * - `local/no-component-tag-query`: no `querySelector`, `closest` and the like with the tag of another component.
  * - `@angular-eslint/prefer-on-push-component-change-detection`: components must not opt out of OnPush, the default since
  *   Angular v22.
  * - `@angular-eslint/prefer-signals`: use readonly signal inputs and queries instead of `@Input()`, `@ViewChild()` and
@@ -90,7 +95,8 @@ export const angular = defineConfig([
     files: ANGULAR_FILES,
     extends: [...configs.tsRecommended],
     plugins: {
-      'lint-suite-angular': noUnusedAngularInstanceFieldPlugin
+      'lint-suite-angular': noUnusedAngularInstanceFieldPlugin,
+      local: localPlugin
     },
     languageOptions: {
       globals: {
@@ -109,6 +115,13 @@ export const angular = defineConfig([
       // Bad: private unused = 1; read nowhere
       // Good: delete it, or read it in the template
       'lint-suite-angular/no-unused-angular-fields': ['error', { analysis: 'project' }],
+      // Bad: ui/order-card.component.ts beside ui/order-list.component.ts
+      // Good: ui/order-card/order-card.component.ts
+      'local/component-folder': 'error',
+      // Bad: public readonly count = signal(0);   Good: public readonly count = this.writableCount.asReadonly();
+      'local/no-public-writable-signal': 'error',
+      // Bad: page.querySelector('app-menu select')   Good: viewChild(), an output, or a method on a shared service
+      'local/no-component-tag-query': 'error',
       '@angular-eslint/prefer-on-push-component-change-detection': 'error', // v22: flags only explicit opt-out of OnPush (omission now means OnPush)
       '@angular-eslint/prefer-signals': 'error',
       '@angular-eslint/use-injectable-provided-in': 'error',

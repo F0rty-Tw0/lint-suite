@@ -28,7 +28,7 @@ import { localPlugin } from './typescript-local-plugin.ts';
  *   - `layer:frontend` may import `layer:frontend` and `layer:shared`; `layer:backend` may import `layer:backend` and
  *     `layer:shared`; `layer:shared` may import only `layer:shared`.
  * - `no-cross-slice-import/no-cross-slice-import`: feature slices (folders with layer folders, side by side in `src/` or
- *   `src/app/`) do not import each other, and never `shell/`.
+ *   `src/app/`) do not import each other, and never `shell/`. In `src/lib/`, no two slices import each other.
  * - `meaningful-barrel/meaningful-barrel`: a barrel gathers two or more files and names what it exports. The root barrel of a
  *   project is always allowed.
  * - `boundaries/dependencies`: layer imports flow one way; anything not listed is disallowed:
@@ -40,8 +40,13 @@ import { localPlugin } from './typescript-local-plugin.ts';
  *   - `config` (also `configs`) may import every layer except test.
  *   - `test` may import every layer; only test files, stubs, mocks and test setup may import test.
  *   - A barrel (`index.ts`) outside `test` exports no stub, no mock and nothing below `test`.
+ * - `local/barrel-layers`: the same layer rules for a name that comes through a barrel, such as `@shop/core`: the file that
+ *   declares it decides.
+ * - `local/layer-packages`: app-wide services from npm stay in their layers: `Router` and `TranslocoService` in `feature` and
+ *   `domain-logic`, `ActivatedRoute`, `FastifyRequest` and `FastifyReply` in `feature`. `Store` of NGXS is imported only in
+ *   `*.state.service.ts`.
  * - `local/file-kind-placement`: a file kind sits in its layer folder, `order.guard.ts` in `feature/` for example. A file
- *   outside the layer folders and a test file are not checked.
+ *   outside the layer folders and a test file are not checked. Its option `filesWithoutLayer` reports files in no layer.
  *
  * Rules for files in a layer folder below `src/`, except tests, stories and `config/`:
  * - `@typescript-eslint/no-restricted-imports`: Angular's `HttpClient` and Node's file, HTTP and SQLite modules are imported
@@ -55,7 +60,7 @@ import { localPlugin } from './typescript-local-plugin.ts';
  *   installed packages and the pnpm catalogs.
  *
  * Turned off in `*.stories.ts`:
- * - `boundaries/dependencies`: stories may import across layers.
+ * - `boundaries/dependencies` and `local/barrel-layers`: stories may import across layers.
  */
 export const boundaries = defineConfig([
   {
@@ -88,6 +93,12 @@ export const boundaries = defineConfig([
       // The kind in a file name decides its layer folder.
       // Bad: data-access/order.guard.ts   Good: feature/order.guard.ts
       'local/file-kind-placement': 'error',
+      // A barrel does not hide the layer of a file.
+      // Bad: ui/ imports OrderService from @shop/core   Good: feature/ injects it and passes the value in
+      'local/barrel-layers': ['error', { policies: BOUNDARY_POLICIES }],
+      // App-wide services from npm have their layers too.
+      // Bad: ui/ imports Router   Good: ui/ has an output, feature/ navigates
+      'local/layer-packages': 'error',
       // Feature slices side by side in src/ do not import each other.
       // Bad: orders/ imports ../books/   Good: move the shared part to common/
       'no-cross-slice-import/no-cross-slice-import': 'error',
@@ -121,7 +132,8 @@ export const boundaries = defineConfig([
   {
     files: STORIES_FILES,
     rules: {
-      'boundaries/dependencies': 'off'
+      'boundaries/dependencies': 'off',
+      'local/barrel-layers': 'off'
     }
   }
 ]);

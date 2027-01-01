@@ -343,7 +343,36 @@ from
 [`@lint-suite/eslint-no-cross-slice-import`](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme).
 A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
 `data-access/` or `ui/`) and stands beside another such folder in `src/` or
-`src/app/`. Slices do not import each other, and never import `shell/`.
+`src/app/`. Slices do not import each other, and never import `shell/`. In the
+`src/lib/` of a library one slice may build on another; only two slices that
+import each other are reported.
+
+### Layers behind a barrel
+
+`boundaries/dependencies` judges the file that an import names. For a workspace
+package that is its `src/index.ts`, which is in no layer, so the import passes.
+The `boundaries` config also enables `local/barrel-layers`, which follows each
+name through the barrels to the file that declares it, and applies the same
+layer rules there. If you change the `policies` of `boundaries/dependencies`,
+give `local/barrel-layers` the same list. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/barrel-layers/README.md)
+says which imports it follows.
+
+### App-wide services from npm
+
+The `boundaries` config enables `local/layer-packages`. It reports an app-wide
+service of an npm package in a layer where it does not belong:
+
+| Import                                                                                                        | Allowed in                                  |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `Router`, `Location`, `Title`, `Meta`, `SwUpdate`, `SwPush`, `TranslocoService` and the `translate` functions | `feature/`, `domain-logic/`                 |
+| `ActivatedRoute`, `FastifyRequest`, `FastifyReply`                                                            | `feature/`                                  |
+| `Actions` of NGXS                                                                                             | `feature/`, `domain-logic/`, `data-access/` |
+| `Store`, `Select`, `select`, `dispatch`, `createSelectMap`, `createDispatchMap` of NGXS                       | `*.state.service.ts` files, in any folder   |
+
+Your own `no-restricted-imports` does not turn it off, because it is a rule of
+its own. The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/layer-packages/README.md)
+shows how to change the list with the `packages` option.
 
 ### Barrels
 
@@ -418,6 +447,21 @@ The `angular` config checks where the parts of an app belong:
   import of `env` from `node:process` is reported in layer folders only.
 
 All of this applies below `src/` only, and not to tests and stories.
+
+### Components, signals and DOM lookups
+
+The `angular` config enables three rules that need no type information:
+
+- `local/component-folder`: a component with a template or style file has a
+  folder of its own, with the name of its file. One that is alone in its layer
+  folder may stay there, unless you set `requireFolder: true`.
+  [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/component-folder/README.md)
+- `local/no-public-writable-signal`: a service keeps its writable signals and
+  resources private and gives out `asReadonly()`.
+  [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-public-writable-signal/README.md)
+- `local/no-component-tag-query`: no `querySelector`, `closest` and the like with
+  the tag of another component.
+  [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-component-tag-query/README.md)
 
 ### Unused Angular instance fields
 
@@ -1007,6 +1051,19 @@ Change the folders of a kind, or turn a kind off with an empty list:
 
 The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md)
 lists the default folders of each kind.
+
+A file in no layer folder escapes the import rules of the layers. Set
+`filesWithoutLayer` to report such files. The list names the places that need no
+layer:
+
+```js
+{
+  files: ['**/*.ts'],
+  rules: {
+    'local/file-kind-placement': ['error', { filesWithoutLayer: ['**/src/main*.ts', '**/src/app/*.ts', '**/shell/**'] }]
+  }
+}
+```
 
 ### Specs beside modules
 
