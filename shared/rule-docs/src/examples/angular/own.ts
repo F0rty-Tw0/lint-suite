@@ -610,6 +610,6 @@ export const title = HOME_TITLE;
 export const ordersUrl = \`\${apiUrl}/orders\`;
 `
     },
-    note: 'The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.'
+    note: 'The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`.'
   }
 ];

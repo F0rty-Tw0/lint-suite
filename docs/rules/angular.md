@@ -1007,7 +1007,7 @@ import { apiUrl } from './config/env';
 export const ordersUrl = `${apiUrl}/orders`;
 ```
 
-The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.
+The `boundaries` preset says the same for `feature/`, `domain-logic/`, `ui/` and `data-access/` below `src/`. The `fastify` preset adds `process.stdout` and `process.stderr`.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-properties)
 

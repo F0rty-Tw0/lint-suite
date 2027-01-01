@@ -98,7 +98,7 @@ export const PAGES: RulePage[] = [
     id: 'fastify',
     title: 'Fastify',
     intro:
-      'This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has two more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, and log an error as `{ err: error }`. `no-restricted-properties` reports `process.stdout` and `process.stderr`, and in `feature/` and `domain-logic/` also `app.log`: use `request.log`, which knows the request.',
+      'This preset checks the production `.ts` files of a server on Fastify and Pino, not its tests, stories, `*.config.ts` and `*.setup.ts` files. It is not part of `recommended`: add it after `recommended`. Here `no-console` reports every `console` call, also `console.warn` and `console.error`: log with Pino. `no-restricted-syntax` has three more checks than on the TypeScript page: choose your own status instead of `new HttpError(response.status)`, log an error as `{ err: error }`, and in `feature/` and `domain-logic/` use `request.log`, which knows the request, instead of `app.log`. Handing the logger to a function, as in `useAppLogger(app.log)`, passes. `no-restricted-properties` reports `process.stdout` and `process.stderr`.',
     preset: { linter: 'eslint', config: fastify },
     longOptionSources: {},
     samples: PAGE_SAMPLES.fastify,
