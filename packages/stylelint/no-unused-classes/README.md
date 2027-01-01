@@ -76,7 +76,7 @@ These files do not count:
 
 Classes that a library sets, such as `swiper-slide`, are often named nowhere in the workspace. List them in [`ignoreClassPatterns`](#options).
 
-The files of the workspace are read again when a global stylesheet is linted more than 10 seconds later, so an editor sees a change without a restart.
+The files of the workspace are read again when a global stylesheet is linted more than 10 seconds later, so an editor sees a change without a restart. Large generated or vendored code files that git tracks make this slower.
 
 Limits:
 
@@ -86,8 +86,9 @@ Limits:
   - Its name appears only in another kind of file, such as `.jsx`, `.cjs`, `.mts`, `.cts`, `.vue`, `.svelte`, `.astro`, `.md`, `.mdx`, or `.json`.
   - Code builds its name from the end, as in `` `${block}__title` ``, or joins it from a list.
   - Only an `@extend` with interpolation, or one in a `.sass` or `.less` file, reaches it.
+  - Only a file in a git submodule, or in another git repository inside the workspace, uses it. Git does not list those files.
 - A stylesheet that only code loads, such as with `import './styles.css'`, is not checked.
-- Some imports are not followed, so a stylesheet that is loaded only through them is not checked: one that ends in `.css`, `url(…)`, the second and later names of one `@import`, `meta.load-css`, and a package that no include path holds. `.sass` and `.less` files are not read either.
+- Some imports are not followed, so a stylesheet that is loaded only through them is not checked: one of a `.css` file, with or without the ending, `url(…)`, the second and later names of one `@import`, `meta.load-css`, and a package that no include path holds. `.sass` and `.less` files are not read either.
 - With `stylelint --cache` or a cached Nx lint, a global stylesheet that passed is not checked again when only the file that used its class changes. The report comes with the next run without the cache, or when the stylesheet or the config changes.
 
 ## Options
