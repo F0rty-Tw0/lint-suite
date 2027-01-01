@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it, vi } from 'vitest';
 
-import { gitFiles, readableEntries, walkFiles } from './workspace-files.ts';
+import { gitFiles, readableEntries, walkFiles, workspaceFiles } from './workspace-files.ts';
 
 const FULL_FOLDER = 'full';
 const FILE_COUNT = 200_000;
@@ -65,6 +65,15 @@ describe('FEATURE: workspace files', (): void => {
       assert.deepEqual(gitFiles(root)?.toSorted(), ['.gitignore', 'kept.ts']);
     });
 
+    it('WHEN the workspace is listed THEN the files that git ignores are left out', (): void => {
+      const root = writeFiles(['ignored/a.ts', 'kept.ts']);
+
+      writeFileSync(join(root, '.gitignore'), 'ignored/\n');
+      runGit(root, ['init', '-q']);
+
+      assert.deepEqual(workspaceFiles(root).toSorted(), ['.gitignore', 'kept.ts']);
+    });
+
     it('WHEN git lists no file THEN nothing is known', (): void => {
       const root = writeFiles([]);
 
@@ -93,6 +102,12 @@ describe('FEATURE: workspace files', (): void => {
       const root = writeFiles(['a.ts']);
 
       assert.equal(gitFiles(root), undefined);
+    });
+
+    it('WHEN the workspace is listed THEN its folders are walked', (): void => {
+      const root = writeFiles(['a.ts', 'apps/a/b.ts', 'node_modules/dep/index.js']);
+
+      assert.deepEqual(workspaceFiles(root).toSorted(), ['a.ts', join('apps', 'a', 'b.ts')]);
     });
 
     it('WHEN it is walked THEN every file is found, without node_modules and .git', (): void => {

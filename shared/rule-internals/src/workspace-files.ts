@@ -71,3 +71,6 @@ export const walkFiles = (root: string, directory: string = root): string[] => {
 
   return files;
 };
+
+/** The files that git knows below `root`, else every file below it, relative to it. */
+export const workspaceFiles = (root: string): string[] => gitFiles(root) ?? walkFiles(root);

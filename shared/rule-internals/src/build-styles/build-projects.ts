@@ -4,7 +4,7 @@ import type { AngularWorkspace, BuildSettings } from '../common/build-styles.typ
 import { PROJECT_FILES } from '../file-path.ts';
 import { readJsonc } from '../json-file.ts';
 import { timedCache } from '../timed-cache.ts';
-import { gitFiles, walkFiles } from '../workspace-files.ts';
+import { workspaceFiles } from '../workspace-files.ts';
 import { buildSettings } from './build-settings.ts';
 
 type CachedWorkspace = {
@@ -14,7 +14,7 @@ type CachedWorkspace = {
 };
 
 const projectFolders = (workspace: string): string[] => {
-  const files = gitFiles(workspace) ?? walkFiles(workspace);
+  const files = workspaceFiles(workspace);
   const manifests = files.filter((file) => PROJECT_FILES.includes(basename(file)));
 
   return manifests.map((file) => dirname(resolve(workspace, file)));
