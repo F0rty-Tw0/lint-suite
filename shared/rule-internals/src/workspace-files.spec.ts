@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it, vi } from 'vitest';
 
-import { gitFiles, walkFiles } from './workspace-files.ts';
+import { gitFiles, readableEntries, walkFiles } from './workspace-files.ts';
 
 const FULL_FOLDER = 'full';
 const FILE_COUNT = 200_000;
@@ -99,6 +99,12 @@ describe('FEATURE: workspace files', (): void => {
       const root = writeFiles([]);
 
       assert.deepEqual(walkFiles(join(root, 'absent')), []);
+    });
+
+    it('WHEN the entries of a folder that does not exist are read THEN there are none', (): void => {
+      const root = writeFiles([]);
+
+      assert.deepEqual(readableEntries(join(root, 'absent')), []);
     });
   });
 });

@@ -34,7 +34,8 @@ const isWalkedDirectory = (entry: Dirent): boolean => {
   return entry.isDirectory() && !SKIPPED_DIRECTORIES.has(entry.name);
 };
 
-const readableEntries = (directory: string): Dirent[] => {
+/** What `directory` holds; nothing when it cannot be read. */
+export const readableEntries = (directory: string): Dirent[] => {
   try {
     return readdirSync(directory, { withFileTypes: true });
   } catch {
