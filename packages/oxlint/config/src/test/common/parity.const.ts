@@ -9,6 +9,8 @@ export const PARITY_SAMPLES: string[] = [
   'src/a.stories.ts',
   'src/a.stories.tsx',
   '.storybook/main.ts',
+  '.storybook/main.mts',
+  'apps/shop/.storybook/main.ts',
   'src/a.html',
   'src/a.json',
   'package.json',

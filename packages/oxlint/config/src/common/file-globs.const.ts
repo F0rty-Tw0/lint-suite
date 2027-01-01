@@ -1,6 +1,6 @@
 export const STORYBOOK_STORIES_FILES: string[] = ['**/*.stories.{ts,tsx,js,jsx,mjs,cjs}', '**/*.story.{ts,tsx,js,jsx,mjs,cjs}'];
 
-export const STORYBOOK_MAIN_FILES: string[] = ['.storybook/main.{js,cjs,mjs,ts}'];
+export const STORYBOOK_MAIN_FILES: string[] = ['**/.storybook/main.{js,cjs,mjs,ts,mts,cts}'];
 
 export const ANGULAR_FILES: string[] = ['**/*.ts'];
 
