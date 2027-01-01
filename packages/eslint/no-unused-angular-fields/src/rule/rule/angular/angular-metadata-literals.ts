@@ -1,20 +1,7 @@
+import { literalText } from '@lint-suite/rule-internals/utils/literal-text.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 
-export const text = (node: TSESTree.Node | null | undefined): string | null => {
-  if (node?.type === TSESTree.AST_NODE_TYPES.Literal && typeof node.value === 'string') return node.value;
-
-  if (node?.type !== TSESTree.AST_NODE_TYPES.TemplateLiteral) return null;
-
-  const hasExpressions = node.expressions.length > 0;
-
-  if (hasExpressions) return null;
-
-  const [quasi] = node.quasis;
-
-  if (quasi === undefined) return null;
-
-  return quasi.value.cooked;
-};
+export const text = (node: TSESTree.Node | null | undefined): string | null => literalText(node) ?? null;
 
 export const key = (property: TSESTree.ObjectLiteralElement): string | null => {
   if (property.type !== TSESTree.AST_NODE_TYPES.Property || property.computed) return null;

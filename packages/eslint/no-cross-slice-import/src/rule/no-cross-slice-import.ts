@@ -1,5 +1,6 @@
-import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
-import type { TSESLint } from '@typescript-eslint/utils';
+import { literalText } from '@lint-suite/rule-internals/utils/literal-text.util.ts';
+import { ESLintUtils } from '@typescript-eslint/utils';
+import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import { SHELL_FOLDER, meta } from './common/no-cross-slice-import.const.ts';
 import type { FolderTarget, MessageIds, Options, SliceFolders, SlicePlace } from './common/no-cross-slice-import.type.ts';
@@ -15,19 +16,11 @@ const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme'
 );
 
-const textOf = (node: SourceNode): unknown => {
-  if (node?.type === TSESTree.AST_NODE_TYPES.Literal) return node.value;
-
-  if (node?.type !== TSESTree.AST_NODE_TYPES.TemplateLiteral || node.expressions.length > 0) return undefined;
-
-  return node.quasis[0]?.value.cooked;
-};
-
 const relativeSourceOf = (node: SourceNode): string | undefined => {
-  const value = textOf(node);
-  const isRelative = typeof value === 'string' && value.startsWith('.');
+  const text = literalText(node);
+  const isRelative = text?.startsWith('.');
 
-  return isRelative ? value : undefined;
+  return isRelative ? text : undefined;
 };
 
 /** The place of a file that has rules to follow: in a slice, with another slice next to it, and not a test. */
