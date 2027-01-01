@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, it, vi } from 'vitest';
@@ -9,6 +10,8 @@ import type { BuildSettings } from '../common/no-unstyled-classes.type.ts';
 import { buildWorkspace, pathsBelow, writeFiles } from '../test/utils/build-workspace.spec.util.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 import { buildProjects } from './build-projects.ts';
+
+vi.mock('node:fs', { spy: true });
 
 const PROJECT = '{ "targets": { "build": { "options": { "styles": ["{projectRoot}/own.scss"] } } } }';
 const ANGULAR = '{ "projects": { "web": { "root": "web", "targets": { "build": { "options": { "styles": ["web/own.scss"] } } } } } }';
@@ -74,6 +77,19 @@ describe('FEATURE: the build settings of all projects', (): void => {
 
       assert.deepEqual(stylesIn(root, first), ['apps/a/web/own.scss']);
       assert.deepEqual(stylesIn(root, second), ['apps/b/web/own.scss']);
+    });
+  });
+
+  describe('GIVEN a workspace with an nx.json', (): void => {
+    it('WHEN several projects are read THEN the nx.json is read once', (): void => {
+      const root = buildWorkspace({ 'nx.json': '{}', 'apps/a/project.json': PROJECT, 'apps/b/project.json': PROJECT });
+
+      buildProjects(root);
+
+      const paths = vi.mocked(readFileSync).mock.calls.map(([path]) => path);
+      const reads = paths.filter((path) => path === join(root, 'nx.json'));
+
+      assert.equal(reads.length, 1);
     });
   });
 

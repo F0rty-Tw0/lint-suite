@@ -26,12 +26,12 @@ describe('FEATURE: the build settings of one project', (): void => {
     it('WHEN its settings are read THEN they are added together in a fixed order', (): void => {
       const root = buildWorkspace({
         ...FILES,
-        'nx.json': `{ "targetDefaults": ${targetsWith('default')} }`,
         'angular.json': `{ "projects": { "shop": { "root": "shop", "architect": ${targetsWith('angular')} } } }`,
         'shop/package.json': `{ "nx": { "targets": ${targetsWith('package')} } }`,
         'shop/project.json': `{ "targets": ${targetsWith('project')} }`
       });
-      const settings = buildSettings(join(root, 'shop'), root, angularWorkspace(root));
+      const nxJson: unknown = JSON.parse(`{ "targetDefaults": ${targetsWith('default')} }`);
+      const settings = buildSettings(join(root, 'shop'), root, nxJson, angularWorkspace(root));
       const stylesheets = settings.styles.map((path) => relative(root, path));
       const includePaths = settings.includePaths.map((path) => relative(root, path));
 
@@ -47,7 +47,7 @@ describe('FEATURE: the build settings of one project', (): void => {
         'web/angular.json': `{ "projects": { "shop": { "root": "shop", "architect": ${targetsWith('angular')} } } }`
       });
       const web = join(root, 'web');
-      const settings = buildSettings(join(web, 'shop'), root, angularWorkspace(web));
+      const settings = buildSettings(join(web, 'shop'), root, undefined, angularWorkspace(web));
 
       assert.deepEqual(settings.styles, [join(web, 'angular.scss')]);
     });
@@ -64,7 +64,7 @@ describe('FEATURE: the build settings of one project', (): void => {
         'ui/package.json': '{}',
         [path]: text
       });
-      const settings = buildSettings(join(root, 'ui'), root, angularWorkspace(root));
+      const settings = buildSettings(join(root, 'ui'), root, undefined, angularWorkspace(root));
 
       assert.equal(settings.isLibrary, true);
     });
@@ -73,7 +73,7 @@ describe('FEATURE: the build settings of one project', (): void => {
   describe('GIVEN a folder without manifests', (): void => {
     it('WHEN its settings are read THEN there are none', (): void => {
       const root = buildWorkspace({ 'ui/a.html': '' });
-      const settings = buildSettings(join(root, 'ui'), root);
+      const settings = buildSettings(join(root, 'ui'), root, undefined);
       const expected = { isLibrary: false, styles: [], includePaths: [] };
 
       assert.deepEqual(settings, expected);

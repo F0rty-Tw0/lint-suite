@@ -1,10 +1,12 @@
-import { basename, dirname, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
+import { PROJECT_FILES } from '@lint-suite/rule-internals/file-path.ts';
 import { gitFiles, walkFiles } from '@lint-suite/rule-internals/workspace-files.ts';
 
 import { STALE_AFTER_MS } from '../common/no-unstyled-classes.const.ts';
 import type { AngularWorkspace, BuildSettings } from '../common/no-unstyled-classes.type.ts';
 import { buildSettings } from './build-settings.ts';
+import { readJson } from './json-file.ts';
 
 type CachedWorkspace = {
   readonly folders: string[];
@@ -13,13 +15,11 @@ type CachedWorkspace = {
   readonly readAt: number;
 };
 
-const MANIFEST_NAMES = ['project.json', 'package.json'];
-
 const workspaces = new Map<string, CachedWorkspace>();
 
 const projectFolders = (workspace: string): string[] => {
   const files = gitFiles(workspace) ?? walkFiles(workspace);
-  const manifests = files.filter((file) => MANIFEST_NAMES.includes(basename(file)));
+  const manifests = files.filter((file) => PROJECT_FILES.includes(basename(file)));
 
   return manifests.map((file) => dirname(resolve(workspace, file)));
 };
@@ -51,7 +51,8 @@ export const buildProjects = (workspace: string, angular?: AngularWorkspace): Bu
   const angularFolders = angular?.projects.map(({ root }) => root) ?? [];
   const unique = new Set([...folders, ...angularFolders]);
   const sorted = Array.from(unique).toSorted();
-  const settings = sorted.map((folder) => buildSettings(folder, workspace, angular));
+  const nxJson = readJson(join(workspace, 'nx.json'));
+  const settings = sorted.map((folder) => buildSettings(folder, workspace, nxJson, angular));
 
   projects.set(angular?.root, settings);
 

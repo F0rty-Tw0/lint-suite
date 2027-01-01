@@ -1,4 +1,4 @@
-import { dirname, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 
 import { projectRoot } from '@lint-suite/rule-internals/file-path.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
@@ -8,6 +8,7 @@ import { mergedStyles } from '../utils/declared-styles.util.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 import { buildProjects } from './build-projects.ts';
 import { buildSettings } from './build-settings.ts';
+import { readJson } from './json-file.ts';
 
 const NO_STYLES: BuildStyles = { styles: [], includePaths: [] };
 
@@ -57,7 +58,8 @@ export const buildStyles = (templateFilename: string): BuildStyles => {
   if (project === undefined) return NO_STYLES;
 
   const workspace = workspaceOf(project, angular);
-  const own = buildSettings(project, workspace, angular);
+  const nxJson = readJson(join(workspace, 'nx.json'));
+  const own = buildSettings(project, workspace, nxJson, angular);
   const isStyled = hasStyles(own);
   const isStyledApp = isStyled && !own.isLibrary;
 

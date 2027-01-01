@@ -3,7 +3,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import { workspaceRoot } from './workspace-root.ts';
 
-const PROJECT_FILES = ['project.json', 'package.json'];
+/** The files that make their folder a project. */
+export const PROJECT_FILES = ['project.json', 'package.json'];
 
 const SOURCE_FOLDER = /^(.*\/)?src\//;
 
