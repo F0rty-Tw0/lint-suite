@@ -22,10 +22,13 @@ const MARKERS: [string, string][] = [
   ['nx.json', '{}'],
   ['.moon/workspace.yml', 'projects: []\n'],
   ['package.json', '{ "workspaces": ["libs/*"] }'],
-  ['turbo.json', '{ "tasks": {} }']
+  ['package.json', '{ "workspaces": { "packages": ["libs/*"] } }'],
+  ['package.json', '\uFEFF{ "workspaces": ["libs/*"] }'],
+  ['turbo.json', '{ "tasks": {} }'],
+  ['turbo.json', '\uFEFF{ "tasks": {} }']
 ];
 
-test.each(MARKERS)('%s marks the root for a project folder below it', (name, text): void => {
+test.each(MARKERS)('%s with %j marks the root for a project folder below it', (name, text): void => {
   const root = writeFiles({ [name]: text });
   const found = workspaceRoot(join(root, PROJECT));
 
@@ -43,8 +46,16 @@ test('the package.json and turbo.json of a single package mark nothing', (): voi
   assert.equal(found, root);
 });
 
-test('a package.json that is not JSON marks nothing', (): void => {
-  const root = writeFiles({ 'nx.json': '{}', 'libs/orders/package.json': '{' });
+const NO_MARKERS: [string, string][] = [
+  ['package.json', '{'],
+  ['package.json', '{ "workspaces": {} }'],
+  ['turbo.json', '{ // why\n "extends": ["//"] }'],
+  ['turbo.json', '{ // why\n "tasks": {} }'],
+  ['turbo.json', '[]']
+];
+
+test.each(NO_MARKERS)('a %s that holds %j marks nothing', (name, text): void => {
+  const root = writeFiles({ 'nx.json': '{}', [`${PROJECT}/${name}`]: text });
   const found = workspaceRoot(join(root, PROJECT));
 
   assert.equal(found, root);

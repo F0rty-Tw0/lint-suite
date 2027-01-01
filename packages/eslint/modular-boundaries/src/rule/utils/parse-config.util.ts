@@ -1,12 +1,12 @@
 import { basename, extname } from 'node:path';
 
+import { parseJson as parseSharedJson } from '@lint-suite/rule-internals/json-file.ts';
 import { flattenDiagnosticMessageText, parseConfigFileTextToJson } from 'typescript';
 import { parse } from 'yaml';
 
 import type { ParseResult, Parser } from '../common/modular-boundaries.type.ts';
 
 const YAML_EXTENSIONS = ['.yml', '.yaml'];
-const LEADING_BOM = /^\uFEFF/u;
 
 const errorMessage = (error: unknown): string => {
   if (error instanceof Error) return error.message;
@@ -27,10 +27,8 @@ const success = <T>(data: T): ParseResult<T> => {
 };
 
 export const parseJson: Parser<unknown> = (text) => {
-  const json = text.replace(LEADING_BOM, '');
-
   try {
-    const data: unknown = JSON.parse(json);
+    const data = parseSharedJson(text);
 
     return success(data);
   } catch (error) {

@@ -18,11 +18,14 @@ describe('FEATURE: JSON files', (): void => {
   });
 
   describe('GIVEN a text', (): void => {
-    it.each([
-      ['{ "a": 1 }', { a: 1 }],
-      ['{', undefined]
-    ])('WHEN %s is parsed THEN the result is %j', (text, expected): void => {
+    it.each(['{ "a": 1 }', '\uFEFF{ "a": 1 }'])('WHEN %j is parsed THEN its content is known', (text): void => {
+      const expected = { a: 1 };
+
       assert.deepEqual(parseJson(text), expected);
+    });
+
+    it('WHEN it is not JSON THEN the error of JSON.parse is thrown', (): void => {
+      assert.throws((): unknown => parseJson('{'), SyntaxError);
     });
   });
 

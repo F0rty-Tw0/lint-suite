@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 
-/** `undefined` when `text` is not valid JSON. */
+const LEADING_BOM = /^\uFEFF/u;
+
+/** `JSON.parse` for the text of a file, which may start with a byte order mark. */
 export const parseJson = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
+  const json = text.replace(LEADING_BOM, '');
+
+  return JSON.parse(json);
 };
 
 /** The content of a JSON file. `undefined` when it is missing, cannot be read or is not valid JSON. */

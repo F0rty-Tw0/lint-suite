@@ -18,9 +18,17 @@ const isAbove = (folder: string, root: string): boolean => {
   return first !== '' && first !== '..';
 };
 
+const contentOf = (text: string): unknown => {
+  try {
+    return parseJson(text);
+  } catch {
+    return undefined;
+  }
+};
+
 const parseProjects = (text: string, path: string): AngularProject[] => {
   const root = dirname(path);
-  const content = parseJson(text);
+  const content = contentOf(text);
 
   if (!isRecord(content)) return [];
 
