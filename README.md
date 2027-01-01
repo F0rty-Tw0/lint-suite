@@ -196,6 +196,7 @@ The preset sees only fixed names in `.ts` files, not in `.mts` and `.cts` files:
 
 - `new HttpError(status)` passes, and so does the status of a variable that is not called `response`.
 - `this.app.log` passes, and so does a `log` that a function takes out of its parameter.
+- Handing the logger to a function or a constructor passes, because that writes no log line: `useAppLogger(app.log)`. Only a direct argument passes, so `run({ log: app.log })` is reported.
 
 The preset sets `no-restricted-syntax` and `no-restricted-properties`. If your own config sets one of them later for the same files, your list replaces the whole list of the preset.
 

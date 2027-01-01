@@ -108,6 +108,7 @@ const reportsOf = async (code: string, filePath: string): Promise<string[]> => {
 
 const ORDER_FILE = 'src/data-access/order.ts';
 const FEATURE_FILE = 'src/feature/order.ts';
+const FEATURE_ACTION_FILE = 'src/feature/order.actions.ts';
 
 const FETCH = 'local/fetch-needs-signal: Pass a `signal`';
 const CONSOLE = 'no-console: Unexpected console statement';
@@ -115,6 +116,7 @@ const STATUS = 'no-restricted-syntax: Choose your own status';
 const ERROR_KEY = 'no-restricted-syntax: Log the error as `{ err: error }`';
 const REQUEST_LOG = 'Use `request.log`';
 const PINO = 'Log with Pino';
+const ENVIRONMENT = 'Use the environment only in';
 
 const REPORTED: [code: string, file: string, message: string][] = [
   ['fetch(url);', ORDER_FILE, FETCH],
@@ -142,7 +144,17 @@ const REPORTED: [code: string, file: string, message: string][] = [
   ["app.log.info('sent');", FEATURE_FILE, REQUEST_LOG],
   ["server.log.info('sent');", FEATURE_FILE, REQUEST_LOG],
   ["fastify.log.info('sent');", 'src/domain-logic/order.ts', REQUEST_LOG],
-  ['const { log } = app;', FEATURE_FILE, REQUEST_LOG]
+  ['const { log } = app;', FEATURE_FILE, REQUEST_LOG],
+  ['app.log.child({ orderId });', FEATURE_FILE, REQUEST_LOG],
+  ["app.log?.info('sent');", FEATURE_FILE, REQUEST_LOG],
+  ['const log = app.log;', FEATURE_FILE, REQUEST_LOG],
+  ['run(app.log.info);', FEATURE_FILE, REQUEST_LOG],
+  ['run({ log: app.log });', FEATURE_FILE, REQUEST_LOG],
+  ["app.log.info('sent');", FEATURE_ACTION_FILE, REQUEST_LOG],
+  ["process.stderr.write('failed');", FEATURE_FILE, PINO],
+  ["process.stdout.write('started');", 'feature/order.ts', PINO],
+  ['const port = process.env.PORT;', FEATURE_FILE, ENVIRONMENT],
+  ['const port = process.env.PORT;', 'src/domain-logic/order.ts', ENVIRONMENT]
 ];
 
 const PASSING: [code: string, file: string][] = [
@@ -176,6 +188,10 @@ const PASSING: [code: string, file: string][] = [
   ["server.log.info('stopped');", 'src/shell/server.ts'],
   ["request.log.info('sent');", FEATURE_FILE],
   ["request.server.log.info('sent');", FEATURE_FILE],
+  ['useAppLogger(app.log);', FEATURE_FILE],
+  ['useAppLogger(app.log);', 'src/domain-logic/order.ts'],
+  ['useAppLogger(app.log);', FEATURE_ACTION_FILE],
+  ['new Job(app.log);', FEATURE_FILE],
   ['const port = process.env.PORT;', 'src/order.ts']
 ];
 
@@ -230,6 +246,14 @@ describe('FEATURE: fastify preset', () => {
       const composed = eslintWith(recommended, fastify);
 
       const options = await optionsOf(composed, 'src/order.action.ts', 'no-restricted-syntax');
+
+      expect(options).not.toContainEqual(NAMESPACE_RESTRICTION);
+    });
+
+    it('WHEN the action file is in feature/ THEN the namespace ban stays off too', async () => {
+      const composed = eslintWith(recommended, fastify);
+
+      const options = await optionsOf(composed, FEATURE_ACTION_FILE, 'no-restricted-syntax');
 
       expect(options).not.toContainEqual(NAMESPACE_RESTRICTION);
     });

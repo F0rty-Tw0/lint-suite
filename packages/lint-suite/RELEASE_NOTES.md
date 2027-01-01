@@ -11,11 +11,11 @@ add it after `recommended`. It reports:
 - `local/fetch-needs-signal`, from the new package
   `@lint-suite/eslint-fetch-needs-signal`: a `fetch()` without a `signal`.
 - `no-console`: every `console` call, also `console.warn` and `console.error`.
-- `no-restricted-properties`: `process.stdout` and `process.stderr`, and in
-  `feature/` and `domain-logic/` also `app.log`, `server.log` and `fastify.log`.
+- `no-restricted-properties`: `process.stdout` and `process.stderr`.
 - `no-restricted-syntax`: `response.status` as an argument of a new `HttpError`,
   `ApiException` and the like, and an error logged under `e`, `error` or
-  `exception` instead of `err`.
+  `exception` instead of `err`. In `feature/` and `domain-logic/` also `app.log`,
+  `server.log` and `fastify.log`.
 
 ### Stricter checks for disable comments, promises and tests
 
@@ -193,6 +193,11 @@ These repairs remove wrong reports, and a crash.
   read no longer makes it report classes that are used.
 - `lint-suite/no-unused-classes` reads `@extend .btn !optional` and no longer
   reports `btn` as unused.
+- The `fastify` preset no longer reports `app.log`, `server.log` and `fastify.log`
+  as a direct argument, as in `useAppLogger(app.log)`. The other uses in `feature/`
+  and `domain-logic/` are now reported by `no-restricted-syntax`, until 4.3.1 by
+  `no-restricted-properties`. Migration: name `no-restricted-syntax` in the disable
+  comments for them, and remove the comments that are now unused.
 - `lint-suite/no-unused-classes` gives an invalid-option warning instead of a crash
   when `ignoreClassPatterns` is not a list or holds a broken regular expression.
 

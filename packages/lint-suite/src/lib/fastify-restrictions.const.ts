@@ -28,19 +28,23 @@ const ERROR_KEY_RESTRICTION = {
 /** Entries of `no-restricted-syntax`. */
 export const FASTIFY_RESTRICTIONS = [UPSTREAM_STATUS_RESTRICTION, ERROR_KEY_RESTRICTION];
 
+const SERVER_NAME = '/^(app|server|fastify)$/';
+const LOG_PROPERTY = ':matches([computed=false][property.name="log"], [property.value="log"])';
+// `useAppLogger(app.log)` writes no line itself, and it may run before there is a request.
+const HANDED_ON = ':matches(CallExpression, NewExpression) > .arguments';
+const LOG_READ = `MemberExpression[object.name=${SERVER_NAME}]${LOG_PROPERTY}:not(${HANDED_ON})`;
+const LOG_TAKEN_OUT = `VariableDeclarator[init.name=${SERVER_NAME}] > ObjectPattern > Property[key.name="log"]`;
+
+/** Entry of `no-restricted-syntax` for the files that handle requests. */
+export const SERVER_LOG_RESTRICTION = {
+  selector: `${LOG_READ}, ${LOG_TAKEN_OUT}`,
+  message: 'Use `request.log`, which knows the request.'
+};
+
 const PINO_MESSAGE = 'Log with Pino instead.';
 
 /** Entries of `no-restricted-properties`. */
 export const PROCESS_OUTPUT_RESTRICTIONS = [
   { object: 'process', property: 'stdout', message: PINO_MESSAGE },
   { object: 'process', property: 'stderr', message: PINO_MESSAGE }
-];
-
-const REQUEST_LOG_MESSAGE = 'Use `request.log`, which knows the request.';
-
-/** Entries of `no-restricted-properties`. */
-export const SERVER_LOG_RESTRICTIONS = [
-  { object: 'app', property: 'log', message: REQUEST_LOG_MESSAGE },
-  { object: 'server', property: 'log', message: REQUEST_LOG_MESSAGE },
-  { object: 'fastify', property: 'log', message: REQUEST_LOG_MESSAGE }
 ];

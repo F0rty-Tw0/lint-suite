@@ -3,7 +3,7 @@ import { ENVIRONMENT_FILES, LAYER_FILES, TEST_FILES } from '@lint-suite/rule-int
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
 
-import { FASTIFY_RESTRICTIONS, PROCESS_OUTPUT_RESTRICTIONS, SERVER_LOG_RESTRICTIONS } from './fastify-restrictions.const.ts';
+import { FASTIFY_RESTRICTIONS, PROCESS_OUTPUT_RESTRICTIONS, SERVER_LOG_RESTRICTION } from './fastify-restrictions.const.ts';
 import { PROCESS_ENV } from './layer-restrictions.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 import { filesInBoth } from './utils/files-in-both.util.ts';
@@ -22,10 +22,9 @@ const NON_PRODUCTION_FILES = [
 ];
 
 const HANDLER_FILES = ['**/feature/**/*.ts', '**/domain-logic/**/*.ts'];
-const HANDLER_RESTRICTIONS = [...PROCESS_OUTPUT_RESTRICTIONS, ...SERVER_LOG_RESTRICTIONS];
+const HANDLER_ACTION_FILES = filesInBoth(HANDLER_FILES, ACTION_FILES);
 
 const LAYER_TS_FILES = filesInBoth(['**/*.ts'], LAYER_FILES);
-const LAYER_HANDLER_FILES = filesInBoth(HANDLER_FILES, LAYER_FILES);
 
 /**
  * Rules for the production `.ts` files of a server on Fastify and Pino; tests, stories, stubs, mocks, `*.config.ts`,
@@ -37,12 +36,13 @@ const LAYER_HANDLER_FILES = filesInBoth(HANDLER_FILES, LAYER_FILES);
  * Rules:
  * - `local/fetch-needs-signal`: `fetch()` gets a `signal`, such as `AbortSignal.timeout(5000)`, so that it cannot hang.
  * - `no-console`: no `console` calls, also not `console.warn` and `console.error`; log with Pino.
- * - `no-restricted-properties`: no `process.stdout` and `process.stderr`. In `feature/` and `domain-logic/` also no
- *   `app.log`, `server.log` and `fastify.log`; use `request.log`, which knows the request. Repeats the `process.env` entry
- *   of the `boundaries` config for its layer folders.
+ * - `no-restricted-properties`: no `process.stdout` and `process.stderr`. Repeats the `process.env` entry of the
+ *   `boundaries` config for its layer folders.
  * - `no-restricted-syntax`: no `response.status` as an argument of a new `HttpError`, `ApiException` and the like, and
- *   no `{ error }`, `{ e }` or `{ exception }` as the first argument of a Pino call; use `{ err: error }`. Repeats the
- *   entries of the `typescript` config, which this list replaces.
+ *   no `{ error }`, `{ e }` or `{ exception }` as the first argument of a Pino call; use `{ err: error }`. In `feature/`
+ *   and `domain-logic/` also no `app.log`, `server.log` and `fastify.log`; use `request.log`, which knows the request.
+ *   Handing the logger to a function passes: `useAppLogger(app.log)`. Repeats the entries of the `typescript` config,
+ *   which this list replaces.
  */
 export const fastify = defineConfig([
   {
@@ -70,7 +70,14 @@ export const fastify = defineConfig([
     files: HANDLER_FILES,
     ignores: NON_PRODUCTION_FILES,
     rules: {
-      'no-restricted-properties': ['error', ...HANDLER_RESTRICTIONS]
+      'no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS, ...FASTIFY_RESTRICTIONS, SERVER_LOG_RESTRICTION]
+    }
+  },
+  {
+    files: HANDLER_ACTION_FILES,
+    ignores: NON_PRODUCTION_FILES,
+    rules: {
+      'no-restricted-syntax': ['error', ...ACTION_RESTRICTIONS, ...FASTIFY_RESTRICTIONS, SERVER_LOG_RESTRICTION]
     }
   },
   {
@@ -79,13 +86,6 @@ export const fastify = defineConfig([
     rules: {
       // This list replaces the one of the boundaries config, so it repeats the entry.
       'no-restricted-properties': ['error', ...PROCESS_OUTPUT_RESTRICTIONS, PROCESS_ENV]
-    }
-  },
-  {
-    files: LAYER_HANDLER_FILES,
-    ignores: [...NON_PRODUCTION_FILES, ...ENVIRONMENT_FILES],
-    rules: {
-      'no-restricted-properties': ['error', ...HANDLER_RESTRICTIONS, PROCESS_ENV]
     }
   }
 ]);
