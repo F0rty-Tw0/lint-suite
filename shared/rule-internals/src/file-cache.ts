@@ -5,6 +5,7 @@ import { threadId } from 'node:worker_threads';
 
 import type { CachedFile, FileCache, FileCacheIdentity } from './common/file-cache.type.ts';
 import { PACKAGE_IDENTITY } from './package-version.ts';
+import { readText } from './text-file.ts';
 import { storedEntries } from './utils/stored-entries.util.ts';
 
 type FileParser<T> = (text: string, path: string) => T;
@@ -127,14 +128,6 @@ const statOrNull = (path: string): BigIntStats | null => {
   }
 };
 
-const textOrNull = (path: string): string | null => {
-  try {
-    return readFileSync(path, 'utf8');
-  } catch {
-    return null;
-  }
-};
-
 /** `null` when the file cannot be stat'ed or read; an error `parse` throws propagates. */
 export const readCached = <T>(cache: FileCache<T>, path: string, parse: FileParser<T>): T | null => {
   const isLoaded = loadedCaches.has(cache);
@@ -143,19 +136,16 @@ export const readCached = <T>(cache: FileCache<T>, path: string, parse: FilePars
 
   const stats = statOrNull(path);
 
-  // A device or a pipe may never end.
-  const isFile = stats?.isFile() === true;
-
-  if (!isFile) return null;
+  if (stats === null) return null;
 
   const version = `${cache.identity.packageName}:${cache.identity.packageVersion}:${stats.mtimeNs}:${stats.size}`;
   const cached = cache.entries.get(path);
 
   if (cached?.version === version) return cached.value;
 
-  const text = textOrNull(path);
+  const text = readText(path);
 
-  if (text === null) return null;
+  if (text === undefined) return null;
 
   const value = parse(text, path);
   const fresh: CachedFile<T> = { value, version };

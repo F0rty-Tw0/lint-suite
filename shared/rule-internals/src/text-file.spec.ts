@@ -33,4 +33,15 @@ describe('FEATURE: text files', (): void => {
       assert.equal(readText(path), undefined);
     });
   });
+
+  describe('GIVEN a link to a file of the system that says it is empty', (): void => {
+    it('WHEN it is read THEN it is empty', (): void => {
+      const path = join(buildWorkspace({}), 'a.ts');
+
+      symlinkSync('/proc/version', path);
+
+      // Only Linux has the file.
+      assert.equal(readText(path) ?? '', '');
+    });
+  });
 });

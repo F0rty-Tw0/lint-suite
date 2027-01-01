@@ -312,3 +312,12 @@ test('a link to a device that never ends is not read', () => {
   assert.equal(readCached(freshCache(), link, parse), null);
   assert.equal(parsed, 0);
 });
+
+test('a link to a file of the system that says it is empty is not read', () => {
+  const link = join(directory, 'link.scss');
+
+  symlinkSync('/proc/version', link);
+
+  // Only Linux has the file.
+  assert.equal(readCached(freshCache(), link, parse) ?? '', '');
+});
