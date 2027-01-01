@@ -175,7 +175,14 @@ const invalid: RuleTester.InvalidTestCase[] = [
   reportedOnly('suggests nothing for an else-if', `if (x) {} else if ((a || b).c) {}`),
   reportedOnly('suggests nothing for a later constant of a declaration', `const x = 1, y = (x || b).c;`),
   reportedOnly('suggests nothing for a call that an operator can skip', `a && (load() || c).d;`),
-  reportedOnly('suggests nothing for a member read that an operator can skip', `a && (a.b || c).d;`)
+  reportedOnly('suggests nothing for a member read that an operator can skip', `a && (a.b || c).d;`),
+  reportedOnly('suggests nothing for a list spread that an operator can skip', `b && [...b, 1].join();`),
+  reportedOnly('suggests nothing below a directive', `// @ts-expect-error\n(b || c).d;`),
+  {
+    name: 'keeps a space between a keyword and the name',
+    code: `typeof[a, b].length;`,
+    errors: [errorWithFix(`const value = [a, b];\ntypeof value.length;`)]
+  }
 ];
 
 ruleTester.run('chain-receiver-name/chain-receiver-name', rule, {

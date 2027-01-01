@@ -30,6 +30,29 @@ test('keeps a comma expression in parentheses', () => {
   assert.equal(hoistedCode('run((«a, b»));'), 'const value = (a, b);\nrun((value));');
 });
 
+test('keeps the name apart from the words around it', () => {
+  assert.equal(hoistedCode('async () => { await«[a, b]».c; };'), 'async () => { const value = [a, b];\nawait value.c; };');
+  assert.equal(hoistedCode('run("a" in«`${b}`».c);'), 'const value = `${b}`;\nrun("a" in value.c);');
+  assert.equal(hoistedCode('run(«load()»in a);'), 'const value = load();\nrun(value in a);');
+});
+
+test.each([
+  '// @ts-expect-error\n(«a || b»).c;',
+  '// oxlint-disable-next-line x\nrun(«a»);',
+  'run(«a»); // eslint-disable-line x',
+  '// @ts-ignore\n@dec\nexport class A extends run(«a») {}',
+  'run(\n  // @ts-expect-error\n  «a»,\n  b\n);'
+])('has no fix that moves code away from the directive in %s', (marked) => {
+  assert.equal(hoistedCode(marked), null);
+});
+
+test('moves code below a directive for another line', () => {
+  const marked = 'if («a») {\n  // @ts-expect-error\n  run();\n}';
+  const expected = 'const value = a;\nif (value) {\n  // @ts-expect-error\n  run();\n}';
+
+  assert.equal(hoistedCode(marked), expected);
+});
+
 test('has no fix where the code cannot move', () => {
   assert.equal(hoistedCode('run((x) => «x || a»);'), null);
 });
