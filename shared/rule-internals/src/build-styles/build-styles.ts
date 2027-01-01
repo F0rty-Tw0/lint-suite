@@ -2,7 +2,7 @@ import { dirname, join, sep } from 'node:path';
 
 import type { AngularWorkspace, BuildSettings, BuildStyles } from '../common/build-styles.type.ts';
 import { projectRoot } from '../file-path.ts';
-import { readJson } from '../json-file.ts';
+import { readJsonc } from '../json-file.ts';
 import { mergedStyles } from '../utils/declared-styles.util.ts';
 import { workspaceRoot } from '../workspace-root.ts';
 import { angularWorkspace } from './angular-workspace.ts';
@@ -57,7 +57,7 @@ export const buildStyles = (templateFilename: string): BuildStyles => {
   if (project === undefined) return NO_STYLES;
 
   const workspace = workspaceOf(project, angular);
-  const nxJson = readJson(join(workspace, 'nx.json'));
+  const nxJson = readJsonc(join(workspace, 'nx.json'));
   const own = buildSettings(project, workspace, nxJson, angular);
   const isStyled = hasStyles(own);
   const isStyledApp = isStyled && !own.isLibrary;

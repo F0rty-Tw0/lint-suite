@@ -2,7 +2,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 import type { AngularWorkspace, BuildSettings } from '../common/build-styles.type.ts';
 import { PROJECT_FILES } from '../file-path.ts';
-import { readJson } from '../json-file.ts';
+import { readJsonc } from '../json-file.ts';
 import { timedCache } from '../timed-cache.ts';
 import { gitFiles, walkFiles } from '../workspace-files.ts';
 import { buildSettings } from './build-settings.ts';
@@ -41,7 +41,7 @@ export const buildProjects = (workspace: string, angular?: AngularWorkspace): Bu
   const angularFolders = angular?.projects.map(({ root }) => root) ?? [];
   const unique = new Set([...folders, ...angularFolders]);
   const sorted = Array.from(unique).toSorted();
-  const nxJson = readJson(join(workspace, 'nx.json'));
+  const nxJson = readJsonc(join(workspace, 'nx.json'));
   const settings = sorted.map((folder) => buildSettings(folder, workspace, nxJson, angular));
 
   projects.set(angular?.root, settings);

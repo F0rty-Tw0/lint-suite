@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 
 import type { AngularProject, AngularWorkspace } from '../common/build-styles.type.ts';
 import { createFileCache, readCached } from '../file-cache.ts';
-import { parseJson } from '../json-file.ts';
+import { parseJsonc } from '../json-file.ts';
 import { projectManifest } from '../utils/project-manifest.util.ts';
 import { isRecord, recordEntries } from '../utils/record.util.ts';
 
@@ -20,7 +20,7 @@ const isAbove = (folder: string, root: string): boolean => {
 
 const contentOf = (text: string): unknown => {
   try {
-    return parseJson(text);
+    return parseJsonc(text);
   } catch {
     return undefined;
   }

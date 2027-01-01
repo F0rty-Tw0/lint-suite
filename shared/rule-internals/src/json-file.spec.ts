@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it } from 'vitest';
 
-import { parseJson, readJson } from './json-file.ts';
+import { parseJson, parseJsonc, readJson, readJsonc } from './json-file.ts';
 
 describe('FEATURE: JSON files', (): void => {
   describe('GIVEN a JSON file', (): void => {
@@ -29,6 +29,32 @@ describe('FEATURE: JSON files', (): void => {
     });
   });
 
+  describe('GIVEN a text with comments and trailing commas', (): void => {
+    it.each(['{ "a": 1, // why\n }', '{ /* "a": 2, */ "a": 1 }', '\uFEFF// why\r\n{ "a": 1 }', '{ "a": 1, /* why */ }'])(
+      'WHEN %j is parsed THEN its content is known',
+      (text): void => {
+        const expected = { a: 1 };
+
+        assert.deepEqual(parseJsonc(text), expected);
+      }
+    );
+
+    it('WHEN a string holds the same characters THEN it is kept', (): void => {
+      const expected = { '**/*.ts': ['https://a.test', '/* a */', ',]', '\\"//'] };
+
+      assert.deepEqual(parseJsonc(JSON.stringify(expected)), expected);
+    });
+
+    it('WHEN it is read as plain JSON THEN nothing is known', (): void => {
+      const root = buildWorkspace({ 'nx.json': '{ "a": 1, }' });
+      const path = join(root, 'nx.json');
+      const expected = { a: 1 };
+
+      assert.equal(readJson(path), undefined);
+      assert.deepEqual(readJsonc(path), expected);
+    });
+  });
+
   describe('GIVEN a file that holds no JSON', (): void => {
     it.each([
       ['broken.json', 'is not valid JSON'],
@@ -38,6 +64,7 @@ describe('FEATURE: JSON files', (): void => {
       const root = buildWorkspace({ 'broken.json': '{', 'folder/a.json': '{}' });
 
       assert.equal(readJson(join(root, name)), undefined);
+      assert.equal(readJsonc(join(root, name)), undefined);
     });
   });
 });

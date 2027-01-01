@@ -74,6 +74,20 @@ describe('FEATURE: the global styles of the Angular build', (): void => {
       assert.deepEqual(reportedClasses(root, SHOP_CARD), ['from-admin', 'nowhere']);
     });
 
+    const COMMENTED_DEFAULTS =
+      '{ "targetDefaults": { "build": { "options": { "styles": ["{projectRoot}/src/styles.scss",], } } }, // why\n }';
+    const commented: [string, Record<string, string>][] = [
+      ['project.json', { 'apps/shop/project.json': `// why\n${SHOP}` }],
+      ['angular.json', { 'angular.json': `{ "projects": { ${SHOP_ENTRY}, /* why */ } }` }],
+      ['nx.json', { 'nx.json': COMMENTED_DEFAULTS, 'apps/shop/project.json': appWith('') }]
+    ];
+
+    it.each(commented)('WHEN the %s holds comments and trailing commas THEN it is read all the same', (_name, manifests): void => {
+      const root = buildWorkspace({ ...WORKSPACE, ...manifests });
+
+      assert.deepEqual(reportedClasses(root, SHOP_CARD), ['from-admin', 'nowhere']);
+    });
+
     const malformed: [string, string][] = [
       ['broken JSON', '{ "targets": '],
       ['a list', '[]'],

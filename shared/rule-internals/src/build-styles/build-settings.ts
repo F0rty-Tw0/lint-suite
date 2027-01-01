@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 import type { AngularWorkspace, BuildSettings, BuildStyles, BuildTarget } from '../common/build-styles.type.ts';
-import { readJson } from '../json-file.ts';
+import { readJson, readJsonc } from '../json-file.ts';
 import { declaredStyles, mergedStyles } from '../utils/declared-styles.util.ts';
 import { projectManifest } from '../utils/project-manifest.util.ts';
 import { isRecord } from '../utils/record.util.ts';
@@ -27,7 +27,7 @@ const stylesOf = (targets: BuildTarget[], workspace: string, project: string): B
  * content of the `nx.json` in `workspace`. The paths of an `angular.json` start at its own folder, which can lie below `workspace`.
  */
 export const buildSettings = (project: string, workspace: string, nxJson: unknown, angular?: AngularWorkspace): BuildSettings => {
-  const projects = [readJson(join(project, 'project.json')), packageProject(project)];
+  const projects = [readJsonc(join(project, 'project.json')), packageProject(project)];
   const manifests = projects.map((content) => projectManifest(content, TARGET_FIELDS));
   const angularProjects = angular?.projects.filter(({ root }) => root === project) ?? [];
   const angularManifests = angularProjects.map(({ manifest }) => manifest);
