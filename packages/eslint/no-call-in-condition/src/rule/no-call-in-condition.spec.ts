@@ -210,6 +210,20 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'reports without a suggestion when the if is an else-if branch',
     code: `if (a) {} else if (validate(order)) {}`,
     errors: namelessError
+  },
+  {
+    name: 'reports without a suggestion when the const is not the first of its declaration',
+    code: `const order = 1, isNamed = validate(order) && name;\nif (isNamed) {}`,
+    errors: namelessError
+  },
+  {
+    name: 'hoists above the export of a const',
+    code: `export const isNamed = validate(order) && name;\nif (isNamed) {}`,
+    errors: hoisted(
+      'validate(order)',
+      'validateResult',
+      `const validateResult = validate(order);\nexport const isNamed = validateResult && name;\nif (isNamed) {}`
+    )
   }
 ];
 

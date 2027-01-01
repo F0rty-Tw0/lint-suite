@@ -1,8 +1,7 @@
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import { enclosingStatement } from '@lint-suite/rule-internals/utils/enclosing-statement.util.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
-import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
-import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import { hoistConst } from '@lint-suite/rule-internals/utils/hoist-const.util.ts';
 import { isReservedWord } from '@lint-suite/rule-internals/utils/reserved-word.util.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import { ASTUtils, ESLintUtils, TSESTree } from '@typescript-eslint/utils';
@@ -100,35 +99,19 @@ const constantName = (property: TSESTree.Property, sourceCode: TSESLint.SourceCo
 };
 
 const suggestionsFor = (
-  property: TSESTree.Property,
+  value: TSESTree.Node,
   data: MessageData,
   sourceCode: TSESLint.SourceCode
 ): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
-  const empty: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [];
   const { name } = data;
 
-  if (name === UNKNOWN_NAME) return empty;
+  if (name === UNKNOWN_NAME) return [];
 
-  const statement = enclosingStatement(property);
-  const indent = indentOf(statement, sourceCode);
-  const valueText = sourceCode.getText(property.value);
-  const lineBreak = lineBreakOf(sourceCode.text);
-  const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const declaration = fixer.insertTextBefore(statement, `const ${name} = ${valueText};${lineBreak}${indent}`);
-    const replaced = fixer.replaceText(property.value, name);
-    const fixes = [declaration, replaced];
+  const fix = hoistConst({ node: value, name, sourceCode });
 
-    return fixes;
-  };
-  const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-    messageId: 'nestedValue',
-    data,
-    fix
-  };
+  if (fix === null) return [];
 
-  const suggestions: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [suggestion];
-
-  return suggestions;
+  return [{ messageId: 'nestedValue', data, fix }];
 };
 
 export default createRule<Options, MessageIds>({
@@ -170,7 +153,7 @@ export default createRule<Options, MessageIds>({
 
         const code = shortCode(node.value, sourceCode);
         const data: MessageData = { key, name, code };
-        const suggest = suggestionsFor(node, data, sourceCode);
+        const suggest = suggestionsFor(node.value, data, sourceCode);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'nestedValue',

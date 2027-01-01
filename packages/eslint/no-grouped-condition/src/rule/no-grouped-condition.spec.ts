@@ -30,6 +30,14 @@ const groupedConditionError = (output: string): RuleTester.TestCaseError => {
   return error;
 };
 
+/** The tester fails when the rule gives a suggestion for the code. */
+const reportedOnly = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const error: RuleTester.TestCaseError = { messageId: 'groupedCondition', suggestions: [] };
+  const invalidCase: RuleTester.InvalidTestCase = { name, code, errors: [error] };
+
+  return invalidCase;
+};
+
 const valid: RuleTester.ValidTestCase[] = [
   {
     name: 'ignores same-operator nesting',
@@ -61,7 +69,27 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'hoists with the CRLF line break of a CRLF file',
     code: `x();\r\nif (a && (b || c)) {}`,
     errors: [groupedConditionError(`x();\r\nconst isGroup = b || c;\r\nif (a && (isGroup)) {}`)]
-  }
+  },
+  {
+    name: 'copies only the indentation above a statement in the middle of a line',
+    code: `function f() { if (a && (b || c)) {} }`,
+    errors: [groupedConditionError(`function f() { const isGroup = b || c;\nif (a && (isGroup)) {} }`)]
+  },
+  {
+    name: 'hoists above the export of a constant',
+    code: `export const x = a && (b || c);`,
+    errors: [groupedConditionError(`const isGroup = b || c;\nexport const x = a && (isGroup);`)]
+  },
+  {
+    name: 'hoists a call from a leading group, which always runs',
+    code: `if ((load() || b) && c) {}`,
+    errors: [groupedConditionError(`const isGroup = load() || b;\nif ((isGroup) && c) {}`)]
+  },
+  reportedOnly('suggests nothing for a call that the condition can skip', `if (a && (load() || c)) {}`),
+  reportedOnly('suggests nothing for a member read that the condition can skip', `if (a && (a.b || c)) {}`),
+  reportedOnly('suggests nothing for an else-if', `if (x) {} else if (a && (b || c)) {}`),
+  reportedOnly('suggests nothing for a later constant of a declaration', `const x = 1, y = a && (x || c);`),
+  reportedOnly('suggests nothing for an if without a block around it', `while (x) if (a && (b || c)) {}`)
 ];
 
 ruleTester.run('no-grouped-condition/no-grouped-condition', rule, {

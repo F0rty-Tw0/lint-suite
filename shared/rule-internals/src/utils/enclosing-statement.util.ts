@@ -1,23 +1,25 @@
 import { TSESTree } from '@typescript-eslint/utils';
 
-type BodyContainer = TSESTree.BlockStatement | TSESTree.Program | TSESTree.StaticBlock;
+/** Whether a new statement can stand before `node`, because `parent` holds a list of statements. */
+const holdsStatement = (parent: TSESTree.Node, node: TSESTree.Node): boolean => {
+  if (parent.type === TSESTree.AST_NODE_TYPES.SwitchCase) return node !== parent.test;
 
-const isBodyContainer = (node: TSESTree.Node): node is BodyContainer => {
   return (
-    node.type === TSESTree.AST_NODE_TYPES.Program ||
-    node.type === TSESTree.AST_NODE_TYPES.BlockStatement ||
-    node.type === TSESTree.AST_NODE_TYPES.StaticBlock
+    parent.type === TSESTree.AST_NODE_TYPES.Program ||
+    parent.type === TSESTree.AST_NODE_TYPES.BlockStatement ||
+    parent.type === TSESTree.AST_NODE_TYPES.StaticBlock ||
+    parent.type === TSESTree.AST_NODE_TYPES.TSModuleBlock
   );
 };
 
 export const enclosingStatement = (node: TSESTree.Node): TSESTree.Node => {
-  let current = node;
+  const { parent } = node;
 
-  for (;;) {
-    const { parent } = current;
+  if (!parent) return node;
 
-    if (!parent || isBodyContainer(parent)) return current;
+  const isStatement = holdsStatement(parent, node);
 
-    current = parent;
-  }
+  if (isStatement) return node;
+
+  return enclosingStatement(parent);
 };

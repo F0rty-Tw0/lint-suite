@@ -109,7 +109,7 @@ export const constFeed = (identifier: TSESTree.Identifier, scope: TSESLint.Scope
 
   if (!isTraced) return undefined;
 
-  const feed: ConstFeed = { init, statement: declaration };
+  const feed: ConstFeed = { init };
 
   return feed;
 };

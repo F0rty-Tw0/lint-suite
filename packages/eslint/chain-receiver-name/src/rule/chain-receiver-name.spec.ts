@@ -21,6 +21,14 @@ const errorWithFix = (output: string): RuleTester.TestCaseError => {
   return error;
 };
 
+/** The tester fails when the rule gives a suggestion for the code. */
+const reportedOnly = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const error: RuleTester.TestCaseError = { messageId: 'chainReceiver', suggestions: [] };
+  const invalidCase: RuleTester.InvalidTestCase = { name, code, errors: [error] };
+
+  return invalidCase;
+};
+
 const valid: RuleTester.ValidTestCase[] = [
   {
     name: 'accepts a chain rooted at a plain member access',
@@ -112,7 +120,41 @@ const invalid: RuleTester.InvalidTestCase[] = [
     code: `a();\r\n(a || b).c;`,
     output: null,
     errors: [errorWithFix(`a();\r\nconst value = a || b;\r\n(value).c;`)]
-  }
+  },
+  {
+    name: 'hoists above the export of a constant',
+    code: `export const x = (a || b).c;`,
+    errors: [errorWithFix(`const value = a || b;\nexport const x = (value).c;`)]
+  },
+  {
+    name: 'hoists inside a case, which has no block of its own',
+    code: `switch (x) {\n  case 1:\n    (a || b).c;\n}`,
+    errors: [errorWithFix(`switch (x) {\n  case 1:\n    const value = a || b;\n    (value).c;\n}`)]
+  },
+  {
+    name: 'hoists inside a namespace',
+    code: `namespace N {\n  (a || b).c;\n}`,
+    errors: [errorWithFix(`namespace N {\n  const value = a || b;\n  (value).c;\n}`)]
+  },
+  {
+    name: 'hoists the list of a for-of loop, which is read once',
+    code: `for (const x of (a || b).c) {}`,
+    errors: [errorWithFix(`const value = a || b;\nfor (const x of (value).c) {}`)]
+  },
+  {
+    name: 'hoists names from the right side of an operator',
+    code: `a && (b || c).d;`,
+    errors: [errorWithFix(`const value = b || c;\na && (value).d;`)]
+  },
+  reportedOnly('suggests nothing for a parameter of an arrow function without a block', `run((x) => (x || b).c);`),
+  reportedOnly('suggests nothing for a default value', `function f(x, y = (x || b).c) {}`),
+  reportedOnly('suggests nothing for a class field', `class A { x = (this.a || b).c; }`),
+  reportedOnly('suggests nothing for the test of a loop', `while ((a || b).c) {}`),
+  reportedOnly('suggests nothing for a branch without braces', `if (x) (a || b).c;`),
+  reportedOnly('suggests nothing for an else-if', `if (x) {} else if ((a || b).c) {}`),
+  reportedOnly('suggests nothing for a later constant of a declaration', `const x = 1, y = (x || b).c;`),
+  reportedOnly('suggests nothing for a call that an operator can skip', `a && (load() || c).d;`),
+  reportedOnly('suggests nothing for a member read that an operator can skip', `a && (a.b || c).d;`)
 ];
 
 ruleTester.run('chain-receiver-name/chain-receiver-name', rule, {

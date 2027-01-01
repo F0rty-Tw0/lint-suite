@@ -1,5 +1,4 @@
-import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
-import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import { hoistConst } from '@lint-suite/rule-internals/utils/hoist-const.util.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
@@ -39,40 +38,15 @@ const UNNAMED_RECEIVER_TYPES = new Set([
   TSESTree.AST_NODE_TYPES.TemplateLiteral
 ]);
 
-type NonRootNode = Exclude<TSESTree.Node, TSESTree.Program>;
-
-const enclosingStatement = (node: NonRootNode): NonRootNode => {
-  let current = node;
-
-  while (current.parent.type !== TSESTree.AST_NODE_TYPES.BlockStatement && current.parent.type !== TSESTree.AST_NODE_TYPES.Program) {
-    current = current.parent;
-  }
-
-  return current;
-};
-
-const suggestionOf = (
-  node: TSESTree.MemberExpression,
+const suggestionsFor = (
+  receiver: TSESTree.Expression,
   sourceCode: TSESLint.SourceCode
-): TSESLint.SuggestionReportDescriptor<MessageIds> => {
-  const statement = enclosingStatement(node);
-  const indent = indentOf(statement, sourceCode);
-  const objectText = sourceCode.getText(node.object);
-  const lineBreak = lineBreakOf(sourceCode.text);
-  const declaration = `const value = ${objectText};${lineBreak}${indent}`;
-  const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const hoisted = fixer.insertTextBefore(statement, declaration);
-    const replaced = fixer.replaceText(node.object, 'value');
-    const fixes = [hoisted, replaced];
+): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
+  const fix = hoistConst({ node: receiver, name: 'value', sourceCode });
 
-    return fixes;
-  };
-  const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-    messageId: 'extractReceiver',
-    fix
-  };
+  if (fix === null) return [];
 
-  return suggestion;
+  return [{ messageId: 'extractReceiver', fix }];
 };
 
 export default createRule<Options, MessageIds>({
@@ -89,7 +63,7 @@ export default createRule<Options, MessageIds>({
 
         const code = shortCode(node.object, sourceCode);
         const data = { code };
-        const suggest = [suggestionOf(node, sourceCode)];
+        const suggest = suggestionsFor(node.object, sourceCode);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'chainReceiver',

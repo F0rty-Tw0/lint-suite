@@ -13,10 +13,7 @@ export type ConditionParts = {
 
 export type ConstFeed = {
   readonly init: TSESTree.Expression;
-  readonly statement: TSESTree.VariableDeclaration;
 };
-
-export type HoistTarget = TSESTree.IfStatement | TSESTree.VariableDeclaration;
 
 export type PendingFeed = {
   readonly identifier: TSESTree.Identifier;
@@ -33,4 +30,4 @@ export type Options = [RuleOptions];
 
 export type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
 
-export type CallReporter = (calls: TSESTree.CallExpression[], statement: HoistTarget, exemptions: CallExemptions) => void;
+export type CallReporter = (calls: TSESTree.CallExpression[], exemptions: CallExemptions) => void;

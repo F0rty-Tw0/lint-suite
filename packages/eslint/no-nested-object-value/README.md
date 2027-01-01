@@ -57,6 +57,8 @@ The message and the hoisting suggestion name the constant after the property key
 - The name is already in use: a declaration that the property can see has it, or the file reads a global with that name. In `store.setState({ user: { ...user, id } })`, a new `user` would read itself.
 - An earlier report in the same block already used the name. In `[{ meta: { a } }, { meta: { b } }]`, only the first message says `const meta`.
 
+The message names the constant, but there is no suggestion, when the constant would change what the code does: inside an arrow function without a block, a default value, a class field, the test of a loop, an `else if`, or a branch or loop body without braces, in a constant that is not the first of its declaration, and when the value can be skipped and holds a call or a member read, as in `ready && send({ body: load().text() })`.
+
 ## Examples
 
 Each snippet below is checked by this rule alone, not by an entire ESLint configuration. Examples that depend on a filename or non-default option state that requirement explicitly.
