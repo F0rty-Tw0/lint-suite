@@ -10,12 +10,12 @@ import {
   BROWSER_GLOBAL_RESTRICTIONS,
   GUARD_TYPE_RESTRICTIONS
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { ACTION_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { configs, createProcessor } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-import { ACTION_FILES } from './action-files.const.ts';
 import { angularArchitecture } from './angular-architecture.ts';
 
 const ANGULAR_FILES = ['**/*.ts'];

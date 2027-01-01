@@ -13,12 +13,13 @@ import {
   BROWSER_GLOBAL_RESTRICTIONS,
   GUARD_TYPE_RESTRICTIONS
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { ACTION_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
-import { ACTION_FILES, ANGULAR_FILES, ANGULAR_SOURCE_FILES, ANGULAR_TEST_FILES, ROUTES_FILES } from '../common/file-globs.const.ts';
+import { ANGULAR_FILES, ANGULAR_SOURCE_FILES, ANGULAR_TEST_FILES, ROUTES_FILES } from '../common/file-globs.const.ts';
 import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
 import { LAYER_BROWSER_FILES, OUTSIDE_TS_FILES, PURE_LAYER_TS_FILES, UNRESTRICTED_FILES } from '../common/layer-globs.const.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';

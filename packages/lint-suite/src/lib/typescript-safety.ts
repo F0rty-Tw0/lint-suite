@@ -1,9 +1,8 @@
-import { TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
+import { ACTION_FILES, STATE_FILES, STUB_FILES, TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { TEST_CODE_FILES } from '@lint-suite/rule-internals/common/test-folder.const.ts';
 import { defineConfig } from 'eslint/config';
 
-import { ACTION_FILES } from './action-files.const.ts';
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
 import { localPlugin } from './typescript-local-plugin.ts';
 
@@ -165,7 +164,7 @@ export const typescriptSafety = defineConfig([
     }
   },
   {
-    files: ['**/*.stub.ts'],
+    files: STUB_FILES,
     rules: {
       // local/test-file-shape requires STUB: Type; a literal stub would trip
       // no-inferrable-types.
@@ -173,7 +172,7 @@ export const typescriptSafety = defineConfig([
     }
   },
   {
-    files: ['**/*.state.ts'],
+    files: STATE_FILES,
     rules: {
       // NGXS handlers destructure the context: `({ patchState }: StateContext<T>)`.
       '@typescript-eslint/unbound-method': 'off'

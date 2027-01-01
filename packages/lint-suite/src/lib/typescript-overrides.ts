@@ -1,8 +1,6 @@
-import { SPEC_FILES, STORIES_FILES, TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
+import { ACTION_FILES, SPEC_FILES, STORIES_FILES, TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { ACTION_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
-
-import { ACTION_FILES } from './action-files.const.ts';
 
 export const typescriptOverrides = defineConfig([
   {
