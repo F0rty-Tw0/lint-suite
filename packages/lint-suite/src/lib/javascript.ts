@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import { JS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -22,7 +23,7 @@ import tseslint from 'typescript-eslint';
  */
 export const javascript = defineConfig(
   {
-    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs'],
+    files: JS_FILES,
     extends: [js.configs.recommended],
     // Parser and plugin stay so consumer @typescript-eslint/* rules set without `files` still run on JS.
     plugins: { '@typescript-eslint': tseslint.plugin },

@@ -1,3 +1,4 @@
+import { SPEC_FILES, STORIES_FILES, TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { ACTION_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
 import { defineConfig } from 'eslint/config';
 
@@ -5,7 +6,7 @@ import { ACTION_FILES } from './action-files.const.ts';
 
 export const typescriptOverrides = defineConfig([
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: TS_FILES,
     languageOptions: {
       parserOptions: {
         projectService: true
@@ -25,7 +26,7 @@ export const typescriptOverrides = defineConfig([
     }
   },
   {
-    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.spec.js', '**/*.test.js', '**/*.e2e.ts', '**/*.e2e.js'],
+    files: SPEC_FILES,
     rules: {
       'no-empty-function': 'off',
       '@typescript-eslint/no-empty-function': 'off',
@@ -33,7 +34,7 @@ export const typescriptOverrides = defineConfig([
     }
   },
   {
-    files: ['**/*.stories.ts'],
+    files: STORIES_FILES,
     rules: {
       '@typescript-eslint/naming-convention': 'off'
     }

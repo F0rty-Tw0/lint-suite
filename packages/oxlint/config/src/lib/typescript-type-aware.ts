@@ -1,6 +1,7 @@
+import { SPEC_FILES, TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import type { OxlintConfig } from 'oxlint';
 
-import { SPEC_FILES, STATE_FILES, TS_FILES } from '../common/file-globs.const.ts';
+import { STATE_FILES } from '../common/file-globs.const.ts';
 
 /**
  * Type-aware `typescript/*` rules for `.ts`, `.tsx`, `.cts` and `.mts` files. Turns on oxlint's `typeAware` option,

@@ -1,3 +1,4 @@
+import { TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { defineConfig } from 'eslint/config';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 
@@ -14,7 +15,7 @@ const pathGroups = [
 
 export const typescriptImports = defineConfig([
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: TS_FILES,
     rules: {
       'import-x/order': [
         'error',

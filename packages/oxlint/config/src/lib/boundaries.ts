@@ -1,11 +1,11 @@
 import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { BOUNDARIES_FILES, STORIES_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
 import { OUTSIDE_FILES, PURE_LAYER_FILES } from '@lint-suite/rule-internals/common/layer-files.const.ts';
 import { PROJECT_CONSTRAINTS } from '@lint-suite/rule-internals/common/project-constraints.const.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import type { DummyRuleMap, OxlintConfig } from 'oxlint';
 
-import { BOUNDARIES_FILES, STORIES_FILES } from '../common/file-globs.const.ts';
 import {
   BOUNDARIES_PLUGIN,
   LOCAL_PLUGIN,

@@ -3,6 +3,7 @@ import meaningfulBarrelPlugin from '@lint-suite/eslint-meaningful-barrel';
 import modularBoundariesPlugin from '@lint-suite/eslint-modular-boundaries';
 import noCrossSliceImportPlugin from '@lint-suite/eslint-no-cross-slice-import';
 import { BOUNDARY_ELEMENTS, BOUNDARY_FILES, BOUNDARY_POLICIES } from '@lint-suite/rule-internals/common/boundaries.const.ts';
+import { BOUNDARIES_FILES, STORIES_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { PROJECT_CONSTRAINTS } from '@lint-suite/rule-internals/common/project-constraints.const.ts';
 import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
 import { defineConfig } from 'eslint/config';
@@ -58,7 +59,7 @@ import { localPlugin } from './typescript-local-plugin.ts';
  */
 export const boundaries = defineConfig([
   {
-    files: ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: BOUNDARIES_FILES,
     plugins: {
       boundaries: boundariesPlugin,
       local: localPlugin,
@@ -118,7 +119,7 @@ export const boundaries = defineConfig([
   },
   ...boundariesLayers,
   {
-    files: ['**/*.stories.ts'],
+    files: STORIES_FILES,
     rules: {
       'boundaries/dependencies': 'off'
     }
