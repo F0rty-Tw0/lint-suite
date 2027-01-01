@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 
+import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it, onTestFinished } from 'vitest';
 
 import { readResolvedSpecifiers, readSpecifiers } from './source-specifiers.ts';
-import type { FixtureWorkspace } from './test/common/fixture-workspace.type.ts';
-import { writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 
 const SOURCE = "import 'a';\nexport const b = import.meta.resolve('b');\n";
 

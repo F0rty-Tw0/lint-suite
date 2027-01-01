@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
+import { buildWorkspace, pathsBelow } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it } from 'vitest';
 
-import { buildWorkspace, pathsBelow } from '../test/utils/build-workspace.spec.util.ts';
 import { buildStyles } from './build-styles.ts';
 
 const optionsOf = (name: string): string => {

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { join, relative } from 'node:path';
 
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it } from 'vitest';
 
-import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 import { buildSettings } from './build-settings.ts';
 

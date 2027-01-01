@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import type * as nodeFs from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
-import { describe, it, onTestFinished, vi } from 'vitest';
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
+import { describe, it, vi } from 'vitest';
 
 import { gitFiles, walkFiles } from './workspace-files.ts';
 
@@ -34,20 +34,9 @@ vi.mock('node:fs', async (importOriginal): Promise<object> => {
 });
 
 const writeFiles = (files: string[]): string => {
-  const root = mkdtempSync(join(tmpdir(), 'lint-suite-workspace-files-'));
+  const entries = files.map((path): [string, string] => [path, '']);
 
-  onTestFinished((): void => {
-    rmSync(root, { force: true, recursive: true });
-  });
-
-  for (const path of files) {
-    const file = join(root, path);
-
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, '');
-  }
-
-  return root;
+  return buildWorkspace(Object.fromEntries(entries));
 };
 
 const runGit = (directory: string, args: string[]): void => {

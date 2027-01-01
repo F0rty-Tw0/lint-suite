@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { test } from 'vitest';
 
 import type { StylesheetSource } from '../common/no-unstyled-classes.type.ts';
-import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
 import { stylesheetClasses } from './stylesheet-classes.ts';
 

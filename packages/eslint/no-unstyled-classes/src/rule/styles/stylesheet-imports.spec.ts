@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { test } from 'vitest';
 
-import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { fixtureDirectory } from '../test/utils/fixture-template.spec.util.ts';
 import { importSpecifier, resolveStylesheetImport } from './stylesheet-imports.ts';
 

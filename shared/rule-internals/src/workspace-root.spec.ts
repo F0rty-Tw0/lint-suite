@@ -1,28 +1,18 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { onTestFinished, test } from 'vitest';
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
+import { test } from 'vitest';
 
 import { workspaceRoot } from './workspace-root.ts';
 
 const PROJECT = join('libs', 'orders');
 
 const writeFiles = (files: Record<string, string>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'lint-suite-workspace-root-'));
+  const root = buildWorkspace(files);
 
-  onTestFinished((): void => {
-    rmSync(root, { force: true, recursive: true });
-  });
   mkdirSync(join(root, PROJECT), { recursive: true });
-
-  for (const [path, text] of Object.entries(files)) {
-    const file = join(root, path);
-
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
-  }
 
   return root;
 };

@@ -38,7 +38,8 @@
   "devDependencies": {
     "vitest": "catalog:dev",
     "typescript-eslint": "catalog:dev",
-    "@lint-suite/rule-internals": "workspace:*"
+    "@lint-suite/rule-internals": "workspace:*",
+    "@lint-suite/rule-test-support": "workspace:*"
   },
   "nx": {
     "name": "eslint-spec-beside-module",

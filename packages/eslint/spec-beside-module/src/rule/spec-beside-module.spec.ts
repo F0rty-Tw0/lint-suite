@@ -1,7 +1,6 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
+import { writeFiles, writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { RuleTester } from 'eslint';
 import type { Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
@@ -27,20 +26,14 @@ const FILES = [
   'src/domain-logic/service/order.service.spec.ts'
 ];
 
-const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-spec-beside-module-'));
-const directory = realpathSync(temporary);
+const { directory, dispose } = writeTempWorkspace({});
 const workspace = join(directory, 'test', 'shop');
+const paths = ['nx.json', 'package.json', ...FILES];
+const files = paths.map((path): [string, string] => [path, '{}']);
 
-for (const path of ['nx.json', 'package.json', ...FILES]) {
-  const file = join(workspace, path);
+writeFiles(workspace, Object.fromEntries(files));
 
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '{}');
-}
-
-afterAll(() => {
-  rmSync(directory, { force: true, recursive: true });
-});
+afterAll(dispose);
 
 const ORDER = 'src/domain-logic/order.ts';
 const NO_LAYER = 'src/orders/order.ts';

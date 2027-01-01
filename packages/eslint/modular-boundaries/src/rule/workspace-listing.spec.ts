@@ -3,10 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { onTestFinished, test } from 'vitest';
 
 import type { WorkspaceListing } from './common/modular-boundaries.type.ts';
-import { writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 import { listWorkspaceFiles } from './workspace-listing.ts';
 
 type ListedWorkspace = {

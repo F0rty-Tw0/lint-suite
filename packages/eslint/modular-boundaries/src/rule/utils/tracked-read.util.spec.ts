@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { onTestFinished, test } from 'vitest';
 
 import type { ConfigError } from '../common/modular-boundaries.type.ts';
-import { writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { readTracked, readTrackedData } from './tracked-read.util.ts';
 
 test('readTracked parses by file name and records the value', (): void => {

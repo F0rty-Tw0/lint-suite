@@ -3,11 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { buildWorkspace, pathsBelow, writeFiles } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterEach, describe, it, vi } from 'vitest';
 
 import { STALE_AFTER_MS } from '../common/no-unstyled-classes.const.ts';
 import type { BuildSettings } from '../common/no-unstyled-classes.type.ts';
-import { buildWorkspace, pathsBelow, writeFiles } from '../test/utils/build-workspace.spec.util.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 import { buildProjects } from './build-projects.ts';
 

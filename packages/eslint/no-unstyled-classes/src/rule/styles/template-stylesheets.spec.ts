@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
+import { buildWorkspace, writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterAll, test, vi } from 'vitest';
 
-import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { fixtureCase, fixtureDirectory, fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
 import { stylesheetClasses } from './stylesheet-classes.ts';
 import { buildStylesheets, templateStylesheets } from './template-stylesheets.ts';
@@ -24,19 +22,10 @@ const WORKSPACE_FILES = {
   'libs/ui/src/styles.scss': '.lib-one {}'
 };
 
-const workspace = mkdtempSync(join(tmpdir(), 'lint-suite-template-stylesheets-'));
+const { directory: workspace, dispose } = writeTempWorkspace(WORKSPACE_FILES);
 const libraryTemplate = join(workspace, 'libs/ui/src/card.component.html');
 
-for (const [path, content] of Object.entries(WORKSPACE_FILES)) {
-  const file = join(workspace, path);
-
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, content);
-}
-
-afterAll(() => {
-  rmSync(workspace, { force: true, recursive: true });
-});
+afterAll(dispose);
 
 test('knows the classes of the component stylesheet', () => {
   const lookup = templateStylesheets(appTemplate, '', globalDirectory, []);

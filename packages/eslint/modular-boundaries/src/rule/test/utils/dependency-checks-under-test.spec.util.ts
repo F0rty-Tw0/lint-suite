@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import json from '@eslint/json';
+import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
 import { LINTER_LANGUAGE_OPTIONS_STUB } from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
 import { Linter, RuleTester } from 'eslint';
 import type { ESLint } from 'eslint';
@@ -10,7 +11,6 @@ import { describe, test } from 'vitest';
 
 import plugin from '../../../index.ts';
 import type { DependencyChecksOptions } from '../../common/dependency-checks.type.ts';
-import type { FixtureWorkspace } from '../common/fixture-workspace.type.ts';
 
 const pluginRule = plugin.rules?.['dependency-checks'];
 

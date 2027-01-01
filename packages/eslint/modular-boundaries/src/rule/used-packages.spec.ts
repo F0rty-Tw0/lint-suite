@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
 
+import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
 import { describe, it, onTestFinished, vi } from 'vitest';
 
 import { DEFAULT_IGNORED_FILES } from './common/dependency-checks.const.ts';
 import type { WorkspaceModel } from './common/modular-boundaries.type.ts';
-import type { FixtureWorkspace } from './test/common/fixture-workspace.type.ts';
 import { copyFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 import { usedPackagesFor } from './used-packages.ts';
 import { buildWorkspaceModel, validateModel } from './workspace-model.ts';

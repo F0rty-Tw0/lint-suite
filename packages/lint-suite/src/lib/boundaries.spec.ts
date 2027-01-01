@@ -1,7 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
 import type { CompatibleConfigArray } from 'typescript-eslint';
@@ -57,21 +56,8 @@ const manifestFiles: Record<string, string> = {
   'packages/web/package.json': JSON.stringify(unusedManifest)
 };
 
-const writeWorkspace = (entries: Record<string, string>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'lint-suite-boundaries-'));
-
-  for (const [path, text] of Object.entries(entries)) {
-    const file = join(root, path);
-
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
-  }
-
-  return root;
-};
-
-const workspace = writeWorkspace(files);
-const manifestWorkspace = writeWorkspace(manifestFiles);
+const { directory: workspace, dispose } = writeTempWorkspace(files);
+const { directory: manifestWorkspace, dispose: disposeManifests } = writeTempWorkspace(manifestFiles);
 const manifestPath = join(manifestWorkspace, 'packages/web/package.json');
 
 const eslint = new ESLint({
@@ -131,8 +117,8 @@ const isPresetRule = (ruleId: string | null): boolean => {
 };
 
 afterAll(() => {
-  rmSync(workspace, { force: true, recursive: true });
-  rmSync(manifestWorkspace, { force: true, recursive: true });
+  dispose();
+  disposeManifests();
 });
 
 describe('boundaries', () => {

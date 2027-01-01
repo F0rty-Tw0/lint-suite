@@ -1,8 +1,8 @@
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import type { RuleTester } from 'eslint';
 import { afterAll, describe } from 'vitest';
 
 import { jsonRuleTester, packageCase, rule } from './test/utils/dependency-checks-under-test.spec.util.ts';
-import { writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 
 type Entries = Record<string, string>;
 

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it } from 'vitest';
 
-import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { parseJson, readJson } from './json-file.ts';
 
 describe('FEATURE: JSON files', (): void => {

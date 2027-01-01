@@ -1,7 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { optionFolders, sourcePath, workspacePath } from './file-path.ts';
@@ -14,18 +13,10 @@ const PROJECT_FILES = [
   'test/single/package.json'
 ];
 
-const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-file-path-'));
+const files = PROJECT_FILES.map((path): [string, string] => [path, '{}']);
+const { directory: temporary, dispose } = writeTempWorkspace(Object.fromEntries(files));
 
-for (const path of PROJECT_FILES) {
-  const file = join(temporary, path);
-
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '{}');
-}
-
-afterAll(() => {
-  rmSync(temporary, { force: true, recursive: true });
-});
+afterAll(dispose);
 
 const SHOP = 'test/shop';
 const COMMON = 'test/shop/libs/common';

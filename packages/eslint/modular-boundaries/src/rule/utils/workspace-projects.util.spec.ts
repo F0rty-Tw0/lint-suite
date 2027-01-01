@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { onTestFinished, test } from 'vitest';
 
 import type { ConfigError } from '../common/modular-boundaries.type.ts';
-import { writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { listWorkspaceFiles } from '../workspace-listing.ts';
 import { packageNameIndex, projectRootIndex, readWorkspaceProjects } from './workspace-projects.util.ts';
 

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it, onTestFinished } from 'vitest';
 
 import type { Catalogs } from './common/dependency-checks.type.ts';
 import { catalogsFor } from './pnpm-catalogs.ts';
-import { writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 import { buildWorkspaceModel } from './workspace-model.ts';
 
 const ROOT_MANIFEST = '{ "name": "root", "private": true }\n';
