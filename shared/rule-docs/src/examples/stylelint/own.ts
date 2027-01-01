@@ -96,7 +96,8 @@ export const STYLELINT_OWN_EXAMPLES: RuleExample[] = [
   },
   {
     rule: 'lint-suite/no-unused-classes',
-    summary: 'Delete styles for a class that no template of the stylesheet uses, or use the class in a template.',
+    summary:
+      'Delete styles for a class that no template of the stylesheet uses, or use the class in a template. In a global stylesheet, delete styles for a class that nothing in the workspace names.',
     wrong: {
       'card.component.scss': `.card {
   padding: 8px;
@@ -123,6 +124,6 @@ export const STYLELINT_OWN_EXAMPLES: RuleExample[] = [
 `,
       'card.component.html': CARD_TEMPLATE
     },
-    note: 'Nothing is reported when a template builds its class names in a way the rule cannot read, such as `[ngClass]="classes"`.'
+    note: 'In a stylesheet with templates, nothing is reported when one of them builds its class names in a way the rule cannot read, such as `[ngClass]="classes"`. A stylesheet without a template is checked only when the `styles` of a build name it or a stylesheet named there loads it. List classes that a library sets in `ignoreClassPatterns`.'
   }
 ];
