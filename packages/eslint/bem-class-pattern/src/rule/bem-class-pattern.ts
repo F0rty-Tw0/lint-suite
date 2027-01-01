@@ -1,16 +1,15 @@
 import type { TmplAstElement } from '@angular/compiler';
 
 import { literalClasses } from '@lint-suite/rule-internals/utils/literal-classes.util.ts';
+import { templateServices } from '@lint-suite/rule-internals/utils/template-services.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
-import type { MessageIds, RuleOptions, TemplateParserServices } from './common/bem-class-pattern.type.ts';
+import type { MessageIds, RuleOptions } from './common/bem-class-pattern.type.ts';
 import { isMisshapenClass } from './utils/misshapen-class.util.ts';
 
 type Options = [RuleOptions];
-
-const PARSER_REQUIRED = "bem-class-pattern requires '@angular-eslint/template-parser'.";
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description: "Enforce the BEM pattern 'block__element--modifier' for class names"
@@ -58,22 +57,11 @@ const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/bem-class-pattern#readme'
 );
 
-const isTemplateServices = (services: object): services is TemplateParserServices => {
-  if (!('convertNodeSourceSpanToLoc' in services)) return false;
-
-  return typeof services.convertNodeSourceSpanToLoc === 'function';
-};
-
 export default createRule<Options, MessageIds>({
   name: 'bem-class-pattern',
   meta,
   create(context, [options]): TSESLint.RuleListener {
-    const { parserServices } = context.sourceCode;
-
-    if (parserServices === undefined) throw new Error(PARSER_REQUIRED);
-
-    if (!isTemplateServices(parserServices)) throw new Error(PARSER_REQUIRED);
-
+    const parserServices = templateServices(context.sourceCode, 'bem-class-pattern');
     const ignored = options.ignoreClassPatterns.map(toRegExp);
     const listeners: TSESLint.RuleListener = {
       Element(node: TmplAstElement): void {
