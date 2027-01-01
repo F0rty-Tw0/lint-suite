@@ -40,6 +40,144 @@ export class Cart {
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unused-angular-fields#readme)
 
+### `local/component-folder`
+
+Give each component with a template or style file a folder of its own, with the name of its file. A component that is alone in its layer folder may stay there.
+
+**Error**
+
+**Wrong**
+
+`src/app/orders/ui/order-card.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-card', templateUrl: './order-card.component.html' })
+export class OrderCardComponent {}
+```
+
+`src/app/orders/ui/order-card.component.html`
+
+```html
+<p>Card</p>
+```
+
+`src/app/orders/ui/order-list.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-list', templateUrl: './order-list.component.html' })
+export class OrderListComponent {}
+```
+
+`src/app/orders/ui/order-list.component.html`
+
+```html
+<p>List</p>
+```
+
+**Right**
+
+`src/app/orders/ui/order-card/order-card.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-card', templateUrl: './order-card.component.html' })
+export class OrderCardComponent {}
+```
+
+`src/app/orders/ui/order-card/order-card.component.html`
+
+```html
+<p>Card</p>
+```
+
+`src/app/orders/ui/order-list/order-list.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-list', templateUrl: './order-list.component.html' })
+export class OrderListComponent {}
+```
+
+`src/app/orders/ui/order-list/order-list.component.html`
+
+```html
+<p>List</p>
+```
+
+Services, directives and components with an inline template may stand beside the folders. With the option `requireFolder`, a component that is alone needs the folder too.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/component-folder#readme)
+
+### `local/no-component-tag-query`
+
+Do not look for another component in the DOM by its tag. Use `viewChild()`, an input or output, or a method on a shared service.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const focusLanguages = (page: Document): void => {
+  page.querySelector<HTMLSelectElement>('app-language-menu select')?.focus();
+};
+```
+
+**Right**
+
+```ts
+export const focusFirstButton = (page: Document): void => {
+  page.querySelector<HTMLButtonElement>('.toolbar__button')?.focus();
+};
+```
+
+When somebody renames the selector of the component, the lookup finds nothing, and no test or type error tells. Tests and page objects are not checked.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-component-tag-query#readme)
+
+### `local/no-public-writable-signal`
+
+Keep a writable signal of a service private. Give out `asReadonly()`, and change the value in a method of the service.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartService {
+  public readonly count = signal(0);
+}
+```
+
+**Right**
+
+```ts
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartService {
+  private readonly items = signal(0);
+
+  public readonly count = this.items.asReadonly();
+
+  public add(): void {
+    this.items.update((items) => items + 1);
+  }
+}
+```
+
+A public `ResourceRef`, such as the result of `rxResource()`, is writable too. Components and directives are not checked.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-public-writable-signal#readme)
+
 ### `@angular-eslint/computed-must-return`
 
 Return a value from the function you pass to `computed()`. Without `return`, the signal is always `undefined`.

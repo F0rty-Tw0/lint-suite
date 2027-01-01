@@ -22,6 +22,83 @@ export class Cart {
 `
   },
   {
+    rule: 'local/component-folder',
+    summary:
+      'Give each component with a template or style file a folder of its own, with the name of its file. A component that is alone in its layer folder may stay there.',
+    wrong: {
+      'src/app/orders/ui/order-card.component.ts': `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-card', templateUrl: './order-card.component.html' })
+export class OrderCardComponent {}
+`,
+      'src/app/orders/ui/order-card.component.html': `<p>Card</p>
+`,
+      'src/app/orders/ui/order-list.component.ts': `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-list', templateUrl: './order-list.component.html' })
+export class OrderListComponent {}
+`,
+      'src/app/orders/ui/order-list.component.html': `<p>List</p>
+`
+    },
+    right: {
+      'src/app/orders/ui/order-card/order-card.component.ts': `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-card', templateUrl: './order-card.component.html' })
+export class OrderCardComponent {}
+`,
+      'src/app/orders/ui/order-card/order-card.component.html': `<p>Card</p>
+`,
+      'src/app/orders/ui/order-list/order-list.component.ts': `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-list', templateUrl: './order-list.component.html' })
+export class OrderListComponent {}
+`,
+      'src/app/orders/ui/order-list/order-list.component.html': `<p>List</p>
+`
+    },
+    note: 'Services, directives and components with an inline template may stand beside the folders. With the option `requireFolder`, a component that is alone needs the folder too.'
+  },
+  {
+    rule: 'local/no-component-tag-query',
+    summary:
+      'Do not look for another component in the DOM by its tag. Use `viewChild()`, an input or output, or a method on a shared service.',
+    wrong: `export const focusLanguages = (page: Document): void => {
+  page.querySelector<HTMLSelectElement>('app-language-menu select')?.focus();
+};
+`,
+    right: `export const focusFirstButton = (page: Document): void => {
+  page.querySelector<HTMLButtonElement>('.toolbar__button')?.focus();
+};
+`,
+    note: 'When somebody renames the selector of the component, the lookup finds nothing, and no test or type error tells. Tests and page objects are not checked.'
+  },
+  {
+    rule: 'local/no-public-writable-signal',
+    summary: 'Keep a writable signal of a service private. Give out `asReadonly()`, and change the value in a method of the service.',
+    wrong: `import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartService {
+  public readonly count = signal(0);
+}
+`,
+    right: `import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartService {
+  private readonly items = signal(0);
+
+  public readonly count = this.items.asReadonly();
+
+  public add(): void {
+    this.items.update((items) => items + 1);
+  }
+}
+`,
+    note: 'A public `ResourceRef`, such as the result of `rxResource()`, is writable too. Components and directives are not checked.'
+  },
+  {
     rule: '@angular-eslint/prefer-signals',
     summary:
       'Use signal functions such as `input()` and `viewChild()` instead of `@Input()` and `@ViewChild()`, and make every signal field `readonly`.',

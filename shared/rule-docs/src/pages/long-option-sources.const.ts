@@ -10,6 +10,7 @@ export const LONG_OPTION_SOURCES = {
   boundaries: {
     '@typescript-eslint/no-restricted-imports': 'packages/lint-suite/src/lib/layer-restrictions.const.ts',
     'boundaries/dependencies': 'shared/rule-internals/src/common/boundaries.const.ts',
+    'local/barrel-layers': 'shared/rule-internals/src/common/boundaries.const.ts',
     'modular-boundaries/modular-boundaries': 'shared/rule-internals/src/common/project-constraints.const.ts'
   },
   stylelint: {

@@ -9,6 +9,80 @@ This preset checks imports in JavaScript and TypeScript files, and each `package
 
 ## Rules added by lint-suite
 
+### `local/barrel-layers`
+
+The layer rules also hold for a name that comes through a barrel: the file that declares it decides. Pass the value in as an input, or use the service in `feature/`.
+
+**Error**
+
+Off in `*.stories.ts`
+
+**Options**
+
+See [`shared/rule-internals/src/common/boundaries.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/boundaries.const.ts)
+
+**Wrong**
+
+`src/orders/ui/order-total.ts`
+
+```ts
+import { orderTotal } from '../index';
+
+export const label = `Total: ${orderTotal([1, 2])}`;
+```
+
+`src/orders/index.ts`
+
+```ts
+export { ORDER_LIMIT } from './common/order-limit';
+export { orderTotal } from './domain-logic/order-total';
+```
+
+`src/orders/common/order-limit.ts`
+
+```ts
+export const ORDER_LIMIT = 10;
+```
+
+`src/orders/domain-logic/order-total.ts`
+
+```ts
+export const orderTotal = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+```
+
+**Right**
+
+`src/orders/ui/order-total.ts`
+
+```ts
+import { ORDER_LIMIT } from '../index';
+
+export const label = (total: number): string => `Total: ${total} of ${ORDER_LIMIT}`;
+```
+
+`src/orders/index.ts`
+
+```ts
+export { ORDER_LIMIT } from './common/order-limit';
+export { orderTotal } from './domain-logic/order-total';
+```
+
+`src/orders/common/order-limit.ts`
+
+```ts
+export const ORDER_LIMIT = 10;
+```
+
+`src/orders/domain-logic/order-total.ts`
+
+```ts
+export const orderTotal = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+```
+
+Most useful for workspace packages: `boundaries/dependencies` sees only their `src/index.ts`, which is in no layer.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/barrel-layers#readme)
+
 ### `local/file-kind-placement`
 
 Put a file in the layer folder of its kind. The kind is the part of the name before `.ts`: a `.guard.ts` file belongs in `feature/`, a `.api.ts` file in `data-access/`, a `.util.ts` file in `utils/`.
@@ -33,9 +107,43 @@ export const canOpenOrder = (): boolean => true;
 export const canOpenOrder = (): boolean => true;
 ```
 
-A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option.
+A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option. With the option `filesWithoutLayer`, a file outside the layer folders is reported too.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/file-kind-placement#readme)
+
+### `local/layer-packages`
+
+Import app-wide services from npm only in the layers where they belong: `Router` and `TranslocoService` in `feature/` and `domain-logic/`, `ActivatedRoute`, `FastifyRequest` and `FastifyReply` in `feature/`, and the `Store` of NGXS in a `*.state.service.ts` file.
+
+**Error**
+
+Off in `package.json`
+
+**Wrong**
+
+`src/orders/ui/order-card.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+
+export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+```
+
+**Right**
+
+`src/orders/feature/order-page.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+
+export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+```
+
+`RouterLink`, `TranslocoPipe` and the other exports of these packages stay allowed. Tests are not checked. Change the list of a package with the `packages` option.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/layer-packages#readme)
 
 ### `modular-boundaries/dependency-checks`
 
@@ -345,7 +453,7 @@ export { BOOK_LIMIT } from '../../common/limits';
 export const BOOK_LIMIT = 10;
 ```
 
-A slice is a folder that holds a layer folder and stands beside another such folder in `src/` or `src/app/`.
+A slice is a folder that holds a layer folder and stands beside another such folder in `src/`, `src/app/` or `src/lib/`. In `src/lib/`, only two slices that import each other are reported.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme)
 

@@ -13,6 +13,38 @@ const WEB_PACKAGE = `{
 
 export const BOUNDARIES_OWN_EXAMPLES: RuleExample[] = [
   {
+    rule: 'local/barrel-layers',
+    summary:
+      'The layer rules also hold for a name that comes through a barrel: the file that declares it decides. Pass the value in as an input, or use the service in `feature/`.',
+    wrong: {
+      'src/orders/ui/order-total.ts': `import { orderTotal } from '../index';
+
+export const label = \`Total: \${orderTotal([1, 2])}\`;
+`,
+      'src/orders/index.ts': `export { ORDER_LIMIT } from './common/order-limit';
+export { orderTotal } from './domain-logic/order-total';
+`,
+      'src/orders/common/order-limit.ts': `export const ORDER_LIMIT = 10;
+`,
+      'src/orders/domain-logic/order-total.ts': `export const orderTotal = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+`
+    },
+    right: {
+      'src/orders/ui/order-total.ts': `import { ORDER_LIMIT } from '../index';
+
+export const label = (total: number): string => \`Total: \${total} of \${ORDER_LIMIT}\`;
+`,
+      'src/orders/index.ts': `export { ORDER_LIMIT } from './common/order-limit';
+export { orderTotal } from './domain-logic/order-total';
+`,
+      'src/orders/common/order-limit.ts': `export const ORDER_LIMIT = 10;
+`,
+      'src/orders/domain-logic/order-total.ts': `export const orderTotal = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
+`
+    },
+    note: 'Most useful for workspace packages: `boundaries/dependencies` sees only their `src/index.ts`, which is in no layer.'
+  },
+  {
     rule: 'local/file-kind-placement',
     summary:
       'Put a file in the layer folder of its kind. The kind is the part of the name before `.ts`: a `.guard.ts` file belongs in `feature/`, a `.api.ts` file in `data-access/`, a `.util.ts` file in `utils/`.',
@@ -24,7 +56,27 @@ export const BOUNDARIES_OWN_EXAMPLES: RuleExample[] = [
       'orders/feature/order.guard.ts': `export const canOpenOrder = (): boolean => true;
 `
     },
-    note: 'A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option.'
+    note: 'A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option. With the option `filesWithoutLayer`, a file outside the layer folders is reported too.'
+  },
+  {
+    rule: 'local/layer-packages',
+    summary:
+      'Import app-wide services from npm only in the layers where they belong: `Router` and `TranslocoService` in `feature/` and `domain-logic/`, `ActivatedRoute`, `FastifyRequest` and `FastifyReply` in `feature/`, and the `Store` of NGXS in a `*.state.service.ts` file.',
+    wrong: {
+      'src/orders/ui/order-card.ts': `import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+
+export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+`
+    },
+    right: {
+      'src/orders/feature/order-page.ts': `import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+
+export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+`
+    },
+    note: '`RouterLink`, `TranslocoPipe` and the other exports of these packages stay allowed. Tests are not checked. Change the list of a package with the `packages` option.'
   },
   {
     rule: 'meaningful-barrel/meaningful-barrel',
@@ -139,7 +191,7 @@ export const orderLimit = BOOK_LIMIT;
       'src/common/limits.ts': `export const BOOK_LIMIT = 10;
 `
     },
-    note: 'A slice is a folder that holds a layer folder and stands beside another such folder in `src/` or `src/app/`.'
+    note: 'A slice is a folder that holds a layer folder and stands beside another such folder in `src/`, `src/app/` or `src/lib/`. In `src/lib/`, only two slices that import each other are reported.'
   },
   {
     rule: '@typescript-eslint/no-restricted-imports',
