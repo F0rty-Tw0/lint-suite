@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
+import { STALE_AFTER_MS } from '@lint-suite/rule-internals/timed-cache.ts';
 import { LINTER_LANGUAGE_OPTIONS_STUB } from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
 import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
 
 import plugin from '../../index.ts';
-import { STALE_AFTER_MS } from '../common/modular-boundaries.const.ts';
 import { projectGraphFor } from '../project-graph.ts';
 import { validateModel, workspaceModelFor } from '../workspace-model.ts';
 import { BENCHMARK_FILES_PER_PROJECT, BENCHMARK_PROJECT_COUNT } from './common/modular-boundaries.const.ts';

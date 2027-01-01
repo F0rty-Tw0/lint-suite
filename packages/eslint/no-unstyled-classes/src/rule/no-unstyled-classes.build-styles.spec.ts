@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 
-import { STALE_AFTER_MS } from '@lint-suite/rule-internals/common/build-styles.const.ts';
+import { STALE_AFTER_MS } from '@lint-suite/rule-internals/timed-cache.ts';
 import { buildWorkspace, writeFiles } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterEach, describe, it, vi } from 'vitest';
 

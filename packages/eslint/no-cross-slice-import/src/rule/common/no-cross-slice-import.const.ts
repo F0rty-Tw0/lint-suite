@@ -24,9 +24,6 @@ export const SHARED_FOLDERS: string[] = [
   'utils'
 ];
 
-/** An editor keeps the rule loaded, so new folders have to show up after a while. */
-export const STALE_AFTER_MS = 10_000;
-
 const docs: TSESLint.RuleMetaDataDocs = {
   description: 'Disallow a feature slice from importing another slice or `shell/`'
 };

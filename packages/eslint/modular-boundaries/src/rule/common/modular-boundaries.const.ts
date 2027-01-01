@@ -13,8 +13,6 @@ export const MANIFEST_NAMES: string[] = ['package.json', 'project.json', 'moon.y
 
 export const SOURCE_EXTENSIONS: string[] = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'];
 
-export const STALE_AFTER_MS = 10_000;
-
 const messages: Record<MessageIds, string> = {
   noRelativeOrAbsoluteImportsAcrossLibraries:
     "Projects should use the package name or path alias to import '{{target}}' from '{{source}}', not a relative path.",

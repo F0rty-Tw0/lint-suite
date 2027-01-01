@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { STALE_AFTER_MS } from '@lint-suite/rule-internals/timed-cache.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STALE_AFTER_MS } from './common/no-cross-slice-import.const.ts';
 import { sliceFoldersIn } from './slice-folders.ts';
 
 describe('FEATURE: slice folders', () => {

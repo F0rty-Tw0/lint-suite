@@ -1,19 +1,12 @@
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
+import { timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
 import { targetMatcher } from '@lint-suite/rule-internals/utils/export-targets.util.ts';
 import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
 import { readConfigFile, sys } from 'typescript';
 
 import { INDEX_FILE } from './common/meaningful-barrel.const.ts';
-
-type FolderAliases = {
-  readonly isNamed: GlobMatcher;
-  readonly checkedAt: number;
-};
-
-/** An editor keeps the rule loaded, so a tsconfig is read again after this time. */
-const STALE_AFTER_MS = 10_000;
 
 const CONFIG_FILES = ['tsconfig.base.json', 'tsconfig.json'];
 
@@ -21,8 +14,6 @@ const BARE_INDEX = 'index';
 
 /** The source files that TypeScript looks for when a target has no extension. */
 const RESOLVED_SUFFIX = '.{ts,tsx,js,jsx}';
-
-const aliasesByFolder = new Map<string, FolderAliases>();
 
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);
 
@@ -84,24 +75,17 @@ const barrelTargets = (folder: string, configFile: string): string[] => {
   return files.map((file) => withForwardSlashes(relative(folder, file)));
 };
 
-const folderAliases = (folder: string): FolderAliases => {
-  const now = Date.now();
-  const cached = aliasesByFolder.get(folder);
-  const isFresh = cached !== undefined && now - cached.checkedAt <= STALE_AFTER_MS;
-
-  if (isFresh) return cached;
-
+const readFolderAliases = (folder: string): GlobMatcher => {
   const targets = CONFIG_FILES.flatMap((configFile) => barrelTargets(folder, configFile));
-  const isNamed = targetMatcher(targets);
-  const aliases: FolderAliases = { isNamed, checkedAt: now };
 
-  aliasesByFolder.set(folder, aliases);
-
-  return aliases;
+  return targetMatcher(targets);
 };
 
+/** Matches the files, relative to `folder`, that a tsconfig in it names. */
+const folderAliases = timedCache(readFolderAliases);
+
 const isNamedFrom = (folder: string, file: string): boolean => {
-  const { isNamed } = folderAliases(folder);
+  const isNamed = folderAliases(folder);
   const isNamedHere = isNamed(relative(folder, file));
 
   if (isNamedHere) return true;

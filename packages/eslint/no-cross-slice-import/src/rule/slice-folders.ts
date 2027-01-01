@@ -1,17 +1,11 @@
 import type { Dirent } from 'node:fs';
 import { join, parse } from 'node:path';
 
+import { timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
 import { readableEntries } from '@lint-suite/rule-internals/workspace-files.ts';
 
-import { LAYER_FOLDERS, SHARED_FOLDERS, STALE_AFTER_MS } from './common/no-cross-slice-import.const.ts';
+import { LAYER_FOLDERS, SHARED_FOLDERS } from './common/no-cross-slice-import.const.ts';
 import type { SliceFolders } from './common/no-cross-slice-import.type.ts';
-
-type CachedFolders = {
-  readonly folders: SliceFolders;
-  readonly readAt: number;
-};
-
-const cache = new Map<string, CachedFolders>();
 
 const isLayerFolder = (entry: Dirent): boolean => {
   return entry.isDirectory() && LAYER_FOLDERS.includes(entry.name);
@@ -38,16 +32,4 @@ const readFolders = (container: string): SliceFolders => {
 };
 
 /** Reads the disk at most once per folder in `STALE_AFTER_MS`. */
-export const sliceFoldersIn = (container: string): SliceFolders => {
-  const now = Date.now();
-  const cached = cache.get(container);
-  const isFresh = cached !== undefined && now - cached.readAt <= STALE_AFTER_MS;
-
-  if (isFresh) return cached.folders;
-
-  const folders = readFolders(container);
-
-  cache.set(container, { folders, readAt: now });
-
-  return folders;
-};
+export const sliceFoldersIn = timedCache(readFolders);

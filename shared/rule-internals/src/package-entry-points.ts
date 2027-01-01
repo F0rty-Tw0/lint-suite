@@ -3,6 +3,7 @@ import { basename, dirname, join, relative } from 'node:path';
 
 import type { GlobMatcher } from './common/glob-matcher.type.ts';
 import { readJson } from './json-file.ts';
+import { timedCache } from './timed-cache.ts';
 import { targetMatcher } from './utils/export-targets.util.ts';
 import { manifestFiles, manifestTargets } from './utils/manifest-targets.util.ts';
 
@@ -13,11 +14,7 @@ type PackageLookup = {
   readonly isProject: boolean;
   readonly isExported: GlobMatcher;
   readonly isNamed: GlobMatcher;
-  readonly checkedAt: number;
 };
-
-/** An editor keeps the rule loaded, so a package.json is read again after this time. */
-const STALE_AFTER_MS = 10_000;
 
 const MARKER_FILES: string[] = ['project.json', 'ng-package.json'];
 
@@ -25,8 +22,6 @@ const MARKER_FILES: string[] = ['project.json', 'ng-package.json'];
 const PROJECT_FILES: string[] = ['package.json', ...MARKER_FILES];
 
 const BARREL_NAME = 'index.ts';
-
-const lookups = new Map<string, PackageLookup>();
 
 /** The nearest directory at or above `directory` with a package.json, else the file system root. */
 const packageRoot = (directory: string): string => {
@@ -40,13 +35,7 @@ const packageRoot = (directory: string): string => {
 
 const hasOneOf = (directory: string, names: string[]): boolean => names.some((name) => existsSync(join(directory, name)));
 
-const packageLookup = (directory: string): PackageLookup => {
-  const now = Date.now();
-  const cached = lookups.get(directory);
-  const isFresh = cached !== undefined && now - cached.checkedAt <= STALE_AFTER_MS;
-
-  if (isFresh) return cached;
-
+const readPackageLookup = (directory: string): PackageLookup => {
   const root = packageRoot(directory);
   const manifest = readJson(join(root, 'package.json'));
   const targets = manifestTargets(manifest);
@@ -57,12 +46,12 @@ const packageLookup = (directory: string): PackageLookup => {
   const isProject = hasMarker || isParsedRoot;
   const isExported = targetMatcher(targets);
   const isNamed = targetMatcher([...files, ...targets]);
-  const lookup: PackageLookup = { root, isProjectRoot, isProject, isExported, isNamed, checkedAt: now };
-
-  lookups.set(directory, lookup);
+  const lookup: PackageLookup = { root, isProjectRoot, isProject, isExported, isNamed };
 
   return lookup;
 };
+
+const packageLookup = timedCache(readPackageLookup);
 
 /**
  * Whether the exports of `file` are public: the nearest package.json names it, or the file it is built to, as `exports`,
