@@ -100,7 +100,7 @@ export const boundaries = defineConfig([
       // Bad: ui/ imports Router   Good: ui/ has an output, feature/ navigates
       'local/layer-packages': 'error',
       // Feature slices side by side in src/ do not import each other.
-      // Bad: orders/ imports ../books/   Good: move the shared part to common/
+      // Bad: orders/ imports ../books/   Good: move the shared type to common/
       'no-cross-slice-import/no-cross-slice-import': 'error',
       // A barrel that hides nothing only adds a file. The root barrel of a project is exempt.
       // Bad: export * from './total'   Good: export { total } from './total', next to a second file

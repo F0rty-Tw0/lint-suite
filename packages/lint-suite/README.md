@@ -220,9 +220,10 @@ of date as well.
 `no-unstyled-classes`, `no-unused-classes` and `component-folder` cache parsed
 component metadata, stylesheets, and templates in memory and mirror those entries to
 `node_modules/.cache/lint-suite/` under the current working directory at
-process exit. Each cache is isolated by its owning scoped plugin's package
-name, version, and cache format. Upgrading one plugin invalidates its own
-entries without reusing or overwriting the cache of another.
+process exit. `barrel-layers` and `modular-boundaries` do the same with the
+exports of barrels and with config files. Each cache is isolated by its owning
+scoped plugin's package name, version, and cache format. Upgrading one plugin
+invalidates its own entries without reusing or overwriting the cache of another.
 
 Entries are also invalidated by file mtime and size. Malformed disk entries
 are discarded and rebuilt. Set `LINT_SUITE_CACHE_DIR` to choose a directory,
