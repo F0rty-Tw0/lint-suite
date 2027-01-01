@@ -15,7 +15,7 @@ const HOST_PSEUDOS = new Set([':host', ':host-context']);
 const NG_DEEP_PSEUDO = '::ng-deep';
 const REGEXP_META = /[.*+?^${}()|[\]\\]/gu;
 
-const escapeRegExp = (part: string): string => {
+export const escapeRegExp = (part: string): string => {
   return part.replaceAll(REGEXP_META, '\\$&');
 };
 

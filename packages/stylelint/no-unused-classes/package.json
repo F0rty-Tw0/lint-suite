@@ -1,7 +1,7 @@
 {
   "name": "@lint-suite/stylelint-no-unused-classes",
   "version": "3.3.1",
-  "description": "Disallow stylesheet classes unused by linked Angular or HTML templates",
+  "description": "Disallow stylesheet classes unused by linked Angular or HTML templates, and global stylesheet classes unused in the workspace",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -31,6 +31,7 @@
   "dependencies": {
     "@angular/compiler": "catalog:angular",
     "postcss": "catalog:styles",
+    "postcss-scss": "catalog:styles",
     "postcss-selector-parser": "catalog:styles"
   },
   "peerDependencies": {
@@ -41,7 +42,7 @@
     "eslint": "catalog:dev",
     "vitest": "catalog:dev",
     "@lint-suite/rule-internals": "workspace:*",
-    "postcss-scss": "catalog:styles"
+    "@lint-suite/rule-test-support": "workspace:*"
   },
   "nx": {
     "name": "stylelint-no-unused-classes",

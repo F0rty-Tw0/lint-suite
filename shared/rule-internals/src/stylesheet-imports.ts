@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
+import type { AtRule, Root } from 'postcss';
+
+const IMPORT_AT_RULES = new Set(['use', 'import', 'forward']);
 const QUOTED = /'([^']*)'|"([^"]*)"/u;
 const SKIPPED_PREFIXES = ['sass:', 'http', 'url('];
 
@@ -35,6 +38,24 @@ export const importSpecifier = (params: string): string | null => {
   if (!isCandidate) return null;
 
   return specifier;
+};
+
+/** The specifiers of every `@use`, `@import` and `@forward` in `root` that may name a file, in the order of the text. */
+export const stylesheetImports = (root: Root): string[] => {
+  const specifiers: string[] = [];
+  const onAtRule = (node: AtRule): void => {
+    const isImport = IMPORT_AT_RULES.has(node.name);
+
+    if (!isImport) return;
+
+    const specifier = importSpecifier(node.params);
+
+    if (specifier !== null) specifiers.push(specifier);
+  };
+
+  root.walkAtRules(onAtRule);
+
+  return specifiers;
 };
 
 const candidatesOf = (path: string): string[] => {

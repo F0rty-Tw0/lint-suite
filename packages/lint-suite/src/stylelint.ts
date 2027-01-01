@@ -29,7 +29,8 @@ const stylesheetRules: Config = {
     // Bad: // gap: 1px;
     // Good: delete it, or say in words what a reader should know
     'lint-suite/no-commented-out-code': true,
-    // A stylesheet class no linked template uses is reported.
+    // A stylesheet class no linked template uses is reported, and so is a class
+    // of a global stylesheet that nothing in the workspace names.
     // Bad: .ghost {} used by no template
     // Good: delete it, or use it in a template
     'lint-suite/no-unused-classes': true,
@@ -59,7 +60,8 @@ const stylesheetRules: Config = {
  *   properties start with `--<block>-`; `--mdc` and `--sys` custom properties are ignored.
  * - `selector-no-unmatchable`: no selectors that can never match an element.
  * - `lint-suite/no-commented-out-code`: no comment that holds code, and no stylesheet with nothing but comments.
- * - `lint-suite/no-unused-classes`: a stylesheet class that no linked template uses; inline styles are not checked.
+ * - `lint-suite/no-unused-classes`: no class that no linked template of the stylesheet uses and, in a global stylesheet,
+ *   none that nothing in the workspace names; inline styles are not checked.
  * - `color-named`, `color-no-hex` and `function-disallowed-list`: no color names, no hex colors and no color functions
  *   such as `rgb()`, `hsl()` and `oklch()`. Use a custom property. Files that define the colors are not checked: their
  *   name is or ends in `token`, `theme`, `color` or `palette`, also in the plural, such as `_tokens.scss` and

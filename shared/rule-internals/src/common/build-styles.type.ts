@@ -29,3 +29,9 @@ export type BuildSettings = {
   readonly styles: string[];
   readonly includePaths: string[];
 };
+
+/** The folder of a workspace and the settings of every project in it. */
+export type WorkspaceBuild = {
+  readonly root: string;
+  readonly projects: BuildSettings[];
+};

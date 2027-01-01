@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
@@ -292,4 +302,22 @@ test('flushes through the per-thread temp file, not the shared process temp path
   flushFileCaches();
 
   assert.match(readFileSync(storedPath, 'utf8'), /TWO/);
+});
+
+test('a link to a device that never ends is not read', () => {
+  const link = join(directory, 'link.scss');
+
+  symlinkSync('/dev/zero', link);
+
+  assert.equal(readCached(freshCache(), link, parse), null);
+  assert.equal(parsed, 0);
+});
+
+test('a link to a file of the system that says it is empty is not read', () => {
+  const link = join(directory, 'link.scss');
+
+  symlinkSync('/proc/version', link);
+
+  // Only Linux has the file.
+  assert.equal(readCached(freshCache(), link, parse) ?? '', '');
 });

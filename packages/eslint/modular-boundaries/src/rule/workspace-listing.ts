@@ -2,7 +2,7 @@ import { basename, extname, join, resolve, sep } from 'node:path';
 
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
-import { gitFiles, walkFiles } from '@lint-suite/rule-internals/workspace-files.ts';
+import { workspaceFiles } from '@lint-suite/rule-internals/workspace-files.ts';
 
 import { MANIFEST_NAMES, SOURCE_EXTENSIONS } from './common/modular-boundaries.const.ts';
 import type { ReadSet, WorkspaceListing } from './common/modular-boundaries.type.ts';
@@ -90,7 +90,7 @@ const splitListing = (root: string, files: string[]): WorkspaceListing => {
  */
 export const listWorkspaceFiles = (root: string, readSet: ReadSet): WorkspaceListing => {
   const base = resolve(root);
-  const listed = gitFiles(base) ?? walkFiles(base);
+  const listed = workspaceFiles(base);
   const isIgnored = nxIgnoreMatcher(base, readSet);
   const kept = withoutIgnored(listed, isIgnored);
   const candidates = kept.map((path) => resolve(base, path));

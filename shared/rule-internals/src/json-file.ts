@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readText } from './text-file.ts';
 
 const LEADING_BOM = /^\uFEFF/u;
 // Both match a string first, so what looks like a comment or a comma inside one stays.
@@ -20,8 +20,12 @@ export const parseJsonc = (text: string): unknown => {
 };
 
 const readParsed = (path: string, parse: (text: string) => unknown): unknown => {
+  const text = readText(path);
+
+  if (text === undefined) return undefined;
+
   try {
-    return parse(readFileSync(path, 'utf8'));
+    return parse(text);
   } catch {
     return undefined;
   }

@@ -83,7 +83,7 @@ Words, Stylelint directives, license headers and SassDoc comments are allowed.
 
 ### `lint-suite/no-unused-classes`
 
-Delete styles for a class that no template of the stylesheet uses, or use the class in a template.
+Delete styles for a class that no template of the stylesheet uses, or use the class in a template. In a global stylesheet, delete styles for a class that nothing in the workspace names.
 
 **Error**
 
@@ -137,7 +137,7 @@ Off in `*.ts`
 </article>
 ```
 
-Nothing is reported when a template builds its class names in a way the rule cannot read, such as `[ngClass]="classes"`.
+In a stylesheet with templates, nothing is reported when one of them builds its class names in a way the rule cannot read, such as `[ngClass]="classes"`. A stylesheet without a template is checked only when the `styles` of a build name it or a stylesheet named there loads it. List classes that a library sets in `ignoreClassPatterns`.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/no-unused-classes#readme)
 

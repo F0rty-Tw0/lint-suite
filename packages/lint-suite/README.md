@@ -682,7 +682,8 @@ lists the checked files and all options.
 
 The `stylelint` preset enables `lint-suite/no-unused-classes`, the dual of
 `no-unstyled-classes`: it reports a class selector in a component stylesheet that no
-template of that component uses.
+template of that component uses, and one in a global stylesheet that nothing in
+the workspace names.
 
 Templates are found from the stylesheet. Every `.ts` file beside it is read for
 `@Component` metadata whose `styleUrl` or `styleUrls` resolves to the linted
@@ -695,8 +696,18 @@ stylesheet, a sibling template of the same name (`card.component.scss` →
 every template anywhere under the working directory whose link resolves to
 it (`node_modules`, `dist`, `coverage`, and dot-folders are skipped), so a
 plain `styles.css` beside an `index.html` and a shared stylesheet linked from
-other folders are both checked. A partial (`_tokens.scss`) or a global
-`styles.scss` that nothing links has no template, and the rule stays silent.
+other folders are both checked.
+
+A stylesheet without a template is checked when it is global: the build settings
+of a project in the workspace name it under `styles`, or a stylesheet named there
+loads it. A class in it is reported when no `.html`, `.ts`, `.tsx`, `.js` or
+`.mjs` file of the workspace names it and no stylesheet of the workspace extends
+it. This is a text search, so a class in `classList.add('has-dialog')` counts as
+used, and `'button--' + size` keeps every class that starts with `button--`.
+Specs, lint configs and files that git ignores do not count. The
+[README of the rule](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/no-unused-classes/README.md#global-stylesheets)
+has the details and the limits. For any other stylesheet without a template, such
+as a partial that only component stylesheets load, the rule stays silent.
 
 Selectors resolve through the same parser as the ESLint rule, so `&__element`,
 `&--modifier`, `&.other`, `& > .child`, `.wrapper &`, `@media` blocks, and
@@ -709,9 +720,9 @@ the output. Arguments of `:host(.dark)` and `:host-context(.rtl)` are skipped, a
 everything after `::ng-deep`, `/deep/`, or `>>>` is skipped too, because those
 classes live in other templates. A selector built with interpolation
 (`.icon-#{$size}`) is never reported, and `@extend .base` counts `base` as
-used.
+used, also with `!optional`.
 
-The template side reads the same sources as `no-unstyled-classes` (including
+For a stylesheet with templates, the template side reads the same sources as `no-unstyled-classes` (including
 `routerLinkActive`, `animate.enter`, and `animate.leave`, static or bound) plus
 `ngClass`, static or bound, `[className]`, `[attr.class]`, and `[classList]`.
 It does not skip custom elements: a class on
@@ -742,8 +753,10 @@ export default {
 - `ignoreClassPatterns` defaults to `['^(js|qa|mat|cdk|mdc)-']`. Each entry is
   compiled with `new RegExp(pattern, 'u')`, and a class matching any of them is
   never reported. A configured list replaces the default one instead of
-  extending it. A value that is no list, or an entry that does not compile, gives
-  Stylelint's invalid-option warning.
+  extending it, so keep the default pattern in it. When a global stylesheet
+  styles classes that a library sets, add them, as in `^swiper-`. A value that is
+  no list, or an entry that does not compile, gives Stylelint's invalid-option
+  warning.
 
 ### Colors
 
@@ -1326,7 +1339,7 @@ covers the later components in the same file.
 - `selector-class-pattern`: BEM-aware class names with ITCSS-style namespace prefixes (`o-`, `c-`, `u-`, `is-`, `has-`, `js-`, `qa-`, etc.)
 - `lint-suite/bem-pattern`: reports selectors and custom properties outside the BEM block named after the file, in `*.component.scss`/`*.component.css` and in stylesheets beside a same-name `.ts` or `.html` file, and in inline component styles; ignores `--mdc`/`--sys` custom properties (see [BEM pattern](#bem-pattern))
 - `lint-suite/no-commented-out-code`: reports comments that hold code and stylesheets that hold only comments (see [No commented-out code](#no-commented-out-code))
-- `lint-suite/no-unused-classes`: reports a class selector no template of the component uses (see [No unused classes](#no-unused-classes))
+- `lint-suite/no-unused-classes`: reports a class selector that no template of the component uses, or that nothing in the workspace names when the stylesheet is global (see [No unused classes](#no-unused-classes))
 - `color-named`, `color-no-hex`, `function-disallowed-list`: report colors written out as a name, a hex value or a function such as `rgb()`, except in files that define them, such as `_tokens.scss` (see [Colors](#colors))
 - `reportDescriptionlessDisables`, `reportNeedlessDisables`, `reportUnscopedDisables`: report a `stylelint-disable` comment without a reason, without a problem to hide or without a rule name (see [Disable comments](#disable-comments))
 - `no-descending-specificity`: disabled

@@ -1,11 +1,9 @@
 import { selectorClasses } from '@lint-suite/rule-internals/selector-classes.ts';
+import { stylesheetImports } from '@lint-suite/rule-internals/stylesheet-imports.ts';
 import { walkResolvedRules } from '@lint-suite/rule-internals/utils/resolved-rules.util.ts';
-import type { AtRule, Root, Rule } from 'postcss';
+import type { Root, Rule } from 'postcss';
 
 import type { StylesheetEntry } from '../common/no-unstyled-classes.type.ts';
-import { importSpecifier } from './stylesheet-imports.ts';
-
-const IMPORT_AT_RULES = new Set(['use', 'import', 'forward']);
 
 const addSelectors = (selectors: string[], entry: StylesheetEntry): void => {
   for (const selector of selectors) {
@@ -16,27 +14,13 @@ const addSelectors = (selectors: string[], entry: StylesheetEntry): void => {
   }
 };
 
-const addImport = (node: AtRule, entry: StylesheetEntry): void => {
-  const isImport = IMPORT_AT_RULES.has(node.name);
-
-  if (!isImport) return;
-
-  const specifier = importSpecifier(node.params);
-
-  if (specifier !== null) entry.imports.push(specifier);
-};
-
 export const collectStylesheet = (root: Root): StylesheetEntry => {
-  const entry: StylesheetEntry = { classes: [], patterns: [], imports: [] };
+  const entry: StylesheetEntry = { classes: [], patterns: [], imports: stylesheetImports(root) };
   const onRule = (_rule: Rule, resolved: string[]): void => {
     addSelectors(resolved, entry);
   };
-  const onAtRule = (node: AtRule): void => {
-    addImport(node, entry);
-  };
 
   walkResolvedRules(root, onRule);
-  root.walkAtRules(onAtRule);
 
   return entry;
 };

@@ -1,24 +1,33 @@
 import type { ClassMatcher } from '@lint-suite/rule-internals/common/class-usage.type.ts';
-import { selectorTemplateClasses } from '@lint-suite/rule-internals/selector-classes.ts';
 import { hasListValues, isPattern } from '@lint-suite/rule-internals/utils/list-options.util.ts';
 import { walkResolvedRules } from '@lint-suite/rule-internals/utils/resolved-rules.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
-import type { AtRule, ChildNode, Root, Rule } from 'postcss';
+import type { Root, Rule } from 'postcss';
 import stylelint from 'stylelint';
 import type { Plugin, PostcssResult, Problem, RuleMeta } from 'stylelint';
 
 import type { RuleOptions } from './common/no-unused-classes.type.ts';
+import { globalWorkspace } from './global/global-workspace.ts';
+import { namedClasses } from './global/named-classes.ts';
+import { workspaceExtends } from './global/workspace-extends.ts';
 import { stylesheetTemplates } from './styles/stylesheet-components.ts';
 import { templateUsage } from './template/template-usage.ts';
+import { extendedClasses } from './utils/extended-classes.util.ts';
+import { emittedClasses, ruleClasses } from './utils/rule-classes.util.ts';
 
 type StylesheetWalker = (root: Root, result: PostcssResult) => void;
+
+type StylesheetUsage = {
+  readonly isUsed: ClassMatcher;
+  readonly rejected: (name: string) => string;
+};
 
 type UnusedContext = {
   readonly result: PostcssResult;
   readonly ignored: RegExp[];
   readonly extended: Set<string>;
   readonly emitted: Set<string>;
-  readonly isUsed: ClassMatcher;
+  readonly usage: StylesheetUsage;
 };
 
 const { createPlugin, utils } = stylelint;
@@ -31,7 +40,9 @@ const rejected = (name: string): string => {
   return `Unexpected class ".${name}" not used by any template of this stylesheet`;
 };
 
-export const messages = utils.ruleMessages(ruleName, { rejected });
+const rejectedGlobal = (name: string): string => `Unexpected class ".${name}" not used anywhere in the workspace`;
+
+export const messages = utils.ruleMessages(ruleName, { rejected, rejectedGlobal });
 
 const meta: RuleMeta = {
   url: 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/no-unused-classes#readme'
@@ -48,63 +59,6 @@ const validate = (result: PostcssResult, primary: true, secondary: RuleOptions |
   return utils.validateOptions(result, ruleName, primaryOptions, secondaryOptions, listOptions);
 };
 
-const addNames = (selector: string, names: Set<string>): void => {
-  for (const name of selectorTemplateClasses(selector)) names.add(name);
-};
-
-const extendedClasses = (root: Root): Set<string> => {
-  const names = new Set<string>();
-  const collect = (atRule: AtRule): void => addNames(atRule.params, names);
-
-  root.walkAtRules('extend', collect);
-
-  return names;
-};
-
-const isEmittingRule = (rule: Rule): boolean => {
-  const isEmittingNode = (node: ChildNode): boolean => {
-    return node.type === 'decl' || node.type === 'atrule';
-  };
-  const children = rule.nodes;
-
-  return children.some(isEmittingNode);
-};
-
-const emittedClasses = (root: Root): Set<string> => {
-  const names = new Set<string>();
-  const visit = (rule: Rule, resolved: string[]): void => {
-    const isEmitting = isEmittingRule(rule);
-
-    if (!isEmitting) return;
-
-    for (const selector of resolved) addNames(selector, names);
-  };
-
-  walkResolvedRules(root, visit);
-
-  return names;
-};
-
-const ruleClasses = (resolved: string[], parents: string[]): string[] => {
-  const inherited = new Set<string>();
-
-  for (const parent of parents) addNames(parent, inherited);
-
-  const own = new Set<string>();
-
-  for (const selector of resolved) {
-    for (const name of selectorTemplateClasses(selector)) {
-      const isInherited = inherited.has(name);
-
-      if (isInherited) continue;
-
-      own.add(name);
-    }
-  }
-
-  return [...own];
-};
-
 const reportUnused = (context: UnusedContext, rule: Rule, name: string): void => {
   const isEmitted = context.emitted.has(name);
 
@@ -115,15 +69,15 @@ const reportUnused = (context: UnusedContext, rule: Rule, name: string): void =>
 
   if (isIgnored) return;
 
-  const isUsed = context.isUsed(name);
-
-  if (isUsed) return;
-
   const isExtended = context.extended.has(name);
 
   if (isExtended) return;
 
-  const message = messages.rejected(name);
+  const isUsed = context.usage.isUsed(name);
+
+  if (isUsed) return;
+
+  const message = context.usage.rejected(name);
   const word = `.${name}`;
   const problem: Problem = {
     ruleName,
@@ -136,6 +90,39 @@ const reportUnused = (context: UnusedContext, rule: Rule, name: string): void =>
   utils.report(problem);
 };
 
+/** Reads the workspace only when it is asked for a class, and its stylesheets only when no template or code file names that. */
+const globalUsage = (file: string): StylesheetUsage | undefined => {
+  const workspace = globalWorkspace(file);
+
+  if (workspace === undefined) return undefined;
+
+  const isUsed = (name: string): boolean => {
+    const isNamed = namedClasses(workspace)(name);
+
+    if (isNamed) return true;
+
+    return workspaceExtends(workspace).has(name);
+  };
+  const usage: StylesheetUsage = { isUsed, rejected: messages.rejectedGlobal };
+
+  return usage;
+};
+
+/** `undefined` when nothing tells which classes of the stylesheet are used. */
+const stylesheetUsage = (file: string): StylesheetUsage | undefined => {
+  const templates = stylesheetTemplates(file);
+
+  if (templates.length === 0) return globalUsage(file);
+
+  const { has, isDynamic } = templateUsage(templates);
+
+  if (isDynamic) return undefined;
+
+  const usage: StylesheetUsage = { isUsed: has, rejected: messages.rejected };
+
+  return usage;
+};
+
 const noUnusedClasses = (primary: true, secondary: RuleOptions | undefined): StylesheetWalker => {
   const walk = (root: Root, result: PostcssResult): void => {
     const isValid = validate(result, primary, secondary);
@@ -146,13 +133,9 @@ const noUnusedClasses = (primary: true, secondary: RuleOptions | undefined): Sty
 
     if (file === undefined) return;
 
-    const templates = stylesheetTemplates(file);
+    const usage = stylesheetUsage(file);
 
-    if (templates.length === 0) return;
-
-    const usage = templateUsage(templates);
-
-    if (usage.isDynamic) return;
+    if (usage === undefined) return;
 
     const patterns = secondary?.ignoreClassPatterns ?? DEFAULT_IGNORE_PATTERNS;
     const ignored = patterns.map(toRegExp);
@@ -163,7 +146,7 @@ const noUnusedClasses = (primary: true, secondary: RuleOptions | undefined): Sty
       ignored,
       extended,
       emitted,
-      isUsed: usage.has
+      usage
     };
     const visit = (rule: Rule, resolved: string[], parents: string[]): void => {
       for (const name of ruleClasses(resolved, parents)) {
@@ -183,7 +166,7 @@ noUnusedClasses.meta = meta;
 
 /**
  * Stylelint plugin providing `lint-suite/no-unused-classes`: reports class selectors in CSS and SCSS
- * that no linked Angular or HTML template uses.
+ * that no linked Angular or HTML template uses. In a global stylesheet of a build, it reports those that nothing in the workspace uses.
  *
  * Rules:
  * - `lint-suite/no-unused-classes`: disallow class selectors that no template of this stylesheet uses.

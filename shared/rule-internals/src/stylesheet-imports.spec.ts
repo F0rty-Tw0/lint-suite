@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
-import { test } from 'vitest';
+import { parse } from 'postcss-scss';
+import { describe, it, test } from 'vitest';
 
-import { fixtureDirectory } from '../test/utils/fixture-template.spec.util.ts';
-import { importSpecifier, resolveStylesheetImport } from './stylesheet-imports.ts';
+import { importSpecifier, resolveStylesheetImport, stylesheetImports } from './stylesheet-imports.ts';
 
-const partials = fixtureDirectory('partials');
+const PARTIALS = {
+  '_list.tokens.scss': '',
+  'shared/_mixins.scss': ''
+};
 
 test('reads the specifier out of single quotes', () => {
   assert.equal(importSpecifier("'./list.tokens'"), './list.tokens');
@@ -34,18 +37,22 @@ test('skips params that hold no quoted specifier', () => {
 });
 
 test('resolves a relative specifier to its underscore partial', () => {
+  const partials = buildWorkspace(PARTIALS);
   const resolved = resolveStylesheetImport('./list.tokens', partials);
 
   assert.equal(resolved, join(partials, '_list.tokens.scss'));
 });
 
 test('resolves a nested specifier that already names the partial', () => {
+  const partials = buildWorkspace(PARTIALS);
   const resolved = resolveStylesheetImport('shared/_mixins', partials);
 
   assert.equal(resolved, join(partials, 'shared', '_mixins.scss'));
 });
 
 test('resolves to null when no candidate exists on disk', () => {
+  const partials = buildWorkspace(PARTIALS);
+
   assert.equal(resolveStylesheetImport('./absent', partials), null);
 });
 
@@ -62,4 +69,22 @@ test('looks beside the importer first, then in each include path in order', () =
 
   assert.equal(near, join(root, 'app', '_near.scss'));
   assert.equal(theme, join(root, 'first', 'theme', '_index.scss'));
+});
+
+describe('FEATURE: the imports of a stylesheet', (): void => {
+  describe('GIVEN a stylesheet with every kind of import', (): void => {
+    it('WHEN its imports are read THEN the specifiers come in the order of the text, also from a nested rule', (): void => {
+      const root = parse("@forward 'a'; .card { @import 'b'; } @use 'c' as *;");
+
+      assert.deepEqual(stylesheetImports(root), ['a', 'b', 'c']);
+    });
+  });
+
+  describe('GIVEN a stylesheet without an import of a file', (): void => {
+    it('WHEN its imports are read THEN built-in modules and other at-rules are left out', (): void => {
+      const root = parse("@use 'sass:math'; @charset 'utf-8'; .card { @include wide('b'); }");
+
+      assert.deepEqual(stylesheetImports(root), []);
+    });
+  });
 });

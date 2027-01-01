@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { buildWorkspace, pathsBelow } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it } from 'vitest';
 
-import { buildStyles } from './build-styles.ts';
+import type { WorkspaceBuild } from '../common/build-styles.type.ts';
+import { buildStyles, workspaceBuild } from './build-styles.ts';
 
 const optionsOf = (name: string): string => {
   return `"styles": ["${name}.scss"], "stylePreprocessorOptions": { "includePaths": ["scss/${name}"] }`;
@@ -39,6 +40,15 @@ const angularCases: [string, string[]][] = [
   ['projects/admin/src/x.html', ['b.scss']],
   ['projects/ui/src/x.html', ['a.scss', 'b.scss']]
 ];
+
+const WORKSPACE_FILES = ['apps/b/src/x.scss', 'libs/ui/src/x.scss', 'x.scss'];
+const ANGULAR_FILES = ['src/x.scss', 'projects/admin/src/x.scss', 'projects/ui/src/x.scss'];
+
+const stylesOf = (root: string, build?: WorkspaceBuild): string[] => {
+  const styles = build?.projects.flatMap((project) => project.styles) ?? [];
+
+  return pathsBelow(root, styles);
+};
 
 describe('FEATURE: the build styles of a template', (): void => {
   describe('GIVEN a workspace with several projects', (): void => {
@@ -102,6 +112,46 @@ describe('FEATURE: the build styles of a template', (): void => {
       const expected = { styles: [], includePaths: [] };
 
       assert.deepEqual(built, expected);
+    });
+  });
+});
+
+describe('FEATURE: the workspace of a file', (): void => {
+  describe('GIVEN a workspace with several projects', (): void => {
+    it.each(WORKSPACE_FILES)('WHEN the file is %s THEN it has the folder and every project of the workspace', (path): void => {
+      const root = buildWorkspace({ ...FILES, ...MANIFESTS, 'package.json': '{}' });
+      const build = workspaceBuild(join(root, path));
+
+      assert.equal(build?.root, root);
+      assert.equal(build.projects.length, 5);
+      assert.deepEqual(stylesOf(root, build), ['a.scss', 'b.scss']);
+    });
+
+    it('WHEN two files of it are looked up THEN both have the same array of projects', (): void => {
+      const root = buildWorkspace({ ...FILES, ...MANIFESTS });
+      const app = workspaceBuild(join(root, 'apps/b/x.scss'));
+      const library = workspaceBuild(join(root, 'libs/ui/x.scss'));
+
+      assert.ok(app);
+      assert.equal(app.projects, library?.projects);
+    });
+  });
+
+  describe('GIVEN an Angular CLI workspace', (): void => {
+    it.each(ANGULAR_FILES)('WHEN the file is %s THEN it has the folder and every project of the angular.json', (path): void => {
+      const root = buildWorkspace({ ...FILES, 'package.json': '{}', 'angular.json': ANGULAR, 'projects/ui/package.json': '{}' });
+      const build = workspaceBuild(join(root, path));
+
+      assert.equal(build?.root, root);
+      assert.deepEqual(stylesOf(root, build), ['a.scss', 'b.scss']);
+    });
+  });
+
+  describe('GIVEN a file outside every project', (): void => {
+    it('WHEN its workspace is looked up THEN there is none', (): void => {
+      const root = buildWorkspace({ 'x.scss': '' });
+
+      assert.equal(workspaceBuild(join(root, 'x.scss')), undefined);
     });
   });
 });

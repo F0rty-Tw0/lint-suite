@@ -1,6 +1,6 @@
 import { dirname, join, sep } from 'node:path';
 
-import type { AngularWorkspace, BuildSettings, BuildStyles } from '../common/build-styles.type.ts';
+import type { AngularWorkspace, BuildSettings, BuildStyles, WorkspaceBuild } from '../common/build-styles.type.ts';
 import { projectRoot } from '../file-path.ts';
 import { readJsonc } from '../json-file.ts';
 import { mergedStyles } from '../utils/declared-styles.util.ts';
@@ -8,6 +8,12 @@ import { workspaceRoot } from '../workspace-root.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 import { buildProjects } from './build-projects.ts';
 import { buildSettings } from './build-settings.ts';
+
+type ProjectLocation = {
+  readonly project: string;
+  readonly workspace: string;
+  readonly angular: AngularWorkspace | undefined;
+};
 
 const NO_STYLES: BuildStyles = { styles: [], includePaths: [] };
 
@@ -43,6 +49,19 @@ const workspaceOf = (project: string, angular?: AngularWorkspace): string => {
   return isInside ? angular.root : root;
 };
 
+const projectLocation = (filename: string): ProjectLocation | undefined => {
+  const directory = dirname(filename);
+  const angular = angularWorkspace(directory);
+  const project = projectFolder(directory, angular);
+
+  if (project === undefined) return undefined;
+
+  const workspace = workspaceOf(project, angular);
+  const location: ProjectLocation = { project, workspace, angular };
+
+  return location;
+};
+
 const hasStyles = ({ styles }: BuildSettings): boolean => styles.length > 0;
 
 /**
@@ -50,13 +69,11 @@ const hasStyles = ({ styles }: BuildSettings): boolean => styles.length > 0;
  * every project, and so has a project that names no existing file.
  */
 export const buildStyles = (templateFilename: string): BuildStyles => {
-  const directory = dirname(templateFilename);
-  const angular = angularWorkspace(directory);
-  const project = projectFolder(directory, angular);
+  const location = projectLocation(templateFilename);
 
-  if (project === undefined) return NO_STYLES;
+  if (location === undefined) return NO_STYLES;
 
-  const workspace = workspaceOf(project, angular);
+  const { project, workspace, angular } = location;
   const nxJson = readJsonc(join(workspace, 'nx.json'));
   const own = buildSettings(project, workspace, nxJson, angular);
   const isStyled = hasStyles(own);
@@ -67,4 +84,19 @@ export const buildStyles = (templateFilename: string): BuildStyles => {
   const projects = buildProjects(workspace, angular);
 
   return mergedStyles(projects.filter(hasStyles));
+};
+
+/**
+ * The workspace that holds `filename`, with every project in it. `undefined` for a file without a project folder. `projects` stays
+ * the same array until `buildProjects` reads the workspace again.
+ */
+export const workspaceBuild = (filename: string): WorkspaceBuild | undefined => {
+  const location = projectLocation(filename);
+
+  if (location === undefined) return undefined;
+
+  const { workspace, angular } = location;
+  const build: WorkspaceBuild = { root: workspace, projects: buildProjects(workspace, angular) };
+
+  return build;
 };

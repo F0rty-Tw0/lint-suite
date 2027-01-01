@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import type * as nodeFs from 'node:fs';
 import { join } from 'node:path';
 
 import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { describe, it, vi } from 'vitest';
 
-import { gitFiles, readableEntries, walkFiles } from './workspace-files.ts';
+import { gitFiles, readableEntries, walkFiles, workspaceFiles } from './workspace-files.ts';
 
 const FULL_FOLDER = 'full';
 const FILE_COUNT = 200_000;
+const COMMITTER = ['-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'commit.gpgsign=false'];
 
 type ReadOptions = {
   readonly withFileTypes: true;
@@ -65,6 +66,15 @@ describe('FEATURE: workspace files', (): void => {
       assert.deepEqual(gitFiles(root)?.toSorted(), ['.gitignore', 'kept.ts']);
     });
 
+    it('WHEN the workspace is listed THEN the files that git ignores are left out', (): void => {
+      const root = writeFiles(['ignored/a.ts', 'kept.ts']);
+
+      writeFileSync(join(root, '.gitignore'), 'ignored/\n');
+      runGit(root, ['init', '-q']);
+
+      assert.deepEqual(workspaceFiles(root).toSorted(), ['.gitignore', 'kept.ts']);
+    });
+
     it('WHEN git lists no file THEN nothing is known', (): void => {
       const root = writeFiles([]);
 
@@ -88,11 +98,42 @@ describe('FEATURE: workspace files', (): void => {
     });
   });
 
+  describe('GIVEN a partial clone that misses a folder', (): void => {
+    it('WHEN git lists it THEN the command that its config names for the remote does not run', (): void => {
+      const root = writeFiles(['a.ts', 'apps/b.ts']);
+      const marker = join(root, '.git', 'marker');
+
+      runGit(root, ['init', '-q']);
+      runGit(root, ['add', 'a.ts', 'apps/b.ts']);
+      runGit(root, [...COMMITTER, 'commit', '-q', '-m', 'a']);
+      runGit(root, ['sparse-checkout', 'set', '--cone', '--sparse-index', 'other']);
+
+      const { stdout } = spawnSync('git', ['rev-parse', 'HEAD:apps'], { cwd: root, encoding: 'utf8' });
+      const tree = stdout.trim();
+
+      rmSync(join(root, '.git', 'objects', tree.slice(0, 2), tree.slice(2)), { force: true });
+      runGit(root, ['config', 'core.repositoryFormatVersion', '1']);
+      runGit(root, ['config', 'extensions.partialClone', 'origin']);
+      runGit(root, ['config', 'remote.origin.url', 'ssh://host/a']);
+      runGit(root, ['config', 'remote.origin.promisor', 'true']);
+      runGit(root, ['config', 'core.sshCommand', `echo run >> '${marker}'; false`]);
+      gitFiles(root);
+
+      assert.equal(existsSync(marker), false);
+    });
+  });
+
   describe('GIVEN a folder outside git', (): void => {
     it('WHEN git lists it THEN nothing is known', (): void => {
       const root = writeFiles(['a.ts']);
 
       assert.equal(gitFiles(root), undefined);
+    });
+
+    it('WHEN the workspace is listed THEN its folders are walked', (): void => {
+      const root = writeFiles(['a.ts', 'apps/a/b.ts', 'node_modules/dep/index.js']);
+
+      assert.deepEqual(workspaceFiles(root).toSorted(), ['a.ts', join('apps', 'a', 'b.ts')]);
     });
 
     it('WHEN it is walked THEN every file is found, without node_modules and .git', (): void => {
