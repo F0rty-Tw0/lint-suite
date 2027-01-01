@@ -20,7 +20,7 @@ import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
 import { ANGULAR_FILES, ANGULAR_SOURCE_FILES, ANGULAR_TEST_FILES, ROUTES_FILES } from '../common/file-globs.const.ts';
-import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
+import { ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, LOCAL_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN } from '../common/js-plugin.const.ts';
 import { LAYER_BROWSER_FILES, OUTSIDE_TS_FILES, PURE_LAYER_TS_FILES, UNRESTRICTED_FILES } from '../common/layer-globs.const.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
 
@@ -74,6 +74,9 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   the instance.
  * - `@angular-eslint/relative-url-prefix`: relative URLs such as `templateUrl` must start with `./` or `../`.
  * - `@angular-eslint/use-component-selector`: components must declare a `selector`.
+ * - `local/component-folder`: a component with a template or style file has a folder of its own, with the name of its file.
+ * - `local/no-public-writable-signal`: a service keeps its writable signals and resources private.
+ * - `local/no-component-tag-query`: no `querySelector`, `closest` and the like with the tag of another component.
  * - `eslint-js/no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand
  *   before the other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal` read, use
  *   `rxResource`. Below `src/`, except in tests and stories, `developmentMode` of NGXS and `disabled` of its devtools
@@ -93,7 +96,7 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  */
 export const angular: OxlintConfig = {
   categories: { correctness: 'off' },
-  jsPlugins: [ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN],
+  jsPlugins: [ANGULAR_ESLINT_PLUGIN, ESLINT_JS_PLUGIN, LOCAL_PLUGIN, NO_UNUSED_ANGULAR_FIELDS_PLUGIN],
   overrides: [
     {
       files: ANGULAR_FILES,
@@ -137,6 +140,9 @@ export const angular: OxlintConfig = {
         '@angular-eslint/require-lifecycle-on-prototype': 'error',
         '@angular-eslint/relative-url-prefix': 'error',
         '@angular-eslint/use-component-selector': 'error',
+        'local/component-folder': 'error',
+        'local/no-component-tag-query': 'error',
+        'local/no-public-writable-signal': 'error',
         'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS],
         'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS]
       }

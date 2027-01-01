@@ -69,6 +69,26 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'libs/shared/src/orders/feature/orders.ts'
   },
   {
+    rule: 'local/barrel-layers',
+    file: 'libs/shared/src/ui/room-count.ts'
+  },
+  {
+    rule: 'local/component-folder',
+    file: 'libs/shared/src/ui/order-card.component.ts'
+  },
+  {
+    rule: 'local/layer-packages',
+    file: 'libs/shared/src/ui/open-room.ts'
+  },
+  {
+    rule: 'local/no-component-tag-query',
+    file: 'libs/shared/src/ui/focus-menu.ts'
+  },
+  {
+    rule: 'local/no-public-writable-signal',
+    file: 'libs/shared/src/domain-logic/room.service.ts'
+  },
+  {
     rule: 'meaningful-barrel/meaningful-barrel',
     file: 'libs/shared/src/cards/index.ts'
   },
