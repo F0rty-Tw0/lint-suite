@@ -32,7 +32,7 @@ export default [
 
 ## Options
 
-`allowPredicates` is an array of regular-expression sources and defaults to `["^(is|has)[A-Z]"]`. Without parser services, a call whose callee name matches an entry is exempt. A computed member has no fixed name, so `checks[isReady]()` is reported.
+`allowPredicates` is an array of regular-expression sources and defaults to `["^(is|has)[A-Z]"]`. Without parser services, a call whose callee name matches an entry is exempt. A computed member has no fixed name, so `checks[isReady]()` is reported. The name of a private member is not matched, so `this.#isReady(order)` is reported too.
 
 ```js
 rules: {
@@ -145,4 +145,4 @@ if (active) {}
 
 The rule follows a directly referenced `const` initializer and reports `validate`.
 
-The rule checks calls in `if` tests and in a non-call `const` initializer when that constant is referenced directly by an `if` test. It does not trace a bare call initializer, so `const result = validate(order); if (result) {}` is valid: the call result is already named. It does not trace a `??` fallback initializer either, so `const label = labels.get(id) ?? 'none'; if (label !== expected) {}` is valid: the constant names a value, not a condition. It does not inspect `while` conditions. It offers a suggestion to assign the call to a constant above the statement, such as `const validateResult`. There is no suggestion when the callee has no fixed name, as in `handlers[kind]()`, when the name of the constant is in use, which includes an earlier suggestion in the same block, in an `else if`, in a branch or loop body without braces, and in a constant that is not the first of its declaration. There is also no suggestion when a comment such as `// @ts-expect-error` or `// eslint-disable-next-line` applies to the line of the statement or of the code that would move.
+The rule checks calls in `if` tests and in a non-call `const` initializer when that constant is referenced directly by an `if` test. It does not trace a bare call initializer, so `const result = validate(order); if (result) {}` is valid: the call result is already named. It does not trace a `??` fallback initializer either, so `const label = labels.get(id) ?? 'none'; if (label !== expected) {}` is valid: the constant names a value, not a condition. It does not inspect `while` conditions. It offers a suggestion to assign the call to a constant above the statement, such as `const validateResult`. There is no suggestion when the callee is not a plain name or a plain member, as in `handlers[kind]()` and `this.#check(order)`, when the name of the constant is in use, which includes an earlier suggestion in the same block, in an `else if`, in a branch or loop body without braces, and in a constant that is not the first of its declaration. There is also no suggestion when a comment such as `// @ts-expect-error` or `// eslint-disable-next-line` applies to the line of the statement or of the code that would move.
