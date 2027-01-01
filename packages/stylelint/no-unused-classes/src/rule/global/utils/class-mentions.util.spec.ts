@@ -64,8 +64,8 @@ describe('FEATURE: the classes that texts mention', (): void => {
       const isMentioned = mentionedClasses([text]);
       const start = performance.now();
 
-      isMentioned(name);
-
+      // The second search gives up, and then the name counts as mentioned.
+      assert.equal(isMentioned(name), name.endsWith('z'));
       assert.ok(performance.now() - start < 2000);
     });
   });
