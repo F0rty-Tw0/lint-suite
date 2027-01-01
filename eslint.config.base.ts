@@ -26,7 +26,6 @@ const MODULES_WITHOUT_SPEC = [
   'packages/eslint/no-commented-out-code/src/rule/utils/script-code.util.ts',
   'packages/eslint/no-commented-out-code/src/rule/utils/template-code.util.ts',
   'packages/eslint/no-inline-return-object/src/rule/utils/declared-result-type.util.ts',
-  'packages/eslint/no-inline-return-object/src/rule/utils/line-directive.util.ts',
   'packages/eslint/no-inline-return-object/src/rule/utils/result-name.util.ts',
   'packages/eslint/no-modifier-without-base/src/rule/element-classes.ts',
   'packages/eslint/no-unused-angular-fields/src/rule/project-usage/typescript/typescript-dangling-imports.ts',
