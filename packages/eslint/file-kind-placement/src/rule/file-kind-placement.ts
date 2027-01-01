@@ -1,10 +1,11 @@
 import { sourcePath, workspacePath } from '@lint-suite/rule-internals/file-path.ts';
+import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { meta } from './common/file-kind-placement.const.ts';
 import type { Layer, MessageIds, Options } from './common/file-kind-placement.type.ts';
-import { fileKindOf, isTestFile, layerOf } from './utils/file-kind.util.ts';
+import { fileKindOf, isOutsideLayers, isTestFile, layerOf } from './utils/file-kind.util.ts';
 
 const FILE_START = { line: 1, column: 0 };
 
@@ -18,14 +19,34 @@ const folderList = (layers: Layer[]): string => {
   return quoted.join(' or ');
 };
 
+const needsLayer = (path: string, filesWithoutLayer: string[] | undefined): boolean => {
+  if (filesWithoutLayer === undefined) return false;
+
+  const isOutside = isOutsideLayers(path);
+
+  if (!isOutside || filesWithoutLayer.length === 0) return isOutside;
+
+  const isAllowedPlace = compileGlobs(filesWithoutLayer);
+
+  return !isAllowedPlace(path);
+};
+
 export default createRule<Options, MessageIds>({
   name: 'file-kind-placement',
   meta,
-  create(context, [{ kinds }]) {
+  create(context, [{ kinds, filesWithoutLayer }]) {
     const { cwd, filename } = context;
 
     const listeners: TSESLint.RuleListener = {
       Program(): void {
+        const isMissingLayer = needsLayer(workspacePath(filename, cwd), filesWithoutLayer);
+
+        if (isMissingLayer) {
+          context.report({ loc: FILE_START, messageId: 'noLayer' });
+
+          return;
+        }
+
         const path = sourcePath(filename, cwd);
         const actual = layerOf(path);
         const kind = fileKindOf(path, kinds);

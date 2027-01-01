@@ -11,7 +11,8 @@ const rules = { 'file-kind-placement': fileKindPlacementRule };
  * with the layer folder that holds the file.
  *
  * Rules:
- * - `file-kind-placement`: a file kind sits in its layer folder, a `.guard.ts` file in `feature/` for example.
+ * - `file-kind-placement`: a file kind sits in its layer folder, a `.guard.ts` file in `feature/` for example. With
+ *   the option `filesWithoutLayer`, every file below `src/` needs a layer folder.
  */
 const plugin: ESLint.Plugin = { meta };
 

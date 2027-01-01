@@ -32,9 +32,10 @@ export default [
 
 ## Options
 
-| Option  | Type                      | Default   | Meaning                             |
-| ------- | ------------------------- | --------- | ----------------------------------- |
-| `kinds` | `Record<string, Layer[]>` | see below | The layer folders of each file kind |
+| Option              | Type                      | Default   | Meaning                                                          |
+| ------------------- | ------------------------- | --------- | ---------------------------------------------------------------- |
+| `kinds`             | `Record<string, Layer[]>` | see below | The layer folders of each file kind                              |
+| `filesWithoutLayer` | `string[]`                | not set   | Report files in no layer folder, except in the places that match |
 
 `Layer` is one of `feature`, `ui`, `domain-logic`, `data-access`, `utils` and `common`. The default map:
 
@@ -57,6 +58,22 @@ export default {
 };
 ```
 
+### Files in no layer folder
+
+The import rules of the layers do not check a file that is in no layer folder. It may import almost everything, and nobody notices. Set `filesWithoutLayer` to report such files. The list names the places where a file needs no layer:
+
+```js
+export default {
+  rules: {
+    'file-kind-placement/file-kind-placement': ['error', { filesWithoutLayer: ['**/src/main*.ts', '**/src/app/*.ts', '**/shell/**'] }]
+  }
+};
+```
+
+- The globs start at the workspace root. An empty list allows no place. Without the option, nothing is reported.
+- Only files below a `src` folder are checked. Below it, `config/` and `configs/` count as places with a rule of their own. `src/index.ts`, test code, stubs, mocks, stories and `.d.ts` files always pass, and so do test setup files such as `src/test-setup.ts` and `src/testing.ts`.
+- A project folder can be the layer, as in `libs/orders/data-access/src/lib/orders.ts`. A project below a folder named `common`, such as `libs/common/dates`, is no layer: its files need a layer folder below `src`. A layer folder closer to `src` wins, as in `libs/common/ui`. All of this is the same as in the `boundaries` preset.
+
 ## What it checks
 
 - The path of the file below the `src` folder of its project, the nearest folder with a `project.json` or `package.json`. Without `src`, the path below the project folder. So a library in `libs/common` is not a `common` layer, and the working directory of ESLint changes nothing. The code is not read.
@@ -65,7 +82,7 @@ export default {
 
 These files are not checked:
 
-- A file outside the layer folders, such as `src/app.component.ts`.
+- A file outside the layer folders, such as `src/app.component.ts`, unless you set `filesWithoutLayer`.
 - A file whose kind is not in the map, such as `order.service.ts` or `order.guard.stories.ts`.
 - A `.spec`, `.test`, `.e2e` or `.d.ts` file, and a file under `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`.
 
