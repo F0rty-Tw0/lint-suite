@@ -28,6 +28,18 @@ const MANIFESTS = {
   'libs/ui/project.json': '{ "projectType": "library" }'
 };
 
+const ANGULAR = `{ "projects": {
+  "site": { "root": "", "architect": { "build": { "options": { ${optionsOf('a')} } } } },
+  "admin": { "root": "projects/admin", "architect": { "build": { "options": { ${optionsOf('b')} } } } },
+  "ui": { "root": "projects/ui", "projectType": "library" }
+} }`;
+
+const angularCases: [string, string[]][] = [
+  ['src/x.html', ['a.scss']],
+  ['projects/admin/src/x.html', ['b.scss']],
+  ['projects/ui/src/x.html', ['a.scss', 'b.scss']]
+];
+
 describe('FEATURE: the build styles of a template', (): void => {
   describe('GIVEN a workspace with several projects', (): void => {
     it('WHEN the template is in an app THEN it has the styles and include paths of the app', (): void => {
@@ -45,18 +57,6 @@ describe('FEATURE: the build styles of a template', (): void => {
       assert.deepEqual(pathsBelow(root, styles), ['a.scss', 'b.scss']);
       assert.deepEqual(pathsBelow(root, includePaths), ['scss/a', 'scss/b']);
     });
-
-    const ANGULAR = `{ "projects": {
-  "site": { "root": "", "architect": { "build": { "options": { ${optionsOf('a')} } } } },
-  "admin": { "root": "projects/admin", "architect": { "build": { "options": { ${optionsOf('b')} } } } },
-  "ui": { "root": "projects/ui", "projectType": "library" }
-} }`;
-
-    const angularCases: [string, string[]][] = [
-      ['src/x.html', ['a.scss']],
-      ['projects/admin/src/x.html', ['b.scss']],
-      ['projects/ui/src/x.html', ['a.scss', 'b.scss']]
-    ];
   });
 
   describe('GIVEN an Angular CLI workspace', (): void => {
