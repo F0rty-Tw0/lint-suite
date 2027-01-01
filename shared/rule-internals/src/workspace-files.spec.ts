@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { onTestFinished, test } from 'vitest';
+import { describe, it, onTestFinished } from 'vitest';
 
 import { gitFiles, walkFiles } from './workspace-files.ts';
 
@@ -31,47 +31,53 @@ const runGit = (directory: string, args: string[]): void => {
   assert.equal(result.status, 0, result.stderr);
 };
 
-test('git lists the tracked and the untracked files', (): void => {
-  const root = writeFiles(['apps/a/tracked.ts', 'untracked.ts']);
+describe('FEATURE: workspace files', (): void => {
+  describe('GIVEN a git repository', (): void => {
+    it('WHEN git lists it THEN the tracked and the untracked files are known', (): void => {
+      const root = writeFiles(['apps/a/tracked.ts', 'untracked.ts']);
 
-  runGit(root, ['init', '-q']);
-  runGit(root, ['add', 'apps/a/tracked.ts']);
+      runGit(root, ['init', '-q']);
+      runGit(root, ['add', 'apps/a/tracked.ts']);
 
-  assert.deepEqual(gitFiles(root)?.toSorted(), ['apps/a/tracked.ts', 'untracked.ts']);
-});
+      assert.deepEqual(gitFiles(root)?.toSorted(), ['apps/a/tracked.ts', 'untracked.ts']);
+    });
 
-test('git leaves out what .gitignore names', (): void => {
-  const root = writeFiles(['ignored/a.ts', 'kept.ts']);
+    it('WHEN .gitignore names a folder THEN its files are left out', (): void => {
+      const root = writeFiles(['ignored/a.ts', 'kept.ts']);
 
-  writeFileSync(join(root, '.gitignore'), 'ignored/\n');
-  runGit(root, ['init', '-q']);
+      writeFileSync(join(root, '.gitignore'), 'ignored/\n');
+      runGit(root, ['init', '-q']);
 
-  assert.deepEqual(gitFiles(root)?.toSorted(), ['.gitignore', 'kept.ts']);
-});
+      assert.deepEqual(gitFiles(root)?.toSorted(), ['.gitignore', 'kept.ts']);
+    });
 
-test('nothing is known when git lists no file', (): void => {
-  const root = writeFiles([]);
+    it('WHEN git lists no file THEN nothing is known', (): void => {
+      const root = writeFiles([]);
 
-  runGit(root, ['init', '-q']);
+      runGit(root, ['init', '-q']);
 
-  assert.equal(gitFiles(root), undefined);
-});
+      assert.equal(gitFiles(root), undefined);
+    });
+  });
 
-test('nothing is known outside git', (): void => {
-  const root = writeFiles(['a.ts']);
+  describe('GIVEN a folder outside git', (): void => {
+    it('WHEN git lists it THEN nothing is known', (): void => {
+      const root = writeFiles(['a.ts']);
 
-  assert.equal(gitFiles(root), undefined);
-});
+      assert.equal(gitFiles(root), undefined);
+    });
 
-test('the walk lists every file below the root and skips node_modules and .git', (): void => {
-  const root = writeFiles(['a.ts', 'apps/a/b.ts', 'node_modules/dep/index.js', 'apps/a/node_modules/dep/index.js', '.git/config']);
-  const files = walkFiles(root);
+    it('WHEN it is walked THEN every file is found, without node_modules and .git', (): void => {
+      const root = writeFiles(['a.ts', 'apps/a/b.ts', 'node_modules/dep/index.js', 'apps/a/node_modules/dep/index.js', '.git/config']);
+      const files = walkFiles(root);
 
-  assert.deepEqual(files.toSorted(), ['a.ts', join('apps', 'a', 'b.ts')]);
-});
+      assert.deepEqual(files.toSorted(), ['a.ts', join('apps', 'a', 'b.ts')]);
+    });
 
-test('the walk of a folder that does not exist finds nothing', (): void => {
-  const root = writeFiles([]);
+    it('WHEN a folder that does not exist is walked THEN nothing is found', (): void => {
+      const root = writeFiles([]);
 
-  assert.deepEqual(walkFiles(join(root, 'absent')), []);
+      assert.deepEqual(walkFiles(join(root, 'absent')), []);
+    });
+  });
 });

@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { onTestFinished } from 'vitest';
 
@@ -12,6 +12,11 @@ export const writeFiles = (root: string, files: Record<string, string>): void =>
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, text);
   }
+};
+
+/** `paths` relative to `root`, with `/` on every platform. */
+export const pathsBelow = (root: string, paths: string[]): string[] => {
+  return paths.map((path) => relative(root, path).replaceAll('\\', '/'));
 };
 
 /** A temporary folder with `files`, removed when the test ends. */
