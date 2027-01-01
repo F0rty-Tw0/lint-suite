@@ -5,6 +5,8 @@ import { dirname, join, relative } from 'node:path';
 
 // A linted folder can look like a git repository of its own, and its `config` could name a command for git to run.
 const GIT_SAFE_ARGS = ['-c', 'core.fsmonitor=false', '-c', 'safe.bareRepository=explicit'];
+// Git fetches what a partial clone misses, and the config names the command for that. Older versions know only the second one.
+const GIT_OFFLINE = { GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: '' };
 const GIT_LIST_ARGS = ['ls-files', '-z', '--cached', '--others', '--exclude-standard'];
 // Windows looks for the program in `cwd` first, so git starts in a folder that the workspace does not control.
 const GIT_START_FOLDER = dirname(process.execPath);
@@ -17,9 +19,11 @@ const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
  * such as in a folder that git ignores.
  */
 export const gitFiles = (root: string): string[] | undefined => {
+  const env = { ...process.env, ...GIT_OFFLINE };
   const result = spawnSync('git', ['-C', root, ...GIT_SAFE_ARGS, ...GIT_LIST_ARGS], {
     cwd: GIT_START_FOLDER,
     encoding: 'utf8',
+    env,
     maxBuffer: GIT_MAX_BUFFER
   });
   const hasFailed = result.error !== undefined || result.status !== 0;

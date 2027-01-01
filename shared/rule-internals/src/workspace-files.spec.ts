@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import type * as nodeFs from 'node:fs';
 import { join } from 'node:path';
 
@@ -11,6 +11,7 @@ import { gitFiles, readableEntries, walkFiles, workspaceFiles } from './workspac
 
 const FULL_FOLDER = 'full';
 const FILE_COUNT = 200_000;
+const COMMITTER = ['-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'commit.gpgsign=false'];
 
 type ReadOptions = {
   readonly withFileTypes: true;
@@ -91,6 +92,31 @@ describe('FEATURE: workspace files', (): void => {
 
       writeFileSync(join(root, 'HEAD'), 'ref: refs/heads/main\n');
       writeFileSync(join(root, 'config'), config);
+      gitFiles(root);
+
+      assert.equal(existsSync(marker), false);
+    });
+  });
+
+  describe('GIVEN a partial clone that misses a folder', (): void => {
+    it('WHEN git lists it THEN the command that its config names for the remote does not run', (): void => {
+      const root = writeFiles(['a.ts', 'apps/b.ts']);
+      const marker = join(root, '.git', 'marker');
+
+      runGit(root, ['init', '-q']);
+      runGit(root, ['add', 'a.ts', 'apps/b.ts']);
+      runGit(root, [...COMMITTER, 'commit', '-q', '-m', 'a']);
+      runGit(root, ['sparse-checkout', 'set', '--cone', '--sparse-index', 'other']);
+
+      const { stdout } = spawnSync('git', ['rev-parse', 'HEAD:apps'], { cwd: root, encoding: 'utf8' });
+      const tree = stdout.trim();
+
+      rmSync(join(root, '.git', 'objects', tree.slice(0, 2), tree.slice(2)), { force: true });
+      runGit(root, ['config', 'core.repositoryFormatVersion', '1']);
+      runGit(root, ['config', 'extensions.partialClone', 'origin']);
+      runGit(root, ['config', 'remote.origin.url', 'ssh://host/a']);
+      runGit(root, ['config', 'remote.origin.promisor', 'true']);
+      runGit(root, ['config', 'core.sshCommand', `echo run >> '${marker}'; false`]);
       gitFiles(root);
 
       assert.equal(existsSync(marker), false);
