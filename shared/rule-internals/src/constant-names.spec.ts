@@ -35,17 +35,21 @@ test.each([
   'import { value } from "a"; run(«a»);',
   '{ run(«a»); { var value; } }',
   'switch (x) { case 1: run(«a»); break; case 2: const value = 1; }',
-  'run(«a», value);'
+  'run(«a», value);',
+  '/* global value */ run(«a», value);'
 ])('is not free in %s', (marked) => {
   assert.equal(isFree(marked), false);
 });
 
-test.each(['run(«a»);', 'run(«a», b.value);', '{ const value = 1; } run(«a»);', 'const f = (value) => value; run(«a»);'])(
-  'is free in %s',
-  (marked) => {
-    assert.equal(isFree(marked), true);
-  }
-);
+test.each([
+  'run(«a»);',
+  '/* global value */ run(«a»);',
+  'run(«a», b.value);',
+  '{ const value = 1; } run(«a»);',
+  'const f = (value) => value; run(«a»);'
+])('is free in %s', (marked) => {
+  assert.equal(isFree(marked), true);
+});
 
 test.each([
   'run(«a»); other();',
@@ -71,11 +75,16 @@ test('hoists with a name once per scope', () => {
   assert.equal(hoist({ node, name: 'value' }), null);
 });
 
-test('does not give a name to a constant without a safe place', () => {
-  const { node, sourceCode } = markedNode('while (x) run(«load()»);');
-  const names = constantNames(sourceCode);
+test('keeps the name free after a constant without a safe place', () => {
+  const unsafe = 'run(() => a);';
+  const { node, sourceCode } = markedNode(`${unsafe} run(«b»);`);
+  const index = unsafe.indexOf('a)');
+  const unsafeNode = sourceCode.getNodeByRangeIndex(index);
+
+  assert.ok(unsafeNode);
+
   const hoist = constHoister(sourceCode);
 
-  assert.equal(hoist({ node, name: 'value' }), null);
-  assert.equal(names.isFree('value', node), true);
+  assert.equal(hoist({ node: unsafeNode, name: 'value' }), null);
+  assert.ok(hoist({ node, name: 'value' }));
 });
