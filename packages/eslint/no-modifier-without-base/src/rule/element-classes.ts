@@ -1,6 +1,7 @@
-import type { TmplAstBoundAttribute, TmplAstElement } from '@angular/compiler';
+import type { TmplAstElement } from '@angular/compiler';
 
 import { classMatcher } from '@lint-suite/rule-internals/selector-classes.ts';
+import { isClassValue, staticNgClassNames } from '@lint-suite/rule-internals/utils/class-values.util.ts';
 import {
   expressionUsage,
   hasPatternPlaceholder,
@@ -11,32 +12,6 @@ import { isClassExpression } from '@lint-suite/rule-internals/utils/template-cla
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 
 import type { ElementClasses } from './common/no-modifier-without-base.type.ts';
-
-const WHITESPACE = /\s+/u;
-const STATIC_NG_CLASS = 'ngClass';
-const CLASS_VALUE_KEYS = ['class', 'attr.class', 'ngClass', 'className', 'classList'];
-
-const isClassValue = (input: TmplAstBoundAttribute): boolean => {
-  const key = input.keySpan.details ?? input.name;
-
-  return CLASS_VALUE_KEYS.includes(key);
-};
-
-const staticNgClassNames = (node: TmplAstElement): string[] => {
-  const names: string[] = [];
-
-  for (const { name, value } of node.attributes) {
-    const isNgClass = name === STATIC_NG_CLASS;
-
-    if (!isNgClass) continue;
-
-    const words = value.split(WHITESPACE);
-
-    names.push(...words);
-  }
-
-  return names;
-};
 
 export const elementClasses = (node: TmplAstElement): ElementClasses | null => {
   const reportable = literalClasses(node);

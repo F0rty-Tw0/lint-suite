@@ -1,10 +1,11 @@
-import { ASTWithSource, TmplAstRecursiveVisitor, parseTemplate, tmplAstVisitAll } from '@angular/compiler';
-import type { AST, TmplAstBoundAttribute, TmplAstElement, TmplAstTemplate } from '@angular/compiler';
+import { TmplAstRecursiveVisitor, parseTemplate, tmplAstVisitAll } from '@angular/compiler';
+import type { TmplAstBoundAttribute, TmplAstElement, TmplAstTemplate } from '@angular/compiler';
 
 import type { ClassAttributeHost, ClassMatcher } from '@lint-suite/rule-internals/common/class-usage.type.ts';
 import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
 import { classMatcher } from '@lint-suite/rule-internals/selector-classes.ts';
-import { classExpressionUsage } from '@lint-suite/rule-internals/utils/class-expression-literals.util.ts';
+import { isClassValue, staticNgClassNames } from '@lint-suite/rule-internals/utils/class-values.util.ts';
+import { expressionUsage } from '@lint-suite/rule-internals/utils/literal-classes.util.ts';
 import { isClassExpression, templateClasses } from '@lint-suite/rule-internals/utils/template-classes.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 
@@ -16,8 +17,6 @@ type UsageEntry = {
   readonly isDynamic: boolean;
 };
 
-const NG_CLASS_ATTRIBUTE = 'ngClass';
-
 const matchesNone: ClassMatcher = () => false;
 
 const UNKNOWN_USAGE: TemplateUsage = {
@@ -28,18 +27,10 @@ const UNKNOWN_USAGE: TemplateUsage = {
 
 const templates = createFileCache<UsageEntry | null>('template-usage');
 
-const expressionSource = (value: AST): string | null => {
-  const isWithSource = value instanceof ASTWithSource;
-
-  if (!isWithSource) return null;
-
-  return value.source;
-};
-
 const isClassInput = (input: TmplAstBoundAttribute): boolean => {
-  const isNgClass = input.name === NG_CLASS_ATTRIBUTE;
+  const isValue = isClassValue(input);
 
-  if (isNgClass) return true;
+  if (isValue) return true;
 
   return isClassExpression(input);
 };
@@ -64,6 +55,8 @@ class ClassUsageVisitor extends TmplAstRecursiveVisitor {
   private collect(node: ClassAttributeHost): void {
     for (const { name } of templateClasses(node)) this.names.add(name);
 
+    for (const name of staticNgClassNames(node)) this.names.add(name);
+
     for (const input of node.inputs) this.collectInput(input);
   }
 
@@ -72,15 +65,7 @@ class ClassUsageVisitor extends TmplAstRecursiveVisitor {
 
     if (!isClass) return;
 
-    const source = expressionSource(input.value);
-
-    if (source === null) {
-      this.isDynamic = true;
-
-      return;
-    }
-
-    const usage = classExpressionUsage(source);
+    const usage = expressionUsage(input);
 
     for (const name of usage.names) this.names.add(name);
 
