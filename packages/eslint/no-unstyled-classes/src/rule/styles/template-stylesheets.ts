@@ -44,7 +44,10 @@ export const templateStylesheets = (
   return lookupOnce(read);
 };
 
-/** The classes of `templateStylesheets` and of the styles that the build names, with its include paths for every import. */
+/**
+ * The classes of `templateStylesheets` and of the styles that the build names, with its include paths for every import. The two
+ * are looked up apart, so all templates of a library share one set for the build. `size` counts a class of both twice.
+ */
 export const buildStylesheets = (
   templateFilename: string,
   template: string,
@@ -54,9 +57,13 @@ export const buildStylesheets = (
   const read = (): StylesheetClasses => {
     const { styles, includePaths } = buildStyles(resolve(cwd, templateFilename));
     const sources = templateSources(templateFilename, template, cwd, globalStyles);
-    const built = stylesheetFiles(styles, cwd);
+    const own = stylesheetClasses(sources, includePaths);
+    const built = stylesheetClasses(stylesheetFiles(styles, cwd), includePaths);
+    const has = (name: string): boolean => own.has(name) || built.has(name);
+    const size = own.size + built.size;
+    const classes: StylesheetClasses = { has, size };
 
-    return stylesheetClasses([...sources, ...built], includePaths);
+    return classes;
   };
 
   return lookupOnce(read);

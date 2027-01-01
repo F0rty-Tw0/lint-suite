@@ -3,11 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterAll, test } from 'vitest';
+import { afterAll, test, vi } from 'vitest';
 
 import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
 import { fixtureCase, fixtureDirectory, fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
+import { stylesheetClasses } from './stylesheet-classes.ts';
 import { buildStylesheets, templateStylesheets } from './template-stylesheets.ts';
+
+vi.mock('./stylesheet-classes.ts', { spy: true });
 
 const globalDirectory = fixtureDirectory('global');
 const otherDirectory = fixtureDirectory('no-stylesheet');
@@ -122,4 +125,25 @@ test('adds the styles that the build names to every other stylesheet', () => {
   assert.equal(classes.has('extra'), true);
   assert.equal(classes.size, 2);
   assert.equal(lookup(), classes);
+});
+
+test('the templates of a library share the classes of the build', (): void => {
+  const root = buildWorkspace({
+    'nx.json': '{}',
+    'app/project.json': '{ "targets": { "build": { "options": { "styles": ["app/styles.scss"] } } } }',
+    'app/styles.scss': '.built {}',
+    'ui/project.json': '{ "projectType": "library" }',
+    'ui/a.component.scss': '.a {}',
+    'ui/b.component.scss': '.b {}'
+  });
+
+  vi.mocked(stylesheetClasses).mockClear();
+
+  const first = buildStylesheets(join(root, 'ui/a.component.html'), '', root, [])();
+  const second = buildStylesheets(join(root, 'ui/b.component.html'), '', root, [])();
+  const sets = vi.mocked(stylesheetClasses).mock.results.map(({ value }): unknown => value);
+
+  assert.deepEqual([first.has('a'), first.has('b'), first.has('built')], [true, false, true]);
+  assert.deepEqual([second.has('a'), second.has('b'), second.has('built')], [false, true, true]);
+  assert.equal(new Set(sets).size, 3);
 });
