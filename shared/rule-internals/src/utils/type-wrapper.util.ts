@@ -1,8 +1,8 @@
 import { TSESTree } from '@typescript-eslint/utils';
 
-type TypeWrapper = TSESTree.TSTypeAssertion | TSESTree.TSAsExpression | TSESTree.TSNonNullExpression | TSESTree.TSSatisfiesExpression;
+import type { TypeWrapper } from '../common/type-wrapper.type.ts';
 
-const isTypeWrapper = (node: TSESTree.Node): node is TypeWrapper => {
+export const isTypeWrapper = (node: TSESTree.Node): node is TypeWrapper => {
   return (
     node.type === TSESTree.AST_NODE_TYPES.TSAsExpression ||
     node.type === TSESTree.AST_NODE_TYPES.TSSatisfiesExpression ||

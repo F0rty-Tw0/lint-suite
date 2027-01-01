@@ -1,6 +1,5 @@
+import { withoutTypeWrapper } from '@lint-suite/rule-internals/utils/type-wrapper.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
-
-import { withoutTypeWrapper } from './type-wrapper.util.ts';
 
 type MatcherArgument = TSESTree.CallExpressionArgument | undefined;
 

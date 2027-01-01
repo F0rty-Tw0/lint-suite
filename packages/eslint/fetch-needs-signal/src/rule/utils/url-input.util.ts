@@ -1,9 +1,9 @@
+import { withoutTypeWrapper } from '@lint-suite/rule-internals/utils/type-wrapper.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { constantValueOf, variableOf } from './constant.util.ts';
 import { lastNameOf } from './last-name.util.ts';
-import { withoutTypeWrapper } from './type-wrapper.util.ts';
 
 type SourceCode = Readonly<TSESLint.SourceCode>;
 
