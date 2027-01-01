@@ -24,6 +24,9 @@ In `angular`:
   `'app-language-menu select'`. Migration: use `viewChild()`, an input or output,
   or a method on a shared service.
 
+The preset `angular` now registers our plugin as `local`, as `typescript` and
+`boundaries` already do. Give a plugin of your own another name.
+
 In `boundaries`, and so in `recommended`:
 
 - `local/barrel-layers`: an import that reaches a forbidden layer through a
@@ -41,7 +44,8 @@ In `boundaries`, and so in `recommended`:
   [`packages` option](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/layer-packages/README.md#options).
 - `no-cross-slice-import/no-cross-slice-import` now looks below `src/lib/` too.
   There it reports only two slices that import each other. Migration: move what
-  both need to a folder outside both, such as `src/lib/common/`.
+  both need to a folder outside both, such as `src/lib/common/`. A file in a
+  folder below `src/lib/` is no longer compared with slices directly in `src/`.
 - `local/file-kind-placement` has a new option `filesWithoutLayer`. It reports
   files below `src/` that are in no layer folder, except in the places that you
   list. Without the option nothing changes.

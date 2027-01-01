@@ -211,16 +211,18 @@ gates; run a full non-cached lint such as `eslint --no-cache`.
 
 The same goes for `local/spec-beside-module` of the `vitest` preset. With
 `eslint --cache`, its error stays after you add the spec, because the module
-itself did not change.
+itself did not change. `local/component-folder`, `local/barrel-layers` and
+`no-cross-slice-import` read other files too, so their cached result can be out
+of date as well.
 
 ## Disk cache
 
-`no-unstyled-classes` and `no-unused-classes` cache parsed component metadata,
-stylesheets, and templates in memory and mirror those entries to
+`no-unstyled-classes`, `no-unused-classes` and `component-folder` cache parsed
+component metadata, stylesheets, and templates in memory and mirror those entries to
 `node_modules/.cache/lint-suite/` under the current working directory at
 process exit. Each cache is isolated by its owning scoped plugin's package
-name, version, and cache format. Upgrading either plugin invalidates its own
-entries without reusing or overwriting the other plugin's cache.
+name, version, and cache format. Upgrading one plugin invalidates its own
+entries without reusing or overwriting the cache of another.
 
 Entries are also invalidated by file mtime and size. Malformed disk entries
 are discarded and rebuilt. Set `LINT_SUITE_CACHE_DIR` to choose a directory,
