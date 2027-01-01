@@ -2,12 +2,12 @@ import { dirname } from 'node:path';
 
 import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
 import { classMatcher } from '@lint-suite/rule-internals/selector-classes.ts';
+import { resolveStylesheetImport } from '@lint-suite/rule-internals/stylesheet-imports.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { parse } from 'postcss-scss';
 
 import type { StylesheetClasses, StylesheetEntry, StylesheetSource } from '../common/no-unstyled-classes.type.ts';
 import { collectStylesheet } from './stylesheet-collection.ts';
-import { resolveStylesheetImport } from './stylesheet-imports.ts';
 
 type MergedChain = {
   readonly chain: StylesheetEntry[];
