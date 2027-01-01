@@ -1,5 +1,5 @@
 import { realpathSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 import { workspaceBuild } from '@lint-suite/rule-internals/build-styles/build-styles.ts';
 import type { BuildSettings } from '@lint-suite/rule-internals/common/build-styles.type.ts';
@@ -42,10 +42,10 @@ const loadedStylesheets = ({ styles, includePaths }: BuildSettings): Set<string>
   const loaded = new Set(styles.filter((style) => STYLESHEET.test(style)));
   const followed = new Set<string>();
 
-  // A loop over a set also visits what is added to it on the way, each path once. Links can give one file endless paths, so
-  // its imports are followed only for the first.
+  // A loop over a set also visits what is added to it on the way, each path once. Links can give one folder endless paths, so
+  // each file is followed once per real folder: what it imports depends on that.
   for (const path of loaded) {
-    const real = realPath(path);
+    const real = join(realPath(dirname(path)), basename(path));
     const isFollowed = followed.has(real);
 
     if (isFollowed) continue;
