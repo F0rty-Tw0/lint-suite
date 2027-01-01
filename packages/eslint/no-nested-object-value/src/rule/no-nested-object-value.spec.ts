@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { Linter, RuleTester } from 'eslint';
 
 import plugin from '../index.ts';
 
@@ -11,17 +9,7 @@ const rule = plugin.rules?.['no-nested-object-value'];
 
 assert.ok(rule);
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 
 const nestedValueError = (key: string, name: string, code: string): RuleTester.TestCaseError => {
   const data = { key, name, code };

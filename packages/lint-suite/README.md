@@ -526,6 +526,16 @@ selector list such as `.a, .b { &__x {} }` yields both `.a__x` and `.b__x`.
 interpolation (`.icon-#{$size}`) becomes a pattern, so `icon-lg` counts as
 styled and bare `icon` does not.
 
+A class that none of these stylesheets selects is looked up in the styles of
+every component in the folder whose `templateUrl` names the template, whatever
+the file of that component is called, and in the global styles of the Angular
+build. The rule reads `styles` and `includePaths` from the
+targets in `project.json`, `package.json`, `angular.json`, and `nx.json`. An app
+knows its own global styles. A library, or a project without `styles`, knows
+those of every project in the workspace. The
+[README of the rule](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-unstyled-classes/README.md#global-styles-of-the-build)
+has the details and the limits.
+
 ```js
 {
   files: ['**/*.html'],
@@ -545,7 +555,8 @@ styled and bare `icon` does not.
   compiled with `new RegExp(pattern, 'u')`, and a class matching any of them is
   never reported. A configured list replaces the default one instead of
   extending it.
-- `globalStyles` defaults to `[]`. Each path is looked up below the project
+- `globalStyles` defaults to `[]`. It is for stylesheets that no build names,
+  and adds to the styles of the build. Each path is looked up below the project
   folder of the template (the nearest `project.json` or `package.json`), then
   the workspace root, then the ESLint working directory. Every file found is
   merged into the known classes of the template, so a library with its own file
@@ -554,7 +565,8 @@ styled and bare `icon` does not.
 - Elements whose tag name contains a dash are skipped: the classes on a child
   component, `ng-container`, or `ng-template` may be styled by that component's
   own `:host(.x)`, which this rule cannot see.
-- A template with no stylesheet reports nothing. The same holds when the only
+- A template with no stylesheet reports nothing, also when the build has global
+  styles. The same holds when the only
   stylesheet found fails to parse: with nothing to compare against, the rule has
   no opinion.
 
@@ -701,7 +713,8 @@ used.
 
 The template side reads the same sources as `no-unstyled-classes` (including
 `routerLinkActive`, `animate.enter`, and `animate.leave`, static or bound) plus
-`[ngClass]`, and it does not skip custom elements: a class on
+`ngClass`, static or bound, `[className]`, `[attr.class]`, and `[classList]`.
+It does not skip custom elements: a class on
 `<app-child class="foo">` is written by this template, so `.foo` counts as
 used. When any template of the stylesheet holds a class source the rule cannot
 read — `[class]="classes()"`, `[ngClass]="map"`, a whole token that is
@@ -729,7 +742,8 @@ export default {
 - `ignoreClassPatterns` defaults to `['^(js|qa|mat|cdk|mdc)-']`. Each entry is
   compiled with `new RegExp(pattern, 'u')`, and a class matching any of them is
   never reported. A configured list replaces the default one instead of
-  extending it.
+  extending it. A value that is no list, or an entry that does not compile, gives
+  Stylelint's invalid-option warning.
 
 ### Colors
 

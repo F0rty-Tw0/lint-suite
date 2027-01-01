@@ -1,8 +1,5 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-
 import { projectRuleTester } from '@lint-suite/rule-test-support/utils/project-rule-tester.spec.util.ts';
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import type { RuleTester } from 'eslint';
 import { afterAll } from 'vitest';
 
@@ -45,19 +42,9 @@ const FILES = {
   'src/main.ts': "import { total } from './orders';\n\nconsole.log(total);\n"
 };
 
-const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-package-exports-'));
-const directory = realpathSync(temporary);
+const { directory, dispose } = writeTempWorkspace(FILES);
 
-for (const [path, text] of Object.entries(FILES)) {
-  const file = join(directory, path);
-
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, text);
-}
-
-afterAll(() => {
-  rmSync(directory, { force: true, recursive: true });
-});
+afterAll(dispose);
 
 const valid: RuleTester.ValidTestCase[] = [
   validCase('accepts a file package.json exports under a condition', directory, 'src/api.ts'),

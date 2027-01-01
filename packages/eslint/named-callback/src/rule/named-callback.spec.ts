@@ -1,21 +1,9 @@
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { RuleTester } from 'eslint';
 
 import plugin from '../index.ts';
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 const rule = plugin.rules?.['named-callback'];
 
 if (!rule) throw new Error('The plugin has no rule named-callback.');

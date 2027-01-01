@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
-import { afterAll, test } from 'vitest';
+import { buildWorkspace, writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
+import { afterAll, test, vi } from 'vitest';
 
 import { fixtureCase, fixtureDirectory, fixtureFile } from '../test/utils/fixture-template.spec.util.ts';
-import { templateStylesheets } from './template-stylesheets.ts';
+import { stylesheetClasses } from './stylesheet-classes.ts';
+import { buildStylesheets, templateStylesheets } from './template-stylesheets.ts';
+
+vi.mock('./stylesheet-classes.ts', { spy: true });
 
 const globalDirectory = fixtureDirectory('global');
 const otherDirectory = fixtureDirectory('no-stylesheet');
@@ -20,19 +22,10 @@ const WORKSPACE_FILES = {
   'libs/ui/src/styles.scss': '.lib-one {}'
 };
 
-const workspace = mkdtempSync(join(tmpdir(), 'lint-suite-template-stylesheets-'));
+const { directory: workspace, dispose } = writeTempWorkspace(WORKSPACE_FILES);
 const libraryTemplate = join(workspace, 'libs/ui/src/card.component.html');
 
-for (const [path, content] of Object.entries(WORKSPACE_FILES)) {
-  const file = join(workspace, path);
-
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, content);
-}
-
-afterAll(() => {
-  rmSync(workspace, { force: true, recursive: true });
-});
+afterAll(dispose);
 
 test('knows the classes of the component stylesheet', () => {
   const lookup = templateStylesheets(appTemplate, '', globalDirectory, []);
@@ -102,4 +95,44 @@ test('resolves the stylesheets once and reuses the result', () => {
   const lookup = templateStylesheets(appTemplate, '', globalDirectory, []);
 
   assert.equal(lookup(), lookup());
+});
+
+test('adds the styles that the build names to every other stylesheet', () => {
+  const root = buildWorkspace({
+    'project.json': '{ "targets": { "build": { "options": { "styles": ["built.scss"] } } } }',
+    'built.scss': '.built {}',
+    'extra.scss': '.extra {}',
+    'linked.css': '.linked {}',
+    'x.component.html': '',
+    'x.component.scss': '.own {}'
+  });
+  const link = '<link rel="stylesheet" href="./linked.css" />';
+  const lookup = buildStylesheets('x.component.html', link, root, ['extra.scss']);
+  const classes = lookup();
+
+  assert.equal(classes.has('built'), true);
+  assert.equal(classes.has('extra'), true);
+  assert.equal(classes.size, 2);
+  assert.equal(lookup(), classes);
+});
+
+test('the templates of a library share the classes of the build', (): void => {
+  const root = buildWorkspace({
+    'nx.json': '{}',
+    'app/project.json': '{ "targets": { "build": { "options": { "styles": ["app/styles.scss"] } } } }',
+    'app/styles.scss': '.built {}',
+    'ui/project.json': '{ "projectType": "library" }',
+    'ui/a.component.scss': '.a {}',
+    'ui/b.component.scss': '.b {}'
+  });
+
+  vi.mocked(stylesheetClasses).mockClear();
+
+  const first = buildStylesheets(join(root, 'ui/a.component.html'), '', root, [])();
+  const second = buildStylesheets(join(root, 'ui/b.component.html'), '', root, [])();
+  const sets = vi.mocked(stylesheetClasses).mock.results.map(({ value }): unknown => value);
+
+  assert.deepEqual([first.has('a'), first.has('b'), first.has('built')], [true, false, true]);
+  assert.deepEqual([second.has('a'), second.has('b'), second.has('built')], [false, true, true]);
+  assert.equal(new Set(sets).size, 3);
 });

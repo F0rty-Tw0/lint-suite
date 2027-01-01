@@ -1,5 +1,7 @@
+import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
+
 import type { ConfigError, Constraint, ConstraintMatch, JsonObject, ShapeReader } from '../common/modular-boundaries.type.ts';
-import { isRecord, isStringArray } from './guards.util.ts';
+import { isStringArray } from './guards.util.ts';
 
 const reportShape = (reader: ShapeReader, path: string, expected: string): void => {
   const message = `\`${path}\` must be ${expected}.`;

@@ -55,7 +55,9 @@ The message and the hoisting suggestion name the constant after the property key
 - The key is a string or is computed.
 - The key is a reserved word, such as `default`.
 - The name is already in use: a declaration that the property can see has it, or the file reads a global with that name. In `store.setState({ user: { ...user, id } })`, a new `user` would read itself.
-- An earlier report in the same block already used the name. In `[{ meta: { a } }, { meta: { b } }]`, only the first message says `const meta`.
+- An earlier report in the same block already used the name. In `[{ meta: { a } }, { meta: { b } }]`, only the first message says `const meta`. All cases of a `switch` count as one block.
+
+The message names the constant, but there is no suggestion, when the constant would change what the code does: inside an arrow function without a block, a default value, a destructuring pattern, a class field, the test of a loop, an `else if`, or a branch or loop body without braces, in a constant that is not the first of its declaration, and when the value can be skipped and holds code that can throw or change something, such as a call, a member read, a list spread, `in` or `instanceof`, as in `ready && send({ body: load().text() })`. There is also no suggestion when a comment such as `// @ts-expect-error` or `// eslint-disable-next-line` applies to the line of the statement or of the code that would move.
 
 ## Examples
 

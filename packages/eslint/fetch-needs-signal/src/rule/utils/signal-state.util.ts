@@ -1,10 +1,10 @@
+import { withoutTypeWrapper } from '@lint-suite/rule-internals/utils/type-wrapper.util.ts';
 import { ASTUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import type { SignalState } from '../common/signal-state.type.ts';
 import { canGainSignal, constantOf } from './constant.util.ts';
 import { newRequestOf } from './new-request.util.ts';
-import { withoutTypeWrapper } from './type-wrapper.util.ts';
 import { isClearlyUrl } from './url-input.util.ts';
 
 type SourceCode = Readonly<TSESLint.SourceCode>;

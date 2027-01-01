@@ -14,6 +14,12 @@ type MergedChain = {
   readonly classes: StylesheetClasses;
 };
 
+type ImportWalk = {
+  readonly includePaths: string[];
+  readonly chain: StylesheetEntry[];
+  readonly visited: Set<string>;
+};
+
 const EMPTY_ENTRY: StylesheetEntry = { classes: [], patterns: [], imports: [] };
 
 const stylesheets = createFileCache<StylesheetEntry>('stylesheets');
@@ -45,9 +51,11 @@ const inlineEntry = (source: string, path: string): StylesheetEntry => {
   return entry;
 };
 
-const collectImports = (entry: StylesheetEntry, directory: string, chain: StylesheetEntry[], visited: Set<string>): void => {
+const collectImports = (entry: StylesheetEntry, directory: string, walk: ImportWalk): void => {
+  const { includePaths, chain, visited } = walk;
+
   for (const specifier of entry.imports) {
-    const imported = resolveStylesheetImport(specifier, directory);
+    const imported = resolveStylesheetImport(specifier, directory, includePaths);
 
     if (imported === null) continue;
 
@@ -60,7 +68,7 @@ const collectImports = (entry: StylesheetEntry, directory: string, chain: Styles
     const importedEntry = fileEntry(imported);
 
     chain.push(importedEntry);
-    collectImports(importedEntry, dirname(imported), chain, visited);
+    collectImports(importedEntry, dirname(imported), walk);
   }
 };
 
@@ -70,7 +78,9 @@ const entryOf = (source: StylesheetSource): StylesheetEntry => {
   return inlineEntry(source.source, source.path);
 };
 
-const collectChain = (source: StylesheetSource, chain: StylesheetEntry[], visited: Set<string>): void => {
+const collectChain = (source: StylesheetSource, walk: ImportWalk): void => {
+  const { chain, visited } = walk;
+
   if (source.kind === 'file') {
     const isVisited = visited.has(source.path);
 
@@ -82,7 +92,7 @@ const collectChain = (source: StylesheetSource, chain: StylesheetEntry[], visite
   const entry = entryOf(source);
 
   chain.push(entry);
-  collectImports(entry, dirname(source.path), chain, visited);
+  collectImports(entry, dirname(source.path), walk);
 };
 
 const mergeChain = (chain: StylesheetEntry[]): StylesheetClasses => {
@@ -117,17 +127,19 @@ const sourceKey = (source: StylesheetSource): string => {
   return `${source.path}\0${source.source}`;
 };
 
-const keyOf = (sources: StylesheetSource[]): string => {
-  return sources.map(sourceKey).join('\n');
+const keyOf = (sources: StylesheetSource[], includePaths: string[]): string => {
+  const sourceKeys = sources.map(sourceKey);
+
+  return JSON.stringify([sourceKeys, includePaths]);
 };
 
-export const stylesheetClasses = (sources: StylesheetSource[]): StylesheetClasses => {
+export const stylesheetClasses = (sources: StylesheetSource[], includePaths: string[] = []): StylesheetClasses => {
   const chain: StylesheetEntry[] = [];
-  const visited = new Set<string>();
+  const walk: ImportWalk = { includePaths, chain, visited: new Set() };
 
-  for (const source of sources) collectChain(source, chain, visited);
+  for (const source of sources) collectChain(source, walk);
 
-  const key = keyOf(sources);
+  const key = keyOf(sources, includePaths);
   const cached = merged.get(key);
 
   if (isCurrentChain(cached, chain)) return cached.classes;

@@ -1,17 +1,11 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { afterAll, describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import { writeFiles, writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
+import type { RuleTester } from 'eslint';
+import { afterAll } from 'vitest';
 
 import plugin from '../index.ts';
-
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
 
 // The workspace lies in a folder named `test`, which must not count as a test folder.
 const FILES = [
@@ -27,33 +21,21 @@ const FILES = [
   'src/domain-logic/service/order.service.spec.ts'
 ];
 
-const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-spec-beside-module-'));
-const directory = realpathSync(temporary);
+const { directory, dispose } = writeTempWorkspace({});
 const workspace = join(directory, 'test', 'shop');
+const paths = ['nx.json', 'package.json', ...FILES];
+const files = paths.map((path): [string, string] => [path, '{}']);
 
-for (const path of ['nx.json', 'package.json', ...FILES]) {
-  const file = join(workspace, path);
+writeFiles(workspace, Object.fromEntries(files));
 
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '{}');
-}
-
-afterAll(() => {
-  rmSync(directory, { force: true, recursive: true });
-});
+afterAll(dispose);
 
 const ORDER = 'src/domain-logic/order.ts';
 const NO_LAYER = 'src/orders/order.ts';
 const ARROW = 'export const total = (n: number): number => n * 2;';
 const DECISION = 'export const total = (n?: number): number => n ?? 2;';
 
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 const rule = plugin.rules?.['spec-beside-module'];
 
 if (!rule) throw new Error('The plugin has no rule spec-beside-module.');

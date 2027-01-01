@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { RuleTester } from 'eslint';
 
 import plugin from '../index.ts';
 
@@ -11,20 +9,17 @@ const rule = plugin.rules?.['arrow-fits-line'];
 
 assert.ok(rule);
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 
 const arrowBodyWrappedError: RuleTester.TestCaseError = {
   messageId: 'arrowBodyWrapped'
+};
+
+/** Without `output`, the tester fails when the rule fixes the code. */
+const reportedOnly = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const invalidCase: RuleTester.InvalidTestCase = { name, code, output: null, errors: [arrowBodyWrappedError] };
+
+  return invalidCase;
 };
 
 const valid: RuleTester.ValidTestCase[] = [
@@ -60,7 +55,37 @@ const invalid: RuleTester.InvalidTestCase[] = [
     code: `a();\r\nconst f = (x) => x.a &&\r\n  x.b;`,
     output: `a();\r\nconst f = (x) => {\r\n  return x.a &&\r\n  x.b;\r\n};`,
     errors: [arrowBodyWrappedError]
-  }
+  },
+  {
+    name: 'drops every pair of parentheses around the body',
+    code: `const f = () => ((\n a ||\n b\n));`,
+    output: `const f = () => {\n  return a ||\n b;\n};`,
+    errors: [arrowBodyWrappedError]
+  },
+  {
+    name: 'keeps the parentheses of a call around the arrow',
+    code: `run(() => (\n a ||\n b\n));`,
+    output: `run(() => {\n  return a ||\n b;\n});`,
+    errors: [arrowBodyWrappedError]
+  },
+  {
+    name: 'keeps a comment inside the body',
+    code: `const f = () => (\n a || // why\n b\n);`,
+    output: `const f = () => {\n  return a || // why\n b;\n};`,
+    errors: [arrowBodyWrappedError]
+  },
+  {
+    name: 'keeps a directive for a line between the first and last line of the body',
+    code: `const f = () => (\n a ||\n // @ts-expect-error\n b ||\n c\n);`,
+    output: `const f = () => {\n  return a ||\n // @ts-expect-error\n b ||\n c;\n};`,
+    errors: [arrowBodyWrappedError]
+  },
+  reportedOnly('does not fix a body with a comment before it in the parentheses', `const f = () => ( // why\n a ||\n b\n);`),
+  reportedOnly('does not fix a body with a comment after it in the parentheses', `const f = () => (\n a ||\n b // why\n);`),
+  reportedOnly('does not fix a body with a comment between two parentheses', `const f = () => (/* why */ (\n a ||\n b\n));`),
+  reportedOnly('does not fix a body below a directive', `const f = () =>\n // @ts-expect-error\n a ||\n b;`),
+  reportedOnly('does not fix a body that starts on a line below a directive', `// @ts-ignore\nconst f = () => a ||\n b;`),
+  reportedOnly('does not fix a body that ends on a line with a directive', `const f = () => a ||\n b; // eslint-disable-line no-undef`)
 ];
 
 ruleTester.run('local/arrow-fits-line', rule, { valid, invalid });

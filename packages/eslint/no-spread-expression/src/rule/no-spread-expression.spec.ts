@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { RuleTester } from 'eslint';
 
 import plugin from '../index.ts';
 
@@ -11,20 +9,18 @@ const rule = plugin.rules?.['no-spread-expression'];
 
 assert.ok(rule);
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 
 const spreadExpressionError: RuleTester.TestCaseError = {
   messageId: 'spreadExpression'
+};
+
+/** The tester fails when the rule gives a suggestion for the code. */
+const reportedOnly = (name: string, code: string): RuleTester.InvalidTestCase => {
+  const error: RuleTester.TestCaseError = { messageId: 'spreadExpression', suggestions: [] };
+  const invalidCase: RuleTester.InvalidTestCase = { name, code, errors: [error] };
+
+  return invalidCase;
 };
 
 const valid: RuleTester.ValidTestCase[] = [
@@ -80,6 +76,19 @@ const crlfSuggestion: RuleTester.SuggestionOutput = {
 };
 const crlfErrors: RuleTester.TestCaseError[] = [{ ...spreadExpressionError, suggestions: [crlfSuggestion] }];
 
+const onceSuggestion: RuleTester.SuggestionOutput = {
+  messageId: 'spreadExpression',
+  output: `const spread = load();\nrun(...spread, ...other());`
+};
+
+const suggested = (name: string, code: string, output: string): RuleTester.InvalidTestCase => {
+  const suggestion: RuleTester.SuggestionOutput = { messageId: 'spreadExpression', output };
+  const error: RuleTester.TestCaseError = { ...spreadExpressionError, suggestions: [suggestion] };
+  const invalidCase: RuleTester.InvalidTestCase = { name, code, errors: [error] };
+
+  return invalidCase;
+};
+
 const messageWith = (code: string): string => {
   return `Spread argument is an inline expression. Write \`const <name> = ${code};\` above the statement and spread \`<name>\`.`;
 };
@@ -97,6 +106,11 @@ const longSuggestion: RuleTester.SuggestionOutput = {
   output: `const spread = list ??\n  [];\nconst a = [...(spread)];`
 };
 const longErrors: RuleTester.TestCaseError[] = [{ message: longMessage, suggestions: [longSuggestion] }];
+
+const onceErrors: RuleTester.TestCaseError[] = [
+  { ...spreadExpressionError, suggestions: [onceSuggestion] },
+  { ...spreadExpressionError, suggestions: [] }
+];
 
 const invalid: RuleTester.InvalidTestCase[] = [
   {
@@ -140,7 +154,29 @@ const invalid: RuleTester.InvalidTestCase[] = [
     code: `x();\r\nf(...getArgs());`,
     output: null,
     errors: crlfErrors
-  }
+  },
+  suggested(
+    'hoists above the export of a constant',
+    `export const a = [...getItems()];`,
+    `const spread = getItems();\nexport const a = [...spread];`
+  ),
+  suggested('keeps the parentheses around a comma expression', `f(...(a, b));`, `const spread = (a, b);\nf(...(spread));`),
+  suggested(
+    'hoists names from a branch of a conditional expression',
+    `const o = x ? [...(a ?? b)] : [];`,
+    `const spread = a ?? b;\nconst o = x ? [...(spread)] : [];`
+  ),
+  {
+    name: 'suggests the name only once per block',
+    code: `run(...load(), ...other());`,
+    errors: onceErrors
+  },
+  reportedOnly('suggests nothing when a constant has the name', `const spread = 1;\nrun(...load(spread));`),
+  reportedOnly('suggests nothing for a parameter of an arrow function without a block', `run((x) => [...x.values()]);`),
+  reportedOnly('suggests nothing for a loop body without braces', `for (const x of xs) f(...load(x));`),
+  reportedOnly('suggests nothing for a call that a conditional expression can skip', `const o = x ? [...load()] : [];`),
+  reportedOnly('suggests nothing for a list spread that an operator can skip', `b && run(...[...b, 1]);`),
+  reportedOnly('suggests nothing for a call that an optional call can skip', `a?.b(...load());`)
 ];
 
 ruleTester.run('no-spread-expression/no-spread-expression', rule, {

@@ -1,10 +1,8 @@
-import { spawnSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
-import type { Dirent } from 'node:fs';
-import { basename, extname, join, relative, resolve, sep } from 'node:path';
+import { basename, extname, join, resolve, sep } from 'node:path';
 
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
+import { gitFiles, walkFiles } from '@lint-suite/rule-internals/workspace-files.ts';
 
 import { MANIFEST_NAMES, SOURCE_EXTENSIONS } from './common/modular-boundaries.const.ts';
 import type { ReadSet, WorkspaceListing } from './common/modular-boundaries.type.ts';
@@ -12,64 +10,7 @@ import { isStringArray } from './utils/guards.util.ts';
 import { readTracked } from './utils/tracked-read.util.ts';
 import { isMarkerFile, markedDirectory } from './utils/workspace-root.util.ts';
 
-const GIT_LIST_ARGS = ['ls-files', '-z', '--cached', '--others', '--exclude-standard'];
-// The 1 MiB spawnSync default overflows on large repositories.
-const GIT_MAX_BUFFER = 512 * 1024 * 1024;
-const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
 const EDGE_SLASHES = /^\/+|\/+$/gu;
-
-const gitFiles = (root: string): string[] | undefined => {
-  const result = spawnSync('git', GIT_LIST_ARGS, {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: GIT_MAX_BUFFER
-  });
-  const hasFailed = result.error !== undefined || result.status !== 0;
-
-  if (hasFailed) return undefined;
-
-  const paths = result.stdout.split('\0');
-  const files = paths.filter((path) => path !== '');
-
-  if (files.length === 0) return undefined;
-
-  return files;
-};
-
-const isWalkedDirectory = (entry: Dirent): boolean => {
-  return entry.isDirectory() && !SKIPPED_DIRECTORIES.has(entry.name);
-};
-
-const readableEntries = (directory: string): Dirent[] => {
-  try {
-    return readdirSync(directory, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-};
-
-const walkFiles = (root: string, directory: string = root): string[] => {
-  const entries = readableEntries(directory);
-  const files: string[] = [];
-
-  for (const entry of entries) {
-    const path = join(directory, entry.name);
-
-    const isFile = entry.isFile();
-
-    if (isFile) files.push(relative(root, path));
-
-    const isWalked = isWalkedDirectory(entry);
-
-    if (!isWalked) continue;
-
-    const nestedFiles = walkFiles(root, path);
-
-    files.push(...nestedFiles);
-  }
-
-  return files;
-};
 
 const ignorePatterns = (line: string): string[] => {
   const base = line.replaceAll(EDGE_SLASHES, '');

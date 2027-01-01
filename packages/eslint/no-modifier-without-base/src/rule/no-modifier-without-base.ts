@@ -1,16 +1,15 @@
 import type { TmplAstElement } from '@angular/compiler';
 
+import { templateServices } from '@lint-suite/rule-internals/utils/template-services.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
-import type { MessageIds, RuleOptions, TemplateParserServices } from './common/no-modifier-without-base.type.ts';
+import type { MessageIds, RuleOptions } from './common/no-modifier-without-base.type.ts';
 import { elementClasses } from './element-classes.ts';
 import { modifierBase } from './utils/modifier-base.util.ts';
 
 type Options = [RuleOptions];
-
-const PARSER_REQUIRED = "no-modifier-without-base requires '@angular-eslint/template-parser'.";
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description: 'Disallow a BEM modifier class on an element without its base class'
@@ -58,22 +57,11 @@ const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-modifier-without-base#readme'
 );
 
-const isTemplateServices = (services: object): services is TemplateParserServices => {
-  if (!('convertNodeSourceSpanToLoc' in services)) return false;
-
-  return typeof services.convertNodeSourceSpanToLoc === 'function';
-};
-
 export default createRule<Options, MessageIds>({
   name: 'no-modifier-without-base',
   meta,
   create(context, [options]): TSESLint.RuleListener {
-    const { parserServices } = context.sourceCode;
-
-    if (parserServices === undefined) throw new Error(PARSER_REQUIRED);
-
-    if (!isTemplateServices(parserServices)) throw new Error(PARSER_REQUIRED);
-
+    const parserServices = templateServices(context.sourceCode, 'no-modifier-without-base');
     const ignored = options.ignoreClassPatterns.map(toRegExp);
     const listeners: TSESLint.RuleListener = {
       Element(node: TmplAstElement): void {

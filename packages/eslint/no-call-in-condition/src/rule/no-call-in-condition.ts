@@ -36,7 +36,7 @@ export default createRule<Options, MessageIds>({
         const scopeOf = (): TSESLint.Scope.Scope => sourceCode.getScope(node);
         const exemptions: CallExemptions = { allowed, scopeOf, services };
 
-        reportCalls(calls, node, exemptions);
+        reportCalls(calls, exemptions);
 
         for (const identifier of identifiers) {
           const entry: PendingFeed = { identifier, exemptions };
@@ -57,7 +57,7 @@ export default createRule<Options, MessageIds>({
           if (feed) {
             const fed = conditionParts(feed.init);
 
-            reportCalls(fed.calls, feed.statement, exemptions);
+            reportCalls(fed.calls, exemptions);
           }
         }
       }

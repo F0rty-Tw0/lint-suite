@@ -1,29 +1,15 @@
+import { literalText } from '@lint-suite/rule-internals/utils/literal-text.util.ts';
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import type { EdgeVisitor } from './common/modular-boundaries.type.ts';
-
-/** A string literal, or a template literal without expressions. */
-const specifierOf = (node: TSESTree.Node): string | undefined => {
-  if (node.type === AST_NODE_TYPES.Literal) {
-    const { value } = node;
-
-    return typeof value === 'string' ? value : undefined;
-  }
-
-  if (node.type !== AST_NODE_TYPES.TemplateLiteral) return undefined;
-
-  if (node.expressions.length > 0) return undefined;
-
-  return node.quasis[0]?.value.cooked ?? undefined;
-};
 
 /** The AST nodes whose specifier is one import edge. */
 export const importEdgeListeners = (visit: EdgeVisitor): TSESLint.RuleListener => {
   const visitSource = (node: TSESTree.Node | null): void => {
     if (node === null) return;
 
-    const specifier = specifierOf(node);
+    const specifier = literalText(node);
 
     if (specifier !== undefined) visit(node, specifier);
   };

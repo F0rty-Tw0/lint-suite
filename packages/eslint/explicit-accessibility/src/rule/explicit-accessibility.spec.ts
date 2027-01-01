@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { RuleTester } from 'eslint';
 
 import plugin from '../index.ts';
 import type { MemberCase } from './common/explicit-accessibility.type.ts';
@@ -13,17 +11,7 @@ const rule = plugin.rules?.['explicit-accessibility'];
 
 assert.ok(rule);
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 
 const constructorSuggestions: RuleTester.SuggestionOutput[] = [
   suggestion('private', `class A { private constructor(readonly dep: string) {} }`),

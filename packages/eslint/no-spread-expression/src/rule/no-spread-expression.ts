@@ -1,6 +1,5 @@
-import { enclosingStatement } from '@lint-suite/rule-internals/utils/enclosing-statement.util.ts';
-import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
-import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import type { ConstHoister } from '@lint-suite/rule-internals/common/hoist.type.ts';
+import { constHoister } from '@lint-suite/rule-internals/constant-names.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
@@ -31,11 +30,26 @@ const createRule = ESLintUtils.RuleCreator(
 
 const ALLOWED_ARGUMENT_TYPES = new Set([TSESTree.AST_NODE_TYPES.Identifier, TSESTree.AST_NODE_TYPES.MemberExpression]);
 
+type MessageData = { readonly code: string };
+
+const suggestionsFor = (
+  argument: TSESTree.Expression,
+  data: MessageData,
+  hoist: ConstHoister
+): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
+  const fix = hoist({ node: argument, name: 'spread' });
+
+  if (fix === null) return [];
+
+  return [{ messageId: 'spreadExpression', data, fix }];
+};
+
 export default createRule<Options, MessageIds>({
   name: 'no-spread-expression',
   meta,
   create(context) {
     const { sourceCode } = context;
+    const hoist = constHoister(sourceCode);
 
     const listeners: TSESLint.RuleListener = {
       SpreadElement(node): void {
@@ -43,29 +57,14 @@ export default createRule<Options, MessageIds>({
 
         if (isAllowed) return;
 
-        const statement = enclosingStatement(node);
-        const indent = indentOf(statement, sourceCode);
-        const argumentText = sourceCode.getText(node.argument);
-        const lineBreak = lineBreakOf(sourceCode.text);
-        const fix: TSESLint.ReportFixFunction = (fixer) => {
-          const declaration = fixer.insertTextBefore(statement, `const spread = ${argumentText};${lineBreak}${indent}`);
-          const replaced = fixer.replaceText(node.argument, 'spread');
-          const fixes = [declaration, replaced];
-
-          return fixes;
-        };
         const code = shortCode(node.argument, sourceCode);
-        const data = { code };
-        const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-          messageId: 'spreadExpression',
-          data,
-          fix
-        };
+        const data: MessageData = { code };
+        const suggest = suggestionsFor(node.argument, data, hoist);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'spreadExpression',
           data,
-          suggest: [suggestion]
+          suggest
         };
 
         context.report(report);

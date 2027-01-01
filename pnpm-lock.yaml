@@ -440,9 +440,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -468,12 +468,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      angular-eslint:
-        specifier: catalog:dev
-        version: 22.8.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -490,9 +487,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -512,9 +509,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -531,9 +528,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -550,9 +547,12 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -572,9 +572,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -591,9 +591,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -616,9 +616,6 @@ importers:
       '@lint-suite/rule-test-support':
         specifier: workspace:*
         version: link:../../../shared/rule-test-support
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -653,9 +650,6 @@ importers:
       '@types/semver':
         specifier: catalog:dev
         version: 7.8.0
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -675,6 +669,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       typescript-eslint:
         specifier: catalog:dev
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
@@ -697,9 +694,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -744,12 +741,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      angular-eslint:
-        specifier: catalog:dev
-        version: 22.8.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -766,9 +760,12 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -788,9 +785,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -807,9 +804,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -829,9 +826,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -857,12 +854,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      angular-eslint:
-        specifier: catalog:dev
-        version: 22.8.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -882,9 +876,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -904,9 +898,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -938,12 +932,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      angular-eslint:
-        specifier: catalog:dev
-        version: 22.8.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -963,6 +954,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
       '@lint-suite/rule-test-support':
         specifier: workspace:*
         version: link:../../../shared/rule-test-support
@@ -991,9 +985,6 @@ importers:
       '@lint-suite/rule-test-support':
         specifier: workspace:*
         version: link:../../../shared/rule-test-support
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1010,9 +1001,12 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1029,9 +1023,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1048,9 +1042,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1070,9 +1064,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1092,9 +1086,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1111,9 +1105,12 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1133,9 +1130,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
-      typescript-eslint:
-        specifier: catalog:dev
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -1155,6 +1152,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
       typescript-eslint:
         specifier: catalog:dev
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
@@ -1348,6 +1348,9 @@ importers:
       '@lint-suite/rule-internals':
         specifier: workspace:*
         version: link:../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../shared/rule-test-support
       typescript:
         specifier: catalog:typescript
         version: 6.0.3
@@ -1673,6 +1676,9 @@ importers:
       '@typescript-eslint/utils':
         specifier: catalog:typescript
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      angular-eslint:
+        specifier: catalog:dev
+        version: 22.8.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
       eslint:
         specifier: catalog:dev
         version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)

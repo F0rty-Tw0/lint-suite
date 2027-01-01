@@ -1,11 +1,10 @@
-import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import type { ConstHoister } from '@lint-suite/rule-internals/common/hoist.type.ts';
+import { constHoister } from '@lint-suite/rule-internals/constant-names.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 type Options = [];
 type MessageIds = 'groupedCondition' | 'hoistGroup';
-
-type ReportRoot = { readonly statement: TSESTree.Statement };
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description: 'Require a mixed-operator group inside a logical condition to be hoisted into a named const'
@@ -40,59 +39,31 @@ const outermostLogical = (node: TSESTree.LogicalExpression): TSESTree.LogicalExp
   return current;
 };
 
-const reportRootOf = (node: TSESTree.LogicalExpression): ReportRoot | undefined => {
+/** Whether the outermost logical expression around `node` is an `if` test or the whole value of a `const`. */
+const isInCondition = (node: TSESTree.LogicalExpression): boolean => {
   const outermost = outermostLogical(node);
   const { parent } = outermost;
 
-  if (parent.type === TSESTree.AST_NODE_TYPES.IfStatement) {
-    if (parent.test !== outermost) return undefined;
+  if (parent.type === TSESTree.AST_NODE_TYPES.IfStatement) return parent.test === outermost;
 
-    const reportRoot: ReportRoot = { statement: parent };
+  if (parent.type !== TSESTree.AST_NODE_TYPES.VariableDeclarator) return false;
 
-    return reportRoot;
-  }
-
-  if (parent.type !== TSESTree.AST_NODE_TYPES.VariableDeclarator) return undefined;
-
-  const isConstInit = parent.init === outermost && parent.parent.kind === 'const';
-
-  if (!isConstInit) return undefined;
-
-  const reportRoot: ReportRoot = { statement: parent.parent };
-
-  return reportRoot;
+  return parent.init === outermost && parent.parent.kind === 'const';
 };
 
-const suggestionFor = (
-  node: TSESTree.LogicalExpression,
-  statement: TSESTree.Statement,
-  sourceCode: TSESLint.SourceCode
-): TSESLint.SuggestionReportDescriptor<MessageIds> => {
-  const groupText = sourceCode.getText(node);
-  const line = sourceCode.lines[statement.loc.start.line - 1] ?? '';
-  const indent = line.slice(0, statement.loc.start.column);
-  const lineBreak = lineBreakOf(sourceCode.text);
-  const declaration = `const ${GROUP_NAME} = ${groupText};${lineBreak}${indent}`;
-  const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const hoisted = fixer.insertTextBefore(statement, declaration);
-    const replaced = fixer.replaceText(node, GROUP_NAME);
-    const fixes = [hoisted, replaced];
+const suggestionsFor = (node: TSESTree.LogicalExpression, hoist: ConstHoister): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
+  const fix = hoist({ node, name: GROUP_NAME });
 
-    return fixes;
-  };
-  const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-    messageId: 'hoistGroup',
-    fix
-  };
+  if (fix === null) return [];
 
-  return suggestion;
+  return [{ messageId: 'hoistGroup', fix }];
 };
 
 export default createRule<Options, MessageIds>({
   name: 'no-grouped-condition',
   meta,
   create(context) {
-    const { sourceCode } = context;
+    const hoist = constHoister(context.sourceCode);
 
     const listeners: TSESLint.RuleListener = {
       'LogicalExpression > LogicalExpression'(node: TSESTree.LogicalExpression): void {
@@ -104,15 +75,15 @@ export default createRule<Options, MessageIds>({
 
         if (hasSameOperator) return;
 
-        const reportRoot = reportRootOf(node);
+        const isReported = isInCondition(node);
 
-        if (!reportRoot) return;
+        if (!isReported) return;
 
-        const suggestion = suggestionFor(node, reportRoot.statement, sourceCode);
+        const suggest = suggestionsFor(node, hoist);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'groupedCondition',
-          suggest: [suggestion]
+          suggest
         };
 
         context.report(report);

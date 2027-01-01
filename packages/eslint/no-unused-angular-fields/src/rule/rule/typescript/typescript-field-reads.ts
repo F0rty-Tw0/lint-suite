@@ -1,11 +1,8 @@
+import type { TypeWrapper } from '@lint-suite/rule-internals/common/type-wrapper.type.ts';
+import { isTypeWrapper } from '@lint-suite/rule-internals/utils/type-wrapper.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 
-type TypeScriptExpressionWrapper =
-  | TSESTree.TSAsExpression
-  | TSESTree.TSInstantiationExpression
-  | TSESTree.TSNonNullExpression
-  | TSESTree.TSSatisfiesExpression
-  | TSESTree.TSTypeAssertion;
+type TypeScriptExpressionWrapper = TSESTree.TSInstantiationExpression | TypeWrapper;
 
 type DestructuringNode = TSESTree.AssignmentExpression | TSESTree.VariableDeclarator;
 
@@ -14,16 +11,8 @@ type DestructuringParts = {
   readonly source: TSESTree.Expression | null;
 };
 
-const expressionWrapperTypes: ReadonlySet<TSESTree.AST_NODE_TYPES> = new Set([
-  TSESTree.AST_NODE_TYPES.TSAsExpression,
-  TSESTree.AST_NODE_TYPES.TSInstantiationExpression,
-  TSESTree.AST_NODE_TYPES.TSNonNullExpression,
-  TSESTree.AST_NODE_TYPES.TSSatisfiesExpression,
-  TSESTree.AST_NODE_TYPES.TSTypeAssertion
-]);
-
 export const isTypeScriptExpressionWrapper = (node: TSESTree.Node): node is TypeScriptExpressionWrapper => {
-  return expressionWrapperTypes.has(node.type);
+  return node.type === TSESTree.AST_NODE_TYPES.TSInstantiationExpression || isTypeWrapper(node);
 };
 
 const unwrapTypeScriptExpression = (node: TSESTree.Expression | null): TSESTree.Expression | null => {

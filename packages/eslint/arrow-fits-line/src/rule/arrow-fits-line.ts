@@ -1,5 +1,7 @@
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
-import { ASTUtils, ESLintUtils, TSESTree } from '@typescript-eslint/utils';
+import { hasLineDirective } from '@lint-suite/rule-internals/utils/line-directive.util.ts';
+import { losesComment, wrappingRange } from '@lint-suite/rule-internals/utils/wrapped-expression.util.ts';
+import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { JSONSchema, TSESLint } from '@typescript-eslint/utils';
 
 type Options = [];
@@ -42,22 +44,6 @@ const wrappedBody = (indent: string, bodyText: string, lineBreak: string): strin
   return `{${lineBreak}${innerIndent}return ${bodyText};${lineBreak}${indent}}`;
 };
 
-const replacementRange = (
-  node: TSESTree.ArrowFunctionExpressionWithExpressionBody,
-  sourceCode: TSESLint.SourceCode
-): Readonly<TSESTree.Range> => {
-  const isParenthesized = ASTUtils.isParenthesized(node.body, sourceCode);
-
-  if (!isParenthesized) return node.body.range;
-
-  const openParen = sourceCode.getTokenBefore(node.body);
-  const closeParen = sourceCode.getTokenAfter(node.body);
-
-  if (!openParen || !closeParen) return node.body.range;
-
-  return [openParen.range[0], closeParen.range[1]];
-};
-
 export default createRule<Options, MessageIds>({
   name: 'arrow-fits-line',
   meta,
@@ -76,10 +62,15 @@ export default createRule<Options, MessageIds>({
 
         const indent = arrowIndent(node, sourceCode);
         const bodyText = sourceCode.getText(node.body);
-        const range = replacementRange(node, sourceCode);
+        const range = wrappingRange(node.body, sourceCode);
         const lineBreak = lineBreakOf(sourceCode.text);
         const replacement = wrappedBody(indent, bodyText, lineBreak);
-        const fix: TSESLint.ReportFixFunction = (fixer) => fixer.replaceTextRange(range, replacement);
+        const wrapBody: TSESLint.ReportFixFunction = (fixer) => fixer.replaceTextRange(range, replacement);
+        const dropsComment = losesComment(node.body, range, sourceCode);
+        // The fix moves the first and last line of the body away from such a comment.
+        const hasDirective = hasLineDirective([node.body], sourceCode);
+        const isUnsafe = dropsComment || hasDirective;
+        const fix = isUnsafe ? null : wrapBody;
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'arrowBodyWrapped',

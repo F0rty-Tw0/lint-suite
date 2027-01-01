@@ -1,6 +1,5 @@
+import { SPEC_FILES, STATE_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import type { OxlintConfig } from 'oxlint';
-
-import { SPEC_FILES, STATE_FILES } from '../common/file-globs.const.ts';
 
 export const baseLimits: OxlintConfig = {
   rules: {

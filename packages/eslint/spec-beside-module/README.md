@@ -36,7 +36,7 @@ export default [
 | -------- | ---------- | ------- | --------------------------------------- |
 | `ignore` | `string[]` | `[]`    | Globs for files that need no spec there |
 
-Use `ignore` for a file that an integration spec in another folder covers. The globs are matched against the path below the workspace root, with `/` on every system, so the working directory of ESLint changes nothing:
+Use `ignore` for a file that an integration spec in another folder covers. The globs are matched against the path below the workspace root, with `/` on every system, so the working directory of ESLint changes nothing. Without a workspace root, the path starts at the outermost folder with a `package.json` or `project.json` in the working directory:
 
 ```js
 export default {

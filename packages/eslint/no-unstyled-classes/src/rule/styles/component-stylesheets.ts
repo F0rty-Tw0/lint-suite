@@ -5,6 +5,7 @@ import type { ComponentDescriptor } from '@lint-suite/rule-internals/common/clas
 import { componentMetadata } from '@lint-suite/rule-internals/component-metadata.ts';
 
 import type { StylesheetSource } from '../common/no-unstyled-classes.type.ts';
+import { templateComponents } from './template-components.ts';
 
 const SIBLING_EXTENSIONS = ['.scss', '.css'];
 const HTML_EXTENSION = /\.html$/iu;
@@ -70,16 +71,20 @@ const inlineSources = (styles: string[], componentPath: string): StylesheetSourc
   return styles.map(sourceOf);
 };
 
-const metadataSources = (componentPath: string, templateFilename: string): StylesheetSource[] => {
-  const metadata = templateMetadata(componentPath, templateFilename);
-
-  if (metadata === null) return [];
-
+const descriptorSources = (metadata: ComponentDescriptor, componentPath: string): StylesheetSource[] => {
   const directory = dirname(componentPath);
   const files = stylesheetFiles(metadata.styleUrls, directory);
   const inline = inlineSources(metadata.styles, componentPath);
 
   return [...files, ...inline];
+};
+
+const metadataSources = (componentPath: string, templateFilename: string): StylesheetSource[] => {
+  const metadata = templateMetadata(componentPath, templateFilename);
+
+  if (metadata === null) return [];
+
+  return descriptorSources(metadata, componentPath);
 };
 
 const siblingSources = (templateFilename: string): StylesheetSource[] => {
@@ -97,4 +102,11 @@ export const componentStylesheets = (templateFilename: string): StylesheetSource
   if (sources.length > 0) return sources;
 
   return siblingSources(templateFilename);
+};
+
+/** The styles of every component that names the template, also of one whose file has another name. */
+export const namingComponentStylesheets = (templatePath: string): StylesheetSource[] => {
+  const components = templateComponents(templatePath);
+
+  return components.flatMap(({ path, descriptor }) => descriptorSources(descriptor, path));
 };

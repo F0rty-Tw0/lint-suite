@@ -1,5 +1,6 @@
 import type { ClassMatcher } from '@lint-suite/rule-internals/common/class-usage.type.ts';
 import { selectorTemplateClasses } from '@lint-suite/rule-internals/selector-classes.ts';
+import { hasListValues, isPattern } from '@lint-suite/rule-internals/utils/list-options.util.ts';
 import { walkResolvedRules } from '@lint-suite/rule-internals/utils/resolved-rules.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import type { AtRule, ChildNode, Root, Rule } from 'postcss';
@@ -36,14 +37,15 @@ const meta: RuleMeta = {
   url: 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/stylelint/no-unused-classes#readme'
 };
 
-const isString = (value: unknown): boolean => typeof value === 'string';
+const possibleOptions = { ignoreClassPatterns: [isPattern] };
+const hasLists = hasListValues(Object.keys(possibleOptions));
 
 const validate = (result: PostcssResult, primary: true, secondary: RuleOptions | undefined): boolean => {
   const primaryOptions = { actual: primary, possible: [true] };
-  const possible = { ignoreClassPatterns: [isString] };
-  const secondaryOptions = { actual: secondary, possible, optional: true };
+  const secondaryOptions = { actual: secondary, possible: possibleOptions, optional: true };
+  const listOptions = { actual: secondary, possible: hasLists, optional: true };
 
-  return utils.validateOptions(result, ruleName, primaryOptions, secondaryOptions);
+  return utils.validateOptions(result, ruleName, primaryOptions, secondaryOptions, listOptions);
 };
 
 const addNames = (selector: string, names: Set<string>): void => {

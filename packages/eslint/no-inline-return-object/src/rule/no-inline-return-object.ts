@@ -1,21 +1,21 @@
 import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import { hasLineDirective } from '@lint-suite/rule-internals/utils/line-directive.util.ts';
+import { losesComment, wrappingRange } from '@lint-suite/rule-internals/utils/wrapped-expression.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { declaredResultType } from './utils/declared-result-type.util.ts';
-import { hasLineDirective } from './utils/line-directive.util.ts';
 import { resultName } from './utils/result-name.util.ts';
 
 type Options = [];
 type MessageIds = 'inlineReturnObject';
-type TextRange = Readonly<[number, number]>;
 
 /** A `return` statement or an expression-bodied arrow function that returns an object literal. */
 type InlineReturn = {
   readonly node: TSESTree.ArrowFunctionExpression | TSESTree.ReturnStatement;
   readonly objectExpression: TSESTree.ObjectExpression;
-  readonly range: TextRange;
+  readonly range: Readonly<TSESTree.Range>;
   readonly needsBlock: boolean;
 };
 
@@ -39,30 +39,6 @@ const meta: ESLintUtils.NamedCreateRuleMeta<MessageIds, unknown, Options> = {
 const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme'
 );
-
-/** The range of the object with every pair of parentheses around it. */
-const wrappingRange = (objectExpression: TSESTree.ObjectExpression, sourceCode: TSESLint.SourceCode): TextRange => {
-  let before = sourceCode.getTokenBefore(objectExpression);
-  let after = sourceCode.getTokenAfter(objectExpression);
-  let range: TextRange = objectExpression.range;
-
-  while (before?.value === '(' && after?.value === ')') {
-    range = [before.range[0], after.range[1]];
-    before = sourceCode.getTokenBefore(before);
-    after = sourceCode.getTokenAfter(after);
-  }
-
-  return range;
-};
-
-const isWithin = (inner: TextRange, outer: TextRange): boolean => inner[0] >= outer[0] && inner[1] <= outer[1];
-
-/** Whether the replaced text holds a comment outside the object, which the new text would drop. */
-const losesComment = ({ objectExpression, range }: InlineReturn, sourceCode: TSESLint.SourceCode): boolean => {
-  const comments = sourceCode.getAllComments();
-
-  return comments.some((comment) => isWithin(comment.range, range) && !isWithin(comment.range, objectExpression.range));
-};
 
 const namedReturn = (
   inlineReturn: InlineReturn,
@@ -116,7 +92,7 @@ const descriptorOf = (inlineReturn: InlineReturn, sourceCode: TSESLint.SourceCod
   const scope = sourceCode.getScope(node);
   const type = declaredResultType(node, sourceCode);
   const name = resultName(type, { scope, block, objectExpression, sourceCode });
-  const dropsComment = losesComment(inlineReturn, sourceCode);
+  const dropsComment = losesComment(objectExpression, range, sourceCode);
 
   if (name === null || dropsComment) return report;
 

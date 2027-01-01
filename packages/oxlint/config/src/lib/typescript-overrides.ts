@@ -1,7 +1,6 @@
+import { ACTION_FILES, SPEC_FILES, STUB_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { TEST_CODE_FILES } from '@lint-suite/rule-internals/common/test-folder.const.ts';
 import type { OxlintConfig } from 'oxlint';
-
-import { ACTION_FILES, SPEC_FILES, STUB_FILES } from '../common/file-globs.const.ts';
 
 export const typescriptOverrides: OxlintConfig = {
   overrides: [

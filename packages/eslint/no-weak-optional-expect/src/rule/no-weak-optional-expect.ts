@@ -1,8 +1,8 @@
+import { withoutTypeWrapper } from '@lint-suite/rule-internals/utils/type-wrapper.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { isNarrowable, optionalReceiverOf } from './utils/optional-receiver.util.ts';
-import { withoutTypeWrapper } from './utils/type-wrapper.util.ts';
 import { passesOnUndefined } from './utils/weak-matcher.util.ts';
 
 type Options = [];

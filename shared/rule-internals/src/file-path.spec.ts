@@ -1,7 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { optionFolders, sourcePath, workspacePath } from './file-path.ts';
@@ -11,24 +10,22 @@ const PROJECT_FILES = [
   'test/shop/package.json',
   'test/shop/libs/common/project.json',
   'test/shop/apps/web-e2e/package.json',
-  'test/single/package.json'
+  'test/single/package.json',
+  'test/plain/package.json',
+  'test/plain/libs/common/package.json',
+  'test/plain/libs/common/test/fixtures/app/package.json'
 ];
 
-const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-file-path-'));
+const files = PROJECT_FILES.map((path): [string, string] => [path, '{}']);
+const { directory: temporary, dispose } = writeTempWorkspace(Object.fromEntries(files));
 
-for (const path of PROJECT_FILES) {
-  const file = join(temporary, path);
-
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '{}');
-}
-
-afterAll(() => {
-  rmSync(temporary, { force: true, recursive: true });
-});
+afterAll(dispose);
 
 const SHOP = 'test/shop';
 const COMMON = 'test/shop/libs/common';
+const PLAIN = 'test/plain';
+const PLAIN_COMMON = 'test/plain/libs/common';
+const PLAIN_APP = 'test/plain/libs/common/test/fixtures/app';
 
 describe('FEATURE: paths that do not depend on the working directory', () => {
   describe('GIVEN a file in a project', () => {
@@ -50,6 +47,21 @@ describe('FEATURE: paths that do not depend on the working directory', () => {
       [SHOP, 'test/shop/apps/web-e2e/src/a.ts', 'apps/web-e2e/src/a.ts'],
       ['test/single', 'test/single/src/a.ts', 'src/a.ts']
     ])('WHEN ESLint runs in %s THEN %s is %s below its workspace', (cwd, file, expected) => {
+      const path = workspacePath(join(temporary, file), join(temporary, cwd));
+
+      expect(path).toBe(expected);
+    });
+  });
+
+  describe('GIVEN a file in a project that no workspace holds', () => {
+    it.each([
+      [PLAIN, `${PLAIN_COMMON}/src/a.ts`, 'libs/common/src/a.ts'],
+      [PLAIN, `${PLAIN_APP}/src/a.ts`, 'libs/common/test/fixtures/app/src/a.ts'],
+      ['test', `${PLAIN_COMMON}/src/a.ts`, 'libs/common/src/a.ts'],
+      [PLAIN_COMMON, `${PLAIN_COMMON}/src/a.ts`, 'src/a.ts'],
+      [`${PLAIN_COMMON}/src`, `${PLAIN_COMMON}/src/a.ts`, 'src/a.ts'],
+      ['test/single', `${PLAIN_COMMON}/src/a.ts`, 'src/a.ts']
+    ])('WHEN ESLint runs in %s THEN %s is %s below the outermost project in there', (cwd, file, expected) => {
       const path = workspacePath(join(temporary, file), join(temporary, cwd));
 
       expect(path).toBe(expected);

@@ -1,11 +1,11 @@
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
-import { enclosingStatement } from '@lint-suite/rule-internals/utils/enclosing-statement.util.ts';
+import type { ConstantNames } from '@lint-suite/rule-internals/common/hoist.type.ts';
+import { constantNames } from '@lint-suite/rule-internals/constant-names.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
-import { indentOf } from '@lint-suite/rule-internals/utils/indent-of.util.ts';
-import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import { hoistConst } from '@lint-suite/rule-internals/utils/hoist-const.util.ts';
 import { isReservedWord } from '@lint-suite/rule-internals/utils/reserved-word.util.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
-import { ASTUtils, ESLintUtils, TSESTree } from '@typescript-eslint/utils';
+import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import { meta } from './common/no-nested-object-value.const.ts';
@@ -72,63 +72,31 @@ const isConfigFile = (filename: string, configFiles: string[]): boolean => {
 
 const UNKNOWN_NAME = '<name>';
 
-/**
- * Whether a declaration that `property` can see has this name, or the file reads a global with this name. An unread global is
- * free: a config can declare hundreds, such as `status` and `name` of the browser.
- */
-const isTaken = (name: string, property: TSESTree.Property, sourceCode: TSESLint.SourceCode): boolean => {
-  const variable = ASTUtils.findVariable(sourceCode.getScope(property), name);
-  const definitions = variable?.defs ?? [];
-  const references = variable?.references ?? [];
-
-  if (definitions.length > 0 || references.length > 0) return true;
-
-  const undeclared = sourceCode.scopeManager?.globalScope?.through ?? [];
-
-  return undeclared.some(({ identifier }) => identifier.name === name);
-};
-
-const constantName = (property: TSESTree.Property, sourceCode: TSESLint.SourceCode, givenNames: Set<string>): string => {
+const constantName = (property: TSESTree.Property, names: ConstantNames): string => {
   const { key, computed } = property;
 
   if (computed || key.type !== TSESTree.AST_NODE_TYPES.Identifier) return UNKNOWN_NAME;
 
   const { name } = key;
-  const isUnusable = isReservedWord(name) || givenNames.has(name) || isTaken(name, property, sourceCode);
+  const isUnusable = isReservedWord(name) || !names.isFree(name, property);
 
   return isUnusable ? UNKNOWN_NAME : name;
 };
 
 const suggestionsFor = (
-  property: TSESTree.Property,
+  value: TSESTree.Node,
   data: MessageData,
   sourceCode: TSESLint.SourceCode
 ): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
-  const empty: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [];
   const { name } = data;
 
-  if (name === UNKNOWN_NAME) return empty;
+  if (name === UNKNOWN_NAME) return [];
 
-  const statement = enclosingStatement(property);
-  const indent = indentOf(statement, sourceCode);
-  const valueText = sourceCode.getText(property.value);
-  const lineBreak = lineBreakOf(sourceCode.text);
-  const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const declaration = fixer.insertTextBefore(statement, `const ${name} = ${valueText};${lineBreak}${indent}`);
-    const replaced = fixer.replaceText(property.value, name);
-    const fixes = [declaration, replaced];
+  const fix = hoistConst({ node: value, name, sourceCode });
 
-    return fixes;
-  };
-  const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-    messageId: 'nestedValue',
-    data,
-    fix
-  };
+  if (fix === null) return [];
 
-  const suggestions: TSESLint.SuggestionReportDescriptor<MessageIds>[] = [suggestion];
-
-  return suggestions;
+  return [{ messageId: 'nestedValue', data, fix }];
 };
 
 export default createRule<Options, MessageIds>({
@@ -144,8 +112,7 @@ export default createRule<Options, MessageIds>({
     }
 
     const { sourceCode } = context;
-    // Two reports in one block with the same name would declare that constant twice.
-    const givenNamesByBlock = new Map<TSESTree.Node | undefined, Set<string>>();
+    const names = constantNames(sourceCode);
 
     const listeners: TSESLint.RuleListener = {
       Property(node): void {
@@ -161,16 +128,13 @@ export default createRule<Options, MessageIds>({
         if (isDecoratorConfig) return;
 
         const key = sourceCode.getText(node.key);
-        const block = enclosingStatement(node).parent;
-        const givenNames = givenNamesByBlock.get(block) ?? new Set<string>();
-        const name = constantName(node, sourceCode, givenNames);
+        const name = constantName(node, names);
 
-        givenNames.add(name);
-        givenNamesByBlock.set(block, givenNames);
+        names.give(name, node);
 
         const code = shortCode(node.value, sourceCode);
         const data: MessageData = { key, name, code };
-        const suggest = suggestionsFor(node, data, sourceCode);
+        const suggest = suggestionsFor(node.value, data, sourceCode);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'nestedValue',

@@ -1,3 +1,4 @@
+import { E2E_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { PAGE_ASSERTIONS } from '@lint-suite/rule-internals/common/playwright-assertions.const.ts';
 import { defineConfig } from 'eslint/config';
 import playwrightEslint from 'eslint-plugin-playwright';
@@ -33,7 +34,7 @@ import playwrightEslint from 'eslint-plugin-playwright';
 export const playwright = defineConfig([
   {
     ...playwrightEslint.configs['flat/recommended'],
-    files: ['**/*.e2e.ts', '**/*.e2e.js'],
+    files: E2E_FILES,
     rules: {
       ...playwrightEslint.configs['flat/recommended'].rules,
       // Locator best practices

@@ -26,7 +26,7 @@ For TypeScript syntax, configure a TypeScript parser such as `typescript-eslint`
 
 ## Behavior
 
-There are no options. Severity is chosen by the consumer. The rule checks the physical lines occupied by an expression body, not its rendered width: do not reformat these examples across lines if you want the same result. Parentheses around a reported body are removed by the fix. Object-expression bodies and existing block bodies are exempt.
+There are no options. Severity is chosen by the consumer. The rule checks the physical lines occupied by an expression body, not its rendered width: do not reformat these examples across lines if you want the same result. Parentheses around a reported body are removed by the fix. There is only a report, without a fix, when a comment between those parentheses and the body would be lost, or when a comment such as `// @ts-expect-error` or `// eslint-disable-line` applies to the first or last line of the body, because the fix would separate them. Object-expression bodies and existing block bodies are exempt.
 
 ## Examples
 

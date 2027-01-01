@@ -120,6 +120,7 @@
   },
   "devDependencies": {
     "@lint-suite/rule-internals": "workspace:*",
+    "@lint-suite/rule-test-support": "workspace:*",
     "typescript": "catalog:typescript",
     "vitest": "catalog:dev"
   },

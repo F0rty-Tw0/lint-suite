@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 
+import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
+
 import type { Catalogs } from './common/dependency-checks.type.ts';
 import type { WorkspaceModel } from './common/modular-boundaries.type.ts';
-import { isRecord } from './utils/guards.util.ts';
 import { readTracked } from './utils/tracked-read.util.ts';
 
 const DEFAULT_CATALOG = 'default';

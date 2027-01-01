@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { onTestFinished, test } from 'vitest';
 
-import { writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { findWorkspaceRoot, isWorkspaceRoot } from './workspace-root.util.ts';
 
 const isRootWith = (files: Record<string, string>): boolean => {

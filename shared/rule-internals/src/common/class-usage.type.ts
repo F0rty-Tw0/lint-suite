@@ -29,3 +29,8 @@ export type ComponentDescriptor = {
   readonly styleUrls: string[];
   readonly styles: string[];
 };
+
+export type FolderComponent = {
+  readonly path: string;
+  readonly descriptor: ComponentDescriptor;
+};

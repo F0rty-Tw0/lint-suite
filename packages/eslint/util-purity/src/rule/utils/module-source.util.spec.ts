@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 
+import { programOf } from '@lint-suite/rule-test-support/utils/parsed-program.spec.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 import { describe, test } from 'vitest';
 
 import type { ModuleSourceNode } from '../common/util-purity.type.ts';
-import { parseProgram } from '../test/utils/parsed-program.spec.util.ts';
 import { runtimeModuleSource } from './module-source.util.ts';
 
 const { AST_NODE_TYPES } = TSESTree;
@@ -26,7 +26,7 @@ const unwrapStatement = (statement: TSESTree.Node): TSESTree.Node => {
 };
 
 const sourceOf = (code: string): string | undefined => {
-  const program = parseProgram(code);
+  const program = programOf(code);
   const statement = program.body.at(0);
 
   assert.ok(statement);
@@ -74,6 +74,12 @@ describe('FEATURE: runtimeModuleSource', () => {
 
     test('WHEN it is dynamic THEN returns its source', () => {
       const source = sourceOf(`import('fs');`);
+
+      assert.equal(source, 'fs');
+    });
+
+    test('WHEN it is dynamic with a template literal THEN returns its source', () => {
+      const source = sourceOf('import(`fs`);');
 
       assert.equal(source, 'fs');
     });
@@ -127,9 +133,15 @@ describe('FEATURE: runtimeModuleSource', () => {
     });
   });
 
-  describe('GIVEN no string literal source', () => {
+  describe('GIVEN no source with a fixed text', () => {
     test('WHEN a dynamic import takes a variable THEN returns undefined', () => {
       const source = sourceOf(`import(name);`);
+
+      assert.equal(source, undefined);
+    });
+
+    test('WHEN a dynamic import takes a template with an expression THEN returns undefined', () => {
+      const source = sourceOf('import(`node:${name}`);');
 
       assert.equal(source, undefined);
     });

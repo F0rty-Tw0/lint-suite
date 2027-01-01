@@ -1,7 +1,7 @@
+import { VITEST_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { VITEST_RESTRICTIONS } from '@lint-suite/rule-internals/common/vitest-restrictions.const.ts';
 import type { OxlintConfig } from 'oxlint';
 
-import { VITEST_FILES } from '../common/file-globs.const.ts';
 import { ESLINT_JS_PLUGIN, LOCAL_PLUGIN } from '../common/js-plugin.const.ts';
 
 /**

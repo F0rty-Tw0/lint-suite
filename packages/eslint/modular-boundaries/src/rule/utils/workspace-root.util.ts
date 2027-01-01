@@ -1,41 +1,13 @@
 import { basename, dirname, join, resolve } from 'node:path';
 
+import { isRootMarker } from '@lint-suite/rule-internals/utils/root-marker.util.ts';
+
 import { ROOT_MARKERS } from '../common/modular-boundaries.const.ts';
-import type { ParseResult, ReadSet } from '../common/modular-boundaries.type.ts';
-import { isRecord } from './guards.util.ts';
+import type { ReadSet } from '../common/modular-boundaries.type.ts';
 import { readTracked } from './tracked-read.util.ts';
 
 const MOON_DIRECTORY = '.moon';
 const MOON_WORKSPACE = 'workspace.yml';
-
-const hasWorkspaces = (data: unknown): boolean => {
-  if (!isRecord(data)) return false;
-
-  const { workspaces } = data;
-  const isList = Array.isArray(workspaces);
-
-  if (isList) return true;
-
-  if (!isRecord(workspaces)) return false;
-
-  const { packages } = workspaces;
-
-  return Array.isArray(packages);
-};
-
-const isRootTurbo = (data: unknown): boolean => {
-  if (!isRecord(data)) return false;
-
-  return !('extends' in data);
-};
-
-const isMarkerContent = (name: string, result: ParseResult<unknown>): boolean => {
-  if (name === 'package.json') return result.ok && hasWorkspaces(result.data);
-
-  if (name === 'turbo.json') return result.ok && isRootTurbo(result.data);
-
-  return true;
-};
 
 /** The directory a root marker file would mark, judged by its name alone. */
 export const markedDirectory = (file: string): string | undefined => {
@@ -64,8 +36,9 @@ export const isMarkerFile = (file: string, readSet: ReadSet): boolean => {
   if (result === null) return false;
 
   const name = basename(file);
+  const data = result.ok ? result.data : undefined;
 
-  return isMarkerContent(name, result);
+  return isRootMarker(name, data);
 };
 
 export const isWorkspaceRoot = (directory: string, readSet: ReadSet): boolean => {

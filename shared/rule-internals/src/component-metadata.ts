@@ -9,6 +9,7 @@ import {
   isIdentifier,
   isObjectLiteralExpression,
   isPropertyAssignment,
+  isStringLiteral,
   isStringLiteralLike
 } from 'typescript';
 import type { Decorator, Expression, Node, ObjectLiteralExpression } from 'typescript';
@@ -82,7 +83,9 @@ export const metadataValue = (metadata: ObjectLiteralExpression, name: string): 
   for (const property of metadata.properties) {
     if (!isPropertyAssignment(property)) continue;
 
-    if (!isIdentifier(property.name)) continue;
+    const hasFixedName = isIdentifier(property.name) || isStringLiteral(property.name);
+
+    if (!hasFixedName) continue;
 
     const isMatch = property.name.text === name;
 

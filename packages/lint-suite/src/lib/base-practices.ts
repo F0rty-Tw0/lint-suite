@@ -1,11 +1,12 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments';
+import { JS_FILES, TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { defineConfig } from 'eslint/config';
 
 import { MAX_LINE_LENGTH } from './line-length.const.ts';
 
 export const basePractices = defineConfig([
   {
-    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: [...JS_FILES, ...TS_FILES],
     plugins: { '@eslint-community/eslint-comments': comments },
     rules: {
       // Bad: eslint-disable   Good: eslint-disable no-console -- the CLI prints its result

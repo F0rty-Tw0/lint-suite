@@ -114,10 +114,10 @@ export const AMBIENT_REFERENCE_NAMES: ReadonlySet<string> = new Set([...AMBIENT_
 export const AMBIENT_GLOBAL_NAMES: ReadonlySet<string> = new Set(AMBIENT_GLOBALS);
 
 const NONDETERMINISTIC_SELECTORS: string[] = [
-  'MemberExpression[object.name="Date"][property.name="now"]',
-  'MemberExpression[object.name="Math"][property.name="random"]',
-  'MemberExpression[object.name="performance"][property.name="now"]',
-  'MemberExpression[object.name="crypto"][property.name="randomUUID"]'
+  'MemberExpression[computed=false][object.name="Date"][property.name="now"]',
+  'MemberExpression[computed=false][object.name="Math"][property.name="random"]',
+  'MemberExpression[computed=false][object.name="performance"][property.name="now"]',
+  'MemberExpression[computed=false][object.name="crypto"][property.name="randomUUID"]'
 ];
 
 export const NONDETERMINISTIC_SELECTOR = NONDETERMINISTIC_SELECTORS.join(', ');

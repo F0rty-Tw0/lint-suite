@@ -38,6 +38,19 @@ describe('FEATURE: package.json entry points', () => {
     });
   });
 
+  describe('GIVEN a package.json that starts with a byte order mark', () => {
+    it('WHEN the file it exports is checked THEN it is an entry point', () => {
+      const root = join(directory, 'marked');
+
+      mkdirSync(root);
+      writeFileSync(join(root, 'package.json'), '\uFEFF{ "exports": "./a.ts" }');
+
+      const isEntryPoint = isPackageEntryPoint(join(root, 'a.ts'));
+
+      expect(isEntryPoint).toBe(true);
+    });
+  });
+
   describe('GIVEN a package.json that is not valid JSON', () => {
     it('WHEN a file beside it is checked THEN it is no entry point', () => {
       const root = join(directory, 'malformed');

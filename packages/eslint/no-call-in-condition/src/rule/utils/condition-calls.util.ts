@@ -39,10 +39,13 @@ export const conditionParts = (node: TSESTree.Node): ConditionParts => {
   return parts;
 };
 
+/** `run` in `run()` and `this.zone.run()`; `undefined` for any other callee, such as `handlers[kind]()` and `this.#run()`. */
 export const calleeName = (callee: TSESTree.Node): string | undefined => {
   if (callee.type === TSESTree.AST_NODE_TYPES.Identifier) return callee.name;
 
   if (callee.type !== TSESTree.AST_NODE_TYPES.MemberExpression) return undefined;
+
+  if (callee.computed) return undefined;
 
   const { property } = callee;
 
@@ -109,7 +112,7 @@ export const constFeed = (identifier: TSESTree.Identifier, scope: TSESLint.Scope
 
   if (!isTraced) return undefined;
 
-  const feed: ConstFeed = { init, statement: declaration };
+  const feed: ConstFeed = { init };
 
   return feed;
 };

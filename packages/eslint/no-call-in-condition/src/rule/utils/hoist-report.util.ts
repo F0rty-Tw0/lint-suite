@@ -1,62 +1,36 @@
-import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
+import type { ConstHoister } from '@lint-suite/rule-internals/common/hoist.type.ts';
+import { constHoister } from '@lint-suite/rule-internals/constant-names.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
-import { HOISTABLE_PARENTS } from '../common/no-call-in-condition.const.ts';
-import type { CallReporter, HoistTarget, MessageIds, RuleContext } from '../common/no-call-in-condition.type.ts';
+import type { CallReporter, MessageIds, RuleContext } from '../common/no-call-in-condition.type.ts';
 import { isExemptCall } from './call-exemptions.util.ts';
 import { calleeName } from './condition-calls.util.ts';
 
 type Suggestions = TSESLint.SuggestionReportDescriptor<MessageIds>[];
 
-const INDENT_PATTERN = /^[\t ]*/u;
+const suggestionsOf = (call: TSESTree.CallExpression, hoist: ConstHoister): Suggestions => {
+  const calledName = calleeName(call.callee);
 
-const statementIndent = (statement: HoistTarget, sourceCode: TSESLint.SourceCode): string => {
-  const line = sourceCode.lines[statement.loc.start.line - 1] ?? '';
-  const indent = INDENT_PATTERN.exec(line)?.[0];
+  if (calledName === undefined) return [];
 
-  return indent ?? '';
-};
+  const name = `${calledName}Result`;
+  // The message says what to do when the call may only run after an earlier check.
+  const fix = hoist({ node: call, name, includesSkippedCalls: true });
 
-const suggestionsOf = (call: TSESTree.CallExpression, statement: HoistTarget, sourceCode: TSESLint.SourceCode): Suggestions => {
-  const empty: Suggestions = [];
-  const isHoistable = HOISTABLE_PARENTS.has(statement.parent.type);
+  if (fix === null) return [];
 
-  if (!isHoistable) return empty;
+  const data = { name };
 
-  const name = calleeName(call.callee);
-
-  if (name === undefined) return empty;
-
-  const constName = `${name}Result`;
-  const callText = sourceCode.getText(call);
-  const indent = statementIndent(statement, sourceCode);
-  const lineBreak = lineBreakOf(sourceCode.text);
-  const declaration = `const ${constName} = ${callText};${lineBreak}${indent}`;
-  const fix: TSESLint.ReportFixFunction = (fixer) => {
-    const hoisted = fixer.insertTextBefore(statement, declaration);
-    const replaced = fixer.replaceText(call, constName);
-    const fixes = [hoisted, replaced];
-
-    return fixes;
-  };
-  const data = { name: constName };
-  const suggestion: TSESLint.SuggestionReportDescriptor<MessageIds> = {
-    messageId: 'hoistCall',
-    data,
-    fix
-  };
-  const suggestions: Suggestions = [suggestion];
-
-  return suggestions;
+  return [{ messageId: 'hoistCall', data, fix }];
 };
 
 const reportOf = (
   call: TSESTree.CallExpression,
-  statement: HoistTarget,
-  sourceCode: TSESLint.SourceCode
+  sourceCode: TSESLint.SourceCode,
+  hoist: ConstHoister
 ): TSESLint.ReportDescriptor<MessageIds> => {
-  const suggest = suggestionsOf(call, statement, sourceCode);
+  const suggest = suggestionsOf(call, hoist);
   const callee = sourceCode.getText(call.callee);
   const code = shortCode(call, sourceCode);
   const data = { callee, code };
@@ -72,8 +46,9 @@ const reportOf = (
 
 export const callReporter = (context: RuleContext): CallReporter => {
   const { sourceCode } = context;
+  const hoist = constHoister(sourceCode);
   const reported = new Set<TSESTree.CallExpression>();
-  const reportCalls: CallReporter = (calls, statement, exemptions) => {
+  const reportCalls: CallReporter = (calls, exemptions) => {
     for (const call of calls) {
       const isReported = reported.has(call);
 
@@ -85,7 +60,7 @@ export const callReporter = (context: RuleContext): CallReporter => {
 
       reported.add(call);
 
-      const report = reportOf(call, statement, sourceCode);
+      const report = reportOf(call, sourceCode, hoist);
 
       context.report(report);
     }

@@ -11,6 +11,7 @@
   "devDependencies": {
     "vitest": "catalog:dev",
     "@typescript-eslint/utils": "catalog:typescript",
+    "angular-eslint": "catalog:dev",
     "eslint": "catalog:dev",
     "typescript-eslint": "catalog:dev"
   }

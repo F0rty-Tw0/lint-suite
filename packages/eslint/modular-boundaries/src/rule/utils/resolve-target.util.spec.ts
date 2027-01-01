@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 
+import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { onTestFinished, test } from 'vitest';
 
 import type { Project, Target, WorkspaceModel } from '../common/modular-boundaries.type.ts';
-import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
-import { copyFixtureWorkspace, writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
+import { copyFixtureWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { buildWorkspaceModel } from '../workspace-model.ts';
 import { resolveTarget } from './resolve-target.util.ts';
 import { importMatcher } from './tag-patterns.util.ts';

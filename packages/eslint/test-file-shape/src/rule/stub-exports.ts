@@ -1,19 +1,19 @@
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { STUB_FILE_PATTERN, STUB_NAME_PATTERN, TESTING_LIB_SEGMENT } from './common/test-file-shape.const.ts';
+import { STUB_FILE_PATTERN, STUB_NAME_PATTERN, TESTING_LIB_FOLDER } from './common/test-file-shape.const.ts';
 import type { MessageIds, Options } from './common/test-file-shape.type.ts';
 
 type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
 
-export const isStubFile = (filename: string): boolean => {
-  const isUnderTestStubs = STUB_FILE_PATTERN.test(filename);
+export const isStubFile = (path: string): boolean => {
+  const isUnderTestStubs = STUB_FILE_PATTERN.test(path);
 
   if (isUnderTestStubs) return true;
 
-  const isUnderTestingLib = filename.includes(TESTING_LIB_SEGMENT);
+  const isUnderTestingLib = TESTING_LIB_FOLDER.test(path);
 
-  return isUnderTestingLib && filename.endsWith('.stub.ts');
+  return isUnderTestingLib && path.endsWith('.stub.ts');
 };
 
 const isStubIdentifier = (id: TSESTree.VariableDeclarator['id']): id is TSESTree.Identifier =>

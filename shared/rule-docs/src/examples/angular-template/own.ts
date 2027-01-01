@@ -42,7 +42,7 @@ export const ANGULAR_TEMPLATE_OWN_EXAMPLES: RuleExample[] = [
       'card.component.ts': CARD_COMPONENT,
       'card.component.scss': CARD_STYLES
     },
-    note: 'For classes from a global stylesheet, list that file in the `globalStyles` option.'
+    note: 'Global stylesheets in the `styles` of the Angular build are found automatically. List a stylesheet that no build names in the `globalStyles` option.'
   },
   {
     rule: 'lint-suite-angular-template/no-modifier-without-base',

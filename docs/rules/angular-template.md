@@ -158,7 +158,7 @@ export class CardComponent {
 }
 ```
 
-For classes from a global stylesheet, list that file in the `globalStyles` option.
+Global stylesheets in the `styles` of the Angular build are found automatically. List a stylesheet that no build names in the `globalStyles` option.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unstyled-classes#readme)
 

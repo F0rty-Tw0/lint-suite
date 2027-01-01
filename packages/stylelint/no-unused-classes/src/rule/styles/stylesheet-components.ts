@@ -1,38 +1,15 @@
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 import type { ComponentDescriptor } from '@lint-suite/rule-internals/common/class-usage.type.ts';
-import { componentMetadata } from '@lint-suite/rule-internals/component-metadata.ts';
+import { componentsIn } from '@lint-suite/rule-internals/folder-components.ts';
 
 import type { TemplateSource } from '../common/no-unused-classes.type.ts';
 import { linkedTemplates } from './linked-templates.ts';
 
-const MODULE_EXTENSION = /\.ts$/iu;
 const STYLE_EXTENSION = /\.(?:scss|sass|css)$/iu;
 
 const UNKNOWN_TEMPLATE: TemplateSource = { kind: 'unknown' };
-
-const listings = new Map<string, DirectoryListing>();
-
-type DirectoryListing = {
-  readonly files: string[];
-  readonly version: string;
-};
-
-const directoryListing = (directory: string): string[] => {
-  const stats = statSync(directory, { bigint: true });
-  const version = `${stats.mtimeNs}`;
-  const cached = listings.get(directory);
-
-  if (cached?.version === version) return cached.files;
-
-  const files = readdirSync(directory);
-  const fresh: DirectoryListing = { files, version };
-
-  listings.set(directory, fresh);
-
-  return files;
-};
 
 const declaredStylesheets = (descriptor: ComponentDescriptor, directory: string): string[] => {
   const resolveUrl = (url: string): string => resolve(directory, url);
@@ -76,30 +53,6 @@ const componentTemplate = (descriptor: ComponentDescriptor, componentPath: strin
   return inline ?? UNKNOWN_TEMPLATE;
 };
 
-const matchedTemplates = (componentPath: string, stylesheetPath: string): TemplateSource[] => {
-  const directory = dirname(componentPath);
-  const sources: TemplateSource[] = [];
-
-  for (const descriptor of componentMetadata(componentPath)) {
-    const declared = declaredStylesheets(descriptor, directory);
-    const isMatch = declared.includes(stylesheetPath);
-
-    if (!isMatch) continue;
-
-    sources.push(componentTemplate(descriptor, componentPath));
-  }
-
-  return sources;
-};
-
-const directoryFiles = (directory: string, extension: RegExp): string[] => {
-  try {
-    return directoryListing(directory).filter((file) => extension.test(file));
-  } catch {
-    return [];
-  }
-};
-
 const fallbackTemplates = (stylesheetPath: string): TemplateSource[] => {
   const sibling = stylesheetPath.replace(STYLE_EXTENSION, '.html');
   const paths = new Set<string>();
@@ -126,11 +79,13 @@ export const stylesheetTemplates = (stylesheetPath: string): TemplateSource[] =>
   const directory = dirname(resolved);
   const sources: TemplateSource[] = [];
 
-  for (const file of directoryFiles(directory, MODULE_EXTENSION)) {
-    const componentPath = join(directory, file);
-    const matched = matchedTemplates(componentPath, resolved);
+  for (const { path, descriptor } of componentsIn(directory)) {
+    const declared = declaredStylesheets(descriptor, directory);
+    const isMatch = declared.includes(resolved);
 
-    sources.push(...matched);
+    if (!isMatch) continue;
+
+    sources.push(componentTemplate(descriptor, path));
   }
 
   if (sources.length > 0) return sources;

@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
-import { RuleTester } from 'eslint';
-import type { ESLint, Linter } from 'eslint';
+import type { ESLint, RuleTester } from 'eslint';
 import { defineConfig } from 'eslint/config';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
 
 import { isInsideDecoratorConfig } from './decorator-config.util.ts';
 
@@ -64,17 +62,7 @@ const rule = probeConfig.map((config) => config.plugins?.['probe']).find(Boolean
 
 assert.ok(rule, 'probe plugin must register decorator-config-probe');
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 
 const exemptError: RuleTester.TestCaseError = { messageId: 'exempt' };
 const notExemptError: RuleTester.TestCaseError = { messageId: 'notExempt' };

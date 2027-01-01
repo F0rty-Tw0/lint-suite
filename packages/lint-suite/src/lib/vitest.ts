@@ -1,3 +1,4 @@
+import { VITEST_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { VITEST_RESTRICTIONS } from '@lint-suite/rule-internals/common/vitest-restrictions.const.ts';
 import vitestEslint from '@vitest/eslint-plugin';
 import { defineConfig } from 'eslint/config';
@@ -46,7 +47,7 @@ const vitestPlugin = {
  */
 export const vitest = defineConfig([
   {
-    files: ['**/*.spec.ts', '**/*.spec.js', '**/*.test.ts', '**/*.test.js'],
+    files: VITEST_FILES,
     plugins: vitestPlugin,
     rules: {
       ...vitestEslint.configs.recommended.rules,

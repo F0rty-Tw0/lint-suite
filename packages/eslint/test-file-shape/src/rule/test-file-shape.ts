@@ -1,14 +1,15 @@
+import { workspacePath } from '@lint-suite/rule-internals/file-path.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 import {
-  FIXTURES_SEGMENT,
+  FIXTURES_FOLDER,
   FORBIDDEN_SHAPES,
   MOCK_FILE_PATTERN,
   SPEC_UTIL_FILE_PATTERN,
   STUB_FILE_PATTERN,
-  TESTING_LIB_SEGMENT,
-  TEST_FIXTURES_SEGMENT,
+  TESTING_LIB_FOLDER,
+  TEST_FIXTURES_FOLDER,
   meta
 } from './common/test-file-shape.const.ts';
 import type { MessageIds, Options } from './common/test-file-shape.type.ts';
@@ -19,49 +20,49 @@ const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/test-file-shape#readme'
 );
 
-const isUnderTestingLib = (filename: string): boolean => filename.includes(TESTING_LIB_SEGMENT);
+const isUnderTestingLib = (path: string): boolean => TESTING_LIB_FOLDER.test(path);
 
-const misplacedFixtures = (filename: string): string | undefined => {
-  const hasFixturesSegment = FIXTURES_SEGMENT.test(filename);
+const misplacedFixtures = (path: string): string | undefined => {
+  const hasFixturesSegment = FIXTURES_FOLDER.test(path);
 
   if (!hasFixturesSegment) return undefined;
 
-  const isTestFixtures = filename.includes(TEST_FIXTURES_SEGMENT);
+  const isTestFixtures = TEST_FIXTURES_FOLDER.test(path);
 
   if (isTestFixtures) return undefined;
 
   return 'fixtures/ outside test/fixtures/';
 };
 
-const misplacedShape = (filename: string): string | undefined => {
-  const isTestingLib = isUnderTestingLib(filename);
+const misplacedShape = (path: string): string | undefined => {
+  const isTestingLib = isUnderTestingLib(path);
 
   if (isTestingLib) return undefined;
 
-  const isStub = filename.endsWith('.stub.ts');
-  const isPlacedStub = STUB_FILE_PATTERN.test(filename);
+  const isStub = path.endsWith('.stub.ts');
+  const isPlacedStub = STUB_FILE_PATTERN.test(path);
 
   if (isStub && !isPlacedStub) return '.stub.ts outside test/stubs/';
 
-  const isMock = filename.endsWith('.mock.ts');
-  const isPlacedMock = MOCK_FILE_PATTERN.test(filename);
+  const isMock = path.endsWith('.mock.ts');
+  const isPlacedMock = MOCK_FILE_PATTERN.test(path);
 
   if (isMock && !isPlacedMock) return '.mock.ts outside test/mocks/';
 
-  const isSpecUtil = filename.endsWith('.spec.util.ts');
-  const isPlacedSpecUtil = SPEC_UTIL_FILE_PATTERN.test(filename);
+  const isSpecUtil = path.endsWith('.spec.util.ts');
+  const isPlacedSpecUtil = SPEC_UTIL_FILE_PATTERN.test(path);
 
   if (isSpecUtil && !isPlacedSpecUtil) return '.spec.util.ts outside test/utils/';
 
-  return misplacedFixtures(filename);
+  return misplacedFixtures(path);
 };
 
-const forbiddenShape = (filename: string): string | undefined => {
-  const match = FORBIDDEN_SHAPES.find((entry) => entry.pattern.test(filename));
+const forbiddenShape = (path: string): string | undefined => {
+  const match = FORBIDDEN_SHAPES.find((entry) => entry.pattern.test(path));
 
   if (match) return match.shape;
 
-  return misplacedShape(filename);
+  return misplacedShape(path);
 };
 
 const forbiddenTestFileListeners = (
@@ -88,16 +89,16 @@ export default createRule<Options, MessageIds>({
   name: 'test-file-shape',
   meta,
   create(context) {
-    const filename = context.filename.replaceAll('\\', '/');
-    const shape = forbiddenShape(filename);
+    const path = workspacePath(context.filename, context.cwd);
+    const shape = forbiddenShape(path);
 
     if (shape) return forbiddenTestFileListeners(context, shape);
 
-    const isStub = isStubFile(filename);
+    const isStub = isStubFile(path);
 
     if (isStub) return stubExportListeners(context);
 
-    const isMock = isMockFile(filename);
+    const isMock = isMockFile(path);
 
     if (isMock) return mockExportListeners(context);
 

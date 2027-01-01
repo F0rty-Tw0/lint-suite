@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 
+import { isRecord } from '@lint-suite/rule-internals/utils/record.util.ts';
+
 import type { ConfigError, Constraint, RuleOptions, ShapeReader, WorkspaceModel } from '../common/modular-boundaries.type.ts';
 import { optionalRecord, optionalTags, tagConstraint } from './config-shape.util.ts';
-import { isRecord } from './guards.util.ts';
 
 type TurboRules = {
   readonly key: 'dependencies' | 'dependents';

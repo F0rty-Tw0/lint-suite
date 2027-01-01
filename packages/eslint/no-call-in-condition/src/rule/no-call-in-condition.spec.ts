@@ -3,10 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { projectRuleTester } from '@lint-suite/rule-test-support/utils/project-rule-tester.spec.util.ts';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { RuleTester } from 'eslint';
 
 import plugin from '../index.ts';
 
@@ -14,25 +13,10 @@ const rule = plugin.rules?.['no-call-in-condition'];
 
 assert.ok(rule);
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 
 const fixtures = join(import.meta.dirname, 'test', 'fixtures', 'predicates');
-const parserOptions = { projectService: true, tsconfigRootDir: fixtures };
-const typedLanguageOptions: Linter.LanguageOptions = {
-  ...languageOptions,
-  parserOptions
-};
-const typedTester = new RuleTester({ languageOptions: typedLanguageOptions });
+const typedTester = projectRuleTester(fixtures);
 
 const fixtureCode = (file: string): string => {
   return readFileSync(join(fixtures, file), 'utf8');
@@ -157,6 +141,13 @@ const shortErrors: RuleTester.TestCaseError[] = [{ message: messageWith('validat
 const longSuggestion = hoistSuggestion('validateResult', `const validateResult = validate(\n  order\n);\nif (validateResult) {}`);
 const longErrors: RuleTester.TestCaseError[] = [{ message: messageWith('…'), suggestions: [longSuggestion] }];
 
+const firstErrors = hoisted(
+  'validate(a)',
+  'validateResult',
+  `const validateResult = validate(a);\nif (validateResult || validate(b)) {}`
+);
+const onceErrors = [...firstErrors, ...namelessError];
+
 const invalid: RuleTester.InvalidTestCase[] = [
   {
     name: 'reports a bare call in the condition with the constant to write',
@@ -223,9 +214,43 @@ const invalid: RuleTester.InvalidTestCase[] = [
     errors: namelessError
   },
   {
+    name: 'reports a computed member whose key is named like a predicate',
+    code: `if (checks[isReady]()) {}`,
+    errors: namelessError
+  },
+  {
+    name: 'suggests no constant named after the key of a computed member',
+    code: `if (handlers[kind]()) {}`,
+    errors: namelessError
+  },
+  {
     name: 'reports without a suggestion when the if is an else-if branch',
     code: `if (a) {} else if (validate(order)) {}`,
     errors: namelessError
+  },
+  {
+    name: 'reports without a suggestion when the const is not the first of its declaration',
+    code: `const order = 1, isNamed = validate(order) && name;\nif (isNamed) {}`,
+    errors: namelessError
+  },
+  {
+    name: 'reports without a suggestion when a const has the name',
+    code: `const validateResult = 1;\nif (validate(validateResult)) {}`,
+    errors: namelessError
+  },
+  {
+    name: 'suggests a name only once per block',
+    code: `if (validate(a) || validate(b)) {}`,
+    errors: onceErrors
+  },
+  {
+    name: 'hoists above the export of a const',
+    code: `export const isNamed = validate(order) && name;\nif (isNamed) {}`,
+    errors: hoisted(
+      'validate(order)',
+      'validateResult',
+      `const validateResult = validate(order);\nexport const isNamed = validateResult && name;\nif (isNamed) {}`
+    )
   }
 ];
 

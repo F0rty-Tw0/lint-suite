@@ -1,8 +1,9 @@
+import { TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { defineConfig } from 'eslint/config';
 
 export const typescriptConsistency = defineConfig([
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: TS_FILES,
     rules: {
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],

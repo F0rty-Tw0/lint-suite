@@ -6,6 +6,7 @@ import type { TSESTree } from '@typescript-eslint/utils';
 import tseslint from 'typescript-eslint';
 import { test } from 'vitest';
 
+import { markedNode } from '../test/utils/marked-node.spec.util.ts';
 import { enclosingStatement } from './enclosing-statement.util.ts';
 
 type Captured = {
@@ -72,6 +73,17 @@ test('stops at the statement inside a block, not the block', () => {
 
   assert.ok(receiver, 'receiver must be captured');
   assert.equal(enclosingStatement(receiver), declaration);
+});
+
+test.each([
+  ['namespace N { run(«a»); }', 'run(a);'],
+  ['switch (x) { case 1: run(«a»); }', 'run(a);'],
+  ['class A { static { run(«a»); } }', 'run(a);'],
+  ['switch (x) { case «a»: }', 'switch (x) { case a: }']
+])('finds the statement in %s', (marked, statement) => {
+  const { node, sourceCode } = markedNode(marked);
+
+  assert.equal(sourceCode.getText(enclosingStatement(node)), statement);
 });
 
 test('returns the program node itself', () => {

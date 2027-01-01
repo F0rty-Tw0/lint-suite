@@ -1,23 +1,12 @@
+import type { TypeWrapper } from '@lint-suite/rule-internals/common/type-wrapper.type.ts';
+import { isTypeWrapper } from '@lint-suite/rule-internals/utils/type-wrapper.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 
-type Wrapper =
-  | TSESTree.ChainExpression
-  | TSESTree.TSAsExpression
-  | TSESTree.TSNonNullExpression
-  | TSESTree.TSSatisfiesExpression
-  | TSESTree.TSTypeAssertion;
-
-const WRAPPER_TYPES = [
-  TSESTree.AST_NODE_TYPES.ChainExpression,
-  TSESTree.AST_NODE_TYPES.TSAsExpression,
-  TSESTree.AST_NODE_TYPES.TSNonNullExpression,
-  TSESTree.AST_NODE_TYPES.TSSatisfiesExpression,
-  TSESTree.AST_NODE_TYPES.TSTypeAssertion
-];
+type Wrapper = TSESTree.ChainExpression | TypeWrapper;
 
 /** A node that only marks or types the expression inside it: `a?.b`, `a as B`, `a!`. */
 export const isWrapper = (node: TSESTree.Node): node is Wrapper => {
-  return WRAPPER_TYPES.some((type) => type === node.type);
+  return node.type === TSESTree.AST_NODE_TYPES.ChainExpression || isTypeWrapper(node);
 };
 
 /** The node one step closer to the start of a chain: `expect(a).not` for `expect(a).not.toBe`. */

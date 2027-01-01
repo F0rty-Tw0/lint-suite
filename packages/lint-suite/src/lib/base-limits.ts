@@ -1,8 +1,9 @@
+import { JS_FILES, SPEC_FILES, STATE_FILES, TS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { defineConfig } from 'eslint/config';
 
 export const baseLimits = defineConfig([
   {
-    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: [...JS_FILES, ...TS_FILES],
     rules: {
       'max-lines': [
         'error',
@@ -15,7 +16,7 @@ export const baseLimits = defineConfig([
     }
   },
   {
-    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.spec.js', '**/*.test.js', '**/*.e2e.ts', '**/*.e2e.js'],
+    files: SPEC_FILES,
     rules: {
       'max-lines-per-function': 'off',
       complexity: ['warn', { max: 3 }],
@@ -30,7 +31,7 @@ export const baseLimits = defineConfig([
     }
   },
   {
-    files: ['**/*.state.ts'],
+    files: STATE_FILES,
     rules: {
       'class-methods-use-this': 'off'
     }

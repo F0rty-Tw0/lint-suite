@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { utimesSync, writeFileSync } from 'node:fs';
 
+import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { onTestFinished, test, vi } from 'vitest';
 
 import type { Project, RawGraph, WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { projectGraphFor, reachesSource, shortestProjectPath } from './project-graph.ts';
-import type { FixtureWorkspace } from './test/common/fixture-workspace.type.ts';
-import { copyFixtureWorkspace, writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
+import { copyFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 import { extractSpecifiers } from './utils/specifiers.util.ts';
 import { buildWorkspaceModel, workspaceModelFor } from './workspace-model.ts';
 

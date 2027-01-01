@@ -1,23 +1,22 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+
+import { readJson } from './json-file.ts';
+import { isRootMarker } from './utils/root-marker.util.ts';
 
 const FILE_MARKERS = ['pnpm-workspace.yaml', 'nx.json', join('.moon', 'workspace.yml')];
 
-const NO_FIELDS: object = {};
+const CONTENT_MARKERS = ['package.json', 'turbo.json'];
 
-const readRecord = (file: string): object => {
-  const isPresent = existsSync(file);
+const isContentMarker = (directory: string, name: string): boolean => {
+  const path = join(directory, name);
+  const isPresent = existsSync(path);
 
-  if (!isPresent) return NO_FIELDS;
+  if (!isPresent) return false;
 
-  try {
-    const data: unknown = JSON.parse(readFileSync(file, 'utf8'));
-    const isRecord = typeof data === 'object' && data !== null;
+  const data = readJson(path);
 
-    return isRecord ? data : NO_FIELDS;
-  } catch {
-    return NO_FIELDS;
-  }
+  return isRootMarker(name, data);
 };
 
 const isWorkspaceRoot = (directory: string): boolean => {
@@ -25,22 +24,14 @@ const isWorkspaceRoot = (directory: string): boolean => {
 
   if (hasFileMarker) return true;
 
-  const manifest = readRecord(join(directory, 'package.json'));
-
-  if ('workspaces' in manifest) return true;
-
-  const turboPath = join(directory, 'turbo.json');
-  const hasTurbo = existsSync(turboPath);
-
-  // The turbo.json of a single package extends the one of the root.
-  return hasTurbo && !('extends' in readRecord(turboPath));
+  return CONTENT_MARKERS.some((name) => isContentMarker(directory, name));
 };
 
 /**
  * The nearest directory at or above `start` that holds a workspace: `pnpm-workspace.yaml`, `nx.json`, `.moon/workspace.yml`,
- * a `package.json` with `workspaces`, or a root `turbo.json`. Without one, `start` itself.
+ * a `package.json` with `workspaces`, or a root `turbo.json`.
  */
-export const workspaceRoot = (start: string): string => {
+export const findWorkspaceRoot = (start: string): string | undefined => {
   const first = resolve(start);
 
   for (let current = first; ; current = dirname(current)) {
@@ -50,6 +41,9 @@ export const workspaceRoot = (start: string): string => {
 
     const parent = dirname(current);
 
-    if (parent === current) return first;
+    if (parent === current) return undefined;
   }
 };
+
+/** The directory that `findWorkspaceRoot` finds. Without one, `start` itself. */
+export const workspaceRoot = (start: string): string => findWorkspaceRoot(start) ?? resolve(start);

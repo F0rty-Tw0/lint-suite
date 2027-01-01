@@ -3,24 +3,21 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import json from '@eslint/json';
+import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
 import { LINTER_LANGUAGE_OPTIONS_STUB } from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
+// Reports the cases of `jsonRuleTester` to Vitest.
+import '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
 import { Linter, RuleTester } from 'eslint';
 import type { ESLint } from 'eslint';
-import { describe, test } from 'vitest';
 
 import plugin from '../../../index.ts';
 import type { DependencyChecksOptions } from '../../common/dependency-checks.type.ts';
-import type { FixtureWorkspace } from '../common/fixture-workspace.type.ts';
 
 const pluginRule = plugin.rules?.['dependency-checks'];
 
 assert.ok(pluginRule);
 
 const rule: NonNullable<ESLint.Plugin['rules']>[string] = pluginRule;
-
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
 
 export { rule };
 

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import type { RuleTester } from 'eslint';
 import { afterAll, describe, it } from 'vitest';
 
 import plugin from '../index.ts';
 import { DEFAULT_IGNORED_FILES } from './common/dependency-checks.const.ts';
 import { jsonRuleTester, lintWithDependencyChecks, packageCase, rule } from './test/utils/dependency-checks-under-test.spec.util.ts';
-import { copyFixtureWorkspace, writeTempWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
+import { copyFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 
 const pnpm = copyFixtureWorkspace('deps-pnpm');
 const npm = copyFixtureWorkspace('deps-npm');

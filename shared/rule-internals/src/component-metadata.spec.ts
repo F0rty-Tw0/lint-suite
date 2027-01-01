@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { test } from 'vitest';
 
 import { componentMetadata } from './component-metadata.ts';
@@ -55,4 +56,19 @@ test('reads null template and no styles when the metadata declares none', () => 
     styleUrls: [],
     styles: []
   });
+});
+
+test('reads metadata with quoted keys', () => {
+  const metadata = `{ 'templateUrl': './x.html', "styleUrl": './x.scss', 'styles': ['.a {}'] }`;
+  const root = buildWorkspace({ 'x.ts': `@Component(${metadata})\nexport class Quoted {}\n` });
+
+  assert.deepEqual(componentMetadata(join(root, 'x.ts')), [
+    { templateUrl: './x.html', template: null, styleUrls: ['./x.scss'], styles: ['.a {}'] }
+  ]);
+});
+
+test('reads no metadata from a computed key', () => {
+  const root = buildWorkspace({ 'x.ts': "@Component({ [templateUrl]: './x.html' })\nexport class Computed {}\n" });
+
+  assert.deepEqual(componentMetadata(join(root, 'x.ts')), [{ templateUrl: null, template: null, styleUrls: [], styles: [] }]);
 });

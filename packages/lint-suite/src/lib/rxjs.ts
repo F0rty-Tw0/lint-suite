@@ -1,3 +1,4 @@
+import { JS_FILES, TS_FILES, VITEST_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import rxjsEslint from '@smarttools/eslint-plugin-rxjs';
 import { defineConfig } from 'eslint/config';
 
@@ -32,7 +33,7 @@ import { defineConfig } from 'eslint/config';
  */
 export const rxjs = defineConfig([
   {
-    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: [...JS_FILES, ...TS_FILES],
     languageOptions: {
       parserOptions: {
         projectService: true
@@ -41,7 +42,7 @@ export const rxjs = defineConfig([
     extends: [rxjsEslint.configs.recommended]
   },
   {
-    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
+    files: [...JS_FILES, ...TS_FILES],
     rules: {
       '@smarttools/rxjs/prefer-observer': 'error',
       '@smarttools/rxjs/finnish': 'warn',
@@ -59,7 +60,7 @@ export const rxjs = defineConfig([
     }
   },
   {
-    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.spec.js', '**/*.test.js'],
+    files: VITEST_FILES,
     rules: {
       '@smarttools/rxjs/no-ignored-subscription': 'off',
       '@smarttools/rxjs/no-subscribe-handlers': 'off'

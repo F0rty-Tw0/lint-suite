@@ -33,7 +33,7 @@ This rule has no options.
 
 ## Examples
 
-Each fixture is checked by this rule alone. Filename comments are required: placement determines whether the rule applies. Stub and mock examples use `User` only as a local TypeScript type declared in the same fixture.
+Each fixture is checked by this rule alone. Filename comments are required: placement determines whether the rule applies. Folder names count from the workspace root, so a checkout below a folder named `testing` or `helpers` changes nothing. Without a workspace root, they count from the outermost folder with a `package.json` or `project.json` in ESLint's working directory. The nearest workspace root counts, so a fixture that holds a workspace of its own, such as one with an `nx.json`, is checked like any other workspace. Stub and mock examples use `User` only as a local TypeScript type declared in the same fixture.
 
 ### Valid examples
 

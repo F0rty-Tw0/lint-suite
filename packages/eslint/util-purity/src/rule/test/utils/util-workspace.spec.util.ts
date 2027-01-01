@@ -1,6 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 
 type UtilWorkspace = {
   readonly root: string;
@@ -9,17 +9,11 @@ type UtilWorkspace = {
 
 /** A workspace in a folder named `test`, with one project in `libs/utils`. */
 export const utilWorkspace = (): UtilWorkspace => {
-  const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-util-files-'));
-  const root = join(temporary, 'test');
-  const project = join(root, 'libs/utils');
-
-  mkdirSync(project, { recursive: true });
-  writeFileSync(join(root, 'nx.json'), '{}');
-  writeFileSync(join(project, 'project.json'), '{}');
-
-  const dispose = (): void => {
-    rmSync(temporary, { force: true, recursive: true });
-  };
+  const { directory, dispose } = writeTempWorkspace({
+    'test/nx.json': '{}',
+    'test/libs/utils/project.json': '{}'
+  });
+  const root = join(directory, 'test');
   const workspace: UtilWorkspace = { root, dispose };
 
   return workspace;

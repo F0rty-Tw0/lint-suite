@@ -1,13 +1,15 @@
 import { existsSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
-import { workspaceRoot } from './workspace-root.ts';
+import { findWorkspaceRoot, workspaceRoot } from './workspace-root.ts';
 
-const PROJECT_FILES = ['project.json', 'package.json'];
+/** The files that make their folder a project. */
+export const PROJECT_FILES = ['project.json', 'package.json'];
 
 const SOURCE_FOLDER = /^(.*\/)?src\//;
 
-const projectRoot = (directory: string): string | undefined => {
+/** The nearest folder at or above `directory` with a `project.json` or `package.json`. */
+export const projectRoot = (directory: string): string | undefined => {
   const hasProjectFile = PROJECT_FILES.some((name) => existsSync(join(directory, name)));
 
   if (hasProjectFile) return directory;
@@ -35,14 +37,33 @@ export const optionFolders = (filename: string, cwd: string): string[] => {
   return [project, workspaceRoot(project), cwd];
 };
 
-/** The path of `filename` below the workspace that holds it, so that the working directory changes nothing. */
+/** The outermost project that holds `project` and is not above `cwd`. A `project` outside `cwd` is its own. */
+const outermostProject = (project: string, cwd: string): string => {
+  if (project === cwd) return project;
+
+  const outer = projectRoot(dirname(project));
+
+  if (outer === undefined) return project;
+
+  const isBelowCwd = outer.startsWith(`${cwd}${sep}`);
+  const isInCwd = isBelowCwd || outer === cwd;
+
+  if (!isInCwd) return project;
+
+  return outermostProject(outer, cwd);
+};
+
+/**
+ * The path of `filename` below the workspace that holds it, so that the working directory changes nothing. Without a workspace,
+ * the path below the outermost project in `cwd`: a fixture or a library with its own `package.json` keeps the folders above it.
+ */
 export const workspacePath = (filename: string, cwd: string): string => {
   const file = resolve(cwd, filename);
   const project = projectRoot(dirname(file));
 
   if (project === undefined) return pathBelow(cwd, file);
 
-  const root = workspaceRoot(project);
+  const root = findWorkspaceRoot(project) ?? outermostProject(project, resolve(cwd));
 
   return pathBelow(root, file);
 };

@@ -2,7 +2,8 @@ import { statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-import { STALE_AFTER_MS } from './common/modular-boundaries.const.ts';
+import { STALE_AFTER_MS, timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
+
 import type { ConfigError, Project, ReadSet, Validation, WorkspaceModel } from './common/modular-boundaries.type.ts';
 import { readPathAliases } from './utils/path-aliases.util.ts';
 import { readTracked, readTrackedData } from './utils/tracked-read.util.ts';
@@ -10,13 +11,7 @@ import { packageNameIndex, projectRootIndex, readWorkspaceProjects } from './uti
 import { findWorkspaceRoot } from './utils/workspace-root.util.ts';
 import { listWorkspaceFiles } from './workspace-listing.ts';
 
-type RootLookup = {
-  readonly root: string | undefined;
-  readonly checkedAt: number;
-};
-
 const models = new Map<string, WorkspaceModel>();
-const rootLookups = new Map<string, RootLookup>();
 
 const uniqueErrors = (errors: ConfigError[]): ConfigError[] => {
   const byKey = new Map<string, ConfigError>();
@@ -102,20 +97,7 @@ export const validateModel = (model: WorkspaceModel): WorkspaceModel => {
   return model;
 };
 
-const workspaceRootOf = (directory: string): string | undefined => {
-  const now = Date.now();
-  const cached = rootLookups.get(directory);
-  const isFresh = cached !== undefined && now - cached.checkedAt <= STALE_AFTER_MS;
-
-  if (isFresh) return cached.root;
-
-  const root = findWorkspaceRoot(directory, new Map());
-  const lookup: RootLookup = { root, checkedAt: now };
-
-  rootLookups.set(directory, lookup);
-
-  return root;
-};
+const workspaceRootOf = timedCache((directory) => findWorkspaceRoot(directory, new Map()));
 
 const existingDirectory = (path: string): string | undefined => {
   const directory = resolve(path);

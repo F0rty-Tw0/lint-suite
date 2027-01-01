@@ -120,6 +120,80 @@ use of the package: it asks for the missing entry and no longer calls an
 existing one unused. Migration: declare the package; `eslint --fix` adds it in
 a pnpm workspace.
 
+### Repairs that can report more
+
+These repairs close gaps in existing rules, so a rule listed here can report more
+in your code. This is breaking.
+
+ESLint, and the presets of `@lint-suite/oxlint-config` that run the same rules:
+
+- `local/type-placement` and `local/test-file-shape` count folder names from the
+  workspace root, or without one from the outermost project in the working
+  directory. A checkout below a folder such as `common`, `fixtures` or `testing`
+  no longer exempts files, and one below `helpers` no longer makes
+  `local/test-file-shape` report every file. Files in a fixture that holds a
+  workspace of its own, such as one with an `nx.json`, are checked too. Migration:
+  fix the reports, or turn the rule off for that fixture.
+- `local/spec-beside-module`: in a repository without a workspace root, the
+  `ignore` globs for a nested project start at the outermost project in the working
+  directory. Migration: write `libs/orders/src/order.ts`, not `src/order.ts`.
+- `local/no-call-in-condition` reports a call of a computed member whose key is
+  named like a predicate, such as `if (checks[isReady]())`, when no type
+  information is available. Migration: store the result in a `const` and test that.
+- `local/util-purity` reports a dynamic import of a banned module that is written
+  as a template literal without expressions, such as ``import(`node:fs`)``.
+  Migration: move the import out of the util.
+- `lint-suite-angular-template/no-unstyled-classes` checks components whose
+  `@Component` keys are in quotes, such as `'templateUrl'`. Migration: add the
+  style, or remove the class.
+
+Stylelint:
+
+- `lint-suite/no-unused-classes` checks components with quoted keys too. A folder
+  that cannot be read no longer hides the other templates that link a stylesheet,
+  so stylesheets that went unchecked are now checked. `[attr.ngClass]`,
+  `[class.ngClass]` and `[style.ngClass]` set no class from their value, so a value
+  there that cannot be read no longer keeps the stylesheet from being checked.
+  Migration: delete the unused class, or list it in `ignoreClassPatterns`.
+- The `stylelint` preset checks inline `styles` whose key is in quotes, such as
+  `'styles'`.
+
+Only Oxlint:
+
+- `storybook/no-uninstalled-addons` of the `storybook` preset also checks
+  `.storybook/main` in nested projects, such as `apps/shop/.storybook/main.ts`, and
+  files ending in `.mts` or `.cts`. Migration: install the addon, or correct its
+  name.
+
+### Repairs that report less
+
+These repairs remove wrong reports, and a crash.
+
+- All rules and presets that look for the workspace root: a `turbo.json` with a
+  comment no longer makes a package folder the root, and a `package.json` or
+  `turbo.json` that starts with a byte order mark is read.
+- `local/named-callback`, `local/file-kind-placement`, `local/util-purity` and
+  `local/spec-beside-module`: in a repository without a workspace root, a project
+  with its own `package.json` inside a test folder, such as `test/fixtures/app`,
+  counts as test code when ESLint runs from the repository root.
+- `local/util-purity` no longer reports a computed member such as `Math[random]` or
+  `Date[now]`, where the key is a variable.
+- `local/no-unused-exports`: `entryPoints` patterns such as `src/public-api.ts` now
+  match, from the project folder of the file or from the workspace root. An
+  `index.ts` that a tsconfig path names without `.ts`, such as
+  `./src/orders/index`, is an entry point.
+- `lint-suite-angular-template/no-unstyled-classes` no longer reports a class whose
+  style belongs to a component with another file name, when the `templateUrl` of
+  that component names the template, such as `landing.component.ts` with
+  `./hero.component.html`.
+- `lint-suite/no-unused-classes`, a Stylelint rule, reads the classes set with
+  `ngClass="card"`, `[className]`, `[attr.class]` and `[classList]`, and no longer
+  reports them as unused. A value there that cannot be read, such as
+  `[className]="x()"`, leaves the stylesheet unreported. A folder that cannot be
+  read no longer makes it report classes that are used.
+- `lint-suite/no-unused-classes` gives an invalid-option warning instead of a crash
+  when `ignoreClassPatterns` is not a list or holds a broken regular expression.
+
 ### Messages that show the code to write
 
 The messages of five rules now contain the constant to write, such as
@@ -132,12 +206,56 @@ is printed as `…`, and `<name>` stands for a name that you choose. The rules:
 - `local/no-call-in-condition`
 - `local/ternary-branch-shape`
 
-What the rules report and how their fixes work is unchanged, with one exception:
-`local/no-nested-object-value` no longer suggests a fix when the key cannot name
+The new messages do not change what the rules report. The suggestions of the first
+four rules did change, see
+[Fixes and suggestions that keep the code working](#fixes-and-suggestions-that-keep-the-code-working).
+`local/no-nested-object-value` also no longer suggests a fix when the key cannot name
 the constant, and prints `<name>` in the message. That is a reserved word, such
 as `default`, or a name that is already in use, as in
 `{ user: { ...user, id } }`. Two equal keys in one block get the name only once.
 If a snapshot holds the old text, update it.
+
+### Fixes and suggestions that keep the code working
+
+Some fixes and suggestions broke the code. What these rules report is unchanged by
+this.
+
+`local/arrow-fits-line`: the fix removes every pair of parentheses around the body,
+so it no longer writes code that does not parse. There is only a report, without a
+fix, when the fix would drop a comment inside the parentheses or move the body away
+from a comment such as `// @ts-expect-error` or `// eslint-disable-line`.
+
+Five rules suggest a constant above the statement:
+`local/no-grouped-condition`, `local/chain-receiver-name`,
+`local/no-spread-expression`, `local/no-nested-object-value` and
+`local/no-call-in-condition`. They still report, but suggest nothing, when:
+
+- the constant would break the code, such as in an `else if`, in a branch without
+  braces or for a later constant of one declaration.
+- the constant would separate a comment such as `// @ts-expect-error` or
+  `// eslint-disable-next-line` from its code.
+- the name of the constant is in use, or an earlier suggestion in the same block
+  has it.
+- `&&`, `||`, `??`, `?:` or `?.` can skip the code, and it holds a call, a member
+  read, a list spread, `in` or `instanceof`. `local/no-call-in-condition` still
+  suggests a constant there.
+- the code is inside a destructuring pattern, which can read a name that the same
+  pattern sets.
+
+Other changes to these suggestions:
+
+- There is a space between the name and a keyword next to it, so
+  `typeof[a, b].length` no longer becomes `typeofvalue.length`.
+- `local/chain-receiver-name`, `local/no-spread-expression` and
+  `local/no-nested-object-value` put the constant inside the `case` or namespace
+  that holds the statement, not above the whole `switch` or namespace.
+- `local/no-nested-object-value` counts all cases of a `switch` as one block, so the
+  message and the suggestion use a name only once for all of them.
+- `local/no-grouped-condition` no longer copies code when the statement does not
+  start its line, and puts the constant before `export` instead of exporting it.
+- `local/no-call-in-condition` also suggests a constant for a call in an exported
+  `const`. It no longer suggests one named after the key of a computed member, such
+  as `kindResult` for `handlers[kind]()`.
 
 ### Layers, tests and Angular code
 
@@ -467,6 +585,29 @@ working directory. It looks below the project folder of the template, in the
 workspace root and in the folder ESLint runs in, and merges every file it finds.
 Until now it looked only in the last one, so a lint of a single library reported
 classes that the global stylesheet styles.
+
+### Global styles of the Angular build
+
+`lint-suite-angular-template/no-unstyled-classes` now finds the global
+stylesheets of an Angular build by itself. It reads `styles` and `includePaths`
+from the targets in `project.json`, `package.json`, `angular.json` and
+`nx.json`. An app knows its own global styles. A library, or a project without
+`styles`, knows those of every project in the workspace. This can only remove
+reports.
+
+You can delete `globalStyles` when it only repeats the `styles` of the build.
+Keep it for files that no build names, such as one that a `.ts` file imports. The
+[README of the rule](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-unstyled-classes/README.md#global-styles-of-the-build)
+lists what is read and the limits.
+
+### Listing the files of a workspace
+
+The rules of `@lint-suite/eslint-modular-boundaries` and
+`lint-suite-angular-template/no-unstyled-classes` ask git for the files of the
+workspace. A folder in the linted code could look like
+a git repository and name a command in its `config`, which git then ran. Git no
+longer runs it. This matters when you lint code that you do not trust, such as a
+pull request from a fork.
 
 ### Inline component styles
 

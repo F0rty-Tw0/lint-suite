@@ -3,9 +3,20 @@ import { resolve } from 'node:path';
 import type { GlobMatcher } from '@lint-suite/rule-internals/common/glob-matcher.type.ts';
 import type { CompilerOptions } from 'typescript';
 
-const BARREL = /(^|\/)index\.ts$/;
+const BARREL = /(^|\/)index(\.ts)?$/;
+
+const SOURCE_EXTENSION = '.ts';
 
 const WILDCARD = '*';
+
+/** TypeScript finds `index.ts` too for a target that ends in `index`. */
+const withExtension = (barrel: string): string => {
+  const isComplete = barrel.endsWith(SOURCE_EXTENSION);
+
+  if (isComplete) return barrel;
+
+  return `${barrel}${SOURCE_EXTENSION}`;
+};
 
 /** The folder that `paths` is relative to: `baseUrl`, else the folder of the tsconfig that sets `paths`. */
 const pathsDirectory = (options: CompilerOptions): string | undefined => {
@@ -35,7 +46,7 @@ export const aliasBarrelMatcher = (options: CompilerOptions): GlobMatcher => {
   if (directory === undefined || options.paths === undefined) return () => false;
 
   const targets = Object.values(options.paths).flat();
-  const barrels = targets.filter((target) => BARREL.test(target));
+  const barrels = targets.filter((target) => BARREL.test(target)).map(withExtension);
   const files = barrels.map((barrel) => resolve(directory, barrel).replaceAll('\\', '/'));
   const matchers = files.map(targetMatcher);
 

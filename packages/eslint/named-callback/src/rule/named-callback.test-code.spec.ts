@@ -1,7 +1,6 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
+import { writeFiles, writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -11,17 +10,13 @@ import plugin from '../index.ts';
 const LONG_CALLBACK = 'run(() => { a(); b(); });';
 const MANIFESTS = ['package.json', 'apps/shop/package.json', 'apps/shop-e2e/package.json', 'libs/testing/package.json'];
 
-const temporary = mkdtempSync(join(tmpdir(), 'lint-suite-named-callback-'));
-const directory = realpathSync(temporary);
+const { directory, dispose } = writeTempWorkspace({});
 // The workspace lies in a folder named `test`, which must not count as a test folder.
 const workspace = join(directory, 'test', 'shop');
+const paths = ['nx.json', ...MANIFESTS];
+const files = paths.map((path): [string, string] => [path, '{}']);
 
-for (const path of ['nx.json', ...MANIFESTS]) {
-  const file = join(workspace, path);
-
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '{}');
-}
+writeFiles(workspace, Object.fromEntries(files));
 
 const languageOptions: Linter.LanguageOptions = { parser: tseslint.parser };
 const plugins = { 'named-callback': plugin };
@@ -37,9 +32,7 @@ const reportedRules = (folder: string, file: string): (string | null)[] => {
 };
 
 describe('FEATURE: named-callback in test code', () => {
-  afterAll(() => {
-    rmSync(directory, { force: true, recursive: true });
-  });
+  afterAll(dispose);
 
   describe('GIVEN a file in a test folder below the workspace root', () => {
     it.each([

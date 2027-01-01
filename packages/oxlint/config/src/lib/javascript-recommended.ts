@@ -1,6 +1,6 @@
+import { JS_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import type { OxlintConfig } from 'oxlint';
 
-import { JS_FILES } from '../common/file-globs.const.ts';
 import { ESLINT_JS_PLUGIN } from '../common/js-plugin.const.ts';
 
 export const javascriptRecommended: OxlintConfig = {

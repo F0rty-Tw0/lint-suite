@@ -6,6 +6,13 @@ import type { TemplateSource } from '../common/no-unused-classes.type.ts';
 import { fixtureFile } from '../test/utils/fixture-stylesheet.spec.util.ts';
 import { templateUsage } from './template-usage.ts';
 
+const inlineSource = (template: string): TemplateSource => {
+  const path = fixtureFile('inline-template', 'banner.component.ts');
+  const source: TemplateSource = { kind: 'inline', source: template, path };
+
+  return source;
+};
+
 const fileSource = (name: string, file: string): TemplateSource => {
   const source: TemplateSource = {
     kind: 'file',
@@ -72,4 +79,42 @@ test('reads a template file that cannot be read as dynamic', () => {
   const usage = templateUsage([fileSource('flat', 'absent.component.html')]);
 
   assert.equal(usage.isDynamic, true);
+});
+
+test.each([
+  '<div ngClass="other card"></div>',
+  '<div *ngIf="isOpen" ngClass="card"></div>',
+  '<ng-template ngClass="card"></ng-template>',
+  '<div [ngClass]="\'card\'"></div>',
+  '<div [className]="\'card\'"></div>',
+  '<div [attr.class]="\'card\'"></div>',
+  '<div [classList]="\'card\'"></div>',
+  '<div className="card {{ size }}-wide"></div>',
+  '<div routerLinkActive="card"></div>',
+  '<div [animate.enter]="\'card\'"></div>'
+])('reads the class of %s', (template) => {
+  const usage = templateUsage([inlineSource(template)]);
+
+  assert.equal(usage.isDynamic, false);
+  assert.equal(usage.has('card'), true);
+  assert.equal(usage.has('unused'), false);
+});
+
+test.each([
+  '<div [class]="x()"></div>',
+  '<div [ngClass]="x()"></div>',
+  '<div [className]="x()"></div>',
+  '<div [attr.class]="x()"></div>',
+  '<div [classList]="x()"></div>',
+  '<div [routerLinkActive]="x()"></div>'
+])('reads %s as dynamic', (template) => {
+  const usage = templateUsage([inlineSource(template)]);
+
+  assert.equal(usage.isDynamic, true);
+});
+
+test.each(['<div [style.class]="x()"></div>', '<div [title]="x()"></div>'])('does not read %s as dynamic', (template) => {
+  const usage = templateUsage([inlineSource(template)]);
+
+  assert.equal(usage.isDynamic, false);
 });

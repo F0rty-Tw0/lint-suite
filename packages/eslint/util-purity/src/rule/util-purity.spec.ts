@@ -106,6 +106,11 @@ const valid: RuleTester.ValidTestCase[] = [
     code: `const load = () => import('./parse.util.ts');`
   },
   {
+    name: 'allows a dynamic import whose path is only known at runtime',
+    filename: UTIL_FILE,
+    code: 'const load = (name) => import(`node:${name}`);'
+  },
+  {
     name: 'allows a type-only import of a banned module',
     filename: UTIL_FILE,
     code: `import type { Stats } from 'node:fs';`
@@ -186,6 +191,12 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'reports a dynamic import of a banned module',
     filename: UTIL_FILE,
     code: `const load = () => import('node:fs');`,
+    errors: [nodeFsImportError]
+  },
+  {
+    name: 'reports a dynamic import of a banned module in a template literal',
+    filename: UTIL_FILE,
+    code: 'const load = () => import(`node:fs`);',
     errors: [nodeFsImportError]
   },
   {

@@ -8,7 +8,10 @@ const PATHS: Record<string, string[]> = {
   '@shop/orders': ['./orders/index.ts'],
   '@shop/env': ['./env.ts'],
   '@app/*': ['./src/app/*/index.ts'],
-  '@books/*': ['./src/books/*']
+  '@books/*': ['./src/books/*'],
+  '@shop/users': ['./users/index'],
+  '@pages/*': ['./src/pages/*/index'],
+  '@shop/appendix': ['./appendix']
 };
 
 const parsedOptions = (compilerOptions: unknown): CompilerOptions => {
@@ -25,7 +28,12 @@ const FILES: [string, boolean][] = [
   ['src/app/index.ts', false],
   ['src/app/cart/total.ts', false],
   ['src/books/index.ts', false],
-  ['env.ts', false]
+  ['env.ts', false],
+  ['users/index.ts', true],
+  ['users/index.tsx', false],
+  ['src/pages/cart/index.ts', true],
+  ['src/pages/index.ts', false],
+  ['appendix.ts', false]
 ];
 
 describe('FEATURE: barrels with a tsconfig alias', () => {

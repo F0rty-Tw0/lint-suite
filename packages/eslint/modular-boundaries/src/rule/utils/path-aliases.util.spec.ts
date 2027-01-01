@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 
+import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { onTestFinished, test } from 'vitest';
 
 import type { ConfigError, PathAlias } from '../common/modular-boundaries.type.ts';
-import type { FixtureWorkspace } from '../test/common/fixture-workspace.type.ts';
-import { writeTempWorkspace } from '../test/utils/fixture-workspace.spec.util.ts';
 import { readPathAliases } from './path-aliases.util.ts';
 
 const tempWorkspace = (files: Record<string, string>): FixtureWorkspace => {

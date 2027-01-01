@@ -1,28 +1,18 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { onTestFinished, test } from 'vitest';
+import { buildWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
+import { test } from 'vitest';
 
 import { workspaceRoot } from './workspace-root.ts';
 
 const PROJECT = join('libs', 'orders');
 
 const writeFiles = (files: Record<string, string>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'lint-suite-workspace-root-'));
+  const root = buildWorkspace(files);
 
-  onTestFinished((): void => {
-    rmSync(root, { force: true, recursive: true });
-  });
   mkdirSync(join(root, PROJECT), { recursive: true });
-
-  for (const [path, text] of Object.entries(files)) {
-    const file = join(root, path);
-
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
-  }
 
   return root;
 };
@@ -32,10 +22,13 @@ const MARKERS: [string, string][] = [
   ['nx.json', '{}'],
   ['.moon/workspace.yml', 'projects: []\n'],
   ['package.json', '{ "workspaces": ["libs/*"] }'],
-  ['turbo.json', '{ "tasks": {} }']
+  ['package.json', '{ "workspaces": { "packages": ["libs/*"] } }'],
+  ['package.json', '\uFEFF{ "workspaces": ["libs/*"] }'],
+  ['turbo.json', '{ "tasks": {} }'],
+  ['turbo.json', '\uFEFF{ "tasks": {} }']
 ];
 
-test.each(MARKERS)('%s marks the root for a project folder below it', (name, text): void => {
+test.each(MARKERS)('%s with %j marks the root for a project folder below it', (name, text): void => {
   const root = writeFiles({ [name]: text });
   const found = workspaceRoot(join(root, PROJECT));
 
@@ -53,8 +46,16 @@ test('the package.json and turbo.json of a single package mark nothing', (): voi
   assert.equal(found, root);
 });
 
-test('a package.json that is not JSON marks nothing', (): void => {
-  const root = writeFiles({ 'nx.json': '{}', 'libs/orders/package.json': '{' });
+const NO_MARKERS: [string, string][] = [
+  ['package.json', '{'],
+  ['package.json', '{ "workspaces": {} }'],
+  ['turbo.json', '{ // why\n "extends": ["//"] }'],
+  ['turbo.json', '{ // why\n "tasks": {} }'],
+  ['turbo.json', '[]']
+];
+
+test.each(NO_MARKERS)('a %s that holds %j marks nothing', (name, text): void => {
+  const root = writeFiles({ 'nx.json': '{}', [`${PROJECT}/${name}`]: text });
   const found = workspaceRoot(join(root, PROJECT));
 
   assert.equal(found, root);

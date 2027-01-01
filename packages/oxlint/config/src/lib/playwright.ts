@@ -1,8 +1,8 @@
+import { E2E_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { PAGE_ASSERTIONS } from '@lint-suite/rule-internals/common/playwright-assertions.const.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
-import { E2E_FILES } from '../common/file-globs.const.ts';
 import { PLAYWRIGHT_PLUGIN } from '../common/js-plugin.const.ts';
 import { toOxlintGlobals } from '../utils/oxlint-globals.util.ts';
 

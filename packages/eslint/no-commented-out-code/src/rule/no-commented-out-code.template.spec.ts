@@ -1,4 +1,6 @@
-import { reportedAt, rule, templateTester } from './test/utils/rule-under-test.spec.util.ts';
+import { templateTester } from '@lint-suite/rule-test-support/utils/angular-template-tester.spec.util.ts';
+
+import { reportedAt, rule } from './test/utils/rule-under-test.spec.util.ts';
 
 const PROSE = [
   '<!-- The list of orders -->',
