@@ -47,9 +47,32 @@ describe('FEATURE: the classes that texts mention', (): void => {
     });
   });
 
+  describe('GIVEN a name longer than the words that are kept', (): void => {
+    it('WHEN a text holds it THEN it is mentioned', (): void => {
+      const name = 'a'.repeat(1500);
+      const isMentioned = mentionedClasses([`'${name}'`]);
+
+      assert.equal(isMentioned(name), true);
+    });
+  });
+
+  describe('GIVEN a name and a text that repeat the same characters', (): void => {
+    it.for([
+      { name: `a:${'-b'.repeat(60_000)}`, text: 'a:- '.repeat(250_000) },
+      { name: `${'-:'.repeat(8000)}z`, text: '-:'.repeat(400_000) }
+    ])('WHEN it is looked up THEN the time does not grow with both lengths', ({ name, text }): void => {
+      const isMentioned = mentionedClasses([text]);
+      const start = performance.now();
+
+      isMentioned(name);
+
+      assert.ok(performance.now() - start < 2000);
+    });
+  });
+
   describe('GIVEN a name with a colon that many rules hold', (): void => {
     it('WHEN it is looked up again THEN the texts are not searched again', (): void => {
-      const isMentioned = mentionedClasses(['a b '.repeat(5_000_000)]);
+      const isMentioned = mentionedClasses(['s m '.repeat(5_000_000)]);
       const start = performance.now();
 
       for (let count = 0; count < 2000; count += 1) assert.equal(isMentioned('sm:flex'), false);
@@ -67,6 +90,12 @@ describe('FEATURE: the classes that texts mention', (): void => {
         assert.equal(isMentioned('sm:flex'), true);
       }
     );
+
+    it('WHEN only another name shares a start with it THEN it is not mentioned', (): void => {
+      const isMentioned = mentionedClasses([`'a:b-x-'`]);
+
+      assert.equal(isMentioned('a:b-c-d'), false);
+    });
 
     it('WHEN the letter beside it takes two code units THEN it is a part of a longer word', (): void => {
       const isMentioned = mentionedClasses(['𝒳sm:flex sm:flex𝒳']);

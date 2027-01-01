@@ -6,13 +6,21 @@ type MentionedWords = {
   readonly starts: Set<string>;
 };
 
+type NameMatch = {
+  readonly name: string;
+  readonly ends: number[];
+  /** How many characters of the name the text has at this place. */
+  readonly shared: number;
+};
+
 const WORD_CHARACTER = '[\\p{L}\\p{N}_-]';
-// One regex for both sets: one of its own for the starts would backtrack over every long word. Without the limit, a word of
-// some megabytes overflows the stack; no class is that long, so it may be cut.
-const WORDS = new RegExp(`${WORD_CHARACTER}{1,1000}`, 'gu');
-const PLAIN_NAME = new RegExp(`^${WORD_CHARACTER}+$`, 'u');
+// A word of some megabytes overflows the stack of a regex without a limit, so a longer one is cut.
+const WORD = `${WORD_CHARACTER}{1,1000}`;
+// One regex for both sets: one of its own for the starts would backtrack over every long word.
+const WORDS = new RegExp(WORD, 'gu');
+const PLAIN_NAME = new RegExp(`^${WORD}$`, 'u');
 const WORD_START = new RegExp(`^${WORD_CHARACTER}`, 'u');
-// `[…]$` alone misses a last letter of two code units in V8.
+// `[…]$` alone misses a last letter of two code units in Node 26.15.
 const WORD_END = new RegExp(`(?<=${WORD_CHARACTER})$`, 'u');
 const JOINT = /[-_]/gu;
 const JOINT_END = /[-_]$/u;
@@ -60,33 +68,49 @@ const sharedLength = (text: string, at: number, name: string): number => {
   return length;
 };
 
-const isMentionedAt = (text: string, at: number, name: string, ends: number[]): boolean => {
+const isInWord = (text: string, at: number): boolean => {
   const before = text.slice(Math.max(0, at - CHARACTER_UNITS), at);
-  const isInWord = WORD_END.test(before);
 
-  if (isInWord) return false;
+  return WORD_END.test(before);
+};
 
-  const shared = sharedLength(text, at, name);
+const isMentionedAt = (text: string, at: number, { name, ends, shared }: NameMatch): boolean => {
   const after = text.slice(at + shared, at + shared + CHARACTER_UNITS);
   const goesOn = WORD_START.test(after);
   const isWhole = shared === name.length && !goesOn;
 
   if (isWhole) return true;
 
-  return ends.some((end) => end <= shared && isMarked(text, at + end));
+  for (const end of ends) {
+    if (end > shared) return false;
+
+    const isCompleted = isMarked(text, at + end);
+
+    if (isCompleted) return true;
+  }
+
+  return false;
 };
 
-/** Looks only where the shortest start of the name stands, because the name and each longer start begin with it. */
+/**
+ * Looks only where the shortest start of the name stands, because the name and each longer start begin with it. Gives up, and
+ * counts the name as mentioned, after as many comparisons as the text is long: only a text made for it needs more.
+ */
 const isMentionedIn = (text: string, name: string, ends: number[]): boolean => {
   const shortest = name.slice(0, ends[0]);
-  let at = text.indexOf(shortest);
+  let comparisons = 0;
 
-  while (at !== -1) {
-    const isMentioned = isMentionedAt(text, at, name, ends);
+  for (let at = text.indexOf(shortest); at !== -1; at = text.indexOf(shortest, at + 1)) {
+    const isPart = isInWord(text, at);
 
-    if (isMentioned) return true;
+    if (isPart) continue;
 
-    at = text.indexOf(shortest, at + 1);
+    const shared = sharedLength(text, at, name);
+    const isMentioned = isMentionedAt(text, at, { name, ends, shared });
+
+    comparisons += shared;
+
+    if (isMentioned || comparisons > text.length) return true;
   }
 
   return false;
