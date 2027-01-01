@@ -88,6 +88,19 @@ describe('FEATURE: the global styles of the Angular build', (): void => {
       assert.deepEqual(reportedClasses(root, SHOP_CARD), ['from-admin', 'nowhere']);
     });
 
+    it('WHEN a commented nx.json counts for two apps THEN an app knows its own styles and a library those of both', (): void => {
+      const root = buildWorkspace({
+        ...WORKSPACE,
+        'nx.json': COMMENTED_DEFAULTS,
+        'apps/shop/project.json': appWith(''),
+        'apps/admin/project.json': appWith(''),
+        'libs/ui/project.json': LIBRARY
+      });
+
+      assert.deepEqual(reportedClasses(root, SHOP_CARD), ['from-admin', 'nowhere']);
+      assert.deepEqual(reportedClasses(root, LIBRARY_CARD), ['nowhere']);
+    });
+
     const malformed: [string, string][] = [
       ['broken JSON', '{ "targets": '],
       ['a list', '[]'],
