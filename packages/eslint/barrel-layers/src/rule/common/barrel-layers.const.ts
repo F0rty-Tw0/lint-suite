@@ -8,8 +8,14 @@ export const DEFAULT_EXPORT = 'default';
 export const LAYER_ADVICE: ReadonlyMap<string, string> = new Map([
   ['ui', 'Pass the value in as an input, or inject the service in `feature`.'],
   ['feature', 'Go through a service in `domain-logic`.'],
-  ['domain-logic', 'Let `feature` connect the two, or move the shared part to `utils` or `common`.'],
-  ['data-access', 'Let `domain-logic` read the value and pass it in, or move the shared part to `utils` or `common`.'],
+  [
+    'domain-logic',
+    'Let `feature` connect the two. Only a pure function may move to `utils`, and only a type or constant to `common`.'
+  ],
+  [
+    'data-access',
+    'Let `domain-logic` call it and pass the value in. Only a pure function may move to `utils`, and only a type or constant to `common`.'
+  ],
   ['utils', 'Pass the value in as a parameter, or move this function to a layer that may import it.'],
   ['common', 'Move the code that needs it to another layer: `common` holds only what every layer may use.']
 ]);

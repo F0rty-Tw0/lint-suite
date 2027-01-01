@@ -22,7 +22,8 @@ type Crossing = {
 
 const INPUT_ADVICE = 'Pass the value in as an input, or inject the service in `feature`.';
 const TEST_ADVICE = 'Import it only in test code, and keep it out of the barrel.';
-const DOMAIN_LOGIC_ADVICE = 'Let `feature` connect the two, or move the shared part to `utils` or `common`.';
+const DOMAIN_LOGIC_ADVICE =
+  'Let `feature` connect the two. Only a pure function may move to `utils`, and only a type or constant to `common`.';
 const PARAMETER_ADVICE = 'Pass the value in as a parameter, or move this function to a layer that may import it.';
 const IN_DOMAIN_LOGIC = "in the layer 'domain-logic'";
 const UI_FILE = 'apps/web/src/app/deck/ui/deck-card.component.ts';
@@ -110,7 +111,8 @@ const CROSSINGS: Crossing[] = [
     declaredIn: 'libs/core/src/domain-logic/deck.service.ts',
     place: IN_DOMAIN_LOGIC,
     importer: "The layer 'data-access'",
-    advice: 'Let `domain-logic` read the value and pass it in, or move the shared part to `utils` or `common`.'
+    advice:
+      'Let `domain-logic` call it and pass the value in. Only a pure function may move to `utils`, and only a type or constant to `common`.'
   },
   {
     from: 'apps/web/src/app/deck/utils/deck.util.ts',

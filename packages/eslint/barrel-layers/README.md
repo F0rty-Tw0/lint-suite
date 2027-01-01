@@ -103,6 +103,7 @@ Linked workspace packages are judged by their real path. Folders and files are l
 - `require('…')` and `import name = require('…')`.
 - A namespace that is passed on whole, such as `show(ns)`, and a member that is only known at runtime, such as `ns[name]`.
 - A dynamic `import()` that is kept or passed on, such as `const later = import('@app/core')` or `import('@app/core').then(show)`.
+- A namespace behind a cast or `!`, such as `(ns as Core).X` and `ns!.X`, and a module that is assigned later, such as `({ X } = ns)` or `core = await import('@app/core')`.
 - A barrel that builds a new value: after `import { X } from './x'; export const Y = X;` the barrel itself declares `Y`.
 - A build that puts all declarations into one `.d.ts` file. The layers are gone there. A build that keeps the folders is followed.
 - A name that no file exports. TypeScript reports it.
@@ -141,6 +142,6 @@ import { DeckService } from '@app/core';
 const { DeckPage } = await import('@app/core'); // declared in libs/core/src/feature/deck.page.ts
 ```
 
-Let `feature` connect the two, or move the shared part to `utils` or `common`.
+Let `feature` connect the two. Only a pure function may move to `utils`, and only a type or constant to `common`.
 
 The named `barrelLayersRule` export is for composed plugin registries.
