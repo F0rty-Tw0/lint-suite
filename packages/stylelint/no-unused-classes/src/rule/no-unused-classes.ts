@@ -3,13 +3,14 @@ import { selectorTemplateClasses } from '@lint-suite/rule-internals/selector-cla
 import { hasListValues, isPattern } from '@lint-suite/rule-internals/utils/list-options.util.ts';
 import { walkResolvedRules } from '@lint-suite/rule-internals/utils/resolved-rules.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
-import type { AtRule, ChildNode, Root, Rule } from 'postcss';
+import type { AtRule, Root, Rule } from 'postcss';
 import stylelint from 'stylelint';
 import type { Plugin, PostcssResult, Problem, RuleMeta } from 'stylelint';
 
 import type { RuleOptions } from './common/no-unused-classes.type.ts';
 import { stylesheetTemplates } from './styles/stylesheet-components.ts';
 import { templateUsage } from './template/template-usage.ts';
+import { emittedClasses, ruleClasses } from './utils/rule-classes.util.ts';
 
 type StylesheetWalker = (root: Root, result: PostcssResult) => void;
 
@@ -59,50 +60,6 @@ const extendedClasses = (root: Root): Set<string> => {
   root.walkAtRules('extend', collect);
 
   return names;
-};
-
-const isEmittingRule = (rule: Rule): boolean => {
-  const isEmittingNode = (node: ChildNode): boolean => {
-    return node.type === 'decl' || node.type === 'atrule';
-  };
-  const children = rule.nodes;
-
-  return children.some(isEmittingNode);
-};
-
-const emittedClasses = (root: Root): Set<string> => {
-  const names = new Set<string>();
-  const visit = (rule: Rule, resolved: string[]): void => {
-    const isEmitting = isEmittingRule(rule);
-
-    if (!isEmitting) return;
-
-    for (const selector of resolved) addNames(selector, names);
-  };
-
-  walkResolvedRules(root, visit);
-
-  return names;
-};
-
-const ruleClasses = (resolved: string[], parents: string[]): string[] => {
-  const inherited = new Set<string>();
-
-  for (const parent of parents) addNames(parent, inherited);
-
-  const own = new Set<string>();
-
-  for (const selector of resolved) {
-    for (const name of selectorTemplateClasses(selector)) {
-      const isInherited = inherited.has(name);
-
-      if (isInherited) continue;
-
-      own.add(name);
-    }
-  }
-
-  return [...own];
 };
 
 const reportUnused = (context: UnusedContext, rule: Rule, name: string): void => {
