@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, it } from 'vitest';
 
-import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
+import { buildWorkspace, pathsBelow, writeFiles } from '../test/utils/build-workspace.spec.util.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 
 const ANGULAR = `{ "projects": {
@@ -40,6 +40,58 @@ describe('FEATURE: the projects of an angular.json', (): void => {
       const expected = { root, projects: [] };
 
       assert.deepEqual(workspace, expected);
+    });
+  });
+
+  describe('GIVEN an entry whose root leaves the folder of the angular.json', (): void => {
+    const rootsOf = (root: string, declared: string): string[] => {
+      const project = { root: declared };
+      const projects = { project };
+
+      writeFiles(root, { 'web/angular.json': JSON.stringify({ projects }) });
+
+      const workspace = angularWorkspace(join(root, 'web'));
+      const roots = workspace?.projects.map((entry) => entry.root) ?? [];
+
+      return pathsBelow(root, roots);
+    };
+
+    it.each([
+      ['/', 'web'],
+      ['/projects/a/', 'web/projects/a'],
+      ['../libs/a', 'libs/a']
+    ])('WHEN it is %s THEN the project is in %s', (declared, expected): void => {
+      const root = buildWorkspace({});
+
+      assert.deepEqual(rootsOf(root, declared), [expected]);
+    });
+
+    it.each([['..'], ['../..'], ['../../../../../../../../../../..']])('WHEN it is %s THEN it is left out', (declared): void => {
+      const root = buildWorkspace({});
+
+      assert.deepEqual(rootsOf(root, declared), []);
+    });
+  });
+
+  describe('GIVEN an angular.json that was read before', (): void => {
+    it('WHEN it is the same THEN it is not parsed again', (): void => {
+      const root = buildWorkspace({ 'angular.json': ANGULAR });
+      const first = angularWorkspace(root);
+      const second = angularWorkspace(root);
+
+      assert.equal(second?.projects, first?.projects);
+    });
+
+    it('WHEN it changed THEN the new projects are known at once', (): void => {
+      const root = buildWorkspace({ 'angular.json': ANGULAR });
+      const first = angularWorkspace(root);
+
+      writeFiles(root, { 'angular.json': '{}' });
+
+      const second = angularWorkspace(root);
+
+      assert.equal(first?.projects.length, 2);
+      assert.equal(second?.projects.length, 0);
     });
   });
 

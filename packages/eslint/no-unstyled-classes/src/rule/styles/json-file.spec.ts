@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'vitest';
 
 import { buildWorkspace } from '../test/utils/build-workspace.spec.util.ts';
-import { readJson } from './json-file.ts';
+import { parseJson, readJson } from './json-file.ts';
 
 describe('FEATURE: JSON files', (): void => {
   describe('GIVEN a JSON file', (): void => {
@@ -14,6 +14,15 @@ describe('FEATURE: JSON files', (): void => {
       const expected = { a: 1 };
 
       assert.deepEqual(content, expected);
+    });
+  });
+
+  describe('GIVEN a text', (): void => {
+    it.each([
+      ['{ "a": 1 }', { a: 1 }],
+      ['{', undefined]
+    ])('WHEN %s is parsed THEN the result is %j', (text, expected): void => {
+      assert.deepEqual(parseJson(text), expected);
     });
   });
 
