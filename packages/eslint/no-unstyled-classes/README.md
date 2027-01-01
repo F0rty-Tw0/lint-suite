@@ -47,6 +47,8 @@ The rule reads static `class` tokens, `[class.name]` bindings, and literal class
 
 For an Angular component template, styles come from `styleUrl`, `styleUrls`, and inline `styles` in the adjacent component metadata. If metadata declares none, a sibling `.scss` or `.css` file is used. Plain HTML files may link relative stylesheets with `<link rel="stylesheet">`. Linked paths are resolved relative to the consumer file, not relative to this installed package.
 
+When these styles do not select a class, the rule also reads the styles of every component in the folder of the template whose `templateUrl` names it, such as a `landing.component.ts` that uses `hero.component.html`. Such a component only adds known classes: a template without a stylesheet of its own stays unchecked. The components of a folder are read again after 10 seconds.
+
 SCSS nesting, selector lists, interpolated selectors, and `@use`, `@import`, and `@forward` partials are resolved. Absolute and root-relative stylesheet links are ignored. A template with no readable stylesheet is not reported, also when the build has global styles.
 
 ### Global styles of the build
