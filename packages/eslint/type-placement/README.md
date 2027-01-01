@@ -47,7 +47,7 @@ Filename is part of this rule's contract. Exported type aliases and interfaces b
 
 Relative `import type` sources are internal. Their companion module must have a final filename segment ending in `.type.ts` or `.schema.ts`, unless the source is a `common` barrel such as `../common` or `./common/index.ts`. The same requirement applies to non-relative imports that match `internalPatterns`.
 
-The rule does not inspect files ending in `.spec.ts`, `.stub.ts`, `.schema.ts`, or `.d.ts`, or files below a `/fixtures/` path. The exemption applies to the entire file.
+The rule does not inspect files ending in `.spec.ts`, `.stub.ts`, `.schema.ts`, or `.d.ts`, or files below a `/fixtures/` path. The exemption applies to the entire file. Folder names count from the workspace root, so a checkout below a folder named `common` or `fixtures` changes nothing.
 
 In `state.type.ts` files (with any prefix, such as `user.state.type.ts`), only runtime values are reported. Their types may stay beside the state, and their type-only imports are not checked.
 

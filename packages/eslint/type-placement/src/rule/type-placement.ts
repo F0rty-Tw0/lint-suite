@@ -1,3 +1,4 @@
+import { workspacePath } from '@lint-suite/rule-internals/file-path.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
@@ -16,10 +17,10 @@ type FileShape = {
 
 const TYPE_FILE_SUFFIX = '.type.ts';
 const CONST_FILE_SUFFIX = '.const.ts';
-const COMMON_SEGMENT = '/common/';
+const COMMON_FOLDER = /(^|\/)common\//;
 const EXEMPT_FILE = /\.(spec|stub|schema|d)\.ts$/;
 const STATE_TYPE_FILE = /(^|[./])state\.type\.ts$/;
-const FIXTURES_SEGMENT = '/fixtures/';
+const FIXTURES_FOLDER = /(^|\/)fixtures\//;
 const TYPE_SOURCE_SEGMENT = /\.(type|schema)(\.ts)?$/;
 const COMMON_BARREL = /(^|\/)common(\/index(\.ts)?)?$/;
 
@@ -27,12 +28,12 @@ const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/type-placement#readme'
 );
 
-const isExemptFile = (filename: string): boolean => {
-  const isExemptSuffix = EXEMPT_FILE.test(filename);
+const isExemptFile = (path: string): boolean => {
+  const isExemptSuffix = EXEMPT_FILE.test(path);
 
   if (isExemptSuffix) return true;
 
-  return filename.includes(FIXTURES_SEGMENT);
+  return FIXTURES_FOLDER.test(path);
 };
 
 const lastSegment = (source: string): string => {
@@ -143,8 +144,8 @@ export default createRule<Options, MessageIds>({
   name: 'type-placement',
   meta,
   create(context, [{ internalPatterns }]) {
-    const filename = context.filename.replaceAll('\\', '/');
-    const isExempt = isExemptFile(filename);
+    const path = workspacePath(context.filename, context.cwd);
+    const isExempt = isExemptFile(path);
 
     if (isExempt) {
       const noListeners: TSESLint.RuleListener = {};
@@ -152,7 +153,7 @@ export default createRule<Options, MessageIds>({
       return noListeners;
     }
 
-    const isStateTypeFile = STATE_TYPE_FILE.test(filename);
+    const isStateTypeFile = STATE_TYPE_FILE.test(path);
 
     if (isStateTypeFile) {
       const valueListener: TSESLint.RuleListener = {
@@ -164,9 +165,9 @@ export default createRule<Options, MessageIds>({
       return valueListener;
     }
 
-    const isTypeFile = filename.endsWith(TYPE_FILE_SUFFIX);
-    const isConstFile = filename.endsWith(CONST_FILE_SUFFIX);
-    const inCommon = filename.includes(COMMON_SEGMENT);
+    const isTypeFile = path.endsWith(TYPE_FILE_SUFFIX);
+    const isConstFile = path.endsWith(CONST_FILE_SUFFIX);
+    const inCommon = COMMON_FOLDER.test(path);
     const shape: FileShape = { isTypeFile, isConstFile, inCommon };
     const internalPatternRegexes = internalPatterns.map(toRegExp);
 
