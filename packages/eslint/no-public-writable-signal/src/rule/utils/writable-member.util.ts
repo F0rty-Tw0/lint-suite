@@ -87,18 +87,28 @@ const isWritableMember = ({ type, value }: ClassMember, context: MemberContext):
   return value !== null && isWritableValue(value, context);
 };
 
-/** The public members that give away a signal or resource that can be written, one for each name. */
-export const publicWritableMembers = (members: ClassMember[], sourceCode: TSESLint.SourceCode): ClassMember[] => {
-  const alone: MemberContext = { sourceCode, writableNames: new Set() };
+/** The names of the writable members. A member that gives out another one counts too, so it looks again until nothing is added. */
+const writableNamesOf = (members: ClassMember[], sourceCode: TSESLint.SourceCode): Set<string> => {
   const writableNames = new Set<string>();
+  const context: MemberContext = { sourceCode, writableNames };
+  let sizeBefore = -1;
 
-  for (const member of members) {
-    const isWritable = isWritableMember(member, alone);
+  while (writableNames.size > sizeBefore) {
+    sizeBefore = writableNames.size;
 
-    if (isWritable && member.name !== null) writableNames.add(member.name);
+    for (const member of members) {
+      const isWritable = isWritableMember(member, context);
+
+      if (isWritable && member.name !== null) writableNames.add(member.name);
+    }
   }
 
-  const context: MemberContext = { sourceCode, writableNames };
+  return writableNames;
+};
+
+/** The public members that give away a signal or resource that can be written, one for each name. */
+export const publicWritableMembers = (members: ClassMember[], sourceCode: TSESLint.SourceCode): ClassMember[] => {
+  const context: MemberContext = { sourceCode, writableNames: writableNamesOf(members, sourceCode) };
   const found = members.filter((member) => member.isPublic && isWritableMember(member, context));
 
   // The overloads of a method are members of one name.

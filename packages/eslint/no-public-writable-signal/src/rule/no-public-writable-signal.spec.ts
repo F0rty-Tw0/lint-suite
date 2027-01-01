@@ -1,7 +1,16 @@
+import { writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import type { RuleTester } from 'eslint';
+import { afterAll } from 'vitest';
 
 import { rule, ruleTester } from './test/utils/rule-under-test.spec.util.ts';
 import { serviceWith } from './test/utils/service-source.spec.util.ts';
+
+const workspace = writeTempWorkspace({
+  'test/shop/pnpm-workspace.yaml': '',
+  'test/shop/libs/core/package.json': '{}'
+});
+
+afterAll(workspace.dispose);
 
 const CORE_IMPORT = "import { Component, Directive, Injectable, Pipe, Service, signal } from '@angular/core';";
 const PUBLIC_SIGNAL = 'public readonly count = signal(0);';
@@ -48,7 +57,9 @@ const RIGHT_MEMBERS = [
   'private readonly verses: ResourceRef<string> = resource({ loader });',
   "public readonly verses: Resource<string> = httpResource(() => '/verses');",
   'public readonly state = { count: signal(0) };',
-  'public readonly counts = [signal(0)];'
+  'public readonly counts = [signal(0)];',
+  'public count(): Signal<number>; public count(start: number): Signal<number>; public count(start = 0) { return signal(start); }',
+  'private readonly first = this.second; private readonly second = this.first; public readonly count = this.first;'
 ];
 
 /** The name of the member is `count` in each of them. */
@@ -59,6 +70,7 @@ const WRONG_MEMBERS = [
   'public readonly count = linkedSignal(() => 0);',
   'public readonly count = signal(0) as WritableSignal<number>;',
   'public readonly count = <WritableSignal<number>>signal(0);',
+  'public readonly count = createCount() as WritableSignal<number>;',
   'public readonly count = signal(0) satisfies Signal<number>;',
   'public readonly count = signal(0)!;',
   'public readonly count: WritableSignal<number> = signal(0);',
@@ -96,7 +108,10 @@ const WRONG_MEMBERS = [
   'public readonly count: WritableResource<number> = resource({ loader });',
   "public readonly count: HttpResourceRef<number> = httpResource(() => '/count');",
   'private readonly current = resource({ loader }); public get count() { return this.current; }',
-  'public count(): WritableSignal<number>; public count(start: number): WritableSignal<number>; public count(start = 0) { return signal(start); }'
+  'public count(): WritableSignal<number>; public count(start: number): WritableSignal<number>; public count(start = 0) { return signal(start); }',
+  'public load?(): void; public readonly count = signal(0);',
+  'readonly #first = signal(0); private get second() { return this.#first; } public get count() { return this.second; }',
+  'public readonly count = this.second; private readonly second = this.first; private readonly first = signal(0);'
 ];
 
 const rightCase = (members: string): RuleTester.ValidTestCase => {
@@ -193,6 +208,12 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'says how to hand out a signal',
     code: `${CORE_IMPORT} @Service() class Room { ${PUBLIC_SIGNAL} }`,
     errors: [messageError]
+  },
+  {
+    name: 'reports a service of a workspace below a folder named test',
+    filename: workspace.file('test/shop/libs/core/src/room.service.ts'),
+    code: serviceWith(PUBLIC_SIGNAL),
+    errors: [countError]
   },
   {
     name: 'reports the name of a field',

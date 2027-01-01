@@ -83,5 +83,26 @@ const membersOf = (element: TSESTree.ClassElement): ClassMember[] => {
   return [namedMember(element)];
 };
 
-/** The fields, getters and methods of a class, and the parameter properties of its constructor. No setters: they return nothing. */
-export const classMembersOf = (node: ClassNode): ClassMember[] => node.body.body.flatMap(membersOf);
+const isOverload = (element: TSESTree.ClassElement | undefined): element is TSESTree.MethodDefinition => {
+  if (element?.type !== TSESTree.AST_NODE_TYPES.MethodDefinition) return false;
+
+  return element.kind === 'method' && element.value.type === TSESTree.AST_NODE_TYPES.TSEmptyBodyFunctionExpression;
+};
+
+/** The body of a method stands right behind its last overload. An optional method has no body, so the name has to match. */
+const isBodyOfOverload = (element: TSESTree.ClassElement, before: TSESTree.ClassElement | undefined): boolean => {
+  if (element.type !== TSESTree.AST_NODE_TYPES.MethodDefinition || isOverload(element)) return false;
+
+  return isOverload(before) && keyName(element) === keyName(before);
+};
+
+/**
+ * The fields, getters and methods of a class, and the parameter properties of its constructor. No setters: they return nothing.
+ * Of a method with overloads only the overloads count, because a caller sees nothing else.
+ */
+export const classMembersOf = (node: ClassNode): ClassMember[] => {
+  const elements = node.body.body;
+  const visible = elements.filter((element, index) => !isBodyOfOverload(element, elements[index - 1]));
+
+  return visible.flatMap(membersOf);
+};

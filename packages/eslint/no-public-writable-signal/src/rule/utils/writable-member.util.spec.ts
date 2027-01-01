@@ -24,6 +24,7 @@ describe('FEATURE: writable members', () => {
       ['private first = signal(0); second: Signal<number> = this.first;', []],
       ['private first = signal(0); second = other.first;', []],
       ["private first = signal(0); second = this['first'];", []],
+      ['private first = signal(0); second = this[first];', []],
       ['first = signal(0) as Signal<number>; second = signal(0) as const;', ['second']]
     ])('WHEN they are %s THEN the writable ones are %s', (members, expected) => {
       const names = writableNames(members);
