@@ -77,6 +77,13 @@ const invalid: RuleTester.InvalidTestCase[] = [
   rejectedAtRoot('__mocks__/user.ts', '__mocks__/'),
   rejectedAtRoot('helpers/user.ts', 'helpers/'),
   rejectedAtRoot('common/stubs/user.ts', 'common/stubs/'),
+  rejectedAtRoot('fixtures/user.ts', 'fixtures/ outside test/fixtures/'),
+  {
+    name: 'checks the exports of a stub in testing/ in the root of the workspace',
+    filename: join(belowHelpers, 'testing/user.stub.ts'),
+    code: 'export const USER_STUB = 1;',
+    errors: [stubTypeError]
+  },
   {
     name: 'checks the exports of a stub in test/stubs/ in the root of the workspace',
     filename: join(belowHelpers, 'test/stubs/user.stub.ts'),
