@@ -1,15 +1,15 @@
 import type { ClassMatcher } from '@lint-suite/rule-internals/common/class-usage.type.ts';
-import { selectorTemplateClasses } from '@lint-suite/rule-internals/selector-classes.ts';
 import { hasListValues, isPattern } from '@lint-suite/rule-internals/utils/list-options.util.ts';
 import { walkResolvedRules } from '@lint-suite/rule-internals/utils/resolved-rules.util.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
-import type { AtRule, Root, Rule } from 'postcss';
+import type { Root, Rule } from 'postcss';
 import stylelint from 'stylelint';
 import type { Plugin, PostcssResult, Problem, RuleMeta } from 'stylelint';
 
 import type { RuleOptions } from './common/no-unused-classes.type.ts';
 import { stylesheetTemplates } from './styles/stylesheet-components.ts';
 import { templateUsage } from './template/template-usage.ts';
+import { extendedClasses } from './utils/extended-classes.util.ts';
 import { emittedClasses, ruleClasses } from './utils/rule-classes.util.ts';
 
 type StylesheetWalker = (root: Root, result: PostcssResult) => void;
@@ -47,19 +47,6 @@ const validate = (result: PostcssResult, primary: true, secondary: RuleOptions |
   const listOptions = { actual: secondary, possible: hasLists, optional: true };
 
   return utils.validateOptions(result, ruleName, primaryOptions, secondaryOptions, listOptions);
-};
-
-const addNames = (selector: string, names: Set<string>): void => {
-  for (const name of selectorTemplateClasses(selector)) names.add(name);
-};
-
-const extendedClasses = (root: Root): Set<string> => {
-  const names = new Set<string>();
-  const collect = (atRule: AtRule): void => addNames(atRule.params, names);
-
-  root.walkAtRules('extend', collect);
-
-  return names;
 };
 
 const reportUnused = (context: UnusedContext, rule: Rule, name: string): void => {
