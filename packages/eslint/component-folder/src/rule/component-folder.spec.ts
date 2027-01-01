@@ -46,7 +46,11 @@ const { file, dispose } = writeTempWorkspace({
   'apps/web/src/app/style/ui/verse-text.component.ts': componentOf('Other', "template: '', styleUrls: ['./other.scss']"),
   'libs/ui/src/lib/verse.component.ts': VERSE,
   'libs/ui/src/lib/parts/ui/back.component.ts': VERSE,
-  'libs/ui/src/lib/parts/ui/button.component.ts': OTHER
+  'libs/ui/src/lib/parts/ui/button.component.ts': OTHER,
+  'test/shop/pnpm-workspace.yaml': '',
+  'test/shop/libs/ui/package.json': '{}',
+  'test/shop/libs/ui/src/ui/verse-foot.component.ts': VERSE,
+  'test/shop/libs/ui/src/ui/verse-text.component.ts': OTHER
 });
 
 afterAll(dispose);
@@ -197,6 +201,12 @@ const valid: RuleTester.ValidTestCase[] = [
 ];
 
 const invalid: RuleTester.InvalidTestCase[] = [
+  {
+    name: 'reports a component of a workspace below a folder named test',
+    filename: file('test/shop/libs/ui/src/ui/verse-foot.component.ts'),
+    code: VERSE,
+    errors: [verseFootError]
+  },
   {
     name: 'reports the name of a component that shares its layer folder',
     filename: appFile('several/ui/verse-foot.component.ts'),

@@ -72,6 +72,7 @@ The message names the path that the file should have:
 - A `templateUrl` or style file that is not written as text in the decorator, such as `templateUrl: TEMPLATE`. The component then counts as one without files.
 - `@Component` under another local name, such as `import { Component as NgComponent }` or `@ng.Component`.
 - Where the `.html`, `.scss` and `.spec.ts` files are. Move them together with the component.
+- Several components with files of their own in one file. They get the same target path, and after that move they are not reported any more.
 - Whether the path in the message is free. When a folder only groups components and one component is left directly in it, the message still replaces that folder.
 
 The linted file is read from the editor. The other files of the folder are read from the disk, so a change there counts once it is saved.
