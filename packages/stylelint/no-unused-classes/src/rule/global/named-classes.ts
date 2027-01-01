@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import type { ClassMatcher } from '@lint-suite/rule-internals/common/class-usage.type.ts';
+import { readText } from '@lint-suite/rule-internals/text-file.ts';
 import { timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
 import { workspaceFiles } from '@lint-suite/rule-internals/workspace-files.ts';
 
@@ -19,18 +19,10 @@ const isSearched = (file: string): boolean => {
   return !SKIPPED_FILE.test(basename(file));
 };
 
-/** Nothing when the file cannot be read: git also lists a file that was deleted. */
-const readableText = (path: string): string => {
-  try {
-    return readFileSync(path, 'utf8');
-  } catch {
-    return '';
-  }
-};
-
 const readNamedClasses = (root: string): ClassMatcher => {
   const files = workspaceFiles(root).filter(isSearched);
-  const texts = files.map((file) => readableText(join(root, file)));
+  // Git also lists a file that was deleted.
+  const texts = files.map((file) => readText(join(root, file)) ?? '');
 
   return mentionedClasses(texts);
 };

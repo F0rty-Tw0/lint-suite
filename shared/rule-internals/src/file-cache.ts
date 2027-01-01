@@ -143,7 +143,10 @@ export const readCached = <T>(cache: FileCache<T>, path: string, parse: FilePars
 
   const stats = statOrNull(path);
 
-  if (stats === null) return null;
+  // A device or a pipe may never end.
+  const isFile = stats?.isFile() === true;
+
+  if (!isFile) return null;
 
   const version = `${cache.identity.packageName}:${cache.identity.packageVersion}:${stats.mtimeNs}:${stats.size}`;
   const cached = cache.entries.get(path);
