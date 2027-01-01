@@ -24,6 +24,14 @@ describe('FEATURE: component style literals', () => {
       expect(slices).toStrictEqual(['.a {}']);
     });
 
+    it('WHEN the key is quoted THEN its text is found', () => {
+      const text = component(`'styles': '.a {}'`);
+
+      const slices = slicesOf(text);
+
+      expect(slices).toStrictEqual(['.a {}']);
+    });
+
     it('WHEN styles is an array THEN the text of each element is found', () => {
       const text = component(`styles: ['.a {}', ".b {}"]`);
 

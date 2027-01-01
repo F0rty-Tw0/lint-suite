@@ -140,6 +140,12 @@ test('reports nothing for a partial no component declares', async () => {
   assert.deepEqual(textsOf(warnings), []);
 });
 
+test('checks the stylesheet of a component with quoted keys', async () => {
+  const warnings = await warningsOf({ name: 'quoted-keys', file: 'landing.scss' });
+
+  assert.deepEqual(textsOf(warnings), [messages.rejected('nope')]);
+});
+
 test('falls back to the sibling template of the stylesheet', async () => {
   const warnings = await warningsOf({
     name: 'sibling',

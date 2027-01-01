@@ -54,3 +54,9 @@ test('reads no template for a partial that no component declares', () => {
 
   assert.deepEqual(stylesheetTemplates(stylesheet), []);
 });
+
+test('reads the template of a component with quoted keys', () => {
+  const stylesheet = fixtureFile('quoted-keys', 'landing.scss');
+
+  assert.deepEqual(stylesheetTemplates(stylesheet), [{ kind: 'file', path: fixtureFile('quoted-keys', 'hero.component.html') }]);
+});
