@@ -38,6 +38,11 @@ const SHOP = appWith(SHOP_STYLES);
 const ADMIN = appWith(ADMIN_STYLES);
 const APPS = { 'apps/shop/project.json': SHOP, 'apps/admin/project.json': ADMIN };
 
+const STORYBOOK = `{ "targets": {
+  "build": { "executor": "@angular/build:application", "options": {} },
+  "build-storybook": { "executor": "@storybook/angular:build-storybook", "options": { ${SHOP_STYLES} } }
+} }`;
+
 const SHOP_ENTRY = `"shop": { "root": "apps/shop", "architect": ${targetsWith(SHOP_STYLES)} }`;
 const ADMIN_ENTRY = `"admin": { "root": "apps/admin", "targets": ${targetsWith(ADMIN_STYLES)} }`;
 
@@ -50,6 +55,7 @@ describe('FEATURE: the global styles of the Angular build', (): void => {
   describe('GIVEN settings in one place', (): void => {
     const places: [string, Record<string, string>][] = [
       ['project.json', { 'apps/shop/project.json': SHOP }],
+      ['a Storybook target', { 'apps/shop/project.json': STORYBOOK }],
       ['package.json', { 'apps/shop/package.json': `{ "nx": ${SHOP} }` }],
       ['an angular.json with one project', { 'angular.json': `{ "projects": { ${SHOP_ENTRY} } }` }],
       ['an angular.json with several projects', { 'angular.json': `{ "projects": { ${ADMIN_ENTRY}, ${SHOP_ENTRY} } }` }],
@@ -134,6 +140,13 @@ describe('FEATURE: the global styles of the Angular build', (): void => {
 
       assert.deepEqual(fromShop, ['from-admin', 'nowhere']);
       assert.deepEqual(fromLibrary, ['nowhere']);
+    });
+
+    it('WHEN an angular.json entry has the root / THEN the disk is not searched', (): void => {
+      const root = buildWorkspace({ ...SOURCES, 'angular.json': '{ "projects": { "a": { "root": "/", "architect": {} } } }' });
+
+      assert.deepEqual(reportedClasses(root, SHOP_CARD), ['from-shop', 'from-admin', 'nowhere']);
+      assert.equal(vi.mocked(spawnSync).mock.calls[0]?.[2]?.cwd, root);
     });
 
     it('WHEN the template has no project folder THEN nothing is searched', (): void => {
