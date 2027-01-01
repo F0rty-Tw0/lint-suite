@@ -68,6 +68,8 @@ In every target, the rule reads `styles` and `stylePreprocessorOptions.includePa
 | Library (`projectType: "library"`)     | Those of all projects in the workspace |
 | Project without such `styles`          | Those of all projects in the workspace |
 
+All projects are the folders with a `project.json` or `package.json` that git does not ignore, plus the entries of the nearest `angular.json`. Outside git, every folder except `node_modules` and `.git` is searched. A template without a project folder gets no styles of a build.
+
 A library is shown inside apps, so it knows the styles of every app. An app knows only its own, so a class that exists only in another app is still reported.
 
 In this search, `@use`, `@import`, and `@forward` are looked up beside the importing file first, then in each include path. That holds for the component stylesheets as well.
@@ -78,6 +80,8 @@ Limits:
 
 - `import './styles.css'` in a `.ts` file, `<link>` in `index.html`, and Vite settings are not read. Use `globalStyles` for these files.
 - An `angular.json` that is not at or above the template is not read. Use `globalStyles` for its styles.
+- An entry of an `angular.json` whose `root` lies above that file is not read.
+- A glob key in `targetDefaults` may use `*`, `**`, `?`, and `{a,b}`. Other forms are not matched.
 - The include paths of a project without `styles` are not used.
 - `.sass` and `.less` files are not understood.
 - An import that ends in `.css` is not followed. A package import such as `@use 'bootstrap/scss/bootstrap'` is found only when an include path names its `node_modules` folder. Otherwise name that file in `styles` or `globalStyles`.
@@ -320,7 +324,7 @@ export class HeroComponent {}
 
 ## Cache
 
-Parsed component metadata, templates, and stylesheets are cached in memory and persisted under `node_modules/.cache/lint-suite` in the consumer working directory. Cache files are isolated by this package's name, version, and cache format. Set `LINT_SUITE_CACHE_DIR` to choose another directory or `LINT_SUITE_CACHE=0` to disable persistence.
+Parsed component metadata, templates, stylesheets, and the projects of an `angular.json` are cached in memory and persisted under `node_modules/.cache/lint-suite` in the consumer working directory. Cache files are isolated by this package's name, version, and cache format. Set `LINT_SUITE_CACHE_DIR` to choose another directory or `LINT_SUITE_CACHE=0` to disable persistence.
 
 ## License
 
