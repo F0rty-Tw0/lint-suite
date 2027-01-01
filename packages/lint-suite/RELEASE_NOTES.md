@@ -600,6 +600,15 @@ Keep it for files that no build names, such as one that a `.ts` file imports. Th
 [README of the rule](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-unstyled-classes/README.md#global-styles-of-the-build)
 lists what is read and the limits.
 
+### Listing the files of a workspace
+
+The rules of `@lint-suite/eslint-modular-boundaries` and
+`lint-suite-angular-template/no-unstyled-classes` ask git for the files of the
+workspace. A folder in the linted code could look like
+a git repository and name a command in its `config`, which git then ran. Git no
+longer runs it. This matters when you lint code that you do not trust, such as a
+pull request from a fork.
+
 ### Inline component styles
 
 The `stylelint` preset now checks the inline `styles` of Angular components in

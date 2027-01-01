@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import type * as nodeFs from 'node:fs';
 import { join } from 'node:path';
 
@@ -71,6 +71,20 @@ describe('FEATURE: workspace files', (): void => {
       runGit(root, ['init', '-q']);
 
       assert.equal(gitFiles(root), undefined);
+    });
+  });
+
+  describe('GIVEN a folder that looks like a bare repository', (): void => {
+    it('WHEN git lists it THEN the command in its config does not run', (): void => {
+      const root = writeFiles(['HEAD', 'config', 'objects/a', 'refs/a', 'a.ts']);
+      const marker = join(root, 'marker');
+      const config = `[core]\n\trepositoryformatversion = 0\n\tbare = false\n\tworktree = .\n\tfsmonitor = "echo run >> '${marker}'; false"\n`;
+
+      writeFileSync(join(root, 'HEAD'), 'ref: refs/heads/main\n');
+      writeFileSync(join(root, 'config'), config);
+      gitFiles(root);
+
+      assert.equal(existsSync(marker), false);
     });
   });
 

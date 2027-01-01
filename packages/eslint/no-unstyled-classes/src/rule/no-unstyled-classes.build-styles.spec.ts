@@ -146,7 +146,7 @@ describe('FEATURE: the global styles of the Angular build', (): void => {
       const root = buildWorkspace({ ...SOURCES, 'angular.json': '{ "projects": { "a": { "root": "/", "architect": {} } } }' });
 
       assert.deepEqual(reportedClasses(root, SHOP_CARD), ['from-shop', 'from-admin', 'nowhere']);
-      assert.equal(vi.mocked(spawnSync).mock.calls[0]?.[2]?.cwd, root);
+      assert.deepEqual(vi.mocked(spawnSync).mock.calls[0]?.[1]?.slice(0, 2), ['-C', root]);
     });
 
     it('WHEN the template has no project folder THEN nothing is searched', (): void => {

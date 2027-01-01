@@ -1,9 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import type { Dirent } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
+// A linted folder can look like a git repository of its own, and its `config` could name a command for git to run.
+const GIT_SAFE_ARGS = ['-c', 'core.fsmonitor=false', '-c', 'safe.bareRepository=explicit'];
 const GIT_LIST_ARGS = ['ls-files', '-z', '--cached', '--others', '--exclude-standard'];
+// Windows looks for the program in `cwd` first, so git starts in a folder that the workspace does not control.
+const GIT_START_FOLDER = dirname(process.execPath);
 // The 1 MiB spawnSync default overflows on large repositories.
 const GIT_MAX_BUFFER = 512 * 1024 * 1024;
 const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
@@ -13,8 +17,8 @@ const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
  * such as in a folder that git ignores.
  */
 export const gitFiles = (root: string): string[] | undefined => {
-  const result = spawnSync('git', GIT_LIST_ARGS, {
-    cwd: root,
+  const result = spawnSync('git', ['-C', root, ...GIT_SAFE_ARGS, ...GIT_LIST_ARGS], {
+    cwd: GIT_START_FOLDER,
     encoding: 'utf8',
     maxBuffer: GIT_MAX_BUFFER
   });
