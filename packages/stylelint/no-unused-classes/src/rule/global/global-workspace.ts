@@ -40,9 +40,18 @@ const importedFiles = (path: string, includePaths: string[]): string[] => {
 
 const loadedStylesheets = ({ styles, includePaths }: BuildSettings): Set<string> => {
   const loaded = new Set(styles.filter((style) => STYLESHEET.test(style)));
+  const followed = new Set<string>();
 
-  // A loop over a set also visits what is added to it on the way, each path once.
+  // A loop over a set also visits what is added to it on the way, each path once. Links can give one file endless paths, so
+  // its imports are followed only for the first.
   for (const path of loaded) {
+    const real = realPath(path);
+    const isFollowed = followed.has(real);
+
+    if (isFollowed) continue;
+
+    followed.add(real);
+
     for (const imported of importedFiles(path, includePaths)) loaded.add(imported);
   }
 

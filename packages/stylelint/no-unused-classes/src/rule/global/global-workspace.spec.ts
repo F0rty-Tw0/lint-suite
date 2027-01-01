@@ -45,6 +45,26 @@ describe('FEATURE: the workspace of a global stylesheet', (): void => {
       assert.equal(globalWorkspace(join(root, 'apps/web/_a.scss')), root);
     });
 
+    it('WHEN links make the paths of a stylesheet endless THEN it is followed once', (): void => {
+      const root = globalStylesWorkspace({
+        [STYLES]: `@use './a/x';`,
+        'apps/web/_x.scss': `@use './a/x'; @use './b/x'; @use './y';`,
+        'apps/web/_y.scss': ''
+      });
+
+      symlinkSync(join(root, 'apps/web'), join(root, 'apps/web/a'), 'junction');
+      symlinkSync(join(root, 'apps/web'), join(root, 'apps/web/b'), 'junction');
+
+      assert.equal(globalWorkspace(join(root, 'apps/web/_y.scss')), root);
+    });
+
+    it('WHEN the build names a .less file THEN that one is not global', (): void => {
+      const path = 'apps/web/styles.less';
+      const root = globalStylesWorkspace({ 'apps/web/project.json': projectManifest([path]), [path]: '' });
+
+      assert.equal(globalWorkspace(join(root, path)), undefined);
+    });
+
     it('WHEN nothing loads a stylesheet THEN that one is not global', (): void => {
       const root = globalStylesWorkspace({ 'apps/web/_a.scss': '' });
 
