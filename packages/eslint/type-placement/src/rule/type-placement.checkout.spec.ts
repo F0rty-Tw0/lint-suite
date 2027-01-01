@@ -33,6 +33,11 @@ const typeOutsideTypeFileError: RuleTester.TestCaseError = { messageId: 'typeOut
 
 const valid: RuleTester.ValidTestCase[] = [
   {
+    name: 'accepts a type file in a common folder in the root of the workspace',
+    filename: join(belowFixtures, 'common/order.type.ts'),
+    code: TYPE_EXPORT
+  },
+  {
     name: 'accepts a type file in a library named common',
     filename: join(belowFixtures, 'libs/common/src/lib/order.type.ts'),
     code: TYPE_EXPORT
