@@ -191,6 +191,8 @@ These repairs remove wrong reports, and a crash.
   reports them as unused. A value there that cannot be read, such as
   `[className]="x()"`, leaves the stylesheet unreported. A folder that cannot be
   read no longer makes it report classes that are used.
+- `lint-suite/no-unused-classes` reads `@extend .btn !optional` and no longer
+  reports `btn` as unused.
 - `lint-suite/no-unused-classes` gives an invalid-option warning instead of a crash
   when `ignoreClassPatterns` is not a list or holds a broken regular expression.
 
@@ -599,6 +601,31 @@ You can delete `globalStyles` when it only repeats the `styles` of the build.
 Keep it for files that no build names, such as one that a `.ts` file imports. The
 [README of the rule](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-unstyled-classes/README.md#global-styles-of-the-build)
 lists what is read and the limits.
+
+### Unused classes in global stylesheets
+
+`lint-suite/no-unused-classes`, a Stylelint rule, now checks global stylesheets
+too. Until now it skipped them, because they have no template of their own. This
+is breaking, because the `stylelint` preset turns the rule on.
+
+A stylesheet without a template is global when the `styles` of a build in the
+workspace name it, or when a stylesheet named there loads it. A class in it is
+reported when no template or code file of the workspace names it and no
+stylesheet extends it. Specs, lint configs and files that git ignores do not
+count. The message is
+`Unexpected class ".x" not used anywhere in the workspace`.
+
+Migration: delete the class. If something that the rule cannot see sets it, such
+as a library, add it to `ignoreClassPatterns`. Your own list replaces the
+default, so keep `^(js|qa|mat|cdk|mdc)-` in it:
+
+```js
+'lint-suite/no-unused-classes': [true, { ignoreClassPatterns: ['^(js|qa|mat|cdk|mdc)-', '^swiper-'] }]
+```
+
+The
+[README of the rule](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/stylelint/no-unused-classes/README.md#global-stylesheets)
+lists what counts as used and the limits.
 
 ### Listing the files of a workspace
 
