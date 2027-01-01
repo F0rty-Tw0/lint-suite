@@ -1,5 +1,4 @@
 import type { ClassMatcher } from '@lint-suite/rule-internals/common/class-usage.type.ts';
-import { escapeRegExp } from '@lint-suite/rule-internals/selector-classes.ts';
 
 type MentionedWords = {
   readonly words: Set<string>;
@@ -8,20 +7,27 @@ type MentionedWords = {
 };
 
 const WORD_CHARACTER = '[\\p{L}\\p{N}_-]';
-// One regex for both sets: one of its own for the starts would backtrack over every long word.
-const WORDS = new RegExp(`${WORD_CHARACTER}+`, 'gu');
+// One regex for both sets: one of its own for the starts would backtrack over every long word. Without the limit, a word of
+// some megabytes overflows the stack; no class is that long, so it may be cut.
+const WORDS = new RegExp(`${WORD_CHARACTER}{1,1000}`, 'gu');
 const PLAIN_NAME = new RegExp(`^${WORD_CHARACTER}+$`, 'u');
+const WORD_START = new RegExp(`^${WORD_CHARACTER}`, 'u');
+// `[…]$` alone misses a last letter of two code units in V8.
+const WORD_END = new RegExp(`(?<=${WORD_CHARACTER})$`, 'u');
 const JOINT = /[-_]/gu;
 const JOINT_END = /[-_]$/u;
 const START_MARKS = ["'", '"', '`', '${', '{{'];
-const START_MARK = START_MARKS.map(escapeRegExp).join('|');
+/** A character beyond the basic plane takes two code units. */
+const CHARACTER_UNITS = 2;
+
+const isMarked = (text: string, end: number): boolean => START_MARKS.some((mark) => text.startsWith(mark, end));
 
 const isStart = (word: string, text: string, end: number): boolean => {
   const hasJoint = JOINT_END.test(word);
 
   if (!hasJoint) return false;
 
-  return START_MARKS.some((mark) => text.startsWith(mark, end));
+  return isMarked(text, end);
 };
 
 const mentionedWords = (texts: string[]): MentionedWords => {
@@ -43,41 +49,80 @@ const mentionedWords = (texts: string[]): MentionedWords => {
   return mentioned;
 };
 
-/** For `button--big`: `button-` and `button--`. */
-const startsOf = (name: string): string[] => {
-  return Array.from(name.matchAll(JOINT), ({ index }) => name.slice(0, index + 1));
+/** For `button--big`: 7 and 8, where `button-` and `button--` end. */
+const startEnds = (name: string): number[] => Array.from(name.matchAll(JOINT), ({ index }) => index + 1);
+
+const sharedLength = (text: string, at: number, name: string): number => {
+  let length = 0;
+
+  while (length < name.length && text[at + length] === name[length]) length += 1;
+
+  return length;
 };
 
-const mentionPattern = (name: string): RegExp => {
-  const whole = `${escapeRegExp(name)}(?!${WORD_CHARACTER})`;
-  const starts = startsOf(name).map((start) => `${escapeRegExp(start)}(?=${START_MARK})`);
-  const mentions = [whole, ...starts];
-  const alternatives = mentions.join('|');
+const isMentionedAt = (text: string, at: number, name: string, ends: number[]): boolean => {
+  const before = text.slice(Math.max(0, at - CHARACTER_UNITS), at);
+  const isInWord = WORD_END.test(before);
 
-  return new RegExp(`(?<!${WORD_CHARACTER})(?:${alternatives})`, 'u');
+  if (isInWord) return false;
+
+  const shared = sharedLength(text, at, name);
+  const after = text.slice(at + shared, at + shared + CHARACTER_UNITS);
+  const goesOn = WORD_START.test(after);
+  const isWhole = shared === name.length && !goesOn;
+
+  if (isWhole) return true;
+
+  return ends.some((end) => end <= shared && isMarked(text, at + end));
+};
+
+/** Looks only where the shortest start of the name stands, because the name and each longer start begin with it. */
+const isMentionedIn = (text: string, name: string, ends: number[]): boolean => {
+  const shortest = name.slice(0, ends[0]);
+  let at = text.indexOf(shortest);
+
+  while (at !== -1) {
+    const isMentioned = isMentionedAt(text, at, name, ends);
+
+    if (isMentioned) return true;
+
+    at = text.indexOf(shortest, at + 1);
+  }
+
+  return false;
 };
 
 /**
  * Tells whether a text holds a class as a whole word, or a start of it that code completes, such as `'button--' + size`. A name
- * with another character, such as `sm:flex`, is no single word, so the texts are searched for it.
+ * with another character, such as `sm:flex`, is no single word, so the texts are searched for it, once.
  */
 export const mentionedClasses = (texts: string[]): ClassMatcher => {
   const { words, starts } = mentionedWords(texts);
+  const searched = new Map<string, boolean>();
+
+  const isFound = (name: string): boolean => {
+    const known = searched.get(name);
+
+    if (known !== undefined) return known;
+
+    const ends = startEnds(name);
+    const isInText = texts.some((text) => isMentionedIn(text, name, ends));
+
+    searched.set(name, isInText);
+
+    return isInText;
+  };
 
   const isMentioned = (name: string): boolean => {
     const isPlain = PLAIN_NAME.test(name);
 
-    if (!isPlain) {
-      const pattern = mentionPattern(name);
-
-      return texts.some((text) => pattern.test(text));
-    }
+    if (!isPlain) return isFound(name);
 
     const isWord = words.has(name);
 
     if (isWord) return true;
 
-    return startsOf(name).some((start) => starts.has(start));
+    return startEnds(name).some((end) => starts.has(name.slice(0, end)));
   };
 
   return isMentioned;
