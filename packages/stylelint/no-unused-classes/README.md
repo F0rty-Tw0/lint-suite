@@ -88,7 +88,7 @@ Limits:
   - Only an `@extend` with interpolation, or one in a `.sass` or `.less` file, reaches it.
   - Only a file in a git submodule, or in another git repository inside the workspace, uses it. Git does not list those files.
 - A stylesheet that only code loads, such as with `import './styles.css'`, is not checked.
-- Some imports are not followed, so a stylesheet that is loaded only through them is not checked: one of a `.css` file, with or without the ending, `url(…)`, the second and later names of one `@import`, `meta.load-css`, and a package that no include path holds. `.sass` and `.less` files are not read either.
+- Some imports are not followed, so a stylesheet that is loaded only through them is not checked: one of a `.css` file, with or without the ending, `url(…)`, the second and later names of one `@import`, `meta.load-css`, and a package that no include path holds. `.sass` and `.less` files are not read either. When two links lead to one folder, `../` in its stylesheets is looked up from the first link only.
 - With `stylelint --cache` or a cached Nx lint, a global stylesheet that passed is not checked again when only the file that used its class changes. The report comes with the next run without the cache, or when the stylesheet or the config changes.
 
 ## Options
