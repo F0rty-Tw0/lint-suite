@@ -39,10 +39,13 @@ export const conditionParts = (node: TSESTree.Node): ConditionParts => {
   return parts;
 };
 
+/** `run` in `run()` and `this.zone.run()`; `undefined` when the callee has no fixed name, as in `handlers[kind]()`. */
 export const calleeName = (callee: TSESTree.Node): string | undefined => {
   if (callee.type === TSESTree.AST_NODE_TYPES.Identifier) return callee.name;
 
   if (callee.type !== TSESTree.AST_NODE_TYPES.MemberExpression) return undefined;
+
+  if (callee.computed) return undefined;
 
   const { property } = callee;
 

@@ -79,6 +79,7 @@ test('names a member callee by its property', () => {
 
 test('has no name for a computed or expression callee', () => {
   assert.deepEqual(calledNames('if (guards["isFoo"](value)) {}'), [undefined]);
+  assert.deepEqual(calledNames('if (guards[isFoo](value)) {}'), [undefined]);
   assert.deepEqual(calledNames('if ((first || second)()) {}'), [undefined]);
 });
 

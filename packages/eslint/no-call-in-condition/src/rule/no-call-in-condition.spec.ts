@@ -214,6 +214,16 @@ const invalid: RuleTester.InvalidTestCase[] = [
     errors: namelessError
   },
   {
+    name: 'reports a computed member whose key is named like a predicate',
+    code: `if (checks[isReady]()) {}`,
+    errors: namelessError
+  },
+  {
+    name: 'suggests no constant named after the key of a computed member',
+    code: `if (handlers[kind]()) {}`,
+    errors: namelessError
+  },
+  {
     name: 'reports without a suggestion when the if is an else-if branch',
     code: `if (a) {} else if (validate(order)) {}`,
     errors: namelessError

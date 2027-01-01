@@ -104,4 +104,5 @@ test('reports a callee with no derivable name', () => {
   const allowed = [/^(is|has)[A-Z]/u];
 
   assert.equal(isExempt('if (guards["isFoo"](input)) {}', allowed), false);
+  assert.equal(isExempt('if (guards[isFoo](input)) {}', allowed), false);
 });
