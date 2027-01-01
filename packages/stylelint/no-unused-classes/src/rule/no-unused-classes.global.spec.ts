@@ -77,6 +77,7 @@ describe('FEATURE: unused classes of a global stylesheet', (): void => {
       '.eslintrc.js',
       '.stylelintrc.js',
       'oxlint.config.ts',
+      'libs/ui/eslint.config.mjs',
       'README.md'
     ])('WHEN only %s names the class THEN it is reported', async (path): Promise<void> => {
       const root = globalStylesWorkspace({ [STYLES]: BUTTON, [path]: '"button"' });
