@@ -28,6 +28,13 @@ const namedOnly = (name: string, code: string, value = '{ width }'): RuleTester.
   return invalidCase;
 };
 
+const unnamedData = { key: 'box', name: '<name>', code: '{ width }' };
+
+const switchErrors: RuleTester.TestCaseError[] = [
+  { messageId: 'nestedValue', suggestions: 1 },
+  { messageId: 'nestedValue', data: unnamedData, suggestions: [] }
+];
+
 const invalid: RuleTester.InvalidTestCase[] = [
   suggestedName(
     'hoists above the export of a constant',
@@ -39,6 +46,11 @@ const invalid: RuleTester.InvalidTestCase[] = [
     `switch (x) {\n  case 1:\n    g({ box: { width } });\n}`,
     `switch (x) {\n  case 1:\n    const box = { width };\n    g({ box: box });\n}`
   ),
+  {
+    name: 'prints a name only once for all cases of a switch, which share one scope',
+    code: `switch (x) {\n  case 1:\n    g({ box: { width } });\n  case 2:\n    g({ box: { width } });\n}`,
+    errors: switchErrors
+  },
   namedOnly('suggests nothing for a parameter of an arrow function without a block', `run((width) => g({ box: { width } }));`),
   namedOnly('suggests nothing for a class field', `class A { a = { box: { width } }; }`),
   namedOnly('suggests nothing for a branch without braces', `if (x) g({ box: { width } });`),

@@ -1,4 +1,5 @@
-import { hoistConst } from '@lint-suite/rule-internals/utils/hoist-const.util.ts';
+import type { ConstHoister } from '@lint-suite/rule-internals/common/hoist.type.ts';
+import { constHoister } from '@lint-suite/rule-internals/constant-names.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
@@ -34,9 +35,9 @@ type MessageData = { readonly code: string };
 const suggestionsFor = (
   argument: TSESTree.Expression,
   data: MessageData,
-  sourceCode: TSESLint.SourceCode
+  hoist: ConstHoister
 ): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
-  const fix = hoistConst({ node: argument, name: 'spread', sourceCode });
+  const fix = hoist({ node: argument, name: 'spread' });
 
   if (fix === null) return [];
 
@@ -48,6 +49,7 @@ export default createRule<Options, MessageIds>({
   meta,
   create(context) {
     const { sourceCode } = context;
+    const hoist = constHoister(sourceCode);
 
     const listeners: TSESLint.RuleListener = {
       SpreadElement(node): void {
@@ -57,7 +59,7 @@ export default createRule<Options, MessageIds>({
 
         const code = shortCode(node.argument, sourceCode);
         const data: MessageData = { code };
-        const suggest = suggestionsFor(node.argument, data, sourceCode);
+        const suggest = suggestionsFor(node.argument, data, hoist);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'spreadExpression',

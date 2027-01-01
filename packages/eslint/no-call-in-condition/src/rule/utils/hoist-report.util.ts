@@ -1,4 +1,5 @@
-import { hoistConst } from '@lint-suite/rule-internals/utils/hoist-const.util.ts';
+import type { ConstHoister } from '@lint-suite/rule-internals/common/hoist.type.ts';
+import { constHoister } from '@lint-suite/rule-internals/constant-names.ts';
 import { shortCode } from '@lint-suite/rule-internals/utils/short-code.util.ts';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
@@ -8,14 +9,14 @@ import { calleeName } from './condition-calls.util.ts';
 
 type Suggestions = TSESLint.SuggestionReportDescriptor<MessageIds>[];
 
-const suggestionsOf = (call: TSESTree.CallExpression, sourceCode: TSESLint.SourceCode): Suggestions => {
+const suggestionsOf = (call: TSESTree.CallExpression, hoist: ConstHoister): Suggestions => {
   const calledName = calleeName(call.callee);
 
   if (calledName === undefined) return [];
 
   const name = `${calledName}Result`;
   // The message says what to do when the call may only run after an earlier check.
-  const fix = hoistConst({ node: call, name, sourceCode, includesSkippedCalls: true });
+  const fix = hoist({ node: call, name, includesSkippedCalls: true });
 
   if (fix === null) return [];
 
@@ -24,8 +25,12 @@ const suggestionsOf = (call: TSESTree.CallExpression, sourceCode: TSESLint.Sourc
   return [{ messageId: 'hoistCall', data, fix }];
 };
 
-const reportOf = (call: TSESTree.CallExpression, sourceCode: TSESLint.SourceCode): TSESLint.ReportDescriptor<MessageIds> => {
-  const suggest = suggestionsOf(call, sourceCode);
+const reportOf = (
+  call: TSESTree.CallExpression,
+  sourceCode: TSESLint.SourceCode,
+  hoist: ConstHoister
+): TSESLint.ReportDescriptor<MessageIds> => {
+  const suggest = suggestionsOf(call, hoist);
   const callee = sourceCode.getText(call.callee);
   const code = shortCode(call, sourceCode);
   const data = { callee, code };
@@ -41,6 +46,7 @@ const reportOf = (call: TSESTree.CallExpression, sourceCode: TSESLint.SourceCode
 
 export const callReporter = (context: RuleContext): CallReporter => {
   const { sourceCode } = context;
+  const hoist = constHoister(sourceCode);
   const reported = new Set<TSESTree.CallExpression>();
   const reportCalls: CallReporter = (calls, exemptions) => {
     for (const call of calls) {
@@ -54,7 +60,7 @@ export const callReporter = (context: RuleContext): CallReporter => {
 
       reported.add(call);
 
-      const report = reportOf(call, sourceCode);
+      const report = reportOf(call, sourceCode, hoist);
 
       context.report(report);
     }

@@ -21,10 +21,11 @@ const errorWithFix = (output: string): RuleTester.TestCaseError => {
   return error;
 };
 
+const errorWithoutFix: RuleTester.TestCaseError = { messageId: 'chainReceiver', suggestions: [] };
+
 /** The tester fails when the rule gives a suggestion for the code. */
 const reportedOnly = (name: string, code: string): RuleTester.InvalidTestCase => {
-  const error: RuleTester.TestCaseError = { messageId: 'chainReceiver', suggestions: [] };
-  const invalidCase: RuleTester.InvalidTestCase = { name, code, errors: [error] };
+  const invalidCase: RuleTester.InvalidTestCase = { name, code, errors: [errorWithoutFix] };
 
   return invalidCase;
 };
@@ -146,6 +147,26 @@ const invalid: RuleTester.InvalidTestCase[] = [
     code: `a && (b || c).d;`,
     errors: [errorWithFix(`const value = b || c;\na && (value).d;`)]
   },
+  {
+    name: 'suggests the name only once per block',
+    code: `(a || b).c;\n(d || e).f;`,
+    errors: [errorWithFix(`const value = a || b;\n(value).c;\n(d || e).f;`), errorWithoutFix]
+  },
+  {
+    name: 'suggests the name again in another block',
+    code: `{ (a || b).c; }\n{ (d || e).f; }`,
+    errors: [
+      errorWithFix(`{ const value = a || b;\n(value).c; }\n{ (d || e).f; }`),
+      errorWithFix(`{ (a || b).c; }\n{ const value = d || e;\n(value).f; }`)
+    ]
+  },
+  {
+    name: 'suggests the name for the first receiver that has a safe place',
+    code: `run(() => (a || b).c);\n(d || e).f;`,
+    errors: [errorWithoutFix, errorWithFix(`run(() => (a || b).c);\nconst value = d || e;\n(value).f;`)]
+  },
+  reportedOnly('suggests nothing when a constant has the name', `const value = 1;\n(a || b).run(value);`),
+  reportedOnly('suggests nothing when the file reads a global with the name', `(a || value).c;`),
   reportedOnly('suggests nothing for a parameter of an arrow function without a block', `run((x) => (x || b).c);`),
   reportedOnly('suggests nothing for a default value', `function f(x, y = (x || b).c) {}`),
   reportedOnly('suggests nothing for a class field', `class A { x = (this.a || b).c; }`),

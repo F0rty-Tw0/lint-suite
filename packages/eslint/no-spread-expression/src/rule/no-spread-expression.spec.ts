@@ -76,6 +76,11 @@ const crlfSuggestion: RuleTester.SuggestionOutput = {
 };
 const crlfErrors: RuleTester.TestCaseError[] = [{ ...spreadExpressionError, suggestions: [crlfSuggestion] }];
 
+const onceSuggestion: RuleTester.SuggestionOutput = {
+  messageId: 'spreadExpression',
+  output: `const spread = load();\nrun(...spread, ...other());`
+};
+
 const suggested = (name: string, code: string, output: string): RuleTester.InvalidTestCase => {
   const suggestion: RuleTester.SuggestionOutput = { messageId: 'spreadExpression', output };
   const error: RuleTester.TestCaseError = { ...spreadExpressionError, suggestions: [suggestion] };
@@ -101,6 +106,11 @@ const longSuggestion: RuleTester.SuggestionOutput = {
   output: `const spread = list ??\n  [];\nconst a = [...(spread)];`
 };
 const longErrors: RuleTester.TestCaseError[] = [{ message: longMessage, suggestions: [longSuggestion] }];
+
+const onceErrors: RuleTester.TestCaseError[] = [
+  { ...spreadExpressionError, suggestions: [onceSuggestion] },
+  { ...spreadExpressionError, suggestions: [] }
+];
 
 const invalid: RuleTester.InvalidTestCase[] = [
   {
@@ -156,6 +166,12 @@ const invalid: RuleTester.InvalidTestCase[] = [
     `const o = x ? [...(a ?? b)] : [];`,
     `const spread = a ?? b;\nconst o = x ? [...(spread)] : [];`
   ),
+  {
+    name: 'suggests the name only once per block',
+    code: `run(...load(), ...other());`,
+    errors: onceErrors
+  },
+  reportedOnly('suggests nothing when a constant has the name', `const spread = 1;\nrun(...load(spread));`),
   reportedOnly('suggests nothing for a parameter of an arrow function without a block', `run((x) => [...x.values()]);`),
   reportedOnly('suggests nothing for a loop body without braces', `for (const x of xs) f(...load(x));`),
   reportedOnly('suggests nothing for a call that a conditional expression can skip', `const o = x ? [...load()] : [];`),

@@ -15,3 +15,12 @@ export type HoistRequest = {
   /** Hoist also a call that the statement can skip, such as `load()` in `ready && load()`. */
   readonly includesSkippedCalls?: boolean;
 };
+
+export type ConstHoister = (request: Omit<HoistRequest, 'sourceCode'>) => TSESLint.ReportFixFunction | null;
+
+export type ConstantNames = {
+  /** Whether a constant above the statement of `node` can have this name. */
+  readonly isFree: (name: string, node: TSESTree.Node) => boolean;
+  /** Keeps the name from every later constant in the same scope. */
+  readonly give: (name: string, node: TSESTree.Node) => void;
+};

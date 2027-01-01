@@ -49,6 +49,11 @@ const valid: RuleTester.ValidTestCase[] = [
   }
 ];
 
+const onceErrors: RuleTester.TestCaseError[] = [
+  groupedConditionError(`const isGroup = b || c;\nif (a && (isGroup)) {}\nif (d && (e || f)) {}`),
+  { messageId: 'groupedCondition', suggestions: [] }
+];
+
 const invalid: RuleTester.InvalidTestCase[] = [
   {
     name: 'reports a grouped condition inside an if statement',
@@ -85,6 +90,12 @@ const invalid: RuleTester.InvalidTestCase[] = [
     code: `if ((load() || b) && c) {}`,
     errors: [groupedConditionError(`const isGroup = load() || b;\nif ((isGroup) && c) {}`)]
   },
+  {
+    name: 'suggests the name only once per block',
+    code: `if (a && (b || c)) {}\nif (d && (e || f)) {}`,
+    errors: onceErrors
+  },
+  reportedOnly('suggests nothing when a constant has the name', `const isGroup = 1;\nif (a && (b || c)) {}`),
   reportedOnly('suggests nothing for a call that the condition can skip', `if (a && (load() || c)) {}`),
   reportedOnly('suggests nothing for a member read that the condition can skip', `if (a && (a.b || c)) {}`),
   reportedOnly('suggests nothing for an else-if', `if (x) {} else if (a && (b || c)) {}`),

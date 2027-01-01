@@ -1,4 +1,5 @@
-import { hoistConst } from '@lint-suite/rule-internals/utils/hoist-const.util.ts';
+import type { ConstHoister } from '@lint-suite/rule-internals/common/hoist.type.ts';
+import { constHoister } from '@lint-suite/rule-internals/constant-names.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
@@ -50,11 +51,8 @@ const isInCondition = (node: TSESTree.LogicalExpression): boolean => {
   return parent.init === outermost && parent.parent.kind === 'const';
 };
 
-const suggestionsFor = (
-  node: TSESTree.LogicalExpression,
-  sourceCode: TSESLint.SourceCode
-): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
-  const fix = hoistConst({ node, name: GROUP_NAME, sourceCode });
+const suggestionsFor = (node: TSESTree.LogicalExpression, hoist: ConstHoister): TSESLint.SuggestionReportDescriptor<MessageIds>[] => {
+  const fix = hoist({ node, name: GROUP_NAME });
 
   if (fix === null) return [];
 
@@ -65,7 +63,7 @@ export default createRule<Options, MessageIds>({
   name: 'no-grouped-condition',
   meta,
   create(context) {
-    const { sourceCode } = context;
+    const hoist = constHoister(context.sourceCode);
 
     const listeners: TSESLint.RuleListener = {
       'LogicalExpression > LogicalExpression'(node: TSESTree.LogicalExpression): void {
@@ -81,7 +79,7 @@ export default createRule<Options, MessageIds>({
 
         if (!isReported) return;
 
-        const suggest = suggestionsFor(node, sourceCode);
+        const suggest = suggestionsFor(node, hoist);
         const report: TSESLint.ReportDescriptor<MessageIds> = {
           node,
           messageId: 'groupedCondition',

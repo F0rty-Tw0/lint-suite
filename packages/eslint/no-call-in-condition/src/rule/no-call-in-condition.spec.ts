@@ -141,6 +141,13 @@ const shortErrors: RuleTester.TestCaseError[] = [{ message: messageWith('validat
 const longSuggestion = hoistSuggestion('validateResult', `const validateResult = validate(\n  order\n);\nif (validateResult) {}`);
 const longErrors: RuleTester.TestCaseError[] = [{ message: messageWith('…'), suggestions: [longSuggestion] }];
 
+const firstErrors = hoisted(
+  'validate(a)',
+  'validateResult',
+  `const validateResult = validate(a);\nif (validateResult || validate(b)) {}`
+);
+const onceErrors = [...firstErrors, ...namelessError];
+
 const invalid: RuleTester.InvalidTestCase[] = [
   {
     name: 'reports a bare call in the condition with the constant to write',
@@ -215,6 +222,16 @@ const invalid: RuleTester.InvalidTestCase[] = [
     name: 'reports without a suggestion when the const is not the first of its declaration',
     code: `const order = 1, isNamed = validate(order) && name;\nif (isNamed) {}`,
     errors: namelessError
+  },
+  {
+    name: 'reports without a suggestion when a const has the name',
+    code: `const validateResult = 1;\nif (validate(validateResult)) {}`,
+    errors: namelessError
+  },
+  {
+    name: 'suggests a name only once per block',
+    code: `if (validate(a) || validate(b)) {}`,
+    errors: onceErrors
   },
   {
     name: 'hoists above the export of a const',
