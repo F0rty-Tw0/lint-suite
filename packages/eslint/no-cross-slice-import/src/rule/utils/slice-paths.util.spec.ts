@@ -7,6 +7,7 @@ describe('FEATURE: slice paths', () => {
     it.each([
       ['/shop/src/orders/feature/list.ts', '/shop/src/', 'orders'],
       ['/shop/src/app/orders/feature/list.ts', '/shop/src/app/', 'orders'],
+      ['/shop/src/lib/orders/feature/list.ts', '/shop/src/lib/', 'orders'],
       ['/src/shop/src/orders/feature/list.ts', '/src/shop/src/', 'orders'],
       ['C:\\shop\\src\\orders\\feature\\list.ts', 'C:/shop/src/', 'orders'],
       ['\\\\server\\shop\\src\\orders\\feature\\list.ts', '//server/shop/src/', 'orders']

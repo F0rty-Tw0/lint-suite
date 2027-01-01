@@ -1,16 +1,15 @@
+import { TEST_CODE_PATH } from '@lint-suite/rule-internals/common/test-folder.const.ts';
 import { literalText } from '@lint-suite/rule-internals/utils/literal-text.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import { SHELL_FOLDER, meta } from './common/no-cross-slice-import.const.ts';
 import type { FolderTarget, MessageIds, Options, SliceFolders, SlicePlace } from './common/no-cross-slice-import.type.ts';
-import { sliceFoldersIn } from './slice-folders.ts';
+import { isFileTarget, sliceFoldersIn } from './slice-folders.ts';
+import { importedSlicesOf } from './slice-imports.ts';
 import { folderBelow, importedPath, slicePlaceOf } from './utils/slice-paths.util.ts';
 
 type SourceNode = TSESTree.Node | null;
-
-const TEST_FILE =
-  /(?:^|\/)(?:test|tests|testing|e2e|__tests__|__mocks__)\/|\.(?:spec|test|e2e|e2e-spec|stories|story|stub|mock)\.[^/]+$/;
 
 const createRule = ESLintUtils.RuleCreator(
   () => 'https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme'
@@ -29,7 +28,7 @@ const checkedPlaceOf = (filename: string): SlicePlace | undefined => {
 
   if (!place) return undefined;
 
-  const isTest = TEST_FILE.test(place.rest);
+  const isTest = TEST_CODE_PATH.test(place.rest);
 
   if (isTest) return undefined;
 
@@ -39,15 +38,33 @@ const checkedPlaceOf = (filename: string): SlicePlace | undefined => {
   return isInSlice ? place : undefined;
 };
 
-const messageIdFor = (target: FolderTarget, folders: SliceFolders): MessageIds | undefined => {
-  const { name, isFolderItself } = target;
-  const isNameOfFile = folders.modules.has(name);
-
-  if (isFolderItself && isNameOfFile) return undefined;
-
+const appMessageIdFor = ({ name }: FolderTarget, folders: SliceFolders): MessageIds | undefined => {
   if (name === SHELL_FOLDER) return 'shellImport';
 
   return folders.slices.has(name) ? 'crossSliceImport' : undefined;
+};
+
+/** In a library, slices build on each other. Only two that import each other can't change on their own. */
+const libraryMessageIdFor = ({ container, name: source }: SlicePlace, { name }: FolderTarget): MessageIds | undefined => {
+  const isSlice = sliceFoldersIn(container).slices.has(name);
+
+  if (!isSlice) return undefined;
+
+  const isMutual = importedSlicesOf(`${container}${name}`).has(source);
+
+  return isMutual ? 'mutualSliceImport' : undefined;
+};
+
+const messageIdFor = (place: SlicePlace, target: FolderTarget): MessageIds | undefined => {
+  const isFile = isFileTarget(place.container, target);
+
+  if (isFile) return undefined;
+
+  if (place.isLibrary) return libraryMessageIdFor(place, target);
+
+  const folders = sliceFoldersIn(place.container);
+
+  return appMessageIdFor(target, folders);
 };
 
 export default createRule<Options, MessageIds>({
@@ -71,7 +88,7 @@ export default createRule<Options, MessageIds>({
 
       if (!target || target.name === source) return;
 
-      const messageId = messageIdFor(target, sliceFoldersIn(container));
+      const messageId = messageIdFor(place, target);
 
       if (!messageId) return;
 

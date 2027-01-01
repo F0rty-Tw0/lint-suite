@@ -1,9 +1,10 @@
 import { posix } from 'node:path';
 
+import { LIBRARY_CONTAINER } from '../common/no-cross-slice-import.const.ts';
 import type { FolderTarget, SlicePlace } from '../common/no-cross-slice-import.type.ts';
 
-/** The last `src/` of the path, or its `src/app/` when the file is in a folder below that. */
-const SLICE_PLACE = /^(?<container>.*\/src\/(?:app\/(?=[^/]+\/))?)(?<name>[^/]+)\/(?<rest>.+)$/;
+/** The last `src/` of the path, or its `src/app/` or `src/lib/` when the file is in a folder below that. */
+const SLICE_PLACE = /^(?<container>.*\/src\/(?:(?:app|lib)\/(?=[^/]+\/))?)(?<name>[^/]+)\/(?<rest>.+)$/;
 
 const withSlashes = (path: string): string => path.replaceAll('\\', '/');
 
@@ -14,7 +15,8 @@ export const slicePlaceOf = (filename: string): SlicePlace | undefined => {
   if (!match) return undefined;
 
   const [, container = '', name = '', rest = ''] = match;
-  const place: SlicePlace = { container, name, rest };
+  const isLibrary = container.endsWith(LIBRARY_CONTAINER);
+  const place: SlicePlace = { container, isLibrary, name, rest };
 
   return place;
 };

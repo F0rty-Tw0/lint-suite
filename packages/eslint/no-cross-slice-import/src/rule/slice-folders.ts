@@ -5,7 +5,7 @@ import { timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
 import { readableEntries } from '@lint-suite/rule-internals/workspace-files.ts';
 
 import { LAYER_FOLDERS, SHARED_FOLDERS } from './common/no-cross-slice-import.const.ts';
-import type { SliceFolders } from './common/no-cross-slice-import.type.ts';
+import type { FolderTarget, SliceFolders } from './common/no-cross-slice-import.type.ts';
 
 const isLayerFolder = (entry: Dirent): boolean => {
   return entry.isDirectory() && LAYER_FOLDERS.includes(entry.name);
@@ -33,3 +33,8 @@ const readFolders = (container: string): SliceFolders => {
 
 /** Reads the disk at most once per folder in `STALE_AFTER_MS`. */
 export const sliceFoldersIn = timedCache(readFolders);
+
+/** Whether an import such as `../books` means the file `books.ts` that stands beside the folder `books/`. */
+export const isFileTarget = (container: string, { name, isFolderItself }: FolderTarget): boolean => {
+  return isFolderItself && sliceFoldersIn(container).modules.has(name);
+};

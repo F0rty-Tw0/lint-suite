@@ -1,10 +1,12 @@
 export type Options = [];
 
-export type MessageIds = 'crossSliceImport' | 'shellImport';
+export type MessageIds = 'crossSliceImport' | 'mutualSliceImport' | 'shellImport';
 
 export type SlicePlace = {
   /** The folder that holds the slices, with a slash at its end. */
   readonly container: string;
+  /** Whether the container is `src/lib/`, where slices may import each other in one direction. */
+  readonly isLibrary: boolean;
   readonly name: string;
   /** The path of the file inside its folder. */
   readonly rest: string;

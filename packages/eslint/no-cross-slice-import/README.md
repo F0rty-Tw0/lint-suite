@@ -32,11 +32,11 @@ export default [
 
 ## Options
 
-This rule has no options and needs no type information. It reads the folders from the disk and remembers them for 10 seconds.
+This rule has no options and needs no type information. It reads the folders, and in a library the imports of the other slice, from the disk and remembers them for 10 seconds.
 
 ## What a slice is
 
-A slice is a folder directly below `src/` or `src/app/` that holds at least one layer folder: `feature`, `domain-logic`, `data-access` or `ui`. The rule starts to check when two slices stand next to each other.
+A slice is a folder directly below `src/`, `src/app/` or `src/lib/` that holds at least one layer folder: `feature`, `domain-logic`, `data-access` or `ui`. The rule starts to check when two slices stand next to each other.
 
 ```text
 src/
@@ -59,13 +59,26 @@ These folders are never slices, even when they hold a layer folder: `app`, `comm
 | `shell/`                          | fine         | fine          | fine                  |
 | any other folder, or a file there | fine         | fine          | fine                  |
 
+### Slices of a library
+
+Below `src/lib/`, one slice may import another: a library often has a slice that builds on a smaller one. The rule reports only two slices that import each other, and it reports the imports of both.
+
+```text
+src/lib/
+  deck/       imports swipe/                     fine
+  swipe/
+  language/   imports texts/                     reported
+  texts/      imports language/                  reported
+```
+
+To fix it, move what both need to a folder that is no slice, such as `src/lib/common/`, or to the slice that imports nothing. A longer circle, such as `a` to `b` to `c` to `a`, is not found. Imports in test code do not count.
+
 The rule checks `import`, `import type`, `export … from`, `import('…')`, the type `import('…').Name` and `import name = require('…')`.
 
 ## What it does not check
 
 - Test files of a slice: `*.spec.*`, `*.test.*`, `*.e2e.*`, `*.e2e-spec.*`, `*.stories.*`, `*.story.*`, `*.stub.*` and `*.mock.*`, also with a further suffix such as `orders.spec.util.ts`, and every file below `test/`, `tests/`, `testing/`, `e2e/`, `__tests__/` or `__mocks__/`.
 - Calls of `require('…')`.
-- Folders side by side in `src/lib/`. Only `src/` and `src/app/` hold slices.
 - Path aliases and package names. Only relative imports are resolved.
 - An import such as `../books` when a file `books.ts` stands next to the folder `books/`: the import means the file.
 
@@ -102,5 +115,12 @@ import { server } from '../../shell/server';
 ```
 
 A slice does not know the app around it. Let `shell/` pass in what the slice needs.
+
+```ts
+// src/lib/texts/data-access/texts.loader.ts, while src/lib/language/ imports from src/lib/texts/
+import { isSupportedLanguage } from '../../language/utils/is-supported-language.util';
+```
+
+Move `isSupportedLanguage` to `src/lib/common/` or `src/lib/utils/`.
 
 The named `noCrossSliceImportRule` export is for composed plugin registries.
