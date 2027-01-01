@@ -54,8 +54,14 @@ const candidatesOf = (path: string): string[] => {
  */
 export const resolveStylesheetImport = (specifier: string, directory: string, includePaths: string[] = []): string | null => {
   const folders = [directory, ...includePaths];
-  const candidates = folders.flatMap((folder) => candidatesOf(resolve(folder, specifier)));
-  const existing = candidates.find((candidate) => existsSync(candidate));
 
-  return existing ?? null;
+  // Folder by folder, because most imports are found in the first one.
+  for (const folder of folders) {
+    const candidates = candidatesOf(resolve(folder, specifier));
+    const existing = candidates.find((candidate) => existsSync(candidate));
+
+    if (existing !== undefined) return existing;
+  }
+
+  return null;
 };
