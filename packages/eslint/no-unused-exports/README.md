@@ -75,7 +75,7 @@ Some files are entry points whatever `entryPoints` says:
 
 - Files that the nearest `package.json` names in `exports`, `main`, `module`, `types` or `typings`.
 - The `index.ts` in the root folder of a project, next to a `package.json`, `project.json` or `ng-package.json`.
-- An `index.ts` that a `paths` alias in the `tsconfig.json` names. A `*` in the target matches any path, so `"@app/*": ["libs/*/src/index.ts"]` names the barrel of every library.
+- An `index.ts` that a `paths` alias in the `tsconfig.json` names. A `*` in the target matches any path, so `"@app/*": ["libs/*/src/index.ts"]` names the barrel of every library. The target may leave out `.ts`, as in `"libs/*/src/index"`.
 - A file in a test folder below the `tsconfig.json`: `test/`, `tests/`, `testing/`, `e2e/`, `*-e2e/`, `__tests__/`, `__mocks__/`, `fixtures/`, `stubs/` or `mocks/`. Specs are often in a `tsconfig.json` of their own, so their imports may not be seen.
 
 Any other `index.ts` is an inner barrel. The rule reports it when no file imports it, and reports a name that it re-exports when no file imports that name.
