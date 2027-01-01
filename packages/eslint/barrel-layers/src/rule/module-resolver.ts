@@ -65,6 +65,9 @@ const projectOf = timedCache(readProject);
 
 const configFileOf = timedCache((folder) => findConfigFile(folder, fileExists) ?? NO_CONFIG);
 
+/** A barrel with many `export *` asks for the same files again for each imported name. */
+const realPathOf = timedCache((file) => sys.realpath?.(file) ?? file);
+
 const resolveWith = (configFile: string, source: string, importer: string): string | undefined => {
   const { options, resolutions } = projectOf(configFile);
   const { resolvedModule } = resolveModuleName(source, importer, options, sys, resolutions);
@@ -101,7 +104,7 @@ export const workspaceFile = (source: string, importer: string): string | undefi
 
   if (file === undefined) return undefined;
 
-  const realFile = sys.realpath?.(file) ?? file;
+  const realFile = realPathOf(file);
   const isInPackage = PACKAGE_FOLDER.test(realFile);
 
   return isInPackage ? undefined : realFile;

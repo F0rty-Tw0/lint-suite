@@ -47,6 +47,20 @@ describe('FEATURE: exports of a module', () => {
     });
   });
 
+  describe('GIVEN a barrel with two export * that hold the same name', () => {
+    it('WHEN the name is asked for THEN the first one wins', () => {
+      const root = buildWorkspace({
+        'index.ts': "export * from './a.ts';\nexport * from './b.ts';",
+        'a.ts': 'export const total = 1;',
+        'b.ts': 'export const total = 2;'
+      });
+
+      const origin = exportOrigin(join(root, 'index.ts'), ['total']);
+
+      expect(origin?.file).toBe(join(root, 'a.ts'));
+    });
+  });
+
   describe('GIVEN a barrel that only passes on a file with a default export', () => {
     it('WHEN the default export is asked for THEN there is none', () => {
       const root = buildWorkspace({ 'index.ts': "export * from './a.ts';", 'a.ts': 'export default 1;' });
