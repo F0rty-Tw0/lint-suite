@@ -60,7 +60,8 @@ export const walkFiles = (root: string, directory: string = root): string[] => {
 
     const nestedFiles = walkFiles(root, path);
 
-    files.push(...nestedFiles);
+    // A spread passes every file as an argument, which overflows the stack in a folder with very many files.
+    for (const file of nestedFiles) files.push(file);
   }
 
   return files;

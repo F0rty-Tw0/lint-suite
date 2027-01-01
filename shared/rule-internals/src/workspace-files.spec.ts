@@ -1,12 +1,37 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import type * as nodeFs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { describe, it, onTestFinished } from 'vitest';
+import { describe, it, onTestFinished, vi } from 'vitest';
 
 import { gitFiles, walkFiles } from './workspace-files.ts';
+
+const FULL_FOLDER = 'full';
+const FILE_COUNT = 200_000;
+
+type ReadOptions = {
+  readonly withFileTypes: true;
+};
+
+/** Lists each file of `FULL_FOLDER` `FILE_COUNT` times, because writing that many takes seconds. */
+vi.mock('node:fs', async (importOriginal): Promise<object> => {
+  const fileSystem = await importOriginal<typeof nodeFs>();
+  const readdirSync = (path: string, options: ReadOptions): nodeFs.Dirent[] => {
+    const entries = fileSystem.readdirSync(path, options);
+    const isFull = path.endsWith(FULL_FOLDER);
+
+    if (!isFull) return entries;
+
+    return entries.flatMap((entry) => new Array<nodeFs.Dirent>(FILE_COUNT).fill(entry));
+  };
+
+  const mocked = { ...fileSystem, readdirSync };
+
+  return mocked;
+});
 
 const writeFiles = (files: string[]): string => {
   const root = mkdtempSync(join(tmpdir(), 'lint-suite-workspace-files-'));
@@ -72,6 +97,13 @@ describe('FEATURE: workspace files', (): void => {
       const files = walkFiles(root);
 
       assert.deepEqual(files.toSorted(), ['a.ts', join('apps', 'a', 'b.ts')]);
+    });
+
+    it('WHEN one folder holds 200000 files THEN all of them are found', (): void => {
+      const root = writeFiles([join(FULL_FOLDER, 'a.ts')]);
+      const files = walkFiles(root);
+
+      assert.equal(files.length, FILE_COUNT);
     });
 
     it('WHEN a folder that does not exist is walked THEN nothing is found', (): void => {
