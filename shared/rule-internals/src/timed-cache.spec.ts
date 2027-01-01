@@ -36,19 +36,18 @@ describe('FEATURE: cache that reads again after a while', (): void => {
       assert.equal(read.mock.calls.length, 2);
     });
 
-    it('WHEN the reading itself took time THEN the time counts from its start', (): void => {
+    it('WHEN the reading itself took time THEN the time counts from its end', (): void => {
       const read = vi.fn((key: string): string => {
-        vi.advanceTimersByTime(STALE_AFTER_MS);
+        vi.advanceTimersByTime(STALE_AFTER_MS + 1);
 
         return key;
       });
       const lookup = timedCache(read);
 
       lookup('a');
-      vi.advanceTimersByTime(1);
       lookup('a');
 
-      assert.equal(read.mock.calls.length, 2);
+      assert.equal(read.mock.calls.length, 1);
     });
 
     it('WHEN the answer was undefined THEN it is kept as an answer', (): void => {
