@@ -5,12 +5,12 @@ import type { HoistStep } from '../common/hoist.type.ts';
 /** Code inside these can run later, more than once or never, or it reads names that only exist inside. */
 const CLOSED_PARENTS: ReadonlySet<TSESTree.AST_NODE_TYPES> = new Set([
   TSESTree.AST_NODE_TYPES.ArrowFunctionExpression,
+  TSESTree.AST_NODE_TYPES.ArrayPattern,
   TSESTree.AST_NODE_TYPES.AssignmentPattern,
-  TSESTree.AST_NODE_TYPES.CatchClause,
   TSESTree.AST_NODE_TYPES.DoWhileStatement,
   TSESTree.AST_NODE_TYPES.ForStatement,
-  TSESTree.AST_NODE_TYPES.FunctionDeclaration,
   TSESTree.AST_NODE_TYPES.FunctionExpression,
+  TSESTree.AST_NODE_TYPES.ObjectPattern,
   TSESTree.AST_NODE_TYPES.TSEnumMember,
   TSESTree.AST_NODE_TYPES.WhileStatement
 ]);

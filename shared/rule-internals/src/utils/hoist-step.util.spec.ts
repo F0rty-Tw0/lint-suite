@@ -27,7 +27,12 @@ test('lists every step up to the statement and not further', () => {
 test.each([
   'run(() => «a»);',
   'function f(x = «a») {}',
+  'function f(...[x = «a»]) {}',
+  'class A { m(@dec(«a») x) {} }',
   'const { x = «a» } = y;',
+  'const { x, [«a»]: z } = y;',
+  '({ x, y: «a».b } = z);',
+  '[x, «a».b] = z;',
   'try {} catch ({ x = «a» }) {}',
   'try {} catch ({ [«a»]: x }) {}',
   'class A { x = «a»; }',
@@ -44,7 +49,8 @@ test.each([
   'if (x) {} else if («a») {}',
   'if (x) run(«a»);',
   'if (x) {} else run(«a»);',
-  'const x = 1, y = «a»;'
+  'const x = 1, y = «a»;',
+  'with (x) run(«a»);'
 ])('cannot move code out of %s', (marked) => {
   assert.equal(isClosed(marked), true);
 });
@@ -53,6 +59,7 @@ test.each([
   'run(«a»);',
   'if («a») {}',
   'switch («a») {}',
+  'with («a») {}',
   'for (const x of «a») {}',
   'for (const x in «a») {}',
   'const x = «a», y = 1;',
@@ -83,9 +90,17 @@ test.each([
   assert.equal(isSkippable(marked), true);
 });
 
-test.each(['«a» && x;', '«a» ? 1 : 2;', 'x = «a»;', 'x += «a»;', '«a»?.b;', 'x(«a»)?.y;', '(x?.y)(«a»);', 'x[«a»];', 'x(«a»);'])(
-  'always runs the code in %s',
-  (marked) => {
-    assert.equal(isSkippable(marked), false);
-  }
-);
+test.each([
+  '«a» && x;',
+  '«a» ? 1 : 2;',
+  'x = «a»;',
+  'x += «a»;',
+  '«a»?.b;',
+  '«a»?.();',
+  'x(«a»)?.y;',
+  '(x?.y)(«a»);',
+  'x[«a»];',
+  'x(«a»);'
+])('always runs the code in %s', (marked) => {
+  assert.equal(isSkippable(marked), false);
+});
