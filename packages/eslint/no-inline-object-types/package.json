@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "vitest": "catalog:dev",
-    "typescript-eslint": "catalog:dev"
+    "@lint-suite/rule-test-support": "workspace:*"
   },
   "nx": {
     "name": "eslint-no-inline-object-types",

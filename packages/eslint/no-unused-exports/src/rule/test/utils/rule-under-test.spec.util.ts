@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { RuleTester } from 'eslint';
-import type { ESLint } from 'eslint';
-import { describe, test, vi } from 'vitest';
+import type { ESLint, RuleTester } from 'eslint';
+import { vi } from 'vitest';
 
 import plugin from '../../../index.ts';
 import { fixtureCase } from './fixture-project.spec.util.ts';
@@ -14,10 +13,6 @@ assert.ok(pluginRule);
 const rule: NonNullable<ESLint.Plugin['rules']>[string] = pluginRule;
 
 vi.setConfig({ testTimeout: 120_000 });
-
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
 
 export { rule };
 

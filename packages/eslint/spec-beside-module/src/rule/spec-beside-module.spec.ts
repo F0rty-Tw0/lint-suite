@@ -1,16 +1,11 @@
 import { join } from 'node:path';
 
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
 import { writeFiles, writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { afterAll, describe, test } from 'vitest';
+import type { RuleTester } from 'eslint';
+import { afterAll } from 'vitest';
 
 import plugin from '../index.ts';
-
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
 
 // The workspace lies in a folder named `test`, which must not count as a test folder.
 const FILES = [
@@ -40,13 +35,7 @@ const NO_LAYER = 'src/orders/order.ts';
 const ARROW = 'export const total = (n: number): number => n * 2;';
 const DECISION = 'export const total = (n?: number): number => n ?? 2;';
 
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 const rule = plugin.rules?.['spec-beside-module'];
 
 if (!rule) throw new Error('The plugin has no rule spec-beside-module.');

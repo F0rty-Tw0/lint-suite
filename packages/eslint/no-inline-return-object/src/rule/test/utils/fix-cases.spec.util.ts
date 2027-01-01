@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { RuleTester } from 'eslint';
-import type { ESLint, Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { ESLint, RuleTester } from 'eslint';
 
 import plugin from '../../../index.ts';
 
@@ -11,19 +9,9 @@ const registeredRule = plugin.rules?.['no-inline-return-object'];
 
 assert.ok(registeredRule, 'plugin must register no-inline-return-object');
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
 export const rule: NonNullable<ESLint.Plugin['rules']>[string] = registeredRule;
 
-export const ruleTester = new RuleTester({ languageOptions });
+export const ruleTester = ruleTesterOf();
 
 export const inlineReturnObjectError: RuleTester.TestCaseError = {
   messageId: 'inlineReturnObject'

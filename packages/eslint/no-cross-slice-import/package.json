@@ -38,7 +38,7 @@
   "devDependencies": {
     "vitest": "catalog:dev",
     "@lint-suite/rule-internals": "workspace:*",
-    "typescript-eslint": "catalog:dev"
+    "@lint-suite/rule-test-support": "workspace:*"
   },
   "nx": {
     "name": "eslint-no-cross-slice-import",

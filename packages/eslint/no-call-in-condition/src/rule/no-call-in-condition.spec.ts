@@ -3,10 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { lineBreakOf } from '@lint-suite/rule-internals/utils/line-break.util.ts';
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, test } from 'vitest';
+import { projectRuleTester } from '@lint-suite/rule-test-support/utils/project-rule-tester.spec.util.ts';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import type { RuleTester } from 'eslint';
 
 import plugin from '../index.ts';
 
@@ -14,25 +13,10 @@ const rule = plugin.rules?.['no-call-in-condition'];
 
 assert.ok(rule);
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
-const languageOptions: Linter.LanguageOptions = {
-  ecmaVersion: 'latest',
-  parser: tseslint.parser,
-  sourceType: 'module'
-};
-
-const ruleTester = new RuleTester({ languageOptions });
+const ruleTester = ruleTesterOf();
 
 const fixtures = join(import.meta.dirname, 'test', 'fixtures', 'predicates');
-const parserOptions = { projectService: true, tsconfigRootDir: fixtures };
-const typedLanguageOptions: Linter.LanguageOptions = {
-  ...languageOptions,
-  parserOptions
-};
-const typedTester = new RuleTester({ languageOptions: typedLanguageOptions });
+const typedTester = projectRuleTester(fixtures);
 
 const fixtureCode = (file: string): string => {
   return readFileSync(join(fixtures, file), 'utf8');

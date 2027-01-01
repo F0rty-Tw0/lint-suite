@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 
 import { LINTER_LANGUAGE_OPTIONS_STUB } from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
-import { Linter, RuleTester } from 'eslint';
-import type { ESLint } from 'eslint';
-import { describe, test } from 'vitest';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
+import { Linter } from 'eslint';
+import type { ESLint, RuleTester } from 'eslint';
 
 import plugin from '../../../index.ts';
 import type { DepConstraint, RuleOptions } from '../../common/modular-boundaries.type.ts';
@@ -14,19 +14,11 @@ assert.ok(pluginRule);
 
 const rule: NonNullable<ESLint.Plugin['rules']>[string] = pluginRule;
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
 export { rule };
 
 export const ruleName = 'modular-boundaries/modular-boundaries';
 
-export const ruleTester = (): RuleTester => {
-  const languageOptions = LINTER_LANGUAGE_OPTIONS_STUB;
-
-  return new RuleTester({ languageOptions });
-};
+export const ruleTester = (): RuleTester => ruleTesterOf();
 
 export const constraintOptions = (constraint: DepConstraint): RuleOptions => {
   const options: RuleOptions = { depConstraints: [constraint] };

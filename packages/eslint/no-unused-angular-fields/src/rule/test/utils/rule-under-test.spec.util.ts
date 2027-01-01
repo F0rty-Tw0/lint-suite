@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 
-import { LINTER_CONFIG_STUB, LINTER_LANGUAGE_OPTIONS_STUB } from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
-import { RuleTester } from 'eslint';
+import { LINTER_CONFIG_STUB } from '@lint-suite/rule-test-support/stubs/linter-config.stub.ts';
+import { ruleTesterOf } from '@lint-suite/rule-test-support/utils/rule-tester.spec.util.ts';
 import type { ESLint, Linter } from 'eslint';
-import { describe, test, vi } from 'vitest';
+import { vi } from 'vitest';
 
 import plugin from '../../../index.ts';
 
@@ -28,15 +28,9 @@ type LintRuleOptions = {
 
 vi.setConfig({ testTimeout: 120_000 });
 
-RuleTester.describe = describe;
-RuleTester.it = test;
-RuleTester.itOnly = test.only;
-
 export const ruleName = 'no-unused-angular-fields/no-unused-angular-fields';
 
-export const ruleTester = new RuleTester({
-  languageOptions: LINTER_LANGUAGE_OPTIONS_STUB
-});
+export const ruleTester = ruleTesterOf();
 
 const projectLanguageOptions = (directory: string | undefined): Linter.LanguageOptions => {
   if (directory === undefined) {

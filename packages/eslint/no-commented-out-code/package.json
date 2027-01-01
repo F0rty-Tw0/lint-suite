@@ -39,7 +39,8 @@
     "vitest": "catalog:dev",
     "angular-eslint": "catalog:dev",
     "typescript-eslint": "catalog:dev",
-    "@lint-suite/rule-internals": "workspace:*"
+    "@lint-suite/rule-internals": "workspace:*",
+    "@lint-suite/rule-test-support": "workspace:*"
   },
   "nx": {
     "name": "eslint-no-commented-out-code",

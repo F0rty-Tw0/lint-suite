@@ -1,7 +1,7 @@
-import { RuleTester } from 'eslint';
-import type { Linter } from 'eslint';
+import type { Linter, RuleTester } from 'eslint';
 
 import { LINTER_LANGUAGE_OPTIONS_STUB } from '../stubs/linter-config.stub.ts';
+import { ruleTesterOf } from './rule-tester.spec.util.ts';
 
 export const projectRuleTester = (directory: string): RuleTester => {
   const parserOptions = { projectService: true, tsconfigRootDir: directory };
@@ -10,5 +10,5 @@ export const projectRuleTester = (directory: string): RuleTester => {
     parserOptions
   };
 
-  return new RuleTester({ languageOptions });
+  return ruleTesterOf(languageOptions);
 };
