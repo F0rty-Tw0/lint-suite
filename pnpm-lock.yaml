@@ -1105,6 +1105,9 @@ importers:
         specifier: catalog:typescript-compatibility
         version: 6.0.3
     devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
       '@lint-suite/rule-test-support':
         specifier: workspace:*
         version: link:../../../shared/rule-test-support

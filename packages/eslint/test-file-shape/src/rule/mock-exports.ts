@@ -1,19 +1,19 @@
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { MOCK_FILE_PATTERN, MOCK_NAME_PATTERN, TESTING_LIB_SEGMENT } from './common/test-file-shape.const.ts';
+import { MOCK_FILE_PATTERN, MOCK_NAME_PATTERN, TESTING_LIB_FOLDER } from './common/test-file-shape.const.ts';
 import type { MessageIds, Options } from './common/test-file-shape.type.ts';
 
 type RuleContext = TSESLint.RuleContext<MessageIds, Options>;
 
-export const isMockFile = (filename: string): boolean => {
-  const isUnderTestMocks = MOCK_FILE_PATTERN.test(filename);
+export const isMockFile = (path: string): boolean => {
+  const isUnderTestMocks = MOCK_FILE_PATTERN.test(path);
 
   if (isUnderTestMocks) return true;
 
-  const isUnderTestingLib = filename.includes(TESTING_LIB_SEGMENT);
+  const isUnderTestingLib = TESTING_LIB_FOLDER.test(path);
 
-  return isUnderTestingLib && filename.endsWith('.mock.ts');
+  return isUnderTestingLib && path.endsWith('.mock.ts');
 };
 
 const isMockIdentifier = (id: TSESTree.VariableDeclarator['id']): id is TSESTree.Identifier =>

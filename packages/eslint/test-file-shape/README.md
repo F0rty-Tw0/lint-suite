@@ -33,7 +33,7 @@ This rule has no options.
 
 ## Examples
 
-Each fixture is checked by this rule alone. Filename comments are required: placement determines whether the rule applies. Stub and mock examples use `User` only as a local TypeScript type declared in the same fixture.
+Each fixture is checked by this rule alone. Filename comments are required: placement determines whether the rule applies. Folder names count from the workspace root, so a checkout below a folder named `testing` or `helpers` changes nothing. Stub and mock examples use `User` only as a local TypeScript type declared in the same fixture.
 
 ### Valid examples
 
