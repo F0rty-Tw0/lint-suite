@@ -39,7 +39,6 @@
   },
   "devDependencies": {
     "vitest": "catalog:dev",
-    "typescript-eslint": "catalog:dev",
     "@types/semver": "catalog:dev",
     "@eslint/json": "catalog:json",
     "@lint-suite/rule-internals": "workspace:*",
