@@ -60,7 +60,7 @@ rules: {
 }
 ```
 
-A configured `bannedModules` array replaces the default. A banned module is reported however it is reached: `import`, `export ... from`, `export * from`, `import x = require(...)`, and `import('...')` with a string literal. Type-only declarations are allowed because they emit no runtime code: `import type`, `export type`, `export type *`, and `import type x = require(...)`. An import or re-export whose every specifier is marked inline `type` (`import { type X } from '...'`) is still reported: under `verbatimModuleSyntax` it compiles to `import {} from '...'`, which loads the module.
+A configured `bannedModules` array replaces the default. A banned module is reported however it is reached: `import`, `export ... from`, `export * from`, `import x = require(...)`, and `import('...')` with a string literal or a template literal without expressions. Type-only declarations are allowed because they emit no runtime code: `import type`, `export type`, `export type *`, and `import type x = require(...)`. An import or re-export whose every specifier is marked inline `type` (`import { type X } from '...'`) is still reported: under `verbatimModuleSyntax` it compiles to `import {} from '...'`, which loads the module.
 
 ## Checked files
 
@@ -257,7 +257,7 @@ The named `utilPurityRule` export is for composed plugin registries.
 The rule reads one file at a time. It does not report:
 
 - a util that imports a function from another module which performs I/O, such as `import { readConfig } from '../data-access/config.ts'`. The `lint-suite` `boundaries` config closes this at the architecture level: `utils` may import only `utils` and `common`;
-- a dynamic `import()` whose specifier is not a string literal;
+- a dynamic `import()` whose specifier is only known at runtime, such as a variable or a template literal with an expression;
 - member access on an impure call name, such as `fetch.bind(null)`;
 - a module-level `const` array or object that a function mutates, such as `const seen: string[] = []` with `seen.push(...)`. Constant lookup tables use the same shape, so the rule leaves both alone;
 - a misnamed file in a library whose own root folder is named `utils`, when ESLint runs inside that folder.

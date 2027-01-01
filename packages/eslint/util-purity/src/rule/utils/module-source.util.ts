@@ -1,3 +1,4 @@
+import { literalText } from '@lint-suite/rule-internals/utils/literal-text.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 
 import type { ModuleSourceNode } from '../common/util-purity.type.ts';
@@ -37,21 +38,13 @@ const sourceExpression = (node: ModuleSourceNode): TSESTree.Expression | null =>
   }
 };
 
-const stringLiteralValue = (node: TSESTree.Expression | null): string | undefined => {
-  if (node?.type !== AST_NODE_TYPES.Literal) return undefined;
-
-  if (typeof node.value !== 'string') return undefined;
-
-  return node.value;
-};
-
 export const runtimeModuleSource = (node: ModuleSourceNode): string | undefined => {
   const typeOnly = isTypeOnly(node);
 
   if (typeOnly) return undefined;
 
   const source = sourceExpression(node);
-  const value = stringLiteralValue(source);
+  const value = literalText(source);
 
   return value;
 };

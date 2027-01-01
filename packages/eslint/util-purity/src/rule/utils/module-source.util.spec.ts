@@ -77,6 +77,12 @@ describe('FEATURE: runtimeModuleSource', () => {
 
       assert.equal(source, 'fs');
     });
+
+    test('WHEN it is dynamic with a template literal THEN returns its source', () => {
+      const source = sourceOf('import(`fs`);');
+
+      assert.equal(source, 'fs');
+    });
   });
 
   describe('GIVEN a value re-export', () => {
@@ -127,9 +133,15 @@ describe('FEATURE: runtimeModuleSource', () => {
     });
   });
 
-  describe('GIVEN no string literal source', () => {
+  describe('GIVEN no source with a fixed text', () => {
     test('WHEN a dynamic import takes a variable THEN returns undefined', () => {
       const source = sourceOf(`import(name);`);
+
+      assert.equal(source, undefined);
+    });
+
+    test('WHEN a dynamic import takes a template with an expression THEN returns undefined', () => {
+      const source = sourceOf('import(`node:${name}`);');
 
       assert.equal(source, undefined);
     });
