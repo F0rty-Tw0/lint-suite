@@ -29,9 +29,9 @@ const isWorkspaceRoot = (directory: string): boolean => {
 
 /**
  * The nearest directory at or above `start` that holds a workspace: `pnpm-workspace.yaml`, `nx.json`, `.moon/workspace.yml`,
- * a `package.json` with `workspaces`, or a root `turbo.json`. Without one, `start` itself.
+ * a `package.json` with `workspaces`, or a root `turbo.json`.
  */
-export const workspaceRoot = (start: string): string => {
+export const findWorkspaceRoot = (start: string): string | undefined => {
   const first = resolve(start);
 
   for (let current = first; ; current = dirname(current)) {
@@ -41,6 +41,9 @@ export const workspaceRoot = (start: string): string => {
 
     const parent = dirname(current);
 
-    if (parent === current) return first;
+    if (parent === current) return undefined;
   }
 };
+
+/** The directory that `findWorkspaceRoot` finds. Without one, `start` itself. */
+export const workspaceRoot = (start: string): string => findWorkspaceRoot(start) ?? resolve(start);
