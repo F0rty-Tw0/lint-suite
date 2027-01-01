@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 
+import { STALE_AFTER_MS } from '@lint-suite/rule-internals/common/build-styles.const.ts';
 import { buildWorkspace, writeFiles } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterEach, describe, it, vi } from 'vitest';
 
-import { STALE_AFTER_MS } from './common/no-unstyled-classes.const.ts';
 import { reportedClasses } from './test/utils/reported-classes.spec.util.ts';
 
 vi.mock('node:child_process', { spy: true });

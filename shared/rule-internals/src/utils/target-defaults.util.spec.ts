@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
-import type { BuildTarget } from '../common/no-unstyled-classes.type.ts';
+import type { BuildTarget } from '../common/build-styles.type.ts';
 import { targetDefaults } from './target-defaults.util.ts';
 
 const nxSettings = { executor: '@angular/build:application' };

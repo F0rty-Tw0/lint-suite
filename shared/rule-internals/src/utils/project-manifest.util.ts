@@ -1,4 +1,4 @@
-import type { BuildTarget, ProjectManifest } from '../common/no-unstyled-classes.type.ts';
+import type { BuildTarget, ProjectManifest } from '../common/build-styles.type.ts';
 import { isRecord, recordEntries } from './record.util.ts';
 
 const NO_PROJECT: ProjectManifest = { isLibrary: false, targets: [] };

@@ -1,12 +1,11 @@
 import { basename, dirname, join, resolve } from 'node:path';
 
-import { PROJECT_FILES } from '@lint-suite/rule-internals/file-path.ts';
-import { gitFiles, walkFiles } from '@lint-suite/rule-internals/workspace-files.ts';
-
-import { STALE_AFTER_MS } from '../common/no-unstyled-classes.const.ts';
-import type { AngularWorkspace, BuildSettings } from '../common/no-unstyled-classes.type.ts';
+import { STALE_AFTER_MS } from '../common/build-styles.const.ts';
+import type { AngularWorkspace, BuildSettings } from '../common/build-styles.type.ts';
+import { PROJECT_FILES } from '../file-path.ts';
+import { readJson } from '../json-file.ts';
+import { gitFiles, walkFiles } from '../workspace-files.ts';
 import { buildSettings } from './build-settings.ts';
-import { readJson } from './json-file.ts';
 
 type CachedWorkspace = {
   readonly folders: string[];

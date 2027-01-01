@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { buildWorkspace, pathsBelow, writeFiles } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterEach, describe, it, vi } from 'vitest';
 
-import { STALE_AFTER_MS } from '../common/no-unstyled-classes.const.ts';
-import type { BuildSettings } from '../common/no-unstyled-classes.type.ts';
+import { STALE_AFTER_MS } from '../common/build-styles.const.ts';
+import type { BuildSettings } from '../common/build-styles.type.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 import { buildProjects } from './build-projects.ts';
 

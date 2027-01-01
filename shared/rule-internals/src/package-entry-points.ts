@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 
 import type { GlobMatcher } from './common/glob-matcher.type.ts';
+import { readJson } from './json-file.ts';
 import { targetMatcher } from './utils/export-targets.util.ts';
 import { manifestFiles, manifestTargets } from './utils/manifest-targets.util.ts';
 
@@ -37,16 +38,6 @@ const packageRoot = (directory: string): string => {
   return packageRoot(parent);
 };
 
-const readManifest = (root: string): unknown => {
-  try {
-    const text = readFileSync(join(root, 'package.json'), 'utf8');
-
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-};
-
 const hasOneOf = (directory: string, names: string[]): boolean => names.some((name) => existsSync(join(directory, name)));
 
 const packageLookup = (directory: string): PackageLookup => {
@@ -57,7 +48,7 @@ const packageLookup = (directory: string): PackageLookup => {
   if (isFresh) return cached;
 
   const root = packageRoot(directory);
-  const manifest = readManifest(root);
+  const manifest = readJson(join(root, 'package.json'));
   const targets = manifestTargets(manifest);
   const files = manifestFiles(manifest);
   const isProjectRoot = hasOneOf(directory, PROJECT_FILES);

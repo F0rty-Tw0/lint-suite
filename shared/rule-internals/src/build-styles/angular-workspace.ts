@@ -1,12 +1,11 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
-import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
-
-import type { AngularProject, AngularWorkspace } from '../common/no-unstyled-classes.type.ts';
+import type { AngularProject, AngularWorkspace } from '../common/build-styles.type.ts';
+import { createFileCache, readCached } from '../file-cache.ts';
+import { parseJson } from '../json-file.ts';
 import { projectManifest } from '../utils/project-manifest.util.ts';
 import { isRecord, recordEntries } from '../utils/record.util.ts';
-import { parseJson } from './json-file.ts';
 
 const ANGULAR_FILE = 'angular.json';
 const TARGET_FIELDS = ['architect', 'targets'];

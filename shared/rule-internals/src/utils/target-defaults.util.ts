@@ -1,6 +1,5 @@
-import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
-
-import type { BuildTarget } from '../common/no-unstyled-classes.type.ts';
+import type { BuildTarget } from '../common/build-styles.type.ts';
+import { compileGlobs } from './glob-matcher.util.ts';
 import { isRecord } from './record.util.ts';
 
 const recordsIn = (value: unknown): Record<string, unknown>[] => {

@@ -1,12 +1,12 @@
 import { join } from 'node:path';
 
-import type { AngularWorkspace, BuildSettings, BuildStyles, BuildTarget } from '../common/no-unstyled-classes.type.ts';
+import type { AngularWorkspace, BuildSettings, BuildStyles, BuildTarget } from '../common/build-styles.type.ts';
+import { readJson } from '../json-file.ts';
 import { declaredStyles, mergedStyles } from '../utils/declared-styles.util.ts';
 import { projectManifest } from '../utils/project-manifest.util.ts';
 import { isRecord } from '../utils/record.util.ts';
 import { targetDefaults } from '../utils/target-defaults.util.ts';
 import { existingPaths } from './existing-paths.ts';
-import { readJson } from './json-file.ts';
 
 const TARGET_FIELDS = ['targets'];
 

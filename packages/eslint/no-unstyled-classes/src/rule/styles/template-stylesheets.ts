@@ -1,9 +1,9 @@
 import { resolve } from 'node:path';
 
+import { buildStyles } from '@lint-suite/rule-internals/build-styles/build-styles.ts';
 import { optionFolders } from '@lint-suite/rule-internals/file-path.ts';
 
 import type { StylesheetClasses, StylesheetLookup, StylesheetSource } from '../common/no-unstyled-classes.type.ts';
-import { buildStyles } from './build-styles.ts';
 import { componentStylesheets, stylesheetFiles } from './component-stylesheets.ts';
 import { linkedStylesheets } from './linked-stylesheets.ts';
 import { stylesheetClasses } from './stylesheet-classes.ts';

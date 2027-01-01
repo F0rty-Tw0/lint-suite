@@ -1,4 +1,4 @@
-import type { BuildStyles, BuildTarget } from '../common/no-unstyled-classes.type.ts';
+import type { BuildStyles, BuildTarget } from '../common/build-styles.type.ts';
 import { isRecord, recordEntries } from './record.util.ts';
 
 const stringsIn = (value: unknown): string[] => {

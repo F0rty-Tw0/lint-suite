@@ -1,14 +1,13 @@
 import { dirname, join, sep } from 'node:path';
 
-import { projectRoot } from '@lint-suite/rule-internals/file-path.ts';
-import { workspaceRoot } from '@lint-suite/rule-internals/workspace-root.ts';
-
-import type { AngularWorkspace, BuildSettings, BuildStyles } from '../common/no-unstyled-classes.type.ts';
+import type { AngularWorkspace, BuildSettings, BuildStyles } from '../common/build-styles.type.ts';
+import { projectRoot } from '../file-path.ts';
+import { readJson } from '../json-file.ts';
 import { mergedStyles } from '../utils/declared-styles.util.ts';
+import { workspaceRoot } from '../workspace-root.ts';
 import { angularWorkspace } from './angular-workspace.ts';
 import { buildProjects } from './build-projects.ts';
 import { buildSettings } from './build-settings.ts';
-import { readJson } from './json-file.ts';
 
 const NO_STYLES: BuildStyles = { styles: [], includePaths: [] };
 

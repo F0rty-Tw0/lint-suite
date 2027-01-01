@@ -2,7 +2,7 @@ import { statSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
-import type { BuildStyles } from '../common/no-unstyled-classes.type.ts';
+import type { BuildStyles } from '../common/build-styles.type.ts';
 
 const PLACEHOLDER = /\{(?:projectRoot|workspaceRoot)\}/gu;
 
