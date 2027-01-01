@@ -1,8 +1,8 @@
-import { readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
 import { linkedStylesheetHrefs } from '@lint-suite/rule-internals/utils/template-links.util.ts';
+import { readableEntries } from '@lint-suite/rule-internals/workspace-files.ts';
 
 type LinkIndex = {
   readonly builtAt: number;
@@ -39,7 +39,9 @@ const walkTemplates = (root: string): string[] => {
 
     if (directory === undefined) break;
 
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entries = readableEntries(directory);
+
+    for (const entry of entries) {
       const path = join(directory, entry.name);
       const isDirectory = entry.isDirectory();
 
@@ -60,18 +62,10 @@ const walkTemplates = (root: string): string[] => {
   return found;
 };
 
-const templatesUnder = (root: string): string[] => {
-  try {
-    return walkTemplates(root);
-  } catch {
-    return [];
-  }
-};
-
 const templatesByStylesheet = (root: string): Map<string, string[]> => {
   const byStylesheet = new Map<string, string[]>();
 
-  for (const template of templatesUnder(root)) {
+  for (const template of walkTemplates(root)) {
     const directory = dirname(template);
 
     for (const href of templateLinks(template)) {
