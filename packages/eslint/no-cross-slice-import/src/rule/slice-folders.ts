@@ -20,12 +20,18 @@ const isSlice = (container: string, entry: Dirent): boolean => {
   return readableEntries(join(container, entry.name)).some(isLayerFolder);
 };
 
+const moduleNameOf = (entry: Dirent): string => {
+  const { name } = parse(entry.name);
+
+  return name;
+};
+
 const readFolders = (container: string): SliceFolders => {
   const entries = readableEntries(container);
   const sliceEntries = entries.filter((entry) => isSlice(container, entry));
   const fileEntries = entries.filter((entry) => entry.isFile());
   const slices = new Set(sliceEntries.map(({ name }) => name));
-  const modules = new Set(fileEntries.map(({ name }) => parse(name).name));
+  const modules = new Set(fileEntries.map(moduleNameOf));
   const folders: SliceFolders = { slices, modules };
 
   return folders;
@@ -36,5 +42,9 @@ export const sliceFoldersIn = timedCache(readFolders);
 
 /** Whether an import such as `../books` means the file `books.ts` that stands beside the folder `books/`. */
 export const isFileTarget = (container: string, { name, isFolderItself }: FolderTarget): boolean => {
-  return isFolderItself && sliceFoldersIn(container).modules.has(name);
+  if (!isFolderItself) return false;
+
+  const { modules } = sliceFoldersIn(container);
+
+  return modules.has(name);
 };

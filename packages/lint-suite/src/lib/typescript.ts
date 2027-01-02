@@ -21,6 +21,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *
  * Safety:
  * - `local/arrow-fits-line`: an expression-bodied arrow whose body wraps gets a block body. Fixes.
+ * - `local/call-result-name`: the result of a call gets a name before a property is read from it, `getData().name`, and so
+ *   does `inject()` before any use. A signal read, `user().name`, is fine; the types tell it apart.
  * - `local/chain-fits-line`: two or more calls in one chain stay on one line.
  * - `local/chain-receiver-name`: a member chain starts on a name, never on an inline expression.
  * - `local/explicit-accessibility`: every class member states `public`, `private` or `protected`. Fixes.
@@ -185,6 +187,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Turned off in all test code: files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as `test/` and
  * `*-e2e/`:
  * - `local/named-callback`: test cases and their setup are long callbacks by nature.
+ * - `local/call-result-name`: `expect(load()).resolves` and short reads are fine in a test.
  * - `local/no-inner-function`: a helper may stand inside the test that uses it.
  *
  * Turned off in `*.stories.ts`:

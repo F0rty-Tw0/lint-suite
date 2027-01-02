@@ -48,7 +48,8 @@ const nameFromType = (type: TSESTree.TypeNode | null, scope: TSESLint.Scope.Scop
   if (type.typeName.type !== TSESTree.AST_NODE_TYPES.Identifier) return null;
 
   const typeName = type.typeName.name;
-  const declarations = variableIn(typeName, scope)?.defs ?? [];
+  const variable = variableIn(typeName, scope);
+  const declarations = variable?.defs ?? [];
   const name = typeName.replace(LEADING_CAPITALS, (capitals) => capitals.toLowerCase());
   const isReserved = isReservedWord(name);
 

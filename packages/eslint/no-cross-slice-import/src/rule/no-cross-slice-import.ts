@@ -46,7 +46,8 @@ const appMessageIdFor = ({ name }: FolderTarget, folders: SliceFolders): Message
 
 /** In a library, slices build on each other. Only two that import each other can't change on their own. */
 const libraryMessageIdFor = ({ container, name: source }: SlicePlace, { name }: FolderTarget): MessageIds | undefined => {
-  const isSlice = sliceFoldersIn(container).slices.has(name);
+  const { slices } = sliceFoldersIn(container);
+  const isSlice = slices.has(name);
 
   if (!isSlice) return undefined;
 

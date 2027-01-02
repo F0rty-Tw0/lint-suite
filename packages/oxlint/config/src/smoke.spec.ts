@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  CALL_RESULT_FILE,
+  CALL_RESULT_RULE,
   JS_PLUGIN_ERROR,
   KEPT_OFF_WORKSPACE,
   MINIFIED_GUARD_FILE,
@@ -14,7 +16,7 @@ import {
 import type { OxlintDiagnostic, OxlintRun, SmokeTrigger } from './test/common/smoke.type.ts';
 import fixtureConfig from './test/fixtures/workspace/oxlint.config.ts';
 import { fixtureDirectory } from './test/utils/fixture-directory.spec.util.ts';
-import { isReported, parseDiagnostics } from './test/utils/oxlint-report.spec.util.ts';
+import { isReported, parseDiagnostics, toDiagnosticCode } from './test/utils/oxlint-report.spec.util.ts';
 import { parseRunOutput, runOxlint } from './test/utils/oxlint-run.spec.util.ts';
 import { parsePrintedConfig, printedConfigDiff } from './test/utils/print-config.spec.util.ts';
 
@@ -47,6 +49,17 @@ describe('FEATURE: oxlint smoke run over the fixture workspace', () => {
       const reported = isReported(diagnostics, trigger);
 
       expect(reported).toBe(true);
+    });
+
+    it('WHEN call results without a name are linted THEN a call without arguments, which can be a signal, is not reported', () => {
+      const code = toDiagnosticCode(CALL_RESULT_RULE);
+
+      const reports = diagnostics.filter((diagnostic) => diagnostic.code === code && diagnostic.filename === CALL_RESULT_FILE);
+
+      expect(reports.map(({ message }) => message)).toStrictEqual([
+        "Give the result of 'text.split(' ')' a name, then read '0' from it.",
+        "Keep 'inject(DestroyRef)' in a field or constant of its own, then use 'onDestroy' from it."
+      ]);
     });
 
     it('WHEN the same violation follows eslint-disable-next-line THEN local/one-line-guard does not report it', () => {

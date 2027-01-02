@@ -9,6 +9,7 @@ import { ruleSeverity } from './test/utils/rule-severity.spec.util.ts';
 import { typescript } from './typescript.ts';
 
 const NAMED_CALLBACK = 'local/named-callback';
+const CALL_RESULT_NAME = 'local/call-result-name';
 const NO_INNER_FUNCTION = 'local/no-inner-function';
 const CLASS_INSTANCE = '@typescript-eslint/no-unsafe-class-instance-assignment';
 const RESTRICTED_SYNTAX = 'no-restricted-syntax';
@@ -180,6 +181,25 @@ export const results = values.map(Rules.required);
     const config = await calculate(file);
 
     expect(ruleSeverity(config, NO_INNER_FUNCTION)).toBe(0);
+  });
+
+  it.each(['src/order.ts', 'tools/build.ts'])('errors on a call result without a name in %s', async (file) => {
+    const config = await calculate(file);
+
+    expect(ruleSeverity(config, CALL_RESULT_NAME)).toBe(2);
+  });
+
+  it.each([
+    'src/order.spec.ts',
+    'src/order.stories.ts',
+    'src/order.stub.ts',
+    'src/order.mock.ts',
+    'src/order.bench.ts',
+    'e2e/login.ts'
+  ])('allows a call result without a name in %s', async (file) => {
+    const config = await calculate(file);
+
+    expect(ruleSeverity(config, CALL_RESULT_NAME)).toBe(0);
   });
 
   it('does not lint a story in MDX', async () => {

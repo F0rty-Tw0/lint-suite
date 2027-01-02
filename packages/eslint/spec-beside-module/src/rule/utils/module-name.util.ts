@@ -11,7 +11,8 @@ const LAST_SUFFIX = /\.([^.]+)\.ts$/;
 const SPEC_FILE = /\.(spec|test)\.ts$/;
 
 const isExemptName = (name: string): boolean => {
-  const suffix = LAST_SUFFIX.exec(name)?.[1] ?? '';
+  const suffixMatch = LAST_SUFFIX.exec(name);
+  const suffix = suffixMatch?.[1] ?? '';
 
   return ENTRY_FILES.has(name) || TEST_SUFFIXES.has(suffix) || DECLARATION_KINDS.has(suffix);
 };

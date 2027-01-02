@@ -20,6 +20,7 @@ export const typescriptOverrides: OxlintConfig = {
     {
       files: TEST_CODE_FILES,
       rules: {
+        'local/call-result-name': 'off',
         'local/named-callback': 'off',
         'local/no-inner-function': 'off'
       }

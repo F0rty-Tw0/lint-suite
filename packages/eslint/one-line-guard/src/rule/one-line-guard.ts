@@ -101,9 +101,9 @@ export default createRule<Options, MessageIds>({
 
         if (!statement) return;
 
-        const hasComments = sourceCode.getCommentsInside(node.consequent).length > 0;
+        const comments = sourceCode.getCommentsInside(node.consequent);
 
-        if (hasComments) return;
+        if (comments.length > 0) return;
 
         const head = headText(node, sourceCode);
         const isMultiLineHead = head.includes('\n');

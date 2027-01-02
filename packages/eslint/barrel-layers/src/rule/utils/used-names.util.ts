@@ -90,7 +90,8 @@ const variableIn = (scope: Scope | null, name: string): TSESLint.Scope.Variable 
 
 /** The names that the file reads from the variable `name`, which holds a module. `node` lies where the variable is known. */
 export const namesReadFromVariable = (sourceCode: SourceCode, node: TSESTree.Node, name: string): UsedName[] => {
-  const references = variableIn(sourceCode.getScope(node), name)?.references ?? [];
+  const variable = variableIn(sourceCode.getScope(node), name);
+  const references = variable?.references ?? [];
 
   return references.flatMap(({ identifier }) => namesReadFrom(identifier));
 };

@@ -46,7 +46,7 @@ export default createRule<Options, MessageIds>({
 
       const site: ImportSite = { from: filename, source, kind, nodeKind };
       const judge: ImportJudge = (file, names) => importVerdict(settings, options, { ...site, specifiers: names }, file);
-      const isReportedByPlugin = judge(target, specifiers).isForbidden;
+      const { isForbidden: isReportedByPlugin } = judge(target, specifiers);
 
       if (isReportedByPlugin) return;
 

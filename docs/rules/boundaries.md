@@ -127,7 +127,11 @@ Off in `package.json`
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+export const openOrder = async (): Promise<boolean> => {
+  const router = inject(Router);
+
+  return router.navigateByUrl('/orders/1');
+};
 ```
 
 **Right**
@@ -138,7 +142,11 @@ export const openOrder = async (): Promise<boolean> => inject(Router).navigateBy
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+export const openOrder = async (): Promise<boolean> => {
+  const router = inject(Router);
+
+  return router.navigateByUrl('/orders/1');
+};
 ```
 
 `RouterLink`, `TranslocoPipe` and the other exports of these packages stay allowed. Tests are not checked. Change the list of a package with the `packages` option.
@@ -345,7 +353,11 @@ export const orderCount = (): number => readFileSync('orders.txt', 'utf8').split
 `src/domain-logic/orders.ts`
 
 ```ts
-export const orderCount = (text: string): number => text.split('\n').length;
+export const orderCount = (text: string): number => {
+  const orders = text.split('\n');
+
+  return orders.length;
+};
 ```
 
 `src/data-access/orders.ts`

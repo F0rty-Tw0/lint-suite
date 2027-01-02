@@ -17,6 +17,10 @@ export const typescriptSafety = defineConfig([
       // Expression arrow whose body wraps gets a block body. Fixes.
       // Bad: (x) => a &&  b on two lines   Good: (x) => { return a && b; }
       'local/arrow-fits-line': 'error',
+      // The result of a call gets a name before a property is read from it, and
+      // inject() before any use. Signal reads are fine: user().name
+      // Bad: getData().name   Good: const { name } = getData();
+      'local/call-result-name': 'error',
       // Two or more calls in one chain stay on one line.
       // Bad: a .b() .c() over three lines   Good: const b = a.b(); b.c();
       'local/chain-fits-line': 'error',
@@ -188,6 +192,8 @@ export const typescriptSafety = defineConfig([
     rules: {
       // Test cases and their setup are long callbacks by nature.
       'local/named-callback': 'off',
+      // expect(load()).resolves and short reads are fine in a test.
+      'local/call-result-name': 'off',
       // A helper may stand inside the test that uses it.
       'local/no-inner-function': 'off'
     }

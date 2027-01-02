@@ -17,7 +17,8 @@ const collectFileReads = (index: ProjectIndex, sourceFile: SourceFile, checker: 
   try {
     collectTypeScriptReads(sourceFile, checker, sink, index.candidateNames);
 
-    const classes = index.classes.get(sourceFile.fileName)?.classes ?? [];
+    const fileClasses = index.classes.get(sourceFile.fileName);
+    const classes = fileClasses?.classes ?? [];
 
     return collectAngularTemplateReads({
       allNames: index.candidateNames,

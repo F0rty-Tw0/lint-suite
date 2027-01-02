@@ -66,14 +66,22 @@ export { orderTotal } from './domain-logic/order-total';
       'src/orders/ui/order-card.ts': `import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+export const openOrder = async (): Promise<boolean> => {
+  const router = inject(Router);
+
+  return router.navigateByUrl('/orders/1');
+};
 `
     },
     right: {
       'src/orders/feature/order-page.ts': `import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-export const openOrder = async (): Promise<boolean> => inject(Router).navigateByUrl('/orders/1');
+export const openOrder = async (): Promise<boolean> => {
+  const router = inject(Router);
+
+  return router.navigateByUrl('/orders/1');
+};
 `
     },
     note: '`RouterLink`, `TranslocoPipe` and the other exports of these packages stay allowed. Tests are not checked. Change the list of a package with the `packages` option.'
@@ -203,7 +211,11 @@ export const orderCount = (): number => readFileSync('orders.txt', 'utf8').split
 `
     },
     right: {
-      'src/domain-logic/orders.ts': `export const orderCount = (text: string): number => text.split('\\n').length;
+      'src/domain-logic/orders.ts': `export const orderCount = (text: string): number => {
+  const orders = text.split('\\n');
+
+  return orders.length;
+};
 `,
       'src/data-access/orders.ts': `import { readFileSync } from 'node:fs';
 

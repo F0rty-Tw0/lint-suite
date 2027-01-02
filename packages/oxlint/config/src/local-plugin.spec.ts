@@ -5,6 +5,7 @@ import localPlugin from './local-plugin.ts';
 const EXPECTED = [
   'arrow-fits-line',
   'barrel-layers',
+  'call-result-name',
   'chain-fits-line',
   'chain-receiver-name',
   'component-folder',
@@ -42,7 +43,7 @@ describe('FEATURE: local plugin', () => {
       expect(name).toBe('local');
     });
 
-    it('WHEN it is loaded THEN it holds the 28 type-free rules plus the kept no-call-in-condition registration', () => {
+    it('WHEN it is loaded THEN it holds the 29 type-free rules plus the kept no-call-in-condition registration', () => {
       const rules = localPlugin.rules ?? {};
 
       const ruleNames = Object.keys(rules).sort();

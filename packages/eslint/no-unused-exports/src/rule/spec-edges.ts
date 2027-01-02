@@ -85,7 +85,7 @@ const readSpecEdges = (program: Program, project: SpecProject | undefined): File
   const isExternal: IsExternalFile = (sourceFile) => program.isSourceFileFromExternalLibrary(sourceFile);
 
   const onDisk: DiskResolver = (specifier) => {
-    const containingFile = specifier.getSourceFile().fileName;
+    const { fileName: containingFile } = specifier.getSourceFile();
     const { resolvedModule } = resolveModuleName(specifier.text, containingFile, options, sys, cache);
     const isPackage = resolvedModule?.isExternalLibraryImport ?? true;
 

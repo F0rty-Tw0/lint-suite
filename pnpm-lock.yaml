@@ -509,6 +509,31 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/eslint/call-result-name:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      typescript-eslint:
+        specifier: catalog:dev
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/eslint/chain-fits-line:
     dependencies:
       '@typescript-eslint/utils':
@@ -1332,6 +1357,9 @@ importers:
       '@lint-suite/eslint-bem-class-pattern':
         specifier: workspace:*
         version: link:../eslint/bem-class-pattern
+      '@lint-suite/eslint-call-result-name':
+        specifier: workspace:*
+        version: link:../eslint/call-result-name
       '@lint-suite/eslint-chain-fits-line':
         specifier: workspace:*
         version: link:../eslint/chain-fits-line
@@ -1537,6 +1565,9 @@ importers:
       '@lint-suite/eslint-barrel-layers':
         specifier: workspace:*
         version: link:../../eslint/barrel-layers
+      '@lint-suite/eslint-call-result-name':
+        specifier: workspace:*
+        version: link:../../eslint/call-result-name
       '@lint-suite/eslint-chain-fits-line':
         specifier: workspace:*
         version: link:../../eslint/chain-fits-line

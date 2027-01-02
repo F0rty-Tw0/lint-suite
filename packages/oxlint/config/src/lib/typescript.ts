@@ -41,6 +41,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `eslint/no-useless-constructor`: no empty constructors or constructors that only call `super()` with the same
  *   arguments.
  * - `local/arrow-fits-line`: an expression-bodied arrow's body must fit on one line; otherwise use a block with `return`.
+ * - `local/call-result-name`: the result of a call with arguments gets a name before a property is read from it,
+ *   `find(id).name`, and so does `inject()` before any use. A call without arguments, `getData().name`, passes, because
+ *   without types it can be a signal read.
  * - `local/chain-fits-line`: each call in a member-call chain stays on one line; keep the chain together or name a step.
  * - `local/chain-receiver-name`: name an inline computed value before reading a property of it or chaining on it.
  * - `local/explicit-accessibility`: class members state `public`, `private` or `protected`.
@@ -112,6 +115,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `typescript/no-inferrable-types` in `.stub.ts` files: `local/test-file-shape` requires typed stubs.
  * - `local/named-callback` in all test code, files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as
  *   `test/` and `*-e2e/`: test cases and their setup are long callbacks by nature.
+ * - `local/call-result-name` in the same test code: `expect(load()).resolves` and short reads are fine in a test.
  * - `local/no-inner-function` in the same test code: a helper may stand inside the test that uses it.
  */
 export const typescript: OxlintConfig = {

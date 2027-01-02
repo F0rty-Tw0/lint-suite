@@ -644,7 +644,9 @@ export const isAdmin = roles.includes('admin');
 };
 `,
     right: `export const yearOf = (date: string): string | undefined => {
-  return /\\d{4}/.exec(date)?.[0];
+  const match = /\\d{4}/.exec(date);
+
+  return match?.[0];
 };
 `,
     note: '`match()` with the `g` flag is allowed, because it returns all matches.'

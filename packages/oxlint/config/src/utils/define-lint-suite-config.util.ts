@@ -28,7 +28,9 @@ const collectRecord = <Value>(config: OxlintConfig, pick: RootRecordPicker<Value
 };
 
 const nonEmpty = (record: Readonly<Record<string, unknown>>): boolean => {
-  return Object.keys(record).length > 0;
+  const keys = Object.keys(record);
+
+  return keys.length > 0;
 };
 
 /**

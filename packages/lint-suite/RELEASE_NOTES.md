@@ -164,6 +164,56 @@ comment there:
 - A function inside a callback that is sent somewhere else as text, such as the one
   of `page.evaluate()` or `executeScript()`.
 
+### Names for call results
+
+`typescript`, and so `recommended`, turns on a new rule at `error`, in ESLint and
+in Oxlint: `local/call-result-name` from `@lint-suite/eslint-call-result-name`.
+This is breaking. It reports a property that is read directly from a function call,
+and everything that is used directly from `inject()`, method calls too:
+
+```ts
+const name = getData().name; // reported
+const title = find(id)?.title; // reported
+
+private readonly isOnline = inject(Device).isOnline; // reported
+private readonly stop = inject(DestroyRef).onDestroy(save); // reported
+```
+
+Method calls on other functions, such as `getItems().map(...)`, are not reported,
+and neither is a call in the test of a loop. Test code is not checked. There is no
+auto-fix.
+
+Reading an Angular signal, `user().name`, is allowed. ESLint knows a signal by its
+type. Oxlint has no types here, so it does not report any call without arguments,
+except `inject()`: `getData().name` passes there. Only ESLint finds those places.
+If you use `oxlintOverlap` or `eslint-missing`, the rule is off in ESLint. To get the
+full check, turn it off in an override of your Oxlint config and use `oxlintOverlap`.
+
+Migration:
+
+- Give the result a name, or take it apart: `const { name } = getData();`.
+- Keep `inject()` in a field or constant of its own, then read from it:
+
+  ```ts
+  private readonly device = inject(Device);
+  public readonly id = input(0);
+  private readonly isOnline = this.device.isOnline;
+  ```
+
+- In components and directives, mind the order of the fields: all `inject()`
+  fields, then inputs, outputs and models, then the fields that read from an
+  injected one. `isOnline = inject(Device).isOnline` could stand above an input.
+  `isOnline = this.device.isOnline` may not, and it may not stand between two
+  `inject()` fields. In services too, all `inject()` fields come first.
+- A callback such as `(row) => parse(row).id` gets a second statement, so
+  `local/named-callback` asks for a name for it too. When it uses nothing from
+  around it, `local/no-inner-function` wants it outside the function.
+- When the value can change between two reads, call again and give the second
+  result a name of its own.
+- ESLint does not know a signal that is passed on as a plain function, such as
+  `() => User`, or the signals of another library. Give the value a name there,
+  or turn the rule off.
+
 ### Preset for Fastify servers
 
 The new preset `fastify` checks the production `.ts` files of a server on
@@ -465,8 +515,8 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 - `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`,
   `CSS` and the three observers, below `src/` but not in tests, workers and
   `main.ts`. In `*.util.ts` files, `local/util-purity` of `typescript` reports them. They do
-  not exist during server-side rendering. Migration: use
-  `inject(DOCUMENT).defaultView`.
+  not exist during server-side rendering. Migration: keep `inject(DOCUMENT)` in a
+  field or constant, then read them from its `defaultView`.
 - A `handleError` parameter of an `ErrorHandler` that is not typed as `unknown`.
 - A `catchError` in the pipe of a `toSignal` read, because the value then hides the
   loading and error state. This is breaking. Migration, for Angular 22 or later: use

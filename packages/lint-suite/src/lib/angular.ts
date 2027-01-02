@@ -92,8 +92,8 @@ const ANGULAR_TEST_FILES = TEST_CODE_FILES.map((testFile) => ['**/*.ts', testFil
  *
  * Rules for files below `src/`, except the files named under "Turned off":
  * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
- *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
- *   `boundaries` preset for its layer folders.
+ *   DOM observer from the global scope; keep `inject(DOCUMENT)` in a field or constant and read them from its
+ *   `defaultView`. Repeats the `fetch` entry of the `boundaries` preset for its layer folders.
  *
  * Rules for files below `src/app/`, except tests and stories:
  * - `no-restricted-imports`: no import from the `feature/` barrel or the root barrel of the app, which pull lazy pages into
@@ -190,7 +190,8 @@ export const angular = defineConfig([
     files: ['**/src/**/*.ts'],
     ignores: BROWSER_GLOBAL_FILES,
     rules: {
-      // Bad: window.innerWidth   Good: inject(DOCUMENT).defaultView?.innerWidth
+      // Bad: window.innerWidth
+      // Good: const document = inject(DOCUMENT); document.defaultView?.innerWidth
       'no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS]
     }
   },

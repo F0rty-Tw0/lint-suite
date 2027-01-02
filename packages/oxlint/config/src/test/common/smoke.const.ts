@@ -12,6 +12,10 @@ export const JS_PLUGIN_ERROR = 'Error running JS plugin';
 
 export const ONE_LINE_GUARD_RULE = 'local/one-line-guard';
 
+export const CALL_RESULT_RULE = 'local/call-result-name';
+
+export const CALL_RESULT_FILE = 'apps/shell/src/local-call-result-name.ts';
+
 const GUARD_FILE = 'apps/shell/src/local-one-line-guard.ts';
 
 export const SUPPRESSED_GUARD_FILE = 'apps/shell/src/suppressed-one-line-guard.ts';
@@ -20,6 +24,7 @@ export const MINIFIED_GUARD_FILE = 'apps/shell/src/minified-one-line-guard.min.t
 
 export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   { rule: ONE_LINE_GUARD_RULE, file: GUARD_FILE },
+  { rule: CALL_RESULT_RULE, file: CALL_RESULT_FILE },
   {
     rule: 'local/named-callback',
     file: 'apps/shell/src/local-named-callback.ts'

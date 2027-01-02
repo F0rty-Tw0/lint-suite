@@ -8,7 +8,8 @@ const hrefOf = (tag: string): string | null => {
 
   if (!isStylesheet) return null;
 
-  const href = HREF.exec(tag)?.[1] ?? '';
+  const hrefMatch = HREF.exec(tag);
+  const href = hrefMatch?.[1] ?? '';
   const isUnresolvable = UNRESOLVABLE.test(href);
   const isLocal = href.length > 0 && !isUnresolvable;
 

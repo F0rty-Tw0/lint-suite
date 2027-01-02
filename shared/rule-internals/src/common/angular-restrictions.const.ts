@@ -2,7 +2,7 @@ import type { GlobalRestriction, SyntaxRestriction, TypeRestriction } from './pr
 import { TYPESCRIPT_RESTRICTIONS } from './restricted-syntax.const.ts';
 
 const INJECTED_WINDOW =
-  'The server has no browser globals: read it from inject(DOCUMENT).defaultView, and ask isPlatformBrowser() instead of `typeof`.';
+  'The server has no browser globals: keep inject(DOCUMENT) in a field or constant, read it from its defaultView, and ask isPlatformBrowser() instead of `typeof`.';
 const BROWSER_GLOBALS = [
   'window',
   'navigator',

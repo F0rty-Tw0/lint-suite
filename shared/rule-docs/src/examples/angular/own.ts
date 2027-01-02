@@ -591,7 +591,7 @@ export class Basket {
   }
 }
 `,
-    note: 'The order of this preset is: `inject()`, then inputs, outputs and models, then the other fields, then the constructor.'
+    note: 'The order of this preset is: `inject()`, then inputs, outputs and models, then the other fields, then the constructor. A field that reads from an injected one, such as `isOnline = this.device.isOnline`, is one of the other fields.'
   },
   {
     rule: '@angular-eslint/no-queries-metadata-property',
@@ -808,7 +808,7 @@ export class Search {
   {
     rule: 'no-restricted-globals',
     summary:
-      'Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.',
+      'Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Keep `inject(DOCUMENT)` in a field or constant, then read them from its `defaultView`.',
     wrong: {
       'src/app/viewport.service.ts': `import { Service } from '@angular/core';
 
@@ -825,10 +825,10 @@ export class Viewport {
 
 @Service()
 export class Viewport {
-  private readonly view = inject(DOCUMENT).defaultView;
+  private readonly document = inject(DOCUMENT);
 
   public isWide(): boolean {
-    const width = this.view?.innerWidth ?? 0;
+    const width = this.document.defaultView?.innerWidth ?? 0;
 
     return width > 1024;
   }

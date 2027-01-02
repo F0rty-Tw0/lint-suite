@@ -54,7 +54,8 @@ const readProject = (configFile: string): TypeScriptProject => {
   if (configFile === NO_CONFIG) return toProject(sys.getCurrentDirectory(), {}, []);
 
   const folder = dirname(configFile);
-  const json: unknown = readConfigFile(configFile, readText).config;
+  const configRead = readConfigFile(configFile, readText);
+  const json: unknown = configRead.config;
   const { options, projectReferences = [] } = parseJsonConfigFileContent(json, HOST, folder, undefined, configFile);
 
   return toProject(folder, options, projectReferences.map(resolveProjectReferencePath));
@@ -82,7 +83,9 @@ const resolveFile = (source: string, importer: string): string | undefined => {
   if (file !== undefined) return file;
 
   // A solution file has no `paths` of its own: the configs that it names have them.
-  for (const reference of projectOf(configFile).references) {
+  const { references } = projectOf(configFile);
+
+  for (const reference of references) {
     const referenced = resolveWith(reference, source, importer);
 
     if (referenced !== undefined) return referenced;

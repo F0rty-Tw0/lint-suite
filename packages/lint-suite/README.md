@@ -126,12 +126,12 @@ Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax`
 The entries of `angular` and `vitest` read one file and no types. Know these limits:
 
 - A browser global read as a member, such as `globalThis.navigator`, is not reported. It is in the [layer folders that may not call `fetch`](#the-outside-world-stays-in-data-access).
-- `typeof window` and `typeof IntersectionObserver` are reported like any other use, because ESLint's `no-restricted-globals` cannot tell them apart. Ask `isPlatformBrowser(inject(PLATFORM_ID))`, or look for the observer on `inject(DOCUMENT).defaultView`.
+- `typeof window` and `typeof IntersectionObserver` are reported like any other use, because ESLint's `no-restricted-globals` cannot tell them apart. Ask `isPlatformBrowser(inject(PLATFORM_ID))`, or keep `inject(DOCUMENT)` in a field and look for the observer on its `defaultView`.
 - A boolean without `is`, `has`, `should` or `can` in its name is reported: `expect(open).toBeTruthy()`. Write `toBe(true)`.
 - A last `toBeDefined()` passes when a test beside it checks a value, because it may guard that check. `toBeTruthy()` does not pass.
 - `expect(order.id).toBeDefined()` passes. A generated id or a time has no fixed value to compare.
 
-Fields of a component or directive have this order: `inject()`, then inputs, outputs and models, then the rest. A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
+Fields of a component or directive have this order: `inject()`, then inputs, outputs and models, then the rest. A field that reads from an injected one, such as `isOnline = this.device.isOnline`, belongs to the rest, see [Call results without a name](#call-results-without-a-name). A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
 
 ### Fastify servers
 
@@ -1004,11 +1004,11 @@ if (!user) return null;
 The `typescript` preset enables a family of small syntactic rules that make
 control flow and data shape visible by reading the code's outline. None of
 them reads other source files, and each takes microseconds per file. Only
-`local/no-call-in-condition` uses type information, when the parser has it. Only
-`local/named-callback` and `local/no-inner-function` look at the disk: when they
-find something to report, they look up the workspace folder of the file. Where a
-fix needs a name the rule offers an IDE suggestion with a placeholder name instead
-of an auto-fix.
+`local/no-call-in-condition` and `local/call-result-name` use type information,
+when the parser has it. Only `local/named-callback`, `local/no-inner-function` and
+`local/call-result-name` look at the disk: when they find something to report,
+they look up the workspace folder of the file. Where a fix needs a name, most of
+the rules offer an IDE suggestion with a placeholder name instead of an auto-fix.
 `local/no-inline-return-object` also has an auto-fix, for functions that declare
 their return type.
 
@@ -1019,13 +1019,14 @@ their return type.
 | `local/no-grouped-condition`    | A parenthesised group with a different operator inside an `if` condition or a boolean `const` (`a && (b \|\| c)`).                                                                                                                                                                                                                                                                                           | Suggestion: hoist the group                        |
 | `local/ternary-branch-shape`    | A ternary branch that is not a name, literal, template literal, or plain member access.                                                                                                                                                                                                                                                                                                                      | none                                               |
 | `local/chain-receiver-name`     | A member chain starting on an inline expression: `(a ?? b).x`, `{...}.x`, `[...].x`, `(await p).x`.                                                                                                                                                                                                                                                                                                          | Suggestion: name the receiver                      |
+| `local/call-result-name`        | A property read from a function call, `getData().name`, and every use of `inject()` without a name, see [Call results without a name](#call-results-without-a-name).                                                                                                                                                                                                                                         | none                                               |
 | `local/chain-fits-line`         | A chain of two or more calls whose `.method(` parts sit on different lines. A multi-line callback argument does not count.                                                                                                                                                                                                                                                                                   | none                                               |
 | `local/arrow-fits-line`         | An expression-bodied arrow whose body wraps onto more lines.                                                                                                                                                                                                                                                                                                                                                 | Fix: block body with `return`                      |
 | `local/no-nested-object-value`  | A property value that is a non-empty object literal, an array holding object literals, a ternary, or a call chain. Decorator arguments (`@Component({...})`) and files matching `configFiles` (default `**/*.config.*`, `**/eslint.config.*`, `**/*.schema.ts`) are exempt.                                                                                                                                  | Suggestion: hoist to a `const`                     |
 | `local/named-callback`          | A function passed directly as an argument whose body has more than one statement, see [Long callbacks](#long-callbacks).                                                                                                                                                                                                                                                                                     | none                                               |
 | `local/no-spread-expression`    | `...(expr)` where the argument is not a name or member access.                                                                                                                                                                                                                                                                                                                                               | Suggestion: hoist to a `const`                     |
 | `local/no-inline-return-object` | `return {...}` and `=> ({...})`.                                                                                                                                                                                                                                                                                                                                                                             | Autofix with a return type, otherwise a suggestion |
-| `local/no-inner-function`       | A named function inside another function that can stand outside, see [Functions inside functions](#functions-inside-functions).                                                                                                                                                                                                                                                                              |
+| `local/no-inner-function`       | A named function inside another function that can stand outside, see [Functions inside functions](#functions-inside-functions).                                                                                                                                                                                                                                                                              | none                                               |
 
 ### Project layout rules
 
@@ -1178,6 +1179,71 @@ as `handler.calls`.
 The rule is off in test code, such as `*.spec.ts`, `*.stories.ts` and files below
 `test/`. It has no options. To turn it off, set `'local/no-inner-function': 'off'`.
 The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-inner-function/README.md)
+lists every case and the known limits.
+
+### Call results without a name
+
+The `typescript` preset enables `local/call-result-name`. It reports a property
+that is read directly from a function call. Give the result a name first. Then the
+reader sees what the call returns, and a second property needs no second call:
+
+```ts
+// Before
+const name = getData().name;
+const title = find(id)?.title;
+
+// After
+const { name } = getData();
+const found = find(id);
+const title = found?.title;
+```
+
+After `inject()`, a method call is reported too. Keep the service in a field or
+constant of its own:
+
+```ts
+// Before
+public readonly isOnline = inject(Device).isOnline;
+
+// After
+private readonly device = inject(Device);
+public readonly isOnline = this.device.isOnline;
+```
+
+In components and directives, `angular` then wants this order: all `inject()`
+fields, then inputs, outputs and models, then the fields that read from an
+injected one. In services too, all `inject()` fields come first.
+
+Method calls on other functions, such as `getItems().map(...)`, stay allowed. So
+does a call in the test of a loop, because a name before the loop would read the
+value only once.
+
+Reading an Angular signal, `user().name`, is allowed. What the rule can tell apart
+depends on the linter:
+
+- ESLint knows a signal by its type. It does not know a signal that you pass on as
+  a plain function, `() => User`, or the signals of another library.
+- Oxlint has no types here, so it does not report a call without arguments:
+  `getData().name` passes. It reports calls with arguments and everything after
+  `inject()`.
+
+`oxlintOverlap` and `eslint-missing` of `@lint-suite/oxlint-config` turn the rule off
+in ESLint, so then nothing finds `getData().name`. To let ESLint run the rule
+instead, turn it off in your Oxlint config and use `oxlintOverlap`:
+
+```ts
+// oxlint.config.ts
+import { defineLintSuiteConfig, recommended } from '@lint-suite/oxlint-config';
+
+export default defineLintSuiteConfig(recommended, {
+  overrides: [{ files: ['**/*.{ts,tsx,cts,mts}'], rules: { 'local/call-result-name': 'off' } }]
+});
+```
+
+The rule is off in test code, such as `*.spec.ts`, `*.stories.ts` and files below
+`test/`. It has no options and no auto-fix. To turn it off, set
+`'local/call-result-name': 'off'`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/call-result-name/README.md)
 lists every case and the known limits.
 
 ### No commented-out code

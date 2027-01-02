@@ -67,6 +67,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | --------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | [@lint-suite/eslint-arrow-fits-line](packages/eslint/arrow-fits-line/README.md)                     | `arrow-fits-line`                  |
 | [@lint-suite/eslint-barrel-layers](packages/eslint/barrel-layers/README.md)                         | `barrel-layers`                    |
+| [@lint-suite/eslint-call-result-name](packages/eslint/call-result-name/README.md)                   | `call-result-name`                 |
 | [@lint-suite/eslint-chain-fits-line](packages/eslint/chain-fits-line/README.md)                     | `chain-fits-line`                  |
 | [@lint-suite/eslint-chain-receiver-name](packages/eslint/chain-receiver-name/README.md)             | `chain-receiver-name`              |
 | [@lint-suite/eslint-component-folder](packages/eslint/component-folder/README.md)                   | `component-folder`                 |

@@ -5,14 +5,8 @@ import type { ClassLikeDeclaration } from 'typescript';
 import type { AngularClass, DirectiveIndex } from '../common/project-usage.type.ts';
 
 const classShape = ({ component, declaration, exportAs, hostDirectives, name, selector }: AngularClass): string => {
-  const fields = [
-    declaration.getSourceFile().fileName,
-    name,
-    String(component),
-    String(hostDirectives),
-    selector ?? '',
-    exportAs.join(',')
-  ];
+  const { fileName } = declaration.getSourceFile();
+  const fields = [fileName, name, String(component), String(hostDirectives), selector ?? '', exportAs.join(',')];
 
   return fields.join('\0');
 };
@@ -37,7 +31,9 @@ type Slots = Map<string, ClassLikeDeclaration[][]>;
 const slotsOf = new WeakMap<DirectiveIndex, Slots>();
 
 const classKey = ({ declaration, name }: AngularClass): string => {
-  return `${declaration.getSourceFile().fileName}\0${name}`;
+  const { fileName } = declaration.getSourceFile();
+
+  return `${fileName}\0${name}`;
 };
 
 const addSlot = (slots: Slots, angularClass: AngularClass, holder: ClassLikeDeclaration[]): void => {

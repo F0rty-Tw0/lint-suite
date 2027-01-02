@@ -52,7 +52,8 @@ const membersRead = ({ identifier }: TSESLint.Scope.Reference): UsedName[] => {
 /** Each member once, where it is read first, as a named import would stand once. */
 const namesReadFrom = (namespace: TSESTree.Identifier, sourceCode: SourceCode): UsedName[] => {
   const scope = sourceCode.getScope(namespace);
-  const references = ASTUtils.findVariable(scope, namespace)?.references ?? [];
+  const variable = ASTUtils.findVariable(scope, namespace);
+  const references = variable?.references ?? [];
   const members = references.flatMap(membersRead);
 
   return members.filter(({ name }, index) => members.findIndex((member) => member.name === name) === index);

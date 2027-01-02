@@ -34,7 +34,8 @@ export default createRule<Options, MessageIds>({
 
       for (const { name, nameNode } of members) {
         // The node of a parameter property spans its type too.
-        const loc = sourceCode.getFirstToken(nameNode)?.loc ?? nameNode.loc;
+        const nameToken = sourceCode.getFirstToken(nameNode);
+        const loc = nameToken?.loc ?? nameNode.loc;
         const data = { name: name ?? sourceCode.getText(nameNode) };
 
         context.report({ loc, messageId: 'publicWritableSignal', data });

@@ -95,8 +95,8 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   Angular route table holds no other function. A public method whose name ends in `$` sets `loading(true)` inside
  *   `defer()`, not before it. Repeats the entries of `typescript`, which this list replaces.
  * - `eslint/no-restricted-globals`: below `src/`, no `window`, `navigator`, `sessionStorage`, `matchMedia`,
- *   `requestAnimationFrame`, `CSS` or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
- *   Repeats the `fetch` entry of `boundaries` for its layer folders.
+ *   `requestAnimationFrame`, `CSS` or DOM observer from the global scope; keep `inject(DOCUMENT)` in a field or constant
+ *   and read them from its `defaultView`. Repeats the `fetch` entry of `boundaries` for its layer folders.
  * - `typescript/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like) only below
  *   `feature/` or `feature-…/`; checks `src/app/` and the other layer folders below `src/`.
  *

@@ -7,7 +7,8 @@ type SourceCode = Readonly<TSESLint.SourceCode>;
 /** The declaration of the plain `const` that `node` names, seen from its own scope: a parameter with the same name wins. */
 const constantOf = (node: TSESTree.Identifier, sourceCode: SourceCode): TSESTree.VariableDeclarator | null => {
   const scope = sourceCode.getScope(node);
-  const definition = ASTUtils.findVariable(scope, node)?.defs[0];
+  const variable = ASTUtils.findVariable(scope, node);
+  const definition = variable?.defs[0];
 
   if (definition?.type !== TSESLint.Scope.DefinitionType.Variable) return null;
 

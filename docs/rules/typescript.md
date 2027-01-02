@@ -40,6 +40,40 @@ An object in parentheses, `() => ({ … })`, may use several lines.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/arrow-fits-line)
 
+### `local/call-result-name`
+
+Give the result of a function call a name before you read a property from it. After `inject()`, name the service before any use.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stub.ts`, `*.stories.ts`, `*.e2e.ts`
+
+**Wrong**
+
+```ts
+type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+export const userName = findUser(1).name;
+```
+
+**Right**
+
+```ts
+type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+const user = findUser(1);
+
+export const userName = user.name;
+```
+
+`const { name } = findUser(1)` is fine too, and so is a method call, `getItems().map(…)`. Instead of `inject(Device).isOnline`, write one field for `inject(Device)` and a second one that reads `this.device.isOnline`. An Angular signal may be read directly, `user().name`. ESLint knows signals by their type. Oxlint has no types, so it does not report `getData().name` or any other call without arguments, except `inject()`. The rule is off in test code.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/call-result-name#readme)
+
 ### `local/chain-fits-line`
 
 Keep two or more chained calls on one line. If they do not fit, give the result of the first calls a name.
@@ -2108,7 +2142,9 @@ export const yearOf = (date: string): string | undefined => {
 
 ```ts
 export const yearOf = (date: string): string | undefined => {
-  return /\d{4}/.exec(date)?.[0];
+  const match = /\d{4}/.exec(date);
+
+  return match?.[0];
 };
 ```
 

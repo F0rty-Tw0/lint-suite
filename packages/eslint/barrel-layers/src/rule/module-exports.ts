@@ -65,7 +65,8 @@ const findOrigin = (start: Hop): Hop | undefined => {
 
     visited.add(key);
 
-    const exported = tableOf(file).names.find((entry) => entry.name === name);
+    const { names } = tableOf(file);
+    const exported = names.find((entry) => entry.name === name);
 
     if (exported?.from === null) return hop;
 
@@ -108,7 +109,8 @@ const collectNames = (file: string, visited: Set<string>): string[] => {
 
   visited.add(file);
 
-  const ownNames = tableOf(file).names.map(({ name }) => name);
+  const { names } = tableOf(file);
+  const ownNames = names.map(({ name }) => name);
   const starNames = starFiles(file).flatMap((starFile) => collectNames(starFile, visited));
   const passedOn = starNames.filter((name) => name !== DEFAULT_EXPORT);
 

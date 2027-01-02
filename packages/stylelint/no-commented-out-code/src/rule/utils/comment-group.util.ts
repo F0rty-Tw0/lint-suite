@@ -40,7 +40,8 @@ const isDirectlyBelow = (previous: Comment, comment: Comment): boolean => {
 const isNextLine = (previous: Comment | undefined, comment: Comment): boolean => {
   if (previous === undefined) return false;
 
-  const lineBreaks = comment.raws.before?.split('\n').length ?? 0;
+  const linesBefore = comment.raws.before?.split('\n');
+  const lineBreaks = linesBefore?.length ?? 0;
 
   return isDirectlyBelow(previous, comment) && lineBreaks === 2;
 };

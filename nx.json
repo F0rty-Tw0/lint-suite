@@ -122,6 +122,7 @@
     "projects": [
       "eslint-arrow-fits-line",
       "eslint-barrel-layers",
+      "eslint-call-result-name",
       "eslint-chain-fits-line",
       "eslint-chain-receiver-name",
       "eslint-component-folder",

@@ -30,8 +30,9 @@ export const publishReleaseNotes = async (projects: string[], dryRun = false): P
     const roots = execFileSync('git', ['rev-list', '--max-parents=0', 'HEAD'], {
       encoding: 'utf8'
     });
+    const [firstRoot = ''] = roots.trim().split('\n');
 
-    from = roots.trim().split('\n')[0] ?? '';
+    from = firstRoot;
   }
 
   const projectChangelogs: ProjectChangelogConfiguration = {

@@ -113,6 +113,7 @@ Limits:
 - oxlint also skips files in `.gitignore`; `oxlintOverlap` does not read it. If ESLint should skip them too, add `includeIgnoreFile` from `@eslint/compat` to your ESLint config.
 - oxlint also skips the paths listed in `.eslintignore` (it reads that file by default); `oxlintOverlap` does not read it either. ESLint flat config ignores `.eslintignore`, so the rules turned off there run in neither tool. Add those paths to your ESLint `ignores` too, or remove them from `.eslintignore`.
 - Rule options set in the ESLint config are not carried over. `oxlintOverlap` turns the ESLint rule off, so an option override, such as `maxLineLength` for `local/one-line-guard`, must be repeated in the oxlint config. Otherwise oxlint runs the rule with the preset's options.
+- `local/call-result-name` reports less in oxlint than in ESLint. Without types, a call without arguments, such as `getData().name`, can be a signal read, so oxlint does not report it. `oxlintOverlap` still turns the ESLint rule off. To let ESLint run the rule instead, add `{ files: ['**/*.{ts,tsx,cts,mts}'], rules: { 'local/call-result-name': 'off' } }` to the `overrides` of your oxlint config.
 - oxlint lints the `<script>` blocks of `.vue`, `.svelte` and `.astro` files, but `oxlintOverlap` leaves those files to ESLint with every rule on.
 - A bare glob (no `/`) in an oxlint override is emitted as `**/<pattern>`, because oxlint matches it at any depth and ESLint only at the top level.
 - `excludeFiles` is not supported and throws.

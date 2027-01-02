@@ -45,6 +45,7 @@
   "dependencies": {
     "@lint-suite/eslint-arrow-fits-line": "workspace:*",
     "@lint-suite/eslint-barrel-layers": "workspace:*",
+    "@lint-suite/eslint-call-result-name": "workspace:*",
     "@lint-suite/eslint-chain-fits-line": "workspace:*",
     "@lint-suite/eslint-chain-receiver-name": "workspace:*",
     "@lint-suite/eslint-component-folder": "workspace:*",

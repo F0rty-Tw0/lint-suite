@@ -30,6 +30,26 @@ const canCheckOut = (cart: Cart): boolean => {
     note: 'An object in parentheses, `() => ({ … })`, may use several lines.'
   },
   {
+    rule: 'local/call-result-name',
+    summary:
+      'Give the result of a function call a name before you read a property from it. After `inject()`, name the service before any use.',
+    wrong: `type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+export const userName = findUser(1).name;
+`,
+    right: `type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+const user = findUser(1);
+
+export const userName = user.name;
+`,
+    note: '`const { name } = findUser(1)` is fine too, and so is a method call, `getItems().map(…)`. Instead of `inject(Device).isOnline`, write one field for `inject(Device)` and a second one that reads `this.device.isOnline`. An Angular signal may be read directly, `user().name`. ESLint knows signals by their type. Oxlint has no types, so it does not report `getData().name` or any other call without arguments, except `inject()`. The rule is off in test code.'
+  },
+  {
     rule: 'local/chain-fits-line',
     summary: 'Keep two or more chained calls on one line. If they do not fit, give the result of the first calls a name.',
     wrong: `type User = { readonly name: string; readonly isActive: boolean };

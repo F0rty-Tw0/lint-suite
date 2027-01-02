@@ -1,5 +1,6 @@
 import { arrowFitsLineRule } from '@lint-suite/eslint-arrow-fits-line';
 import { barrelLayersRule } from '@lint-suite/eslint-barrel-layers';
+import { callResultNameRule } from '@lint-suite/eslint-call-result-name';
 import { chainFitsLineRule } from '@lint-suite/eslint-chain-fits-line';
 import { chainReceiverNameRule } from '@lint-suite/eslint-chain-receiver-name';
 import { componentFolderRule } from '@lint-suite/eslint-component-folder';
@@ -35,6 +36,7 @@ const meta = { name: 'local' };
 const rules = {
   'arrow-fits-line': arrowFitsLineRule,
   'barrel-layers': barrelLayersRule,
+  'call-result-name': callResultNameRule,
   'chain-fits-line': chainFitsLineRule,
   'chain-receiver-name': chainReceiverNameRule,
   'component-folder': componentFolderRule,

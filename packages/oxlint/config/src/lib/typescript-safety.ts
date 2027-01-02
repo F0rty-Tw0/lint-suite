@@ -24,6 +24,7 @@ export const typescriptSafety: OxlintConfig = {
         'eslint/no-use-before-define': 'error',
         'eslint/no-useless-constructor': 'error',
         'local/arrow-fits-line': 'error',
+        'local/call-result-name': 'error',
         'local/chain-fits-line': 'error',
         'local/chain-receiver-name': 'error',
         'local/explicit-accessibility': 'error',

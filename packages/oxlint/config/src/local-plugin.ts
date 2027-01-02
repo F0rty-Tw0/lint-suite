@@ -1,5 +1,6 @@
 import { arrowFitsLineRule } from '@lint-suite/eslint-arrow-fits-line';
 import { barrelLayersRule } from '@lint-suite/eslint-barrel-layers';
+import { callResultNameRule } from '@lint-suite/eslint-call-result-name';
 import { chainFitsLineRule } from '@lint-suite/eslint-chain-fits-line';
 import { chainReceiverNameRule } from '@lint-suite/eslint-chain-receiver-name';
 import { componentFolderRule } from '@lint-suite/eslint-component-folder';
@@ -33,6 +34,7 @@ const meta = { name: 'local' };
 const rules = {
   'arrow-fits-line': arrowFitsLineRule,
   'barrel-layers': barrelLayersRule,
+  'call-result-name': callResultNameRule,
   'chain-fits-line': chainFitsLineRule,
   'chain-receiver-name': chainReceiverNameRule,
   'component-folder': componentFolderRule,
@@ -68,6 +70,8 @@ const rules = {
  * Rules it provides:
  * - `arrow-fits-line`: an expression-bodied arrow's body must fit on one line; otherwise use a block with `return`.
  * - `barrel-layers`: the layer rules of `boundaries` also hold for the file behind a barrel.
+ * - `call-result-name`: the result of a call gets a name before a property is read from it, and so does `inject()` before
+ *   any use. A call without arguments passes, because without types it can be a signal read.
  * - `chain-fits-line`: each call in a member-call chain stays on one line; keep the chain together or name a step.
  * - `chain-receiver-name`: name an inline computed value before reading a property of it or chaining on it.
  * - `component-folder`: a component with files of its own has a folder of its own.
