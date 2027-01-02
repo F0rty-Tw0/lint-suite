@@ -42,7 +42,7 @@ export { orderTotal } from './domain-logic/order-total';
       'src/orders/domain-logic/order-total.ts': `export const orderTotal = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
 `
     },
-    note: 'Most useful for workspace packages: `boundaries/dependencies` sees only their `src/index.ts`, which is in no layer.'
+    note: 'Most useful for workspace packages: `boundaries/dependencies` sees only their `src/index.ts`, which is in no layer. The same goes for the API of a slice: `feature/` may not import a name from `../../users/api` that `data-access/` declares.'
   },
   {
     rule: 'local/file-kind-placement',
@@ -56,7 +56,7 @@ export { orderTotal } from './domain-logic/order-total';
       'orders/feature/order.guard.ts': `export const canOpenOrder = (): boolean => true;
 `
     },
-    note: 'A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option. With the option `filesWithoutLayer`, a file outside the layer folders is reported too.'
+    note: 'A file outside the layer folders is not checked, and neither is a test file. Change the folders of a kind with the `kinds` option. With the option `filesWithoutLayer`, a file outside the layer folders is reported too, except the API of a feature slice, `api/index.ts`.'
   },
   {
     rule: 'local/layer-packages',
@@ -105,7 +105,7 @@ export { total } from './total';
       'src/orders/total.ts': `export const total = (prices: number[]): number => prices.reduce((sum, price) => sum + price, 0);
 `
     },
-    note: 'The root barrel of a project is always allowed: `src/index.ts` or `index.ts` in the project folder, or one that the `package.json` or a tsconfig `paths` alias names.'
+    note: 'The root barrel of a project is always allowed: `src/index.ts` or `index.ts` in the project folder, or one that the `package.json` or a tsconfig `paths` alias names. So is the API of a feature slice, `api/index.ts`.'
   },
   {
     rule: 'modular-boundaries/dependency-checks',
@@ -180,26 +180,26 @@ export const header = \`Welcome to \${SHOP_NAME}\`;
   {
     rule: 'no-cross-slice-import/no-cross-slice-import',
     summary:
-      'Do not import from one feature slice into another. Move the shared code to a folder that is no slice, such as `common/`.',
+      'Import from another feature slice only through its API, the file `api/index.ts` in the folder of the slice. Or move the shared code to a folder that is no slice, such as `common/`.',
     wrong: {
-      'src/orders/feature/orders.ts': `import { BOOK_LIMIT } from '../../books/feature/books';
+      'src/orders/feature/orders.ts': `import { isLongBook } from '../../books/domain-logic/is-long-book';
 
-export const orderLimit = BOOK_LIMIT;
+export const needsBox = (pages: number): boolean => isLongBook(pages);
 `,
-      'src/books/feature/books.ts': `export const BOOK_LIMIT = 10;
+      'src/books/domain-logic/is-long-book.ts': `export const isLongBook = (pages: number): boolean => pages > 500;
 `
     },
     right: {
-      'src/orders/feature/orders.ts': `import { BOOK_LIMIT } from '../../common/limits';
+      'src/orders/feature/orders.ts': `import { isLongBook } from '../../books/api';
 
-export const orderLimit = BOOK_LIMIT;
+export const needsBox = (pages: number): boolean => isLongBook(pages);
 `,
-      'src/books/feature/books.ts': `export { BOOK_LIMIT } from '../../common/limits';
+      'src/books/api/index.ts': `export { isLongBook } from '../domain-logic/is-long-book';
 `,
-      'src/common/limits.ts': `export const BOOK_LIMIT = 10;
+      'src/books/domain-logic/is-long-book.ts': `export const isLongBook = (pages: number): boolean => pages > 500;
 `
     },
-    note: 'A slice is a folder that holds a layer folder and stands beside another such folder in `src/`, `src/app/` or `src/lib/`. In `src/lib/`, only two slices that import each other are reported.'
+    note: 'A slice is a folder that holds a layer folder and stands beside another such folder in `src/`, `src/app/` or `src/lib/`. Its `api/` folder holds only `index.ts`, which re-exports names of its own slice, one by one and without `export *`. Slices that import each other in a circle are reported too. `src/lib/` has no API: there, only two slices that import each other are reported.'
   },
   {
     rule: '@typescript-eslint/no-restricted-imports',

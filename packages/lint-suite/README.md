@@ -213,17 +213,18 @@ gates; run a full non-cached lint such as `eslint --no-cache`.
 
 The same goes for `local/spec-beside-module` of the `vitest` preset. With
 `eslint --cache`, its error stays after you add the spec, because the module
-itself did not change. `local/component-folder`, `local/barrel-layers` and
-`no-cross-slice-import` read other files too, so their cached result can be out
-of date as well.
+itself did not change. `local/component-folder`, `local/barrel-layers`,
+`no-cross-slice-import`, `meaningful-barrel`, `local/file-kind-placement` and
+`local/type-placement` read other files or folders too, so their cached result
+can be out of date as well.
 
 ## Disk cache
 
 `no-unstyled-classes`, `no-unused-classes` and `component-folder` cache parsed
 component metadata, stylesheets, and templates in memory and mirror those entries to
 `node_modules/.cache/lint-suite/` under the current working directory at
-process exit. `barrel-layers` and `modular-boundaries` do the same with the
-exports of barrels and with config files. Each cache is isolated by its owning
+process exit. `barrel-layers`, `no-cross-slice-import` and `modular-boundaries`
+do the same with the exports of files and with config files. Each cache is isolated by its owning
 scoped plugin's package name, version, and cache format. Upgrading one plugin
 invalidates its own entries without reusing or overwriting the cache of another.
 
@@ -348,9 +349,35 @@ from
 [`@lint-suite/eslint-no-cross-slice-import`](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme).
 A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
 `data-access/` or `ui/`) and stands beside another such folder in `src/` or
-`src/app/`. Slices do not import each other, and never import `shell/`. In the
-`src/lib/` of a library one slice may build on another; only two slices that
-import each other are reported.
+`src/app/`. A slice imports another one only through its API, the file
+`api/index.ts` in the folder of the slice, and never imports `shell/`:
+
+```ts
+// src/users/api/index.ts
+export type { User } from '../common/user.type';
+
+export { isProUser } from '../domain-logic/is-pro-user';
+```
+
+```ts
+// src/orders/feature/orders.routes.ts
+import { isProUser } from '../../users/api'; // fine
+import { UserCard } from '../../users/ui/user-card'; // reported
+```
+
+- `api/` holds only `index.ts`, and that file only re-exports names of its own
+  slice, one by one. `export *`, a declaration, or a name from `shared/` is
+  reported.
+- Slices that import each other in a circle are reported, also through their
+  APIs. Move what they share to a folder that is no slice.
+- The layer rules hold behind the API too: `feature/` may not import a name that
+  `data-access/` of the other slice declares, see
+  [Layers behind a barrel](#layers-behind-a-barrel).
+
+In the `src/lib/` of a library there is no API, and one slice may build on
+another; only two slices that import each other are reported. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-cross-slice-import/README.md)
+lists every case.
 
 ### Layers behind a barrel
 
@@ -358,7 +385,8 @@ import each other are reported.
 package that is its `src/index.ts`, which is in no layer, so the import passes.
 The `boundaries` config also enables `local/barrel-layers`, which follows each
 name through the barrels to the file that declares it, and applies the same
-layer rules there. If you change the `policies` of `boundaries/dependencies`,
+layer rules there. The API of a slice, `<slice>/api/index.ts`, is such a barrel
+too. If you change the `policies` of `boundaries/dependencies`,
 give `local/barrel-layers` the same list. The
 [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/barrel-layers/README.md)
 says which imports it follows.
@@ -387,8 +415,9 @@ It reports an `index.ts` that hides nothing: one that re-exports a single file, 
 one that uses `export *`. Import the files directly and delete the barrel, or name
 the exports of two or more files. The root barrel of a project, such as
 `libs/orders/src/index.ts`, is always allowed, and so is a barrel that a
-`package.json` or a tsconfig `paths` alias names. The rule has no options and no
-autofix.
+`package.json` or a tsconfig `paths` alias names. The API of a slice,
+`<slice>/api/index.ts`, is allowed too, see [Feature slices](#feature-slices).
+The rule has no options and no autofix.
 
 ### The outside world stays in `data-access/`
 
@@ -1030,13 +1059,14 @@ their return type.
 
 ### Project layout rules
 
-Also in the `typescript` preset. These read only the file's own path and
-return no listeners for files they do not cover, so they cost one regex
-per file.
+Also in the `typescript` preset. These read the file's own path and return no
+listeners for files they do not cover, so they cost one regex per file. Only
+`local/type-placement` also looks at folders on the disk, when it would report an
+`import type` from a relative path: the path can mean the API of a slice.
 
 | Rule                    | Reports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Options                                                                                                                                                                                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `local/type-placement`  | An exported `type` outside a `common/*.type.ts` or `test/common/*.type.ts` file; a runtime value (`const`, `let`, `function`, `class`, `enum`) in a `*.type.ts` file, exported or not; a non-`const` export from a `*.const.ts` file; an `import type` from a relative or internal path that is neither a `*.type.ts` / `*.schema.ts` file nor a `common` barrel (`../common`, `./common/index.ts`, `@shared/common`). `.spec.ts`, `.stub.ts`, `.schema.ts` (an inferred type lives beside its schema), `.d.ts`, and fixtures are exempt; in `state.type.ts` (any prefix) only runtime values are reported; a `.spec.util.ts` file is not, so an exported type in one is reported. Never resolves imports.                                                                                    | `internalPatterns`: regex sources for alias prefixes that must resolve to a `*.type.ts` file. Default empty: a workspace alias (`@shared/common`) resolves to a library entry point, and module boundaries forbid deep imports, so alias type imports pass. |
+| `local/type-placement`  | An exported `type` outside a `common/*.type.ts` or `test/common/*.type.ts` file; a runtime value (`const`, `let`, `function`, `class`, `enum`) in a `*.type.ts` file, exported or not; a non-`const` export from a `*.const.ts` file; an `import type` from a relative or internal path that is neither a `*.type.ts` / `*.schema.ts` file nor a `common` barrel (`../common`, `./common/index.ts`, `@shared/common`) nor, by a relative path, the API of a slice (`../../users/api`). `.spec.ts`, `.stub.ts`, `.schema.ts` (an inferred type lives beside its schema), `.d.ts`, and fixtures are exempt; in `state.type.ts` (any prefix) only runtime values are reported; a `.spec.util.ts` file is not, so an exported type in one is reported. Does not resolve imports.                  | `internalPatterns`: regex sources for alias prefixes that must resolve to a `*.type.ts` file. Default empty: a workspace alias (`@shared/common`) resolves to a library entry point, and module boundaries forbid deep imports, so alias type imports pass. |
 | `local/util-purity`     | A file below `utils/` not named `*.util.ts` (except `index.ts` and files in `utils/**/common/`). Inside `utils/` folders and `*.util.ts` files (excluding paths under `test/` or `testing/`): imports of `node:fs`, `child_process`, `os`, `process`, `http`, `net`, `worker_threads`; a module-level `let`; a module-level `new WeakMap/WeakSet`, or a `new Map/Set` that the file changes, exports without a readonly type or passes on; `process.*`, `globalThis`, `window`, `document`, `localStorage`, `sessionStorage`, `console`, `navigator`, `location`, `history`, `CSS`, `MutationObserver`, `ResizeObserver`, `IntersectionObserver`; `Date.now`, `Math.random`, `performance.now`, `crypto.randomUUID`; `setTimeout`, `setInterval`, `fetch`, `matchMedia`, `inject`, `require`. | `bannedModules`                                                                                                                                                                                                                                             |
 | `local/test-file-shape` | A file named `*.spec-support.ts`, `*.spec-helper.ts`, `*.test-utils.ts`, `*-fixture.ts`, or under `__mocks__/` / `helpers/` / `common/stubs/`; a `.stub.ts` outside `test/stubs/`, a `.mock.ts` outside `test/mocks/`, a `.spec.util.ts` outside `test/utils/`, or any `fixtures/` directory outside `test/fixtures/` (a dedicated `testing/` library is exempt from all of these); a `test/stubs/*.stub.ts` export not named `UPPER_SNAKE_STUB` or without a type annotation; a `test/mocks/*.mock.ts` export that is not a camelCase `...Mock` function with an explicit return type.                                                                                                                                                                                                       | none                                                                                                                                                                                                                                                        |
 
@@ -1063,7 +1093,7 @@ lists the default folders of each kind.
 
 A file in no layer folder escapes the import rules of the layers. Set
 `filesWithoutLayer` to report such files. The list names the places that need no
-layer:
+layer. The API of a slice, `<slice>/api/index.ts`, needs no entry:
 
 ```js
 {

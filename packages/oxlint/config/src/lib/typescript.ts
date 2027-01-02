@@ -66,7 +66,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/test-file-shape`: stubs, mocks, fixtures and test utilities live in fixed paths; stub exports are typed
  *   `UPPER_SNAKE_CASE_STUB` constants and mock factories end in `Mock`.
  * - `local/type-placement`: exported types live in `.type.ts` files under `common/`; `.type.ts` files hold only types,
- *   `.const.ts` files only `const` declarations; internal `import type` statements target type modules.
+ *   `.const.ts` files only `const` declarations; internal `import type` statements target type modules
+ *   or the API of a slice, `<slice>/api/index.ts`.
  * - `local/util-purity`: files in `utils/` are named `*.util.ts` and stay pure: no I/O, ambient state, nondeterminism,
  *   side effects or module-level mutable state.
  * - `typescript/explicit-function-return-type`: functions and class methods declare their return type.

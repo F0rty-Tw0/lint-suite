@@ -12,6 +12,7 @@ import { boundaries } from './boundaries.ts';
 const RULE_ID = 'modular-boundaries/modular-boundaries';
 const FILE_KIND_ID = 'local/file-kind-placement';
 const CROSS_SLICE_ID = 'no-cross-slice-import/no-cross-slice-import';
+const BARREL_LAYERS_ID = 'local/barrel-layers';
 const BARREL_ID = 'meaningful-barrel/meaningful-barrel';
 const DEPENDENCY_CHECKS_ID = 'modular-boundaries/dependency-checks';
 
@@ -45,7 +46,11 @@ const files: Record<string, string> = {
   'packages/tools/package.json': manifest('@ws/tools', ['type:tool', 'layer:infra', 'scope:tools'], ['@ws/web', '@ws/orders']),
   'packages/typo/package.json': manifest('@ws/typo', ['layer:sharde', 'scope:users'], ['@ws/users']),
   'packages/web/src/orders/feature/orders.js': '',
-  'packages/web/src/books/feature/books.js': ''
+  'packages/web/src/books/feature/books.js': '',
+  'packages/web/src/books/api/index.ts':
+    "export { findBook } from '../data-access/find-book';\nexport { isLongBook } from '../domain-logic/is-long-book';\n",
+  'packages/web/src/books/data-access/find-book.ts': "export const findBook = (): string => 'Dune';\n",
+  'packages/web/src/books/domain-logic/is-long-book.ts': 'export const isLongBook = (pages: number): boolean => pages > 500;\n'
 };
 
 const unusedDependencies = { 'left-pad': '^1.3.0' };
@@ -66,10 +71,15 @@ const eslint = new ESLint({
   overrideConfig: boundaries
 });
 
-const sliceMessages = async (code: string): Promise<Linter.LintMessage[]> => {
+const orderMessages = async (code: string): Promise<Linter.LintMessage[]> => {
   const filePath = join(workspace, 'packages/web/src/orders/feature/orders.js');
   const [result] = await eslint.lintText(code, { filePath });
-  const messages = result?.messages ?? [];
+
+  return result?.messages ?? [];
+};
+
+const sliceMessages = async (code: string): Promise<Linter.LintMessage[]> => {
+  const messages = await orderMessages(code);
 
   return messages.filter((message) => message.ruleId === CROSS_SLICE_ID);
 };
@@ -164,6 +174,16 @@ describe('boundaries', () => {
 
     expect(messages).toHaveLength(1);
   });
+  it.each([
+    ['accepts', 'a name through the API', "import { isLongBook } from '../../books/api';", []],
+    ['reports', 'a name past the API', "import { isLongBook } from '../../books/domain-logic/is-long-book';", [CROSS_SLICE_ID]],
+    ['reports', 'a data-access name through the API', "import { findBook } from '../../books/api';", [BARREL_LAYERS_ID]]
+  ])('%s %s in the feature folder of another slice', async (_, _what, code, expected) => {
+    const messages = await orderMessages(code);
+    const ids = messages.map((message) => message.ruleId);
+
+    expect(ids).toStrictEqual(expected);
+  });
   it('lets a slice import its own files', async () => {
     const messages = await sliceMessages("import '../ui/table.js';");
 
@@ -171,6 +191,7 @@ describe('boundaries', () => {
   });
   it.each([
     ['orders/index.js', 1],
+    ['books/api/index.ts', 0],
     ['index.js', 0]
   ])('checks what the barrel src/%s hides', async (path, count) => {
     const reports = await barrelReports(path);

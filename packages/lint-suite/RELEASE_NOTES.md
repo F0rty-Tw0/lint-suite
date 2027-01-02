@@ -214,6 +214,64 @@ Migration:
   `() => User`, or the signals of another library. Give the value a name there,
   or turn the rule off.
 
+### A public API for slices
+
+A feature slice can now show the others a small public API: the file
+`api/index.ts` directly in the slice, such as `src/users/api/index.ts`. Until now
+every import from another slice was reported. This is part of `boundaries`, and so
+of `recommended`, in ESLint and in Oxlint. It applies to slices in `src/` and
+`src/app/`; below `src/lib/` nothing changes.
+
+```ts
+// src/users/api/index.ts
+export type { User } from '../common/user.type';
+
+export { isProUser } from '../domain-logic/is-pro-user';
+
+// src/orders/feature/orders.routes.ts
+import { isProUser } from '../../users/api';
+```
+
+Two kinds of import are still reported by
+`no-cross-slice-import/no-cross-slice-import`, with a new text:
+
+- An import that goes past the API, also one of `../../users`. Migration: export the
+  name from `users/api/index.ts` and import it from there.
+- An import of an API that closes a circle, such as `orders -> users -> orders`. Type
+  imports count. Migration: move what the slices share to a folder that is no slice,
+  such as `src/common/`.
+
+These rules report more. This is breaking:
+
+- `no-cross-slice-import/no-cross-slice-import` now checks the folder `api/` of a
+  slice. It reports every file there except `index.ts`, tests too. In `api/index.ts`
+  it reports everything that does not re-export by name, such as `export *` or a
+  `const`, and a name that the slice does not declare itself, such as one from
+  `src/shared/` or an npm package. Migration: see below.
+- `local/barrel-layers` also follows `import users = require('../../users/api')`.
+  Migration: use the name in a layer that may import it.
+
+If a slice already holds code in `api/`:
+
+- Move each file with its tests to the layer folder that fits, such as
+  `users/api/find-user.ts` to `users/data-access/find-user.ts`.
+- Write a new `api/index.ts` that exports by name what other slices use. When they use
+  nothing, leave the folder out.
+- In the other slices, import from `../../users/api`, `../../users/api/index` or `../../users/api/index.ts`.
+  `../../users/api/index.js` is reported.
+- `feature/` may not import a name that `data-access/` declares, also not through
+  an API. Export a function from `domain-logic/` for it.
+- Let other files import a name from `src/shared/` or an npm package directly, not
+  through the API.
+
+These rules report less, because they accept `api/index.ts` of a slice:
+
+- `meaningful-barrel/meaningful-barrel`: it may re-export a single file.
+- `local/file-kind-placement` with `filesWithoutLayer`: it needs no entry in the
+  list.
+- `local/type-placement`: an `import type` from the API of a slice, by a relative
+  path, is fine.
+
 ### Preset for Fastify servers
 
 The new preset `fastify` checks the production `.ts` files of a server on
@@ -608,8 +666,10 @@ shows how to turn it on.
   these tags can no longer import a project without it. Migration: tag every
   project, or set `depConstraints` yourself.
 - `no-cross-slice-import/no-cross-slice-import` is new: a feature slice, such as
-  `src/orders/` with a `feature/` folder, imports from another slice. Migration:
-  move the shared code to `src/common/`.
+  `src/orders/` with a `feature/` folder, imports from another slice past its
+  API. Migration: export the code from the API, see
+  [A public API for slices](#a-public-api-for-slices), or move it to
+  `src/common/`.
 
 ### Barrels that hide nothing
 

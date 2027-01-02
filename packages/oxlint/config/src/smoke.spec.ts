@@ -7,6 +7,7 @@ import {
   KEPT_OFF_WORKSPACE,
   MINIFIED_GUARD_FILE,
   ONE_LINE_GUARD_RULE,
+  SILENT_SLICE_RULES,
   SMOKE_ACCEPTED_STATUSES,
   SMOKE_CONFIG,
   SMOKE_TRIGGERS,
@@ -50,6 +51,15 @@ describe('FEATURE: oxlint smoke run over the fixture workspace', () => {
 
       expect(reported).toBe(true);
     });
+
+    it.each(SILENT_SLICE_RULES)(
+      'WHEN $file imports through the API of a slice THEN $rule does not report it',
+      (trigger: SmokeTrigger) => {
+        const reported = isReported(diagnostics, trigger);
+
+        expect(reported).toBe(false);
+      }
+    );
 
     it('WHEN call results without a name are linted THEN a call without arguments, which can be a signal, is not reported', () => {
       const code = toDiagnosticCode(CALL_RESULT_RULE);

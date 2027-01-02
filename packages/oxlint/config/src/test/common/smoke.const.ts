@@ -22,6 +22,15 @@ export const SUPPRESSED_GUARD_FILE = 'apps/shell/src/suppressed-one-line-guard.t
 
 export const MINIFIED_GUARD_FILE = 'apps/shell/src/minified-one-line-guard.min.ts';
 
+const SLICE_API_FILE = 'libs/shared/src/orders/feature/needs-box.ts';
+
+/** The file takes a name of `domain-logic/` from another slice through its API. */
+export const SILENT_SLICE_RULES: SmokeTrigger[] = [
+  { rule: 'no-cross-slice-import/no-cross-slice-import', file: SLICE_API_FILE },
+  { rule: 'local/barrel-layers', file: SLICE_API_FILE },
+  { rule: 'boundaries/dependencies', file: SLICE_API_FILE }
+];
+
 export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   { rule: ONE_LINE_GUARD_RULE, file: GUARD_FILE },
   { rule: CALL_RESULT_RULE, file: CALL_RESULT_FILE },
@@ -84,6 +93,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   {
     rule: 'local/barrel-layers',
     file: 'libs/shared/src/ui/room-count.ts'
+  },
+  {
+    rule: 'local/barrel-layers',
+    file: 'libs/shared/src/orders/feature/first-book.ts'
   },
   {
     rule: 'local/component-folder',
