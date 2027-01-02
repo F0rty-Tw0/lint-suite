@@ -15,7 +15,8 @@ In `angular`:
   one to a folder with the name of its file, such as
   `ui/order-card/order-card.component.ts`. A component that is alone in its
   layer folder may stay. Set `requireFolder: true` to ask for the folder there
-  too.
+  too. Only a template or style file with the name of the component file counts,
+  so components that just share one style file may stay together.
 - `local/no-public-writable-signal`: a public writable signal, or a public
   `ResourceRef`, in a class with `@Service()` or `@Injectable()`. Migration: make
   it private, give out `asReadonly()`, and add a method that changes the value.

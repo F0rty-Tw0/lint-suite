@@ -24,7 +24,7 @@ export class Cart {
   {
     rule: 'local/component-folder',
     summary:
-      'Give each component with a template or style file a folder of its own, with the name of its file. A component that is alone in its layer folder may stay there.',
+      'Give each component with a template or style file of the same name a folder of its own, with the name of its file. A component that is alone in its layer folder may stay there.',
     wrong: {
       'src/app/orders/ui/order-card.component.ts': `import { Component } from '@angular/core';
 
@@ -57,7 +57,7 @@ export class OrderListComponent {}
       'src/app/orders/ui/order-list/order-list.component.html': `<p>List</p>
 `
     },
-    note: 'Services, directives and components with an inline template may stand beside the folders. With the option `requireFolder`, a component that is alone needs the folder too.'
+    note: 'Services, directives and components with an inline template may stand beside the folders. So may components that only share a style file. With the option `requireFolder`, a component that is alone needs the folder too.'
   },
   {
     rule: 'local/no-component-tag-query',

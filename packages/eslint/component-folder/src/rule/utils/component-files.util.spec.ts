@@ -11,7 +11,7 @@ const decoratorOf = (decorator: string): TSESTree.Decorator | undefined => {
 
   assert.ok(node?.type === TSESTree.AST_NODE_TYPES.ClassDeclaration);
 
-  return fileComponentDecorator(node);
+  return fileComponentDecorator(node, 'card.component.ts');
 };
 
 describe('FEATURE: files of a component', () => {
@@ -22,6 +22,9 @@ describe('FEATURE: files of a component', () => {
       "@Component({ 'templateUrl': './card.html' })",
       "@Component({ styleUrl: './card.scss' })",
       "@Component({ styleUrls: ['./card.scss'] })",
+      "@Component({ styleUrls: ['./cards.scss', './card.scss'] })",
+      "@Component({ templateUrl: './card.component.html', styleUrl: './cards.scss' })",
+      "@Component({ templateUrl: 'card.component.html' })",
       "@Injectable() @Component({ ...shared, templateUrl: './card.html' })"
     ])('WHEN it is declared as %s THEN it has files of its own', (decorator) => {
       const found = decoratorOf(decorator);
@@ -32,6 +35,9 @@ describe('FEATURE: files of a component', () => {
     it.each([
       "@Component({ template: '', styles: '' })",
       '@Component({ styleUrls: [] })',
+      "@Component({ template: '', styleUrl: './cards.component.scss' })",
+      "@Component({ template: '', styleUrls: ['./cards.scss', '../card/base.scss'] })",
+      "@Component({ templateUrl: './card-list.component.html' })",
       '@Component({ templateUrl: TEMPLATE })',
       "@Component({ [templateUrl]: './card.html' })",
       '@Component({ ...shared })',

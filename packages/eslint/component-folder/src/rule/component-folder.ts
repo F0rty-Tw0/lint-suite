@@ -23,7 +23,7 @@ export default createRule<Options, MessageIds>({
     const reportNodes: TSESTree.Node[] = [];
 
     const collectComponent = (node: ClassNode): void => {
-      const decorator = fileComponentDecorator(node);
+      const decorator = fileComponentDecorator(node, filename);
 
       if (decorator) reportNodes.push(node.id ?? decorator);
     };

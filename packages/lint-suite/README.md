@@ -457,7 +457,8 @@ The `angular` config enables three rules that need no type information:
 
 - `local/component-folder`: a component with a template or style file has a
   folder of its own, with the name of its file. One that is alone in its layer
-  folder may stay there, unless you set `requireFolder: true`.
+  folder may stay there, unless you set `requireFolder: true`. Only a file with
+  the name of the component file counts, not a style file that several share.
   [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/component-folder/README.md)
 - `local/no-public-writable-signal`: a service keeps its writable signals and
   resources private and gives out `asReadonly()`.

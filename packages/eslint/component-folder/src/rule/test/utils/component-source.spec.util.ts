@@ -3,9 +3,9 @@ export const componentOf = (name: string, metadata: string): string => {
   return `import { Component } from '@angular/core';\n\n@Component({ ${metadata} })\nexport class ${name} {}\n`;
 };
 
-/** A component with a template file and a style file. */
-export const fileComponent = (name: string): string => {
-  return componentOf(name, `templateUrl: './${name}.html', styleUrl: './${name}.scss'`);
+/** The component of the file `<file>.component.ts`, with a template file and a style file of the same name. */
+export const fileComponent = (file: string): string => {
+  return componentOf('Verse', `templateUrl: './${file}.component.html', styleUrl: './${file}.component.scss'`);
 };
 
 export const inlineComponent = (name: string): string => componentOf(name, "template: '<p></p>', styles: 'p { margin: 0 }'");

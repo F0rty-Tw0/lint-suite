@@ -74,7 +74,8 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   the instance.
  * - `@angular-eslint/relative-url-prefix`: relative URLs such as `templateUrl` must start with `./` or `../`.
  * - `@angular-eslint/use-component-selector`: components must declare a `selector`.
- * - `local/component-folder`: a component with a template or style file has a folder of its own, with the name of its file.
+ * - `local/component-folder`: a component with a template or style file of the same name has a folder of its own, with the
+ *   name of its file.
  * - `local/no-public-writable-signal`: a service keeps its writable signals and resources private.
  * - `local/no-component-tag-query`: no `querySelector`, `closest` and the like with the tag of another component.
  * - `eslint-js/no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand

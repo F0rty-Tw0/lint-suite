@@ -1,12 +1,13 @@
 import { LAYERS } from '@lint-suite/rule-internals/common/boundaries.const.ts';
 
 import type { ComponentPlace, FolderProblem, FolderState } from '../common/component-folder.type.ts';
+import { componentNameOf } from './component-name.util.ts';
 
 /** `path` is the path below the source folder; `folder` is the name of the folder on the disk, also for a file directly in `src`. */
 export const componentPlaceOf = (path: string, folder: string): ComponentPlace => {
   const parents = path.split('/');
   const fileName = parents.pop() ?? '';
-  const [name = ''] = fileName.split('.');
+  const name = componentNameOf(fileName);
   const layerIndex = parents.findLastIndex((parent) => LAYERS.includes(parent));
   const isInLayer = layerIndex !== -1;
   const layerFolders = parents.slice(layerIndex);

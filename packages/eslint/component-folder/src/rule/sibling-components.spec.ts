@@ -5,15 +5,17 @@ import { hasSiblingComponent } from './sibling-components.ts';
 import { componentOf, fileComponent, inlineComponent } from './test/utils/component-source.spec.util.ts';
 
 const { directory, file, dispose } = writeTempWorkspace({
-  'alone/card.component.ts': fileComponent('Card'),
-  'alone/card.component.spec.ts': fileComponent('Host'),
-  'inline/card.component.ts': fileComponent('Card'),
+  'alone/card.component.ts': fileComponent('card'),
+  'alone/card.component.spec.ts': fileComponent('card'),
+  'inline/card.component.ts': fileComponent('card'),
   'inline/part.component.ts': inlineComponent('Part'),
-  'shared/card.component.ts': fileComponent('Card'),
-  'shared/part.component.ts': fileComponent('Part'),
-  'template/card.component.ts': fileComponent('Card'),
+  'shared/card.component.ts': fileComponent('card'),
+  'shared/part.component.ts': fileComponent('part'),
+  'template/card.component.ts': fileComponent('card'),
   'template/part.component.ts': componentOf('Part', "templateUrl: './part.html'"),
-  'growing/card.component.ts': fileComponent('Card')
+  'common-style/card.component.ts': fileComponent('card'),
+  'common-style/part.component.ts': componentOf('Part', "template: '', styleUrl: './cards.scss'"),
+  'growing/card.component.ts': fileComponent('card')
 });
 
 afterAll(dispose);
@@ -26,8 +28,9 @@ describe('FEATURE: sibling components', () => {
       ['inline/part.component.ts', true],
       ['shared/card.component.ts', true],
       ['template/card.component.ts', true],
+      ['common-style/card.component.ts', false],
       ['missing/card.component.ts', false]
-    ])('WHEN the folder of %s is read THEN a sibling with files is found: %s', (path, expected) => {
+    ])('WHEN the folder of %s is read THEN a sibling with files of its own is found: %s', (path, expected) => {
       const hasSibling = hasSiblingComponent(file(path));
 
       expect(hasSibling).toBe(expected);
@@ -37,7 +40,7 @@ describe('FEATURE: sibling components', () => {
       const card = file('growing/card.component.ts');
       const before = hasSiblingComponent(card);
 
-      writeFiles(directory, { 'growing/part.component.ts': fileComponent('Part') });
+      writeFiles(directory, { 'growing/part.component.ts': fileComponent('part') });
 
       const after = hasSiblingComponent(card);
 

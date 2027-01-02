@@ -33,8 +33,8 @@ const ANGULAR_FILES = ['**/*.ts'];
  * Rules:
  * - `lint-suite-angular/no-unused-angular-fields`: component and directive members that nothing reads (class, template or
  *   host) are dead; checks the whole project.
- * - `local/component-folder`: a component with a template or style file has a folder of its own, with the name of its file.
- *   One that is alone in its layer folder may stay there.
+ * - `local/component-folder`: a component with a template or style file of the same name has a folder of its own,
+ *   with the name of its file. One that is alone in its layer folder may stay there.
  * - `local/no-public-writable-signal`: a service keeps its writable signals and resources private and gives out `asReadonly()`.
  * - `local/no-component-tag-query`: no `querySelector`, `closest` and the like with the tag of another component.
  * - `@angular-eslint/prefer-on-push-component-change-detection`: components must not opt out of OnPush, the default since

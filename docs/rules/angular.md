@@ -42,7 +42,7 @@ export class Cart {
 
 ### `local/component-folder`
 
-Give each component with a template or style file a folder of its own, with the name of its file. A component that is alone in its layer folder may stay there.
+Give each component with a template or style file of the same name a folder of its own, with the name of its file. A component that is alone in its layer folder may stay there.
 
 **Error**
 
@@ -110,7 +110,7 @@ export class OrderListComponent {}
 <p>List</p>
 ```
 
-Services, directives and components with an inline template may stand beside the folders. With the option `requireFolder`, a component that is alone needs the folder too.
+Services, directives and components with an inline template may stand beside the folders. So may components that only share a style file. With the option `requireFolder`, a component that is alone needs the folder too.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/component-folder#readme)
 
