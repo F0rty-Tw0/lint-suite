@@ -32,7 +32,7 @@ export default [
 
 ## Options
 
-This rule has no options and needs no type information. It looks for project files on the disk and remembers them for 10 seconds.
+This rule has no options and needs no type information. It looks for project files and slice folders on the disk and remembers them for 10 seconds.
 
 ## What a barrel is
 
@@ -54,15 +54,25 @@ A root barrel is the public entry of a project or package, so it is always allow
 
 A `package.json` that is not valid JSON counts for neither of the first two, and a tsconfig with a syntax error names no barrel.
 
+## What a slice API is
+
+`<slice>/api/index.ts` is the public entry of a slice, so it is always allowed too. A slice is a folder directly below `src/` or `src/app/` that holds `feature/`, `domain-logic/`, `data-access/` or `ui/`, with another slice beside it: see [What a slice is](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#what-a-slice-is). These files are no slice API, and the rule checks them like any other barrel:
+
+- an index file with another extension, such as `users/api/index.js`
+- an `index.ts` deeper in the slice, such as `users/data-access/api/index.ts` or `users/api/models/index.ts`
+- an `api/index.ts` in a folder that is no slice, in the only slice of an app, or in a slice below `src/lib/`
+
+`@lint-suite/eslint-no-cross-slice-import` checks what a slice API exports, and reports `export *` there.
+
 ## What it reports
 
 Two re-exports with the same text after `from` count as one file. Package names count like relative paths.
 
-| The barrel re-exports from                                                          | Root barrel | Any other barrel                     |
-| ----------------------------------------------------------------------------------- | ----------- | ------------------------------------ |
-| one file, in any form                                                               | fine        | reported once                        |
-| two or more files, all by name                                                      | fine        | fine                                 |
-| two or more files, some with `export *`, `export * as` or an exported `import * as` | fine        | reported on each of these statements |
+| The barrel re-exports from                                                          | Root barrel or slice API | Any other barrel                     |
+| ----------------------------------------------------------------------------------- | ------------------------ | ------------------------------------ |
+| one file, in any form                                                               | fine                     | reported once                        |
+| two or more files, all by name                                                      | fine                     | fine                                 |
+| two or more files, some with `export *`, `export * as` or an exported `import * as` | fine                     | reported on each of these statements |
 
 Barrels in test folders follow the same table. So do route files that a framework finds by name, such as `pages/index.tsx`: turn the rule off for that folder.
 

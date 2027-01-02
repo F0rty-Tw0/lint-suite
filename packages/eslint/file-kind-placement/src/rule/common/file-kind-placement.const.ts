@@ -54,7 +54,7 @@ const filesWithoutLayerSchema: JSONSchema.JSONSchema4 = {
   items: globItems,
   uniqueItems: true,
   description:
-    'Globs, from the workspace root, of the files below `src/` that need no layer folder. With this list, every other file outside the layer folders is reported. Without it, none is.'
+    'Globs, from the workspace root, of the files below `src/` that need no layer folder. With this list, every other file outside the layer folders is reported, except `api/index.ts` of a slice. Without it, none is.'
 };
 
 const properties: Record<string, JSONSchema.JSONSchema4> = { kinds: kindsSchema, filesWithoutLayer: filesWithoutLayerSchema };

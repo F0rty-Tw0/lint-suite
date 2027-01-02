@@ -1,4 +1,5 @@
 import { sourcePath, workspacePath } from '@lint-suite/rule-internals/file-path.ts';
+import { apiFileKindOf } from '@lint-suite/rule-internals/slice-api.ts';
 import { compileGlobs } from '@lint-suite/rule-internals/utils/glob-matcher.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
@@ -42,7 +43,9 @@ export default createRule<Options, MessageIds>({
         const isMissingLayer = needsLayer(workspacePath(filename, cwd), filesWithoutLayer);
 
         if (isMissingLayer) {
-          context.report({ loc: FILE_START, messageId: 'noLayer' });
+          const apiFileKind = apiFileKindOf(filename);
+
+          if (apiFileKind !== 'index') context.report({ loc: FILE_START, messageId: 'noLayer' });
 
           return;
         }
