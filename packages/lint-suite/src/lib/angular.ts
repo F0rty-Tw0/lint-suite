@@ -89,6 +89,8 @@ const ANGULAR_TEST_FILES = TEST_CODE_FILES.map((testFile) => ['**/*.ts', testFil
  * - `no-restricted-syntax`: `developmentMode` of NGXS and `disabled` of its devtools plugin are not a literal or an
  *   environment value; a `*.routes.ts` file with an Angular route table holds no other function. Repeats the
  *   entries for all files.
+ *
+ * Rules for files below `src/`, except the files named under "Turned off":
  * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
  *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
  *   `boundaries` preset for its layer folders.

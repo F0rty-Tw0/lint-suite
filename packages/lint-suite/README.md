@@ -121,7 +121,7 @@ export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vite
 
 Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax` with the entries of `typescript` plus its own, and ESLint replaces the options of a rule instead of merging them. For the same reason, an own `no-restricted-syntax` entry has to repeat the ones you want to keep; `eslint --print-config <file>` shows them. The same goes for `no-restricted-globals` and `@typescript-eslint/no-restricted-types`, which `angular` sets.
 
-`angular` bans browser globals such as `window` only in files below a `src/` folder. Scripts beside it, such as the service worker and the content scripts of a browser extension in `extension/`, have no injector and may use them. Angular code outside `src/` is not checked either. To check it too, copy the `no-restricted-globals` entry that `eslint --print-config` shows for a file in `src/`.
+`angular` bans browser globals such as `window` only in files below a `src/` folder. Scripts beside it, such as the service worker and the content scripts of a browser extension in `extension/`, have no injector and may use them. Angular code outside `src/` is not checked either. To check it too, copy the `no-restricted-globals` entry that `eslint --print-config` shows for a file in `src/` that is in no layer folder. Limit its `files` to the folder outside `src/`, and ignore the tests, stories, stubs, mocks, test setup, workers, `*.util.ts` files and `main.ts` there.
 
 The entries of `angular` and `vitest` read one file and no types. Know these limits:
 

@@ -87,7 +87,8 @@ beside `src/`, which cannot use `inject(DOCUMENT)`. This only removes reports. I
 you turned `no-restricted-globals` off for such a folder, delete that override.
 
 Angular code outside a `src/` folder loses the check. To keep it there, set
-`no-restricted-globals` for those files in your own config.
+`no-restricted-globals` for that folder in your own config, and leave out its
+tests, stories, stubs, mocks, test setup, workers, `*.util.ts` and `main.ts`.
 
 ### Preset for Fastify servers
 
@@ -388,8 +389,8 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 `angular`:
 
 - `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`,
-  `CSS` and the three observers, outside tests, workers and `main.ts`. In
-  `*.util.ts` files, `local/util-purity` of `typescript` reports them. They do
+  `CSS` and the three observers, below `src/` but not in tests, workers and
+  `main.ts`. In `*.util.ts` files, `local/util-purity` of `typescript` reports them. They do
   not exist during server-side rendering. Migration: use
   `inject(DOCUMENT).defaultView`.
 - A `handleError` parameter of an `ErrorHandler` that is not typed as `unknown`.
