@@ -70,4 +70,10 @@ describe('angular', () => {
 
     expect(ruleIds.includes('@angular-eslint/component-max-inline-declarations')).toBe(expected);
   });
+
+  it.each(['src/a.stories.mdx', 'src/a.stub.html', 'src/a.spec.ts.snap'])('does not lint %s', async (file) => {
+    const config: unknown = await eslint.calculateConfigForFile(file);
+
+    expect(config).toBeUndefined();
+  });
 });

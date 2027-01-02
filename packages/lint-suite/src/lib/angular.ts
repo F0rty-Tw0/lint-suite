@@ -22,6 +22,9 @@ import { localPlugin } from './typescript-local-plugin.ts';
 
 const ANGULAR_FILES = ['**/*.ts'];
 
+// Both globs of a pair have to match. The test globs alone would make ESLint lint `a.stories.mdx`.
+const ANGULAR_TEST_FILES = TEST_CODE_FILES.map((testFile) => ['**/*.ts', testFile]);
+
 /**
  * Angular rules for components, directives and services in `.ts` files. Also makes inline templates
  * available to the `angularTemplate` preset.
@@ -165,7 +168,7 @@ export const angular = defineConfig([
     }
   },
   {
-    files: TEST_CODE_FILES,
+    files: ANGULAR_TEST_FILES,
     rules: { '@angular-eslint/component-max-inline-declarations': 'off' }
   },
   {
