@@ -366,6 +366,38 @@ const doubled = (size: Size): Size => {
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme)
 
+### `local/no-inner-function`
+
+Do not write a named function inside another function when it can stand outside. Pass the values it needs as arguments.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stub.ts`, `*.stories.ts`, `*.e2e.ts`
+
+**Wrong**
+
+```ts
+const pricesWithTax = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate);
+
+  return prices.map((price) => withTax(price));
+};
+```
+
+**Right**
+
+```ts
+const withTax = (price: number, rate: number): number => price * (1 + rate);
+
+const pricesWithTax = (prices: number[], rate: number): number[] => {
+  return prices.map((price) => withTax(price, rate));
+};
+```
+
+A function that uses `this` or a variable that changes may stay inside. So may a callback that you pass on by its name, when it uses values from around it. When it uses nothing from around it, move it out. The rule is off in test code.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inner-function#readme)
+
 ### `local/no-nested-object-value`
 
 Keep the values in an object simple. Give a nested object, a list of objects, a `? :` or a chain of calls a name first.

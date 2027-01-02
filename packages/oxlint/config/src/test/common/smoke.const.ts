@@ -25,6 +25,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'apps/shell/src/local-named-callback.ts'
   },
   {
+    rule: 'local/no-inner-function',
+    file: 'apps/shell/src/local-no-inner-function.ts'
+  },
+  {
     rule: 'local/spec-beside-module',
     file: 'apps/shell/src/local-spec-beside-module.ts'
   },

@@ -1005,9 +1005,10 @@ The `typescript` preset enables a family of small syntactic rules that make
 control flow and data shape visible by reading the code's outline. None of
 them reads other source files, and each takes microseconds per file. Only
 `local/no-call-in-condition` uses type information, when the parser has it. Only
-`local/named-callback` looks at the disk: when it finds a long
-callback, it looks up the workspace folder of the file. Where a fix needs a name
-the rule offers an IDE suggestion with a placeholder name instead of an auto-fix.
+`local/named-callback` and `local/no-inner-function` look at the disk: when they
+find something to report, they look up the workspace folder of the file. Where a
+fix needs a name the rule offers an IDE suggestion with a placeholder name instead
+of an auto-fix.
 `local/no-inline-return-object` also has an auto-fix, for functions that declare
 their return type.
 
@@ -1024,6 +1025,7 @@ their return type.
 | `local/named-callback`          | A function passed directly as an argument whose body has more than one statement, see [Long callbacks](#long-callbacks).                                                                                                                                                                                                                                                                                     | none                                               |
 | `local/no-spread-expression`    | `...(expr)` where the argument is not a name or member access.                                                                                                                                                                                                                                                                                                                                               | Suggestion: hoist to a `const`                     |
 | `local/no-inline-return-object` | `return {...}` and `=> ({...})`.                                                                                                                                                                                                                                                                                                                                                                             | Autofix with a return type, otherwise a suggestion |
+| `local/no-inner-function`       | A named function inside another function that can stand outside, see [Functions inside functions](#functions-inside-functions).                                                                                                                                                                                                                                                                              |
 
 ### Project layout rules
 
@@ -1145,6 +1147,38 @@ test files here, or this block turns the rule on for them:
 To turn the rule off, set `'local/named-callback': 'off'`. The
 [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/named-callback/README.md)
 lists the default names.
+
+### Functions inside functions
+
+The `typescript` preset enables `local/no-inner-function`. It reports a named
+function inside another function that can stand outside. There its parameters say
+what it needs, and you can test it alone. Pass the outer values as arguments:
+
+```ts
+// Before
+const total = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate);
+
+  return prices.map((price) => withTax(price));
+};
+
+// After
+const withTax = (price: number, rate: number): number => price * (1 + rate);
+
+const total = (prices: number[], rate: number): number[] => {
+  return prices.map((price) => withTax(price, rate));
+};
+```
+
+A function that uses `this` or a variable that changes may stay, and so may a
+callback that you pass on by its name and that uses outer values. A function that
+uses nothing from around it moves out, unless it has a property of its own, such
+as `handler.calls`.
+
+The rule is off in test code, such as `*.spec.ts`, `*.stories.ts` and files below
+`test/`. It has no options. To turn it off, set `'local/no-inner-function': 'off'`.
+The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-inner-function/README.md)
+lists every case and the known limits.
 
 ### No commented-out code
 

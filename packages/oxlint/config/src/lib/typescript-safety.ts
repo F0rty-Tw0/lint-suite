@@ -33,6 +33,7 @@ export const typescriptSafety: OxlintConfig = {
         'local/no-grouped-condition': 'error',
         'local/no-inline-object-types': 'error',
         'local/no-inline-return-object': 'error',
+        'local/no-inner-function': 'error',
         'local/no-nested-object-value': 'error',
         'local/no-spread-expression': 'error',
         'local/one-line-guard': ['error', { maxLineLength: 135 }],

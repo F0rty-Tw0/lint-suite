@@ -17,6 +17,12 @@ export const typescriptOverrides: OxlintConfig = {
       }
     },
     { files: STUB_FILES, rules: { 'typescript/no-inferrable-types': 'off' } },
-    { files: TEST_CODE_FILES, rules: { 'local/named-callback': 'off' } }
+    {
+      files: TEST_CODE_FILES,
+      rules: {
+        'local/named-callback': 'off',
+        'local/no-inner-function': 'off'
+      }
+    }
   ]
 };

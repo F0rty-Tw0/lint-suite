@@ -71,6 +71,10 @@ const collisionError = (root: string, collision: Collision, manifests: Set<strin
   return error;
 };
 
+const pairProjects = (collision: Collision): Project[] => {
+  return [collision.first, collision.second];
+};
+
 /**
  * Drops every project whose id or package name another project shares, with one
  * `ConfigError` per colliding pair on the later of the pair's primary manifests.
@@ -91,9 +95,6 @@ export const dropDuplicateProjects = (root: string, projects: Project[], manifes
 
   const collisionValues = collisions.values();
   const colliding = [...collisionValues];
-  const pairProjects = (collision: Collision): Project[] => {
-    return [collision.first, collision.second];
-  };
   const toError = (collision: Collision): ConfigError => {
     return collisionError(root, collision, manifests);
   };

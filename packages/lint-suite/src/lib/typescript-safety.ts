@@ -47,6 +47,11 @@ export const typescriptSafety = defineConfig([
       // Never return an object literal inline; name it first.
       // Bad: return { a: 1 };   Good: const result = { a: 1 }; return result;
       'local/no-inline-return-object': 'error',
+      // A named function inside another function moves out when it can, and
+      // takes outer values as arguments. this and changing values stay.
+      // Bad: const f = (r) => { const g = (n) => n * r; return g(1); }
+      // Good: const g = (n, r) => n * r; const f = (r) => g(1, r);
+      'local/no-inner-function': 'error',
       // A nested object, array of objects, ternary, or chain as a value gets a
       // name.
       // Bad: { a: { b: 1 } }   Good: const a = { b: 1 }; { a }
@@ -182,7 +187,9 @@ export const typescriptSafety = defineConfig([
     files: TYPESCRIPT_TEST_FILES,
     rules: {
       // Test cases and their setup are long callbacks by nature.
-      'local/named-callback': 'off'
+      'local/named-callback': 'off',
+      // A helper may stand inside the test that uses it.
+      'local/no-inner-function': 'off'
     }
   }
 ]);

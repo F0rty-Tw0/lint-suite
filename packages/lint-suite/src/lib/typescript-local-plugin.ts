@@ -16,6 +16,7 @@ import { noComponentTagQueryRule } from '@lint-suite/eslint-no-component-tag-que
 import { noGroupedConditionRule } from '@lint-suite/eslint-no-grouped-condition';
 import { noInlineObjectTypesRule } from '@lint-suite/eslint-no-inline-object-types';
 import { noInlineReturnObjectRule } from '@lint-suite/eslint-no-inline-return-object';
+import { noInnerFunctionRule } from '@lint-suite/eslint-no-inner-function';
 import { noNestedObjectValueRule } from '@lint-suite/eslint-no-nested-object-value';
 import { noPublicWritableSignalRule } from '@lint-suite/eslint-no-public-writable-signal';
 import { noSpreadExpressionRule } from '@lint-suite/eslint-no-spread-expression';
@@ -50,6 +51,7 @@ const rules = {
   'no-grouped-condition': noGroupedConditionRule,
   'no-inline-object-types': noInlineObjectTypesRule,
   'no-inline-return-object': noInlineReturnObjectRule,
+  'no-inner-function': noInnerFunctionRule,
   'no-nested-object-value': noNestedObjectValueRule,
   'no-public-writable-signal': noPublicWritableSignalRule,
   'no-spread-expression': noSpreadExpressionRule,

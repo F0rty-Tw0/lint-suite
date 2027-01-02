@@ -53,6 +53,12 @@ const componentTemplate = (descriptor: ComponentDescriptor, componentPath: strin
   return inline ?? UNKNOWN_TEMPLATE;
 };
 
+const toSource = (path: string): TemplateSource => {
+  const source: TemplateSource = { kind: 'file', path };
+
+  return source;
+};
+
 const fallbackTemplates = (stylesheetPath: string): TemplateSource[] => {
   const sibling = stylesheetPath.replace(STYLE_EXTENSION, '.html');
   const paths = new Set<string>();
@@ -62,12 +68,6 @@ const fallbackTemplates = (stylesheetPath: string): TemplateSource[] => {
   if (hasSibling) paths.add(sibling);
 
   for (const path of linkedTemplates(stylesheetPath)) paths.add(path);
-
-  const toSource = (path: string): TemplateSource => {
-    const source: TemplateSource = { kind: 'file', path };
-
-    return source;
-  };
 
   const pathList = [...paths];
 

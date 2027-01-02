@@ -15,6 +15,7 @@ import { noComponentTagQueryRule } from '@lint-suite/eslint-no-component-tag-que
 import { noGroupedConditionRule } from '@lint-suite/eslint-no-grouped-condition';
 import { noInlineObjectTypesRule } from '@lint-suite/eslint-no-inline-object-types';
 import { noInlineReturnObjectRule } from '@lint-suite/eslint-no-inline-return-object';
+import { noInnerFunctionRule } from '@lint-suite/eslint-no-inner-function';
 import { noNestedObjectValueRule } from '@lint-suite/eslint-no-nested-object-value';
 import { noPublicWritableSignalRule } from '@lint-suite/eslint-no-public-writable-signal';
 import { noSpreadExpressionRule } from '@lint-suite/eslint-no-spread-expression';
@@ -47,6 +48,7 @@ const rules = {
   'no-grouped-condition': noGroupedConditionRule,
   'no-inline-object-types': noInlineObjectTypesRule,
   'no-inline-return-object': noInlineReturnObjectRule,
+  'no-inner-function': noInnerFunctionRule,
   'no-nested-object-value': noNestedObjectValueRule,
   'no-public-writable-signal': noPublicWritableSignalRule,
   'no-spread-expression': noSpreadExpressionRule,
@@ -82,6 +84,7 @@ const rules = {
  * - `no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `no-inline-object-types`: object type literals only as the body of a named type alias.
  * - `no-inline-return-object`: name an object literal before returning it.
+ * - `no-inner-function`: a named function inside another function moves out when it can.
  * - `no-nested-object-value`: name nested objects, arrays of objects, ternaries and call chains before using them as
  *   object property values.
  * - `no-public-writable-signal`: a service keeps its writable signals private.

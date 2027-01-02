@@ -50,6 +50,31 @@ const specProject = (configFilePath: string): SpecProject | undefined => {
   return project;
 };
 
+/** The file from `program` or `filesRead`. Any other source file below `folder` is read from disk and added to `filesRead`. */
+const sourceFileOf = (
+  fileName: string,
+  program: Program,
+  folder: string,
+  filesRead: Map<string, SourceFile>
+): SourceFile | undefined => {
+  const known = program.getSourceFile(fileName) ?? filesRead.get(fileName);
+  const isBelowFolder = fileName.startsWith(`${folder}/`);
+  const isReadable = isSource(fileName);
+  const isOwn = isBelowFolder && isReadable;
+
+  if (known !== undefined || !isOwn) return known;
+
+  const text = sys.readFile(fileName);
+
+  if (text === undefined) return undefined;
+
+  const sourceFile = createSourceFile(fileName, text, ScriptTarget.Latest, true);
+
+  filesRead.set(fileName, sourceFile);
+
+  return sourceFile;
+};
+
 /** Reads the files of `project` that `program` leaves out, and the files below its folder that they import. */
 const readSpecEdges = (program: Program, project: SpecProject | undefined): FileEdges[] => {
   if (!project) return [];
@@ -59,25 +84,6 @@ const readSpecEdges = (program: Program, project: SpecProject | undefined): File
   const read = new Map<string, SourceFile>();
   const isExternal: IsExternalFile = (sourceFile) => program.isSourceFileFromExternalLibrary(sourceFile);
 
-  const sourceFileOf = (fileName: string): SourceFile | undefined => {
-    const known = program.getSourceFile(fileName) ?? read.get(fileName);
-    const isBelowFolder = fileName.startsWith(`${folder}/`);
-    const isReadable = isSource(fileName);
-    const isOwn = isBelowFolder && isReadable;
-
-    if (known !== undefined || !isOwn) return known;
-
-    const text = sys.readFile(fileName);
-
-    if (text === undefined) return undefined;
-
-    const sourceFile = createSourceFile(fileName, text, ScriptTarget.Latest, true);
-
-    read.set(fileName, sourceFile);
-
-    return sourceFile;
-  };
-
   const onDisk: DiskResolver = (specifier) => {
     const containingFile = specifier.getSourceFile().fileName;
     const { resolvedModule } = resolveModuleName(specifier.text, containingFile, options, sys, cache);
@@ -85,11 +91,11 @@ const readSpecEdges = (program: Program, project: SpecProject | undefined): File
 
     if (resolvedModule === undefined || isPackage) return undefined;
 
-    return sourceFileOf(resolvedModule.resolvedFileName);
+    return sourceFileOf(resolvedModule.resolvedFileName, program, folder, read);
   };
 
   for (const fileName of fileNames) {
-    sourceFileOf(fileName);
+    sourceFileOf(fileName, program, folder, read);
   }
 
   const edges: FileEdges[] = [];

@@ -125,6 +125,45 @@ This is breaking, and most reports are in tests. Migration:
   `eslint --print-config <file>` shows. In Oxlint the rule is called
   `eslint-js/no-restricted-syntax`, with the same entry.
 
+### Named functions inside functions
+
+`typescript`, and so `recommended`, turns on a new rule at `error`, in ESLint and
+in Oxlint: `local/no-inner-function` from `@lint-suite/eslint-no-inner-function`.
+This is breaking. It reports a named function inside another function that can
+stand outside, where its parameters say what it needs:
+
+```ts
+const total = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate); // reported
+
+  return prices.map((price) => withTax(price));
+};
+```
+
+A function that uses `this` or a variable that changes is not reported. A callback
+that you pass on by its name is reported only when it uses nothing from around it.
+Test code is not checked. There is no auto-fix.
+
+Migration:
+
+- Move the function above the outer function, and pass the values that the message
+  names as arguments.
+- When the function uses a local type, move the type out together with the function.
+  When it uses a type parameter from around it, give it a type parameter of its own.
+- A pure function can also go to a `*.util.ts` file in `utils/`, with a spec.
+- From a `*.routes.ts` file with a route table, move it to a file of its own.
+- Run the rule again: when one function has moved, it can report the next one.
+
+Some functions have to stay inside although the rule reports them. Use a disable
+comment there:
+
+- A handler that has to be a new function for each call, because
+  `addEventListener()` and `removeEventListener()` or a `Set` compare it.
+- A function that uses a TypeScript `private` or `protected` member of the class
+  around it through another object, a private static member, or a private constructor.
+- A function inside a callback that is sent somewhere else as text, such as the one
+  of `page.evaluate()` or `executeScript()`.
+
 ### Preset for Fastify servers
 
 The new preset `fastify` checks the production `.ts` files of a server on

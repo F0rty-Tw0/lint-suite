@@ -29,6 +29,10 @@ export const ignoredDependencyMatcher = (patterns: string[]): NameMatcher => {
   return matches;
 };
 
+const isTestDirectory = (segment: string): boolean => {
+  return DEV_ONLY_DIRECTORIES.includes(segment);
+};
+
 /**
  * Whether a file at `projectPath` (POSIX, relative to its project root) is a
  * test or tool config file: a `*.spec.*` or `*.test.*` basename, a `test` or
@@ -42,9 +46,6 @@ export const isDevOnlyFile = (projectPath: string): boolean => {
   const isConfigFile = basename.includes(CONFIG_MARKER);
   const isInSource = segments.includes(SOURCE_DIRECTORY);
   const isToolConfig = isConfigFile && !isInSource;
-  const isTestDirectory = (segment: string): boolean => {
-    return DEV_ONLY_DIRECTORIES.includes(segment);
-  };
   const isInTestDirectory = segments.some(isTestDirectory);
 
   return isTestFile || isToolConfig || isInTestDirectory;

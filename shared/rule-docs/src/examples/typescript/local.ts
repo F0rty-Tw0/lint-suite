@@ -230,6 +230,23 @@ const doubled = (size: Size): Size => {
     note: '`eslint --fix` does this when the function declares its return type. It names the constant after the type, or `result` when that name is in use.'
   },
   {
+    rule: 'local/no-inner-function',
+    summary: 'Do not write a named function inside another function when it can stand outside. Pass the values it needs as arguments.',
+    wrong: `const pricesWithTax = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate);
+
+  return prices.map((price) => withTax(price));
+};
+`,
+    right: `const withTax = (price: number, rate: number): number => price * (1 + rate);
+
+const pricesWithTax = (prices: number[], rate: number): number[] => {
+  return prices.map((price) => withTax(price, rate));
+};
+`,
+    note: 'A function that uses `this` or a variable that changes may stay inside. So may a callback that you pass on by its name, when it uses values from around it. When it uses nothing from around it, move it out. The rule is off in test code.'
+  },
+  {
     rule: 'local/no-nested-object-value',
     summary: 'Keep the values in an object simple. Give a nested object, a list of objects, a `? :` or a chain of calls a name first.',
     wrong: `const order = {

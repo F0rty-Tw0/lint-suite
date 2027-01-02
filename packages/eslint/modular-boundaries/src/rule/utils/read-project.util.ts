@@ -14,17 +14,18 @@ type Manifests = {
 
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
 
-const readManifests = (root: string, readSet: ReadSet, errors: ConfigError[]): Manifests => {
-  const read = (name: string): JsonObject => {
-    const path = join(root, name);
+const readManifest = (root: string, name: string, readSet: ReadSet, errors: ConfigError[]): JsonObject => {
+  const path = join(root, name);
 
-    return readTrackedRecord(readSet, path, errors);
-  };
+  return readTrackedRecord(readSet, path, errors);
+};
+
+const readManifests = (root: string, readSet: ReadSet, errors: ConfigError[]): Manifests => {
   const manifests: Manifests = {
-    projectJson: read('project.json'),
-    packageJson: read('package.json'),
-    turboJson: read('turbo.json'),
-    moonYml: read('moon.yml')
+    projectJson: readManifest(root, 'project.json', readSet, errors),
+    packageJson: readManifest(root, 'package.json', readSet, errors),
+    turboJson: readManifest(root, 'turbo.json', readSet, errors),
+    moonYml: readManifest(root, 'moon.yml', readSet, errors)
   };
 
   return manifests;

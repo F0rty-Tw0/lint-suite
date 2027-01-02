@@ -20,6 +20,7 @@ const EXPECTED = [
   'no-grouped-condition',
   'no-inline-object-types',
   'no-inline-return-object',
+  'no-inner-function',
   'no-nested-object-value',
   'no-public-writable-signal',
   'no-spread-expression',
@@ -41,7 +42,7 @@ describe('FEATURE: local plugin', () => {
       expect(name).toBe('local');
     });
 
-    it('WHEN it is loaded THEN it holds the 27 type-free rules plus the kept no-call-in-condition registration', () => {
+    it('WHEN it is loaded THEN it holds the 28 type-free rules plus the kept no-call-in-condition registration', () => {
       const rules = localPlugin.rules ?? {};
 
       const ruleNames = Object.keys(rules).sort();

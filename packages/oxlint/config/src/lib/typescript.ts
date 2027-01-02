@@ -50,6 +50,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: object type literals only as the body of a named type alias.
  * - `local/no-inline-return-object`: name an object literal before returning it.
+ * - `local/no-inner-function`: a named function inside another function moves out when it can, and takes outer values as
+ *   arguments. A function that uses `this` or a variable that changes stays, and so does a callback with outer values.
  * - `local/no-nested-object-value`: name nested objects, arrays of objects, ternaries and call chains before using them
  *   as object property values.
  * - `local/no-spread-expression`: spread only a name or a member access, not an inline expression.
@@ -110,6 +112,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `typescript/no-inferrable-types` in `.stub.ts` files: `local/test-file-shape` requires typed stubs.
  * - `local/named-callback` in all test code, files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as
  *   `test/` and `*-e2e/`: test cases and their setup are long callbacks by nature.
+ * - `local/no-inner-function` in the same test code: a helper may stand inside the test that uses it.
  */
 export const typescript: OxlintConfig = {
   categories: { correctness: 'off' },

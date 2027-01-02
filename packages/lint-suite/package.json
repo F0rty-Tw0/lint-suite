@@ -47,6 +47,7 @@
     "@lint-suite/eslint-no-grouped-condition": "workspace:*",
     "@lint-suite/eslint-no-inline-object-types": "workspace:*",
     "@lint-suite/eslint-no-inline-return-object": "workspace:*",
+    "@lint-suite/eslint-no-inner-function": "workspace:*",
     "@lint-suite/eslint-no-nested-object-value": "workspace:*",
     "@lint-suite/eslint-no-public-writable-signal": "workspace:*",
     "@lint-suite/eslint-no-spread-expression": "workspace:*",

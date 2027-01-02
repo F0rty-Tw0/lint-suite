@@ -33,6 +33,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
  * - `local/no-inline-return-object`: never return an object literal inline; name it first. Fixes when the function declares
  *   its return type.
+ * - `local/no-inner-function`: a named function inside another function moves out when it can, and takes outer values as
+ *   arguments. A function that uses `this` or a variable that changes stays, and so does a callback with outer values.
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
  *   name first.
  * - `local/no-spread-expression`: spread only a name or a member access.
@@ -183,6 +185,7 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Turned off in all test code: files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as `test/` and
  * `*-e2e/`:
  * - `local/named-callback`: test cases and their setup are long callbacks by nature.
+ * - `local/no-inner-function`: a helper may stand inside the test that uses it.
  *
  * Turned off in `*.stories.ts`:
  * - `@typescript-eslint/naming-convention`: story exports are PascalCase, as in `export const Primary`.

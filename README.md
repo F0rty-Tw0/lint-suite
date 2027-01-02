@@ -86,6 +86,7 @@ equivalent umbrella rule unless you want duplicate reports.
 | [@lint-suite/eslint-no-grouped-condition](packages/eslint/no-grouped-condition/README.md)           | `no-grouped-condition`             |
 | [@lint-suite/eslint-no-inline-object-types](packages/eslint/no-inline-object-types/README.md)       | `no-inline-object-types`           |
 | [@lint-suite/eslint-no-inline-return-object](packages/eslint/no-inline-return-object/README.md)     | `no-inline-return-object`          |
+| [@lint-suite/eslint-no-inner-function](packages/eslint/no-inner-function/README.md)                 | `no-inner-function`                |
 | [@lint-suite/eslint-no-nested-object-value](packages/eslint/no-nested-object-value/README.md)       | `no-nested-object-value`           |
 | [@lint-suite/eslint-no-public-writable-signal](packages/eslint/no-public-writable-signal/README.md) | `no-public-writable-signal`        |
 | [@lint-suite/eslint-no-spread-expression](packages/eslint/no-spread-expression/README.md)           | `no-spread-expression`             |

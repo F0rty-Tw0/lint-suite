@@ -141,6 +141,7 @@
       "eslint-no-grouped-condition",
       "eslint-no-inline-object-types",
       "eslint-no-inline-return-object",
+      "eslint-no-inner-function",
       "eslint-no-nested-object-value",
       "eslint-no-public-writable-signal",
       "eslint-no-spread-expression",
