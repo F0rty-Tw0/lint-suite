@@ -30,8 +30,8 @@ const FIRST_PARAMETER = ':matches(Identifier.params:first-child[name!="this"], I
 const BINDING = ':matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])';
 // It reads another field, so it may stand below that field. A binding after it is still in order.
 const DERIVED_BINDING = '[value.callee.name="outputFromObservable"]';
-// `@angular-eslint/inject-at-top` wants such a field before the inputs.
-const INJECTED_FIELD = ':has(CallExpression[callee.name="inject"])';
+// `@angular-eslint/inject-at-top` wants such a field before the inputs. A function calls `inject()` later, so it does not count.
+const INJECTED_FIELD = ':has(CallExpression[callee.name="inject"]):not([value.type=/^(ArrowFunction|Function)Expression$/])';
 const LEGACY_BINDING = ':has(> Decorator[expression.callee.name=/^(Input|Output)$/])';
 
 // By house style, a method that returns an Observable ends in `$`. A private one may be the start that `defer()` calls.

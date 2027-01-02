@@ -161,6 +161,8 @@ const MEMBERS: [string, string[]][] = [
   ['private api = inject(Api);\nprivate total = signal(0);\npublic id = input(0);', ['bindings']],
   ['private api = inject(Api);\npublic id = input(0);\npublic saved = output<void>();\nprivate total = signal(0);', []],
   ['private plans = toSignal(inject(Api).plans$);\npublic id = input(0);', []],
+  ['private open = () => inject(Api);\npublic id = input(0);', ['bindings']],
+  ['private open = function () { return inject(Api); };\npublic id = input(0);', ['bindings']],
   ['constructor() {}\nprivate api = inject(Api);', ['constructor']],
   ['public id = input(0);\npublic saved = output<void>();\nprivate api = inject(Api);\nconstructor() {}\npublic save(): void {}', []],
   ['private static count = 0;\npublic id = input(0);', []],
