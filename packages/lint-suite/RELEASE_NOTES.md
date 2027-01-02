@@ -24,6 +24,12 @@ In `angular`:
   `matches` and `getElementsByTagName` with a custom element, such as
   `'app-language-menu select'`. Migration: use `viewChild()`, an input or output,
   or a method on a shared service.
+- `@angular-eslint/prefer-service-decorator`: `@Injectable({ providedIn: 'root' })`.
+  Migration: run `eslint --fix`, which writes `@Service()` and changes the import.
+  First change constructor parameters to `inject()`, as `prefer-inject` asks:
+  Angular does not compile them with `@Service()` (NG2028), and the fix does not
+  check that.
+  `@Service()` needs Angular 22; turn the rule off on an older version.
 
 The preset `angular` now registers our plugin as `local`, as `typescript` and
 `boundaries` already do. Give a plugin of your own another name.

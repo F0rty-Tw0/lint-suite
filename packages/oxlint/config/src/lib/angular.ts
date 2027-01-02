@@ -57,6 +57,8 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  * - `@angular-eslint/prefer-signals`: use readonly signals instead of `@Input()`, `@ViewChild()` and other legacy decorators;
  *   signal properties must be `readonly`.
  * - `@angular-eslint/use-injectable-provided-in`: injectables must set `providedIn` (not `null`), so they are tree-shakable.
+ * - `@angular-eslint/prefer-service-decorator`: `@Service()` instead of `@Injectable({ providedIn: 'root' })`; needs
+ *   Angular v22.
  * - `@angular-eslint/prefer-signal-model`: use `model()` instead of an `input` and `output` pair for two-way bindings.
  * - `@angular-eslint/prefer-host-metadata-property`: use the `host` metadata property instead of `@HostBinding` and
  *   `@HostListener`.
@@ -127,6 +129,7 @@ export const angular: OxlintConfig = {
           }
         ],
         '@angular-eslint/use-injectable-provided-in': ['error', { allowProvidedInNull: false }],
+        '@angular-eslint/prefer-service-decorator': 'error',
         '@angular-eslint/prefer-signal-model': ['error', { useTypeChecking: false }],
         '@angular-eslint/prefer-host-metadata-property': 'error',
         '@angular-eslint/no-implicit-take-until-destroyed': 'error',

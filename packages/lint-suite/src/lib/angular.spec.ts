@@ -27,4 +27,16 @@ describe('angular', () => {
 
     expect(ruleIds).toContain('@angular-eslint/reactive-context-must-read-signal');
   });
+
+  it.each([
+    ["@Injectable({ providedIn: 'root' })", true],
+    ["@Injectable({ providedIn: 'platform' })", false],
+    ['@Service()', false]
+  ])('reports %s as a service that should use @Service(): %s', async (decorator, expected) => {
+    const filePath = join(import.meta.dirname, 'angular.spec.ts');
+    const service = `import { Injectable, Service } from '@angular/core';\n\n${decorator}\nexport class Room {}\n`;
+    const ruleIds = await reportedRuleIds(eslint, service, filePath);
+
+    expect(ruleIds.includes('@angular-eslint/prefer-service-decorator')).toBe(expected);
+  });
 });

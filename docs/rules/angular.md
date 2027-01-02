@@ -149,9 +149,9 @@ Keep a writable signal of a service private. Give out `asReadonly()`, and change
 **Wrong**
 
 ```ts
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CartService {
   public readonly count = signal(0);
 }
@@ -160,9 +160,9 @@ export class CartService {
 **Right**
 
 ```ts
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CartService {
   private readonly items = signal(0);
 
@@ -390,9 +390,9 @@ Use `inject(DOCUMENT)` instead of the global `document` in components, directive
 **Wrong**
 
 ```ts
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PageTitle {
   public set(title: string): void {
     document.title = title;
@@ -403,9 +403,9 @@ export class PageTitle {
 **Right**
 
 ```ts
-import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { DOCUMENT, Service, inject } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PageTitle {
   private readonly document = inject(DOCUMENT);
 
@@ -645,6 +645,34 @@ export class Search {
 ```
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-output-readonly.md)
+
+### `@angular-eslint/prefer-service-decorator`
+
+Write `@Service()` instead of `@Injectable({ providedIn: 'root' })`. It means the same and is shorter.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartStorage {}
+```
+
+**Right**
+
+```ts
+import { Service } from '@angular/core';
+
+@Service()
+export class CartStorage {}
+```
+
+ESLint can fix this for you. Change constructor parameters to `inject()` first, because Angular does not allow them with `@Service()` (NG2028). `@Service()` needs Angular 22. Another `providedIn`, such as `platform`, and metadata such as `useClass` are not reported.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-service-decorator.md)
 
 ### `@angular-eslint/prefer-signal-model`
 
@@ -905,7 +933,7 @@ export class Checkout {}
 
 ### `@angular-eslint/use-injectable-provided-in`
 
-Set `providedIn` in `@Injectable()`, usually to `'root'`, so a service that nothing uses is left out of the build.
+Do not write `@Injectable()` without `providedIn`, so a service that nothing uses is left out of the build. For a service of the whole app, use `@Service()`.
 
 **Error**
 
@@ -921,9 +949,9 @@ export class CartStorage {}
 **Right**
 
 ```ts
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CartStorage {}
 ```
 
@@ -1006,9 +1034,9 @@ See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://g
 **Wrong**
 
 ```ts
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Viewport {
   public isWide(): boolean {
     return window.innerWidth > 1024;
@@ -1019,9 +1047,9 @@ export class Viewport {
 **Right**
 
 ```ts
-import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { DOCUMENT, Service, inject } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Viewport {
   private readonly view = inject(DOCUMENT).defaultView;
 
@@ -1305,9 +1333,9 @@ Use a lifecycle method only in a class where Angular calls it. A service has onl
 **Wrong**
 
 ```ts
-import { Injectable, type OnInit } from '@angular/core';
+import { Service, type OnInit } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Theme implements OnInit {
   public ngOnInit(): void {
     document.body.classList.add('dark');
@@ -1318,9 +1346,9 @@ export class Theme implements OnInit {
 **Right**
 
 ```ts
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Theme {
   public constructor() {
     document.body.classList.add('dark');
@@ -1596,11 +1624,11 @@ export class Checkout {
 **Right**
 
 ```ts
-import { inject, Injectable } from '@angular/core';
+import { Service, inject } from '@angular/core';
 
 import { CartStorage } from './cart-storage';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Checkout {
   private readonly storage = inject(CartStorage);
 

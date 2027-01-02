@@ -76,16 +76,16 @@ export class OrderListComponent {}
   {
     rule: 'local/no-public-writable-signal',
     summary: 'Keep a writable signal of a service private. Give out `asReadonly()`, and change the value in a method of the service.',
-    wrong: `import { Injectable, signal } from '@angular/core';
+    wrong: `import { Service, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CartService {
   public readonly count = signal(0);
 }
 `,
-    right: `import { Injectable, signal } from '@angular/core';
+    right: `import { Service, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CartService {
   private readonly items = signal(0);
 
@@ -119,17 +119,33 @@ export class Price {
   },
   {
     rule: '@angular-eslint/use-injectable-provided-in',
-    summary: "Set `providedIn` in `@Injectable()`, usually to `'root'`, so a service that nothing uses is left out of the build.",
+    summary:
+      'Do not write `@Injectable()` without `providedIn`, so a service that nothing uses is left out of the build. For a service of the whole app, use `@Service()`.',
     wrong: `import { Injectable } from '@angular/core';
 
 @Injectable()
 export class CartStorage {}
 `,
-    right: `import { Injectable } from '@angular/core';
+    right: `import { Service } from '@angular/core';
+
+@Service()
+export class CartStorage {}
+`
+  },
+  {
+    rule: '@angular-eslint/prefer-service-decorator',
+    summary: "Write `@Service()` instead of `@Injectable({ providedIn: 'root' })`. It means the same and is shorter.",
+    wrong: `import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class CartStorage {}
-`
+`,
+    right: `import { Service } from '@angular/core';
+
+@Service()
+export class CartStorage {}
+`,
+    note: 'ESLint can fix this for you. Change constructor parameters to `inject()` first, because Angular does not allow them with `@Service()` (NG2028). `@Service()` needs Angular 22. Another `providedIn`, such as `platform`, and metadata such as `useClass` are not reported.'
   },
   {
     rule: '@angular-eslint/prefer-signal-model',
@@ -396,18 +412,18 @@ export const addOne = (): void => {
     rule: '@angular-eslint/no-global-document',
     summary:
       'Use `inject(DOCUMENT)` instead of the global `document` in components, directives, pipes and services. The global does not exist when Angular renders on the server.',
-    wrong: `import { Injectable } from '@angular/core';
+    wrong: `import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PageTitle {
   public set(title: string): void {
     document.title = title;
   }
 }
 `,
-    right: `import { DOCUMENT, Injectable, inject } from '@angular/core';
+    right: `import { DOCUMENT, Service, inject } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PageTitle {
   private readonly document = inject(DOCUMENT);
 
@@ -606,18 +622,18 @@ export class Search {
     rule: 'no-restricted-globals',
     summary:
       'Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.',
-    wrong: `import { Injectable } from '@angular/core';
+    wrong: `import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Viewport {
   public isWide(): boolean {
     return window.innerWidth > 1024;
   }
 }
 `,
-    right: `import { DOCUMENT, Injectable, inject } from '@angular/core';
+    right: `import { DOCUMENT, Service, inject } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Viewport {
   private readonly view = inject(DOCUMENT).defaultView;
 

@@ -42,6 +42,8 @@ const ANGULAR_FILES = ['**/*.ts'];
  * - `@angular-eslint/prefer-signals`: use readonly signal inputs and queries instead of `@Input()`, `@ViewChild()` and
  *   other legacy decorators.
  * - `@angular-eslint/use-injectable-provided-in`: `@Injectable()` must set `providedIn` so the service is tree-shakable.
+ * - `@angular-eslint/prefer-service-decorator`: `@Service()` instead of `@Injectable({ providedIn: 'root' })`; needs
+ *   Angular v22.
  * - `@angular-eslint/prefer-signal-model`: use `model()` instead of an input and output pair for two-way binding.
  * - `@angular-eslint/no-uncalled-signals`: flags logic on a signal itself where its value (`signal()`) was meant.
  * - `@angular-eslint/prefer-host-metadata-property`: use the `host` metadata property instead of `@HostBinding()` and
@@ -125,6 +127,7 @@ export const angular = defineConfig([
       '@angular-eslint/prefer-on-push-component-change-detection': 'error', // v22: flags only explicit opt-out of OnPush (omission now means OnPush)
       '@angular-eslint/prefer-signals': 'error',
       '@angular-eslint/use-injectable-provided-in': 'error',
+      '@angular-eslint/prefer-service-decorator': 'error', // v22: @Service() means @Injectable({ providedIn: 'root' })
       '@angular-eslint/prefer-signal-model': 'error',
       '@angular-eslint/no-uncalled-signals': 'error',
       '@angular-eslint/prefer-host-metadata-property': 'error',

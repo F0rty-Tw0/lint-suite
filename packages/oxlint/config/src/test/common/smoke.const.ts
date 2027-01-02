@@ -105,6 +105,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
     file: 'libs/shared/src/modular-boundaries.ts'
   },
   {
+    rule: '@angular-eslint/prefer-service-decorator',
+    file: 'libs/shared/src/domain-logic/room.service.ts'
+  },
+  {
     rule: '@angular-eslint/prefer-output-readonly',
     file: 'apps/shell/src/angular.component.ts'
   },
