@@ -40,7 +40,10 @@ export const PAGE_SAMPLES: Readonly<Record<PageId, SampleFile[]>> = {
     { name: 'src/app/feature/a/x.ts', label: 'src/app/feature/*/*.ts' },
     { name: 'src/app/feature/a/b/x.ts', label: 'src/app/feature/*/*/*.ts' }
   ],
-  'angular-template': [{ name: 'x.component.html', label: '*.component.html' }],
+  'angular-template': [
+    { name: 'x.component.html', label: '*.component.html' },
+    { name: 'index.html', label: 'index.html' }
+  ],
   rxjs: [
     { name: 'x.ts', label: '*.ts' },
     { name: 'x.spec.ts', label: '*.spec.ts' }

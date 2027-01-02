@@ -13,6 +13,7 @@ import { reportedRuleIds } from './test/utils/reported-rule-ids.spec.util.ts';
 const BEM_CLASS_RULE = 'lint-suite-angular-template/bem-class-pattern';
 const COMMENTED_CODE_RULE = 'lint-suite-angular-template/no-commented-out-code';
 const MODIFIER_RULE = 'lint-suite-angular-template/no-modifier-without-base';
+const NG_SRC_RULE = '@angular-eslint/template/prefer-ngsrc';
 
 const eslint = new ESLint({
   overrideConfigFile: true,
@@ -98,6 +99,22 @@ describe('angularTemplate', () => {
     const ruleIds = await reportedRuleIds(eslint, code, filePath);
 
     expect(ruleIds).not.toContain(COMMENTED_CODE_RULE);
+  });
+
+  it('reports an image with src in a template', async () => {
+    const filePath = join(import.meta.dirname, 'x.component.html');
+    const code = '<img alt="Red shoe" src="/red-shoe.jpg" />';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).toContain(NG_SRC_RULE);
+  });
+
+  it('accepts an image with src in index.html, which Angular does not compile', async () => {
+    const filePath = join(import.meta.dirname, 'index.html');
+    const code = '<img alt="Red shoe" src="/red-shoe.jpg" />';
+    const ruleIds = await reportedRuleIds(eslint, code, filePath);
+
+    expect(ruleIds).not.toContain(NG_SRC_RULE);
   });
 
   it('carries the version of all four rule packages, so the ESLint cache sees an upgrade', async () => {

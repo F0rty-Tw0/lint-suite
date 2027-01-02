@@ -54,7 +54,7 @@ const lintSuiteAngularTemplatePlugin: ESLint.Plugin = { meta, rules };
  * - `@angular-eslint/template/no-distracting-elements`: no distracting elements such as `<marquee>` or `<blink>`.
  * - `@angular-eslint/template/prefer-control-flow`: use built-in control flow (`@if`, `@for`) instead of `*ngIf` and `*ngFor`.
  * - `@angular-eslint/template/prefer-self-closing-tags`: an element with no content uses a self-closing tag.
- * - `@angular-eslint/template/prefer-ngsrc`: `<img>` uses `ngSrc` instead of `src`.
+ * - `@angular-eslint/template/prefer-ngsrc`: `<img>` uses `ngSrc` instead of `src`. Off in `index.html`.
  * - `@angular-eslint/template/prefer-built-in-pipes`: use built-in pipes such as `lowercase` instead of JS methods.
  * - `@angular-eslint/template/no-interpolation-in-attributes`: use property binding instead of interpolation in attributes.
  * - `@angular-eslint/template/no-nested-tags`: no `<p>` inside `<p>` and no `<a>` inside `<a>`.
@@ -155,6 +155,13 @@ export const angularTemplate = defineConfig([
           ]
         }
       ]
+    }
+  },
+  {
+    // Angular does not compile a page, so nothing there reads ngSrc.
+    files: ['**/index.html'],
+    rules: {
+      '@angular-eslint/template/prefer-ngsrc': 'off'
     }
   }
 ]);

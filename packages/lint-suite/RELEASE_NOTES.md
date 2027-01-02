@@ -398,6 +398,9 @@ These repairs remove wrong reports, and a crash.
   style belongs to a component with another file name, when the `templateUrl` of
   that component names the template, such as `landing.component.ts` with
   `./hero.component.html`.
+- `@angular-eslint/template/prefer-ngsrc` is off in `index.html`. Angular does not
+  compile such a page, so `ngSrc` has no effect there. Migration: remove the disable
+  comments for it, which are now unused.
 - `lint-suite/no-unused-classes`, a Stylelint rule, reads the classes set with
   `ngClass="card"`, `[className]`, `[attr.class]` and `[classList]`, and no longer
   reports them as unused. A value there that cannot be read, such as
