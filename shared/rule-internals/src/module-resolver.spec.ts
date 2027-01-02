@@ -1,11 +1,11 @@
 import { mkdirSync, symlinkSync } from 'node:fs';
 
-import { STALE_AFTER_MS } from '@lint-suite/rule-internals/timed-cache.ts';
 import type { FixtureWorkspace } from '@lint-suite/rule-test-support/common/fixture-workspace.type.ts';
 import { writeFiles, writeTempWorkspace } from '@lint-suite/rule-test-support/utils/temp-workspace.spec.util.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { workspaceFile } from './module-resolver.ts';
+import { STALE_AFTER_MS } from './timed-cache.ts';
 
 const APP = 'apps/web/src/main.ts';
 

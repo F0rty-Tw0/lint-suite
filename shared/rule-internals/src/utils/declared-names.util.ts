@@ -15,7 +15,7 @@ import {
 } from 'typescript';
 import type { ArrayBindingElement, BindingName, Statement } from 'typescript';
 
-import { DEFAULT_EXPORT } from '../common/barrel-layers.const.ts';
+import { DEFAULT_EXPORT } from '../common/module-exports.const.ts';
 
 const boundNames = (name: BindingName): string[] => {
   if (isIdentifier(name)) return [name.text];

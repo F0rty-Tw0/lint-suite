@@ -1,7 +1,6 @@
-import { createFileCache, readCached } from '@lint-suite/rule-internals/file-cache.ts';
-
-import { DEFAULT_EXPORT } from './common/barrel-layers.const.ts';
-import type { ExportOrigin, ExportTable, ExportedName } from './common/barrel-layers.type.ts';
+import { DEFAULT_EXPORT } from './common/module-exports.const.ts';
+import type { ExportOrigin, ExportTable, ExportedName } from './common/module-exports.type.ts';
+import { createFileCache, readCached } from './file-cache.ts';
 import { workspaceFile } from './module-resolver.ts';
 import { exportTableOf } from './utils/export-table.util.ts';
 

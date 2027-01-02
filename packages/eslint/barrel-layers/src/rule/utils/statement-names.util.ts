@@ -1,19 +1,14 @@
+import { DEFAULT_EXPORT } from '@lint-suite/rule-internals/common/module-exports.const.ts';
+import { moduleName } from '@lint-suite/rule-internals/utils/module-name.util.ts';
 import { TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
 
-import { DEFAULT_EXPORT } from '../common/barrel-layers.const.ts';
 import type { UsedName } from '../common/barrel-layers.type.ts';
 import { namesReadFromVariable } from './used-names.util.ts';
 
 type SourceCode = Readonly<TSESLint.SourceCode>;
 
 const { AST_NODE_TYPES } = TSESTree;
-
-export const moduleName = (node: TSESTree.Identifier | TSESTree.StringLiteral): string => {
-  if (node.type === AST_NODE_TYPES.Identifier) return node.name;
-
-  return node.value;
-};
 
 const bracedName = (node: TSESTree.ImportClause): string[] => {
   if (node.type !== AST_NODE_TYPES.ImportSpecifier) return [];

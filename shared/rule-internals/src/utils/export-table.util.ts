@@ -9,8 +9,8 @@ import {
 } from 'typescript';
 import type { ExportAssignment, ExportDeclaration, ExportSpecifier, Statement } from 'typescript';
 
-import { DEFAULT_EXPORT } from '../common/barrel-layers.const.ts';
-import type { ExportTable, ExportedName, ReExport } from '../common/barrel-layers.type.ts';
+import { DEFAULT_EXPORT } from '../common/module-exports.const.ts';
+import type { ExportTable, ExportedName, ReExport } from '../common/module-exports.type.ts';
 import { declaredExports } from './declared-names.util.ts';
 import { importedBindings } from './imported-bindings.util.ts';
 

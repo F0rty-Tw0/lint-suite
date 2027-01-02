@@ -81,12 +81,13 @@ The rule reads these settings of `eslint-plugin-boundaries`: every setting that 
 | `export { X } from`                                                       | the file that declares `X`              |
 | `export * from`, `export * as all from`                                   | every file behind the barrel, each once |
 | `import * as ns from`, then `ns.X`, the type `ns.X` or `const { X } = ns` | the file that declares `X`              |
+| `import ns = require('…')`, then the same as for `import * as ns`         | the file that declares `X`              |
 | `const { X } = await import()`, `(await import()).X`                      | the file that declares `X`              |
 | `const ns = await import()`, then `ns.X`                                  | the file that declares `X`              |
 | `import().then((m) => m.X)`, `import().then(({ X }) => X)`                | the file that declares `X`              |
 | the type `import('…').X`                                                  | the file that declares `X`              |
 
-Inside the barrels the rule follows renamed names, default exports, `export *`, `export * as ns`, a name that is imported first and exported later, barrels behind barrels, and barrels that import each other. A barrel can be a workspace package, or a file of the same project that lies in no layer.
+Inside the barrels the rule follows renamed names, default exports, `export *`, `export * as ns`, a name that is imported first and exported later, barrels behind barrels, and barrels that import each other. A barrel can be a workspace package, or a file of the same project that lies in no layer, such as the API of a feature slice, `src/users/api/index.ts`.
 
 The message names the file that declares the name, its layer, and what to do instead. The advice depends on the layer of the importing file.
 
@@ -100,7 +101,7 @@ Linked workspace packages are judged by their real path. Folders and files are l
 
 - Test code: `*.spec.*`, `*.test.*`, `*.e2e.*`, `*.e2e-spec.*`, `*.stories.*`, `*.story.*`, `*.stub.*` and `*.mock.*`, and every file below `test/`, `tests/`, `testing/`, `e2e/`, `__tests__/` or `__mocks__/`. `boundaries/dependencies` does check direct imports there.
 - npm packages. Nothing in `node_modules` is followed, except links to workspace packages.
-- `require('…')` and `import name = require('…')`.
+- Calls of `require('…')`. `import name = require('…')` is checked.
 - A namespace that is passed on whole, such as `show(ns)`, and a member that is only known at runtime, such as `ns[name]`.
 - A dynamic `import()` that is kept or passed on, such as `const later = import('@app/core')` or `import('@app/core').then(show)`.
 - A namespace behind a cast or `!`, such as `(ns as Core).X` and `ns!.X`, and a module that is assigned later, such as `({ X } = ns)` or `core = await import('@app/core')`.
@@ -121,6 +122,11 @@ import { DeckService } from '@app/core';
 import { ButtonComponent } from '@app/core'; // declared in libs/core/src/ui/button.component.ts
 ```
 
+```ts
+// src/orders/domain-logic/list-orders.ts
+import { findUser } from '../../users/api'; // declared in src/users/data-access/find-user.ts
+```
+
 ## Invalid examples
 
 ```ts
@@ -136,6 +142,13 @@ import { DeckService } from '@app/core';
 ```text
 'DeckService' comes from 'libs/core/src/domain-logic/deck.service.ts', in the layer 'domain-logic'. The layer 'ui' must not import it, also not through '@app/core'. Pass the value in as an input, or inject the service in `feature`.
 ```
+
+```ts
+// src/orders/feature/orders.page.ts
+import { findUser } from '../../users/api'; // declared in src/users/data-access/find-user.ts
+```
+
+Read and write through `domain-logic`.
 
 ```ts
 // apps/web/src/app/deck/domain-logic/load-page.ts

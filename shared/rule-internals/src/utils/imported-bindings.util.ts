@@ -1,8 +1,8 @@
 import { isImportDeclaration, isNamespaceImport, isStringLiteral } from 'typescript';
 import type { ImportClause, NamedImportBindings, Statement } from 'typescript';
 
-import { DEFAULT_EXPORT } from '../common/barrel-layers.const.ts';
-import type { ReExport } from '../common/barrel-layers.type.ts';
+import { DEFAULT_EXPORT } from '../common/module-exports.const.ts';
+import type { ReExport } from '../common/module-exports.type.ts';
 
 type Binding = [string, ReExport];
 

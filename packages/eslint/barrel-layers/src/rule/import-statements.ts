@@ -1,9 +1,11 @@
+import { exportedNames } from '@lint-suite/rule-internals/module-exports.ts';
+import { moduleName } from '@lint-suite/rule-internals/utils/module-name.util.ts';
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import type { ImportStatement, UsedName } from './common/barrel-layers.type.ts';
-import { exportedNames } from './module-exports.ts';
-import { importSpecifiers, importedNames, moduleName, reExportedNames } from './utils/statement-names.util.ts';
-import { dynamicImportNames, importTypeNames } from './utils/used-names.util.ts';
+import { importSpecifiers, importedNames, reExportedNames } from './utils/statement-names.util.ts';
+import { dynamicImportNames, importTypeNames, namesReadFromVariable } from './utils/used-names.util.ts';
 
 const everyName = (node: TSESTree.Node, target: string): UsedName[] => {
   const toUsedName = (name: string): UsedName => {
@@ -49,6 +51,16 @@ export const importStatements = (
       const usedNames = (): UsedName[] => importTypeNames(node);
 
       visit({ sourceNode: node.source, kind: 'type', nodeKind: 'dynamic-import', specifiers: [], usedNames });
+    },
+    TSImportEqualsDeclaration(node): void {
+      const { id, importKind, moduleReference } = node;
+
+      // `import a = ns.b` has no source.
+      if (moduleReference.type !== AST_NODE_TYPES.TSExternalModuleReference) return;
+
+      const usedNames = (): UsedName[] => namesReadFromVariable(sourceCode, node, id.name);
+
+      visit({ sourceNode: moduleReference.expression, kind: importKind, nodeKind: 'require', specifiers: [], usedNames });
     }
   };
 

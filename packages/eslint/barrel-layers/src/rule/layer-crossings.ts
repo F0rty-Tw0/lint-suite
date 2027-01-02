@@ -1,7 +1,8 @@
+import type { ExportOrigin } from '@lint-suite/rule-internals/common/module-exports.type.ts';
+import { exportOrigin } from '@lint-suite/rule-internals/module-exports.ts';
 import type { TSESTree } from '@typescript-eslint/utils';
 
-import type { ExportOrigin, ImportJudge, ImportVerdict, UsedName } from './common/barrel-layers.type.ts';
-import { exportOrigin } from './module-exports.ts';
+import type { ImportJudge, ImportVerdict, UsedName } from './common/barrel-layers.type.ts';
 
 type LayerCrossing = {
   readonly node: TSESTree.Node;

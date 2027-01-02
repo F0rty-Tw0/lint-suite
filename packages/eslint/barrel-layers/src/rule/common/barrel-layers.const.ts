@@ -2,8 +2,6 @@ import type { ESLintUtils, JSONSchema, TSESLint } from '@typescript-eslint/utils
 
 import type { MessageIds, Options } from './barrel-layers.type.ts';
 
-export const DEFAULT_EXPORT = 'default';
-
 /** What to do instead, by the layer of the importing file. */
 export const LAYER_ADVICE: ReadonlyMap<string, string> = new Map([
   ['ui', 'Pass the value in as an input, or inject the service in `feature`.'],

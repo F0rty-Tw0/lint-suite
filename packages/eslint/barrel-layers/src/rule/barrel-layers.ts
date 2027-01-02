@@ -1,5 +1,6 @@
 import { TEST_CODE_PATH } from '@lint-suite/rule-internals/common/test-folder.const.ts';
 import { workspacePath } from '@lint-suite/rule-internals/file-path.ts';
+import { workspaceFile } from '@lint-suite/rule-internals/module-resolver.ts';
 import { literalText } from '@lint-suite/rule-internals/utils/literal-text.util.ts';
 import { withoutTypeWrapper } from '@lint-suite/rule-internals/utils/type-wrapper.util.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
@@ -10,7 +11,6 @@ import type { ImportJudge, ImportSite, ImportStatement, MessageIds, Options } fr
 import { importStatements } from './import-statements.ts';
 import { layerCrossings } from './layer-crossings.ts';
 import { boundarySettings, hasPolicies, importVerdict } from './layer-verdict.ts';
-import { workspaceFile } from './module-resolver.ts';
 import { verdictText } from './utils/message-data.util.ts';
 
 const createRule = ESLintUtils.RuleCreator(

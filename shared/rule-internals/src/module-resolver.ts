@@ -1,7 +1,6 @@
 import { isBuiltin } from 'node:module';
 import { dirname } from 'node:path';
 
-import { timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
 import {
   ModuleResolutionKind,
   createModuleResolutionCache,
@@ -13,6 +12,8 @@ import {
   sys
 } from 'typescript';
 import type { CompilerOptions, ModuleResolutionCache, ParseConfigHost } from 'typescript';
+
+import { timedCache } from './timed-cache.ts';
 
 type TypeScriptProject = {
   readonly options: CompilerOptions;
@@ -67,7 +68,7 @@ const projectOf = timedCache(readProject);
 const configFileOf = timedCache((folder) => findConfigFile(folder, fileExists) ?? NO_CONFIG);
 
 /** A barrel with many `export *` asks for the same files again for each imported name. */
-const realPathOf = timedCache((file) => sys.realpath?.(file) ?? file);
+export const realPathOf = timedCache((file) => sys.realpath?.(file) ?? file);
 
 const resolveWith = (configFile: string, source: string, importer: string): string | undefined => {
   const { options, resolutions } = projectOf(configFile);

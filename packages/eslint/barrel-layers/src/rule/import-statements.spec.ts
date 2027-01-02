@@ -13,7 +13,9 @@ const STATEMENTS: [string, string][] = [
   ["export * from './a';", 'value export '],
   ["export type * from './a';", 'type export '],
   ["import('./a');", 'value dynamic-import '],
-  ["let value: import('./a').A;", 'type dynamic-import ']
+  ["let value: import('./a').A;", 'type dynamic-import '],
+  ["import a = require('./a');", 'value require '],
+  ["import type a = require('./a');", 'type require ']
 ];
 
 const describeStatement = ({ kind, nodeKind, specifiers }: ImportStatement): string => {
@@ -37,9 +39,9 @@ describe('FEATURE: import statements', () => {
     });
   });
 
-  describe('GIVEN an export without a source', () => {
-    it('WHEN the file is read THEN nothing is visited', () => {
-      const statements = visited('export const a = 1;');
+  describe('GIVEN a statement without a source', () => {
+    it.each(['export const a = 1;', 'import a = ns.b;'])('WHEN it is "%s" THEN nothing is visited', (code) => {
+      const statements = visited(code);
 
       expect(statements).toStrictEqual([]);
     });

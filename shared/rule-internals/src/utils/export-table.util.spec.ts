@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ExportTable, ExportedName } from '../common/barrel-layers.type.ts';
+import type { ExportTable, ExportedName } from '../common/module-exports.type.ts';
 import { exportTableOf } from './export-table.util.ts';
 
 const tableOf = (text: string): ExportTable => exportTableOf(text, '/workspace/index.ts');
