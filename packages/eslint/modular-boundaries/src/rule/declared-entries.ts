@@ -25,7 +25,8 @@ export const sectionMember = (root: ObjectNode, section: DependencySection): Mem
 
 /** The object value of the root's `section`; `undefined` when absent or not an object. */
 export const sectionObject = (root: ObjectNode, section: DependencySection): ObjectNode | undefined => {
-  const value = sectionMember(root, section)?.value;
+  const member = sectionMember(root, section);
+  const value = member?.value;
 
   if (value?.type !== 'Object') return undefined;
 

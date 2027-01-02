@@ -57,9 +57,10 @@ const declarationCompilerOptions = (context: BuildPackageContext, parsed: ts.Par
   return umbrellaOptions;
 };
 
+const readSource = (path: string): string | undefined => ts.sys.readFile(path);
+
 const parsedPackageConfig = (context: BuildPackageContext): ts.ParsedCommandLine => {
   const configPath = resolve(context.packageRoot, 'tsconfig.lib.json');
-  const readSource = (path: string): string | undefined => ts.sys.readFile(path);
   const config = ts.readConfigFile(configPath, readSource);
 
   if (config.error) {

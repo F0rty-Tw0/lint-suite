@@ -89,7 +89,7 @@ const templateSourceOf = (
   versions: TemplateFileVersion[]
 ): TemplateSource | null => {
   const { declaration, template, valid } = angularClass;
-  const fileName = declaration.getSourceFile().fileName;
+  const { fileName } = declaration.getSourceFile();
   const className = declaration.name?.text ?? '(anonymous)';
 
   if (!valid) {

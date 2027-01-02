@@ -113,7 +113,9 @@ const AT_RULES = [
 
 const parsedNodes = (code: string): ChildNode[] => {
   try {
-    return parse(code).nodes;
+    const { nodes } = parse(code);
+
+    return nodes;
   } catch {
     return [];
   }

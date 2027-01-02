@@ -5,18 +5,18 @@ export const ANGULAR_RECOMMENDED_EXAMPLES: RuleExample[] = [
     rule: '@angular-eslint/contextual-lifecycle',
     summary:
       'Use a lifecycle method only in a class where Angular calls it. A service has only `ngOnDestroy`, so put its start code in the constructor.',
-    wrong: `import { Injectable, type OnInit } from '@angular/core';
+    wrong: `import { Service, type OnInit } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Theme implements OnInit {
   public ngOnInit(): void {
     document.body.classList.add('dark');
   }
 }
 `,
-    right: `import { Injectable } from '@angular/core';
+    right: `import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Theme {
   public constructor() {
     document.body.classList.add('dark');
@@ -197,11 +197,11 @@ export class Checkout {
   }
 }
 `,
-    right: `import { inject, Injectable } from '@angular/core';
+    right: `import { Service, inject } from '@angular/core';
 
 import { CartStorage } from './cart-storage';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Checkout {
   private readonly storage = inject(CartStorage);
 

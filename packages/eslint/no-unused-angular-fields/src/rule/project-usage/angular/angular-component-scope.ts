@@ -26,7 +26,9 @@ const scopedClasses = (classes: ClassLikeDeclaration[], discovery: Discovery): C
   const scoped: ClassLikeDeclaration[] = [];
 
   for (const declaration of classes) {
-    if (declaration.getSourceFile().isDeclarationFile) continue;
+    const { isDeclarationFile } = declaration.getSourceFile();
+
+    if (isDeclarationFile) continue;
 
     const kind = classDecoratorKind(declaration, discovery);
 

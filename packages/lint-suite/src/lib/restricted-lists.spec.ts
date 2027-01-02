@@ -7,6 +7,7 @@ import {
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import type { SyntaxRestriction } from '@lint-suite/rule-internals/common/preset-options.type.ts';
 import {
+  DERIVED_TYPE_RESTRICTION,
   ENUM_RESTRICTION,
   NAMESPACE_RESTRICTION,
   VOID_VALUE_FROM_RESTRICTION
@@ -33,8 +34,13 @@ const vitestFirst = new ESLint({
   overrideConfig: [...typescript, ...vitest, ...angular]
 });
 
-const ACTION_LIST: SyntaxRestriction[] = [ENUM_RESTRICTION, VOID_VALUE_FROM_RESTRICTION];
-const BASE_LIST: SyntaxRestriction[] = [ENUM_RESTRICTION, NAMESPACE_RESTRICTION, VOID_VALUE_FROM_RESTRICTION];
+const ACTION_LIST: SyntaxRestriction[] = [ENUM_RESTRICTION, VOID_VALUE_FROM_RESTRICTION, DERIVED_TYPE_RESTRICTION];
+const BASE_LIST: SyntaxRestriction[] = [
+  ENUM_RESTRICTION,
+  NAMESPACE_RESTRICTION,
+  VOID_VALUE_FROM_RESTRICTION,
+  DERIVED_TYPE_RESTRICTION
+];
 const TEST_LIST: SyntaxRestriction[] = [
   ...BASE_LIST,
   EXISTENCE_RESTRICTION,

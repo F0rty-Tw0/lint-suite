@@ -190,6 +190,12 @@ catalogs:
       specifier: 4.20.3
       version: 4.20.3
   boundaries:
+    '@boundaries/config':
+      specifier: 1.0.3
+      version: 1.0.3
+    '@boundaries/policies':
+      specifier: 1.1.0
+      version: 1.1.0
     eslint-plugin-boundaries:
       specifier: 7.4.5
       version: 7.4.5
@@ -447,6 +453,34 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/eslint/barrel-layers:
+    dependencies:
+      '@boundaries/config':
+        specifier: catalog:boundaries
+        version: 1.0.3
+      '@boundaries/policies':
+        specifier: catalog:boundaries
+        version: 1.1.0
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/eslint/bem-class-pattern:
     dependencies:
       '@angular/compiler':
@@ -475,6 +509,31 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/eslint/call-result-name:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      typescript-eslint:
+        specifier: catalog:dev
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/eslint/chain-fits-line:
     dependencies:
       '@typescript-eslint/utils':
@@ -495,6 +554,28 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/eslint/chain-receiver-name:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/eslint/component-folder:
     dependencies:
       '@typescript-eslint/utils':
         specifier: catalog:typescript
@@ -558,6 +639,28 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/eslint/file-kind-placement:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/eslint/layer-packages:
     dependencies:
       '@typescript-eslint/utils':
         specifier: catalog:typescript
@@ -748,6 +851,31 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/eslint/no-component-tag-query:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      postcss-selector-parser:
+        specifier: catalog:styles
+        version: 7.2.1
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/eslint/no-cross-slice-import:
     dependencies:
       '@typescript-eslint/utils':
@@ -833,6 +961,31 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/eslint/no-inner-function:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      typescript-eslint:
+        specifier: catalog:dev
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/eslint/no-modifier-without-base:
     dependencies:
       '@angular/compiler':
@@ -862,6 +1015,28 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/eslint/no-nested-object-value:
+    dependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:typescript
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      eslint:
+        specifier: catalog:base
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: catalog:typescript-compatibility
+        version: 6.0.3
+    devDependencies:
+      '@lint-suite/rule-internals':
+        specifier: workspace:*
+        version: link:../../../shared/rule-internals
+      '@lint-suite/rule-test-support':
+        specifier: workspace:*
+        version: link:../../../shared/rule-test-support
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/eslint/no-public-writable-signal:
     dependencies:
       '@typescript-eslint/utils':
         specifier: catalog:typescript
@@ -1176,15 +1351,24 @@ importers:
       '@lint-suite/eslint-arrow-fits-line':
         specifier: workspace:*
         version: link:../eslint/arrow-fits-line
+      '@lint-suite/eslint-barrel-layers':
+        specifier: workspace:*
+        version: link:../eslint/barrel-layers
       '@lint-suite/eslint-bem-class-pattern':
         specifier: workspace:*
         version: link:../eslint/bem-class-pattern
+      '@lint-suite/eslint-call-result-name':
+        specifier: workspace:*
+        version: link:../eslint/call-result-name
       '@lint-suite/eslint-chain-fits-line':
         specifier: workspace:*
         version: link:../eslint/chain-fits-line
       '@lint-suite/eslint-chain-receiver-name':
         specifier: workspace:*
         version: link:../eslint/chain-receiver-name
+      '@lint-suite/eslint-component-folder':
+        specifier: workspace:*
+        version: link:../eslint/component-folder
       '@lint-suite/eslint-explicit-accessibility':
         specifier: workspace:*
         version: link:../eslint/explicit-accessibility
@@ -1194,6 +1378,9 @@ importers:
       '@lint-suite/eslint-file-kind-placement':
         specifier: workspace:*
         version: link:../eslint/file-kind-placement
+      '@lint-suite/eslint-layer-packages':
+        specifier: workspace:*
+        version: link:../eslint/layer-packages
       '@lint-suite/eslint-max-condition-operands':
         specifier: workspace:*
         version: link:../eslint/max-condition-operands
@@ -1215,6 +1402,9 @@ importers:
       '@lint-suite/eslint-no-commented-out-code':
         specifier: workspace:*
         version: link:../eslint/no-commented-out-code
+      '@lint-suite/eslint-no-component-tag-query':
+        specifier: workspace:*
+        version: link:../eslint/no-component-tag-query
       '@lint-suite/eslint-no-cross-slice-import':
         specifier: workspace:*
         version: link:../eslint/no-cross-slice-import
@@ -1227,12 +1417,18 @@ importers:
       '@lint-suite/eslint-no-inline-return-object':
         specifier: workspace:*
         version: link:../eslint/no-inline-return-object
+      '@lint-suite/eslint-no-inner-function':
+        specifier: workspace:*
+        version: link:../eslint/no-inner-function
       '@lint-suite/eslint-no-modifier-without-base':
         specifier: workspace:*
         version: link:../eslint/no-modifier-without-base
       '@lint-suite/eslint-no-nested-object-value':
         specifier: workspace:*
         version: link:../eslint/no-nested-object-value
+      '@lint-suite/eslint-no-public-writable-signal':
+        specifier: workspace:*
+        version: link:../eslint/no-public-writable-signal
       '@lint-suite/eslint-no-spread-expression':
         specifier: workspace:*
         version: link:../eslint/no-spread-expression
@@ -1366,18 +1562,30 @@ importers:
       '@lint-suite/eslint-arrow-fits-line':
         specifier: workspace:*
         version: link:../../eslint/arrow-fits-line
+      '@lint-suite/eslint-barrel-layers':
+        specifier: workspace:*
+        version: link:../../eslint/barrel-layers
+      '@lint-suite/eslint-call-result-name':
+        specifier: workspace:*
+        version: link:../../eslint/call-result-name
       '@lint-suite/eslint-chain-fits-line':
         specifier: workspace:*
         version: link:../../eslint/chain-fits-line
       '@lint-suite/eslint-chain-receiver-name':
         specifier: workspace:*
         version: link:../../eslint/chain-receiver-name
+      '@lint-suite/eslint-component-folder':
+        specifier: workspace:*
+        version: link:../../eslint/component-folder
       '@lint-suite/eslint-explicit-accessibility':
         specifier: workspace:*
         version: link:../../eslint/explicit-accessibility
       '@lint-suite/eslint-file-kind-placement':
         specifier: workspace:*
         version: link:../../eslint/file-kind-placement
+      '@lint-suite/eslint-layer-packages':
+        specifier: workspace:*
+        version: link:../../eslint/layer-packages
       '@lint-suite/eslint-max-condition-operands':
         specifier: workspace:*
         version: link:../../eslint/max-condition-operands
@@ -1399,6 +1607,9 @@ importers:
       '@lint-suite/eslint-no-commented-out-code':
         specifier: workspace:*
         version: link:../../eslint/no-commented-out-code
+      '@lint-suite/eslint-no-component-tag-query':
+        specifier: workspace:*
+        version: link:../../eslint/no-component-tag-query
       '@lint-suite/eslint-no-cross-slice-import':
         specifier: workspace:*
         version: link:../../eslint/no-cross-slice-import
@@ -1411,9 +1622,15 @@ importers:
       '@lint-suite/eslint-no-inline-return-object':
         specifier: workspace:*
         version: link:../../eslint/no-inline-return-object
+      '@lint-suite/eslint-no-inner-function':
+        specifier: workspace:*
+        version: link:../../eslint/no-inner-function
       '@lint-suite/eslint-no-nested-object-value':
         specifier: workspace:*
         version: link:../../eslint/no-nested-object-value
+      '@lint-suite/eslint-no-public-writable-signal':
+        specifier: workspace:*
+        version: link:../../eslint/no-public-writable-signal
       '@lint-suite/eslint-no-spread-expression':
         specifier: workspace:*
         version: link:../../eslint/no-spread-expression

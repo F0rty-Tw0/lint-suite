@@ -9,9 +9,10 @@ const isAngularMethodSignature = (declaration: Declaration): boolean => {
 
   if (!isMethod) return false;
 
-  const fileName = declaration.getSourceFile().fileName.replaceAll('\\', '/');
+  const { fileName } = declaration.getSourceFile();
+  const posixPath = fileName.replaceAll('\\', '/');
 
-  return fileName.includes('/node_modules/@angular/');
+  return posixPath.includes('/node_modules/@angular/');
 };
 
 const isAngularInterfaceMethod = (symbol: Symbol): boolean => {

@@ -25,6 +25,8 @@ const RESTRICTION_NAMES = new Map([
   [EARLY_LOADING_RESTRICTION.message, 'loading']
 ]);
 const SOURCE_FILE = 'orders/orders.component.ts';
+const WINDOW_READ = 'export const width = window.innerWidth;';
+const FETCH_CALL = "export const orders = fetch('/api/orders');";
 
 /** Runs the three AST rules only, so the linted text needs no TypeScript project. */
 const linterFor = (cwd: string, preset: Linter.Config[] = angular): ESLint => {
@@ -43,11 +45,21 @@ const linterFor = (cwd: string, preset: Linter.Config[] = angular): ESLint => {
 
 const eslint = linterFor(process.cwd());
 
-const reported = async (linter: ESLint, code: string, file: string): Promise<string[]> => {
-  const [result] = await linter.lintText(code, { filePath: join(import.meta.dirname, file) });
+const reportedAt = async (linter: ESLint, code: string, filePath: string): Promise<string[]> => {
+  const [result] = await linter.lintText(code, { filePath });
   const messages = result?.messages ?? [];
 
   return messages.map(({ ruleId, message }) => RESTRICTION_NAMES.get(message) ?? ruleId ?? message);
+};
+
+/** Places `file` beside this spec, so below a `src/` folder. */
+const reported = async (linter: ESLint, code: string, file: string): Promise<string[]> => {
+  return reportedAt(linter, code, join(import.meta.dirname, file));
+};
+
+/** Places `file` below the working directory, so its own path decides whether it lies below `src/`. */
+const reportedFromRoot = async (code: string, file: string): Promise<string[]> => {
+  return reportedAt(eslint, code, join(process.cwd(), file));
 };
 
 const BROWSER_READS = [
@@ -83,6 +95,15 @@ const NON_PRODUCTION_FILES = [
   'main.ts',
   '.storybook/preview.ts',
   'orders/utils/width.util.ts'
+];
+
+const PRODUCTION_FILES = ['src/app/orders/orders.component.ts', 'libs/x/src/lib/a.ts', 'src/app/orders/data-access/orders.ts'];
+
+const OUTSIDE_SOURCE_FILES = [
+  'extension/content.ts',
+  'extension/content.story.ts',
+  'extension/content.e2e-spec.ts',
+  'apps/x/extension/feature/content/draggable.ts'
 ];
 
 const GUARD = 'export const ordersGuard: CanActivateFn = () => true;';
@@ -154,10 +175,15 @@ const HANDLERS: [string, string[]][] = [
 ];
 
 const MEMBERS: [string, string[]][] = [
-  ['private api = inject(Api);\npublic id = input(0);', ['bindings']],
-  ['private api = inject(Api);\npublic id = input.required<number>();', ['bindings']],
-  ['private api = inject(Api);\npublic saved = output<void>();', ['bindings']],
-  ['private api = inject(Api);\npublic open = model(false);', ['bindings']],
+  ['private total = signal(0);\npublic id = input(0);', ['bindings']],
+  ['private total = signal(0);\npublic id = input.required<number>();', ['bindings']],
+  ['private total = signal(0);\npublic saved = output<void>();', ['bindings']],
+  ['private total = signal(0);\npublic open = model(false);', ['bindings']],
+  ['private api = inject(Api);\nprivate total = signal(0);\npublic id = input(0);', ['bindings']],
+  ['private api = inject(Api);\npublic id = input(0);\npublic saved = output<void>();\nprivate total = signal(0);', []],
+  ['private plans = toSignal(inject(Api).plans$);\npublic id = input(0);', []],
+  ['private open = () => inject(Api);\npublic id = input(0);', ['bindings']],
+  ['private open = function () { return inject(Api); };\npublic id = input(0);', ['bindings']],
   ['constructor() {}\nprivate api = inject(Api);', ['constructor']],
   ['public id = input(0);\npublic saved = output<void>();\nprivate api = inject(Api);\nconstructor() {}\npublic save(): void {}', []],
   ['private static count = 0;\npublic id = input(0);', []],
@@ -170,19 +196,37 @@ const MEMBERS: [string, string[]][] = [
 describe('FEATURE: restrictions of the angular preset', () => {
   describe('GIVEN browser globals', () => {
     it.each(BROWSER_READS)('WHEN %s stands in production code THEN it is reported', async (code) => {
-      const rules = await reported(eslint, code, SOURCE_FILE);
+      const rules = await reportedFromRoot(code, 'src/app/orders/orders.component.ts');
+
+      expect(rules).toStrictEqual([GLOBALS_RULE]);
+    });
+
+    it.each(PRODUCTION_FILES)('WHEN %s reads window THEN it is reported', async (file) => {
+      const rules = await reportedFromRoot(WINDOW_READ, file);
+
+      expect(rules).toStrictEqual([GLOBALS_RULE]);
+    });
+
+    it.each(OUTSIDE_SOURCE_FILES)('WHEN %s outside src/ reads window THEN it is not reported', async (file) => {
+      const rules = await reportedFromRoot(WINDOW_READ, file);
+
+      expect(rules).toStrictEqual([]);
+    });
+
+    it.each([WINDOW_READ, FETCH_CALL])('WHEN %s stands in a pure layer THEN it is reported', async (code) => {
+      const rules = await reportedFromRoot(code, 'src/app/orders/feature/orders.ts');
 
       expect(rules).toStrictEqual([GLOBALS_RULE]);
     });
 
     it.each(OTHER_READS)('WHEN %s stands in production code THEN it is not reported', async (code) => {
-      const rules = await reported(eslint, code, SOURCE_FILE);
+      const rules = await reportedFromRoot(code, 'src/app/orders/orders.component.ts');
 
       expect(rules).toStrictEqual([]);
     });
 
     it.each(NON_PRODUCTION_FILES)('WHEN %s reads window THEN it is not reported', async (file) => {
-      const rules = await reported(eslint, 'export const width = window.innerWidth;', file);
+      const rules = await reportedFromRoot(WINDOW_READ, `src/${file}`);
 
       expect(rules).toStrictEqual([]);
     });

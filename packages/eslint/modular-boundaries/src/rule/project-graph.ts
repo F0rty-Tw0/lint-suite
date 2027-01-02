@@ -64,13 +64,14 @@ const buildGraph = (model: WorkspaceModel): RawGraph => {
   return graph;
 };
 
+const isChangedRef = ([file, ref]: [string, unknown]): boolean => {
+  return readSpecifiers(file) !== ref;
+};
+
 const isGraphChanged = (graph: RawGraph, model: WorkspaceModel): boolean => {
   const sourceFiles = model.listing.sourceFiles.toSorted();
   const isSameList = isDeepStrictEqual(sourceFiles, graph.sourceFiles);
   const refs = [...graph.specifierRefs];
-  const isChangedRef = ([file, ref]: [string, unknown]): boolean => {
-    return readSpecifiers(file) !== ref;
-  };
 
   return !isSameList || refs.some(isChangedRef);
 };

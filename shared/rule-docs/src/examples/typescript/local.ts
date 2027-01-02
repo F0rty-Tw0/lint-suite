@@ -30,6 +30,26 @@ const canCheckOut = (cart: Cart): boolean => {
     note: 'An object in parentheses, `() => ({ … })`, may use several lines.'
   },
   {
+    rule: 'local/call-result-name',
+    summary:
+      'Give the result of a function call a name before you read a property from it. After `inject()`, name the service before any use.',
+    wrong: `type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+export const userName = findUser(1).name;
+`,
+    right: `type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+const user = findUser(1);
+
+export const userName = user.name;
+`,
+    note: '`const { name } = findUser(1)` is fine too, and so is a method call, `getItems().map(…)`. Instead of `inject(Device).isOnline`, write one field for `inject(Device)` and a second one that reads `this.device.isOnline`. An Angular signal may be read directly, `user().name`. ESLint knows signals by their type. Oxlint has no types, so it does not report `getData().name` or any other call without arguments, except `inject()`. The rule is off in test code.'
+  },
+  {
     rule: 'local/chain-fits-line',
     summary: 'Keep two or more chained calls on one line. If they do not fit, give the result of the first calls a name.',
     wrong: `type User = { readonly name: string; readonly isActive: boolean };
@@ -230,6 +250,23 @@ const doubled = (size: Size): Size => {
     note: '`eslint --fix` does this when the function declares its return type. It names the constant after the type, or `result` when that name is in use.'
   },
   {
+    rule: 'local/no-inner-function',
+    summary: 'Do not write a named function inside another function when it can stand outside. Pass the values it needs as arguments.',
+    wrong: `const pricesWithTax = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate);
+
+  return prices.map((price) => withTax(price));
+};
+`,
+    right: `const withTax = (price: number, rate: number): number => price * (1 + rate);
+
+const pricesWithTax = (prices: number[], rate: number): number[] => {
+  return prices.map((price) => withTax(price, rate));
+};
+`,
+    note: 'A function that uses `this` or a variable that changes may stay inside. So may a callback that you pass on by its name, when it uses values from around it. When it uses nothing from around it, move it out. The rule is off in test code.'
+  },
+  {
     rule: 'local/no-nested-object-value',
     summary: 'Keep the values in an object simple. Give a nested object, a list of objects, a `? :` or a chain of calls a name first.',
     wrong: `const order = {
@@ -394,6 +431,6 @@ const isPaid = (status: OrderStatus): boolean => status === OrderStatus.Paid;
 
 const isPaid = (status: OrderStatus): boolean => status === 'paid';
 `,
-    note: 'The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.'
+    note: 'The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `typeof` and `ReturnType` in a type, such as `private timer: ReturnType<typeof setTimeout>`, because they hide the type: use the exported type, or give it a name once, as in `type Timer = ReturnType<typeof setTimeout>`. Inside a type alias they are allowed, but not in a member of an object type there. `Meta<typeof Button>` of Storybook is allowed too. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.'
   }
 ];

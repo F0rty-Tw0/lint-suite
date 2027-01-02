@@ -15,7 +15,8 @@ const linesOf = (comment: TSESTree.Comment, sourceCode: TSESLint.SourceCode): nu
 
   const nextLine = comment.loc.end.line + 1;
   // TypeScript skips empty lines and other comments.
-  const nextCodeLine = sourceCode.getTokenAfter(comment)?.loc.start.line ?? nextLine;
+  const nextToken = sourceCode.getTokenAfter(comment);
+  const nextCodeLine = nextToken?.loc.start.line ?? nextLine;
 
   return [nextLine, nextCodeLine];
 };

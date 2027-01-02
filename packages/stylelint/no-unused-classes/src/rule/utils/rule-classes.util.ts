@@ -6,10 +6,11 @@ const addNames = (selector: string, names: Set<string>): void => {
   for (const name of selectorTemplateClasses(selector)) names.add(name);
 };
 
+const isEmittingNode = (node: ChildNode): boolean => {
+  return node.type === 'decl' || node.type === 'atrule';
+};
+
 const isEmittingRule = (rule: Rule): boolean => {
-  const isEmittingNode = (node: ChildNode): boolean => {
-    return node.type === 'decl' || node.type === 'atrule';
-  };
   const children = rule.nodes;
 
   return children.some(isEmittingNode);

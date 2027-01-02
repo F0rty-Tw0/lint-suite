@@ -16,7 +16,7 @@ The suite includes custom rules for TypeScript code structure, unused exports, u
 ## Features
 
 - **TypeScript Linting**: Strict typing rules, v8 type-safety replacements, consistent imports, and code organization
-- **Angular Support**: Component best practices (including Signals), Angular 21+ template rules, and modern control flow
+- **Angular Support**: Component best practices (including Signals), Angular 21+ template rules, and modern control flow. `@angular-eslint/prefer-service-decorator` needs Angular 22; turn it off on an older version
 - **RxJS Guidelines**: Observable patterns, Finnish notation, subject encapsulation, and operator safety
 - **Code Style**: Formatting rules, line limits, and structural consistency
 - **Accessibility**: ARIA validation, keyboard events, and semantic HTML
@@ -121,15 +121,17 @@ export default [...recommended, ...angular, ...angularTemplate, ...rxjs, ...vite
 
 Put `angular` and `vitest` after `recommended`. Each sets `no-restricted-syntax` with the entries of `typescript` plus its own, and ESLint replaces the options of a rule instead of merging them. For the same reason, an own `no-restricted-syntax` entry has to repeat the ones you want to keep; `eslint --print-config <file>` shows them. The same goes for `no-restricted-globals` and `@typescript-eslint/no-restricted-types`, which `angular` sets.
 
+`angular` bans browser globals such as `window` only in files below a `src/` folder. Scripts beside it, such as the service worker and the content scripts of a browser extension in `extension/`, have no injector and may use them. Angular code outside `src/` is not checked either. To check it too, copy the `no-restricted-globals` entry that `eslint --print-config` shows for a file in `src/` that is in no layer folder. Limit its `files` to the folder outside `src/`, and ignore the tests, stories, stubs, mocks, test setup, workers, `*.util.ts` files and `main.ts` there.
+
 The entries of `angular` and `vitest` read one file and no types. Know these limits:
 
 - A browser global read as a member, such as `globalThis.navigator`, is not reported. It is in the [layer folders that may not call `fetch`](#the-outside-world-stays-in-data-access).
-- `typeof window` and `typeof IntersectionObserver` are reported like any other use, because ESLint's `no-restricted-globals` cannot tell them apart. Ask `isPlatformBrowser(inject(PLATFORM_ID))`, or look for the observer on `inject(DOCUMENT).defaultView`.
+- `typeof window` and `typeof IntersectionObserver` are reported like any other use, because ESLint's `no-restricted-globals` cannot tell them apart. Ask `isPlatformBrowser(inject(PLATFORM_ID))`, or keep `inject(DOCUMENT)` in a field and look for the observer on its `defaultView`.
 - A boolean without `is`, `has`, `should` or `can` in its name is reported: `expect(open).toBeTruthy()`. Write `toBe(true)`.
 - A last `toBeDefined()` passes when a test beside it checks a value, because it may guard that check. `toBeTruthy()` does not pass.
 - `expect(order.id).toBeDefined()` passes. A generated id or a time has no fixed value to compare.
 
-A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
+Fields of a component or directive have this order: `inject()`, then inputs, outputs and models, then the rest. A field that reads from an injected one, such as `isOnline = this.device.isOnline`, belongs to the rest, see [Call results without a name](#call-results-without-a-name). A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
 
 ### Fastify servers
 
@@ -211,16 +213,20 @@ gates; run a full non-cached lint such as `eslint --no-cache`.
 
 The same goes for `local/spec-beside-module` of the `vitest` preset. With
 `eslint --cache`, its error stays after you add the spec, because the module
-itself did not change.
+itself did not change. `local/component-folder`, `local/barrel-layers`,
+`no-cross-slice-import`, `meaningful-barrel`, `local/file-kind-placement` and
+`local/type-placement` read other files or folders too, so their cached result
+can be out of date as well.
 
 ## Disk cache
 
-`no-unstyled-classes` and `no-unused-classes` cache parsed component metadata,
-stylesheets, and templates in memory and mirror those entries to
+`no-unstyled-classes`, `no-unused-classes` and `component-folder` cache parsed
+component metadata, stylesheets, and templates in memory and mirror those entries to
 `node_modules/.cache/lint-suite/` under the current working directory at
-process exit. Each cache is isolated by its owning scoped plugin's package
-name, version, and cache format. Upgrading either plugin invalidates its own
-entries without reusing or overwriting the other plugin's cache.
+process exit. `barrel-layers`, `no-cross-slice-import` and `modular-boundaries`
+do the same with the exports of files and with config files. Each cache is isolated by its owning
+scoped plugin's package name, version, and cache format. Upgrading one plugin
+invalidates its own entries without reusing or overwriting the cache of another.
 
 Entries are also invalidated by file mtime and size. Malformed disk entries
 are discarded and rebuilt. Set `LINT_SUITE_CACHE_DIR` to choose a directory,
@@ -343,7 +349,63 @@ from
 [`@lint-suite/eslint-no-cross-slice-import`](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#readme).
 A slice is a folder that holds a layer folder (`feature/`, `domain-logic/`,
 `data-access/` or `ui/`) and stands beside another such folder in `src/` or
-`src/app/`. Slices do not import each other, and never import `shell/`.
+`src/app/`. A slice imports another one only through its API, the file
+`api/index.ts` in the folder of the slice, and never imports `shell/`:
+
+```ts
+// src/users/api/index.ts
+export type { User } from '../common/user.type';
+
+export { isProUser } from '../domain-logic/is-pro-user';
+```
+
+```ts
+// src/orders/feature/orders.routes.ts
+import { isProUser } from '../../users/api'; // fine
+import { UserCard } from '../../users/ui/user-card'; // reported
+```
+
+- `api/` holds only `index.ts`, and that file only re-exports names of its own
+  slice, one by one. `export *`, a declaration, or a name from `shared/` is
+  reported.
+- Slices that import each other in a circle are reported, also through their
+  APIs. Move what they share to a folder that is no slice.
+- The layer rules hold behind the API too: `feature/` may not import a name that
+  `data-access/` of the other slice declares, see
+  [Layers behind a barrel](#layers-behind-a-barrel).
+
+In the `src/lib/` of a library there is no API, and one slice may build on
+another; only two slices that import each other are reported. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-cross-slice-import/README.md)
+lists every case.
+
+### Layers behind a barrel
+
+`boundaries/dependencies` judges the file that an import names. For a workspace
+package that is its `src/index.ts`, which is in no layer, so the import passes.
+The `boundaries` config also enables `local/barrel-layers`, which follows each
+name through the barrels to the file that declares it, and applies the same
+layer rules there. The API of a slice, `<slice>/api/index.ts`, is such a barrel
+too. If you change the `policies` of `boundaries/dependencies`,
+give `local/barrel-layers` the same list. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/barrel-layers/README.md)
+says which imports it follows.
+
+### App-wide services from npm
+
+The `boundaries` config enables `local/layer-packages`. It reports an app-wide
+service of an npm package in a layer where it does not belong:
+
+| Import                                                                                                        | Allowed in                                  |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `Router`, `Location`, `Title`, `Meta`, `SwUpdate`, `SwPush`, `TranslocoService` and the `translate` functions | `feature/`, `domain-logic/`                 |
+| `ActivatedRoute`, `FastifyRequest`, `FastifyReply`                                                            | `feature/`                                  |
+| `Actions` of NGXS                                                                                             | `feature/`, `domain-logic/`, `data-access/` |
+| `Store`, `Select`, `select`, `dispatch`, `createSelectMap`, `createDispatchMap` of NGXS                       | `*.state.service.ts` files, in any folder   |
+
+Your own `no-restricted-imports` does not turn it off, because it is a rule of
+its own. The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/layer-packages/README.md)
+shows how to change the list with the `packages` option.
 
 ### Barrels
 
@@ -353,8 +415,9 @@ It reports an `index.ts` that hides nothing: one that re-exports a single file, 
 one that uses `export *`. Import the files directly and delete the barrel, or name
 the exports of two or more files. The root barrel of a project, such as
 `libs/orders/src/index.ts`, is always allowed, and so is a barrel that a
-`package.json` or a tsconfig `paths` alias names. The rule has no options and no
-autofix.
+`package.json` or a tsconfig `paths` alias names. The API of a slice,
+`<slice>/api/index.ts`, is allowed too, see [Feature slices](#feature-slices).
+The rule has no options and no autofix.
 
 ### The outside world stays in `data-access/`
 
@@ -418,6 +481,22 @@ The `angular` config checks where the parts of an app belong:
   import of `env` from `node:process` is reported in layer folders only.
 
 All of this applies below `src/` only, and not to tests and stories.
+
+### Components, signals and DOM lookups
+
+The `angular` config enables three rules that need no type information:
+
+- `local/component-folder`: a component with a template or style file has a
+  folder of its own, with the name of its file. One that is alone in its layer
+  folder may stay there, unless you set `requireFolder: true`. Only a file with
+  the name of the component file counts, not a style file that several share.
+  [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/component-folder/README.md)
+- `local/no-public-writable-signal`: a service keeps its writable signals and
+  resources private and gives out `asReadonly()`.
+  [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-public-writable-signal/README.md)
+- `local/no-component-tag-query`: no `querySelector`, `closest` and the like with
+  the tag of another component.
+  [README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-component-tag-query/README.md)
 
 ### Unused Angular instance fields
 
@@ -954,10 +1033,11 @@ if (!user) return null;
 The `typescript` preset enables a family of small syntactic rules that make
 control flow and data shape visible by reading the code's outline. None of
 them reads other source files, and each takes microseconds per file. Only
-`local/no-call-in-condition` uses type information, when the parser has it. Only
-`local/named-callback` looks at the disk: when it finds a long
-callback, it looks up the workspace folder of the file. Where a fix needs a name
-the rule offers an IDE suggestion with a placeholder name instead of an auto-fix.
+`local/no-call-in-condition` and `local/call-result-name` use type information,
+when the parser has it. Only `local/named-callback`, `local/no-inner-function` and
+`local/call-result-name` look at the disk: when they find something to report,
+they look up the workspace folder of the file. Where a fix needs a name, most of
+the rules offer an IDE suggestion with a placeholder name instead of an auto-fix.
 `local/no-inline-return-object` also has an auto-fix, for functions that declare
 their return type.
 
@@ -968,22 +1048,25 @@ their return type.
 | `local/no-grouped-condition`    | A parenthesised group with a different operator inside an `if` condition or a boolean `const` (`a && (b \|\| c)`).                                                                                                                                                                                                                                                                                           | Suggestion: hoist the group                        |
 | `local/ternary-branch-shape`    | A ternary branch that is not a name, literal, template literal, or plain member access.                                                                                                                                                                                                                                                                                                                      | none                                               |
 | `local/chain-receiver-name`     | A member chain starting on an inline expression: `(a ?? b).x`, `{...}.x`, `[...].x`, `(await p).x`.                                                                                                                                                                                                                                                                                                          | Suggestion: name the receiver                      |
+| `local/call-result-name`        | A property read from a function call, `getData().name`, and every use of `inject()` without a name, see [Call results without a name](#call-results-without-a-name).                                                                                                                                                                                                                                         | none                                               |
 | `local/chain-fits-line`         | A chain of two or more calls whose `.method(` parts sit on different lines. A multi-line callback argument does not count.                                                                                                                                                                                                                                                                                   | none                                               |
 | `local/arrow-fits-line`         | An expression-bodied arrow whose body wraps onto more lines.                                                                                                                                                                                                                                                                                                                                                 | Fix: block body with `return`                      |
 | `local/no-nested-object-value`  | A property value that is a non-empty object literal, an array holding object literals, a ternary, or a call chain. Decorator arguments (`@Component({...})`) and files matching `configFiles` (default `**/*.config.*`, `**/eslint.config.*`, `**/*.schema.ts`) are exempt.                                                                                                                                  | Suggestion: hoist to a `const`                     |
 | `local/named-callback`          | A function passed directly as an argument whose body has more than one statement, see [Long callbacks](#long-callbacks).                                                                                                                                                                                                                                                                                     | none                                               |
 | `local/no-spread-expression`    | `...(expr)` where the argument is not a name or member access.                                                                                                                                                                                                                                                                                                                                               | Suggestion: hoist to a `const`                     |
 | `local/no-inline-return-object` | `return {...}` and `=> ({...})`.                                                                                                                                                                                                                                                                                                                                                                             | Autofix with a return type, otherwise a suggestion |
+| `local/no-inner-function`       | A named function inside another function that can stand outside, see [Functions inside functions](#functions-inside-functions).                                                                                                                                                                                                                                                                              | none                                               |
 
 ### Project layout rules
 
-Also in the `typescript` preset. These read only the file's own path and
-return no listeners for files they do not cover, so they cost one regex
-per file.
+Also in the `typescript` preset. These read the file's own path and return no
+listeners for files they do not cover, so they cost one regex per file. Only
+`local/type-placement` also looks at folders on the disk, when it would report an
+`import type` from a relative path: the path can mean the API of a slice.
 
 | Rule                    | Reports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Options                                                                                                                                                                                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `local/type-placement`  | An exported `type` outside a `common/*.type.ts` or `test/common/*.type.ts` file; a runtime value (`const`, `let`, `function`, `class`, `enum`) in a `*.type.ts` file, exported or not; a non-`const` export from a `*.const.ts` file; an `import type` from a relative or internal path that is neither a `*.type.ts` / `*.schema.ts` file nor a `common` barrel (`../common`, `./common/index.ts`, `@shared/common`). `.spec.ts`, `.stub.ts`, `.schema.ts` (an inferred type lives beside its schema), `.d.ts`, and fixtures are exempt; in `state.type.ts` (any prefix) only runtime values are reported; a `.spec.util.ts` file is not, so an exported type in one is reported. Never resolves imports.                                                                                    | `internalPatterns`: regex sources for alias prefixes that must resolve to a `*.type.ts` file. Default empty: a workspace alias (`@shared/common`) resolves to a library entry point, and module boundaries forbid deep imports, so alias type imports pass. |
+| `local/type-placement`  | An exported `type` outside a `common/*.type.ts` or `test/common/*.type.ts` file; a runtime value (`const`, `let`, `function`, `class`, `enum`) in a `*.type.ts` file, exported or not; a non-`const` export from a `*.const.ts` file; an `import type` from a relative or internal path that is neither a `*.type.ts` / `*.schema.ts` file nor a `common` barrel (`../common`, `./common/index.ts`, `@shared/common`) nor, by a relative path, the API of a slice (`../../users/api`). `.spec.ts`, `.stub.ts`, `.schema.ts` (an inferred type lives beside its schema), `.d.ts`, and fixtures are exempt; in `state.type.ts` (any prefix) only runtime values are reported; a `.spec.util.ts` file is not, so an exported type in one is reported. Does not resolve imports.                  | `internalPatterns`: regex sources for alias prefixes that must resolve to a `*.type.ts` file. Default empty: a workspace alias (`@shared/common`) resolves to a library entry point, and module boundaries forbid deep imports, so alias type imports pass. |
 | `local/util-purity`     | A file below `utils/` not named `*.util.ts` (except `index.ts` and files in `utils/**/common/`). Inside `utils/` folders and `*.util.ts` files (excluding paths under `test/` or `testing/`): imports of `node:fs`, `child_process`, `os`, `process`, `http`, `net`, `worker_threads`; a module-level `let`; a module-level `new WeakMap/WeakSet`, or a `new Map/Set` that the file changes, exports without a readonly type or passes on; `process.*`, `globalThis`, `window`, `document`, `localStorage`, `sessionStorage`, `console`, `navigator`, `location`, `history`, `CSS`, `MutationObserver`, `ResizeObserver`, `IntersectionObserver`; `Date.now`, `Math.random`, `performance.now`, `crypto.randomUUID`; `setTimeout`, `setInterval`, `fetch`, `matchMedia`, `inject`, `require`. | `bannedModules`                                                                                                                                                                                                                                             |
 | `local/test-file-shape` | A file named `*.spec-support.ts`, `*.spec-helper.ts`, `*.test-utils.ts`, `*-fixture.ts`, or under `__mocks__/` / `helpers/` / `common/stubs/`; a `.stub.ts` outside `test/stubs/`, a `.mock.ts` outside `test/mocks/`, a `.spec.util.ts` outside `test/utils/`, or any `fixtures/` directory outside `test/fixtures/` (a dedicated `testing/` library is exempt from all of these); a `test/stubs/*.stub.ts` export not named `UPPER_SNAKE_STUB` or without a type annotation; a `test/mocks/*.mock.ts` export that is not a camelCase `...Mock` function with an explicit return type.                                                                                                                                                                                                       | none                                                                                                                                                                                                                                                        |
 
@@ -1007,6 +1090,19 @@ Change the folders of a kind, or turn a kind off with an empty list:
 
 The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/file-kind-placement/README.md)
 lists the default folders of each kind.
+
+A file in no layer folder escapes the import rules of the layers. Set
+`filesWithoutLayer` to report such files. The list names the places that need no
+layer. The API of a slice, `<slice>/api/index.ts`, needs no entry:
+
+```js
+{
+  files: ['**/*.ts'],
+  rules: {
+    'local/file-kind-placement': ['error', { filesWithoutLayer: ['**/src/main*.ts', '**/src/app/*.ts', '**/shell/**'] }]
+  }
+}
+```
 
 ### Specs beside modules
 
@@ -1082,6 +1178,103 @@ test files here, or this block turns the rule on for them:
 To turn the rule off, set `'local/named-callback': 'off'`. The
 [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/named-callback/README.md)
 lists the default names.
+
+### Functions inside functions
+
+The `typescript` preset enables `local/no-inner-function`. It reports a named
+function inside another function that can stand outside. There its parameters say
+what it needs, and you can test it alone. Pass the outer values as arguments:
+
+```ts
+// Before
+const total = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate);
+
+  return prices.map((price) => withTax(price));
+};
+
+// After
+const withTax = (price: number, rate: number): number => price * (1 + rate);
+
+const total = (prices: number[], rate: number): number[] => {
+  return prices.map((price) => withTax(price, rate));
+};
+```
+
+A function that uses `this` or a variable that changes may stay, and so may a
+callback that you pass on by its name and that uses outer values. A function that
+uses nothing from around it moves out, unless it has a property of its own, such
+as `handler.calls`.
+
+The rule is off in test code, such as `*.spec.ts`, `*.stories.ts` and files below
+`test/`. It has no options. To turn it off, set `'local/no-inner-function': 'off'`.
+The [package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/no-inner-function/README.md)
+lists every case and the known limits.
+
+### Call results without a name
+
+The `typescript` preset enables `local/call-result-name`. It reports a property
+that is read directly from a function call. Give the result a name first. Then the
+reader sees what the call returns, and a second property needs no second call:
+
+```ts
+// Before
+const name = getData().name;
+const title = find(id)?.title;
+
+// After
+const { name } = getData();
+const found = find(id);
+const title = found?.title;
+```
+
+After `inject()`, a method call is reported too. Keep the service in a field or
+constant of its own:
+
+```ts
+// Before
+public readonly isOnline = inject(Device).isOnline;
+
+// After
+private readonly device = inject(Device);
+public readonly isOnline = this.device.isOnline;
+```
+
+In components and directives, `angular` then wants this order: all `inject()`
+fields, then inputs, outputs and models, then the fields that read from an
+injected one. In services too, all `inject()` fields come first.
+
+Method calls on other functions, such as `getItems().map(...)`, stay allowed. So
+does a call in the test of a loop, because a name before the loop would read the
+value only once.
+
+Reading an Angular signal, `user().name`, is allowed. What the rule can tell apart
+depends on the linter:
+
+- ESLint knows a signal by its type. It does not know a signal that you pass on as
+  a plain function, `() => User`, or the signals of another library.
+- Oxlint has no types here, so it does not report a call without arguments:
+  `getData().name` passes. It reports calls with arguments and everything after
+  `inject()`.
+
+`oxlintOverlap` and `eslint-missing` of `@lint-suite/oxlint-config` turn the rule off
+in ESLint, so then nothing finds `getData().name`. To let ESLint run the rule
+instead, turn it off in your Oxlint config and use `oxlintOverlap`:
+
+```ts
+// oxlint.config.ts
+import { defineLintSuiteConfig, recommended } from '@lint-suite/oxlint-config';
+
+export default defineLintSuiteConfig(recommended, {
+  overrides: [{ files: ['**/*.{ts,tsx,cts,mts}'], rules: { 'local/call-result-name': 'off' } }]
+});
+```
+
+The rule is off in test code, such as `*.spec.ts`, `*.stories.ts` and files below
+`test/`. It has no options and no auto-fix. To turn it off, set
+`'local/call-result-name': 'off'`. The
+[package README](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/call-result-name/README.md)
+lists every case and the known limits.
 
 ### No commented-out code
 

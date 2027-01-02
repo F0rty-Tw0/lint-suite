@@ -105,5 +105,7 @@ const currentLinkIndex = (): LinkIndex => {
  * elsewhere in the project shows up on a later lint.
  */
 export const linkedTemplates = (stylesheetPath: string): string[] => {
-  return currentLinkIndex().templates.get(stylesheetPath) ?? [];
+  const { templates } = currentLinkIndex();
+
+  return templates.get(stylesheetPath) ?? [];
 };

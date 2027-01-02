@@ -8,7 +8,7 @@ const rules = { 'meaningful-barrel': meaningfulBarrelRule };
 
 /**
  * ESLint plugin providing `meaningful-barrel`: reports an `index.ts` barrel that hides nothing. The root barrel of a project
- * or package is always allowed.
+ * or package and the public API of a slice, `<slice>/api/index.ts`, are always allowed.
  *
  * Rules:
  * - `meaningful-barrel`: a barrel gathers two or more files and names what it exports.

@@ -10,9 +10,10 @@ const isDecoratorKind = (name: string): name is DecoratorKind => {
 };
 
 const isAngularCoreFile = (declaration: Declaration): boolean => {
-  const fileName = declaration.getSourceFile().fileName.replaceAll('\\', '/');
+  const { fileName } = declaration.getSourceFile();
+  const posixPath = fileName.replaceAll('\\', '/');
 
-  return fileName.includes('/node_modules/@angular/core/');
+  return posixPath.includes('/node_modules/@angular/core/');
 };
 
 const parentOf = (node: Node): Node | undefined => {

@@ -27,7 +27,7 @@ const PUBLIC = new WeakMap<Aggregate, WeakMap<GlobMatcher, PublicExports>>();
 const LAST_AGGREGATE = new Map<string, Aggregate>();
 
 const projectKey = (program: Program): string => {
-  const configFilePath = program.getCompilerOptions()['configFilePath'];
+  const { configFilePath } = program.getCompilerOptions();
 
   if (typeof configFilePath === 'string') return configFilePath;
 

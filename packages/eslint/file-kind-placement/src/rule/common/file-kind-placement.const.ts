@@ -31,7 +31,9 @@ const docs: TSESLint.RuleMetaDataDocs = {
 };
 
 const messages: Record<MessageIds, string> = {
-  misplacedFileKind: "A '.{{ kind }}' file belongs in {{ expected }}, not in '{{ actual }}/'."
+  misplacedFileKind: "A '.{{ kind }}' file belongs in {{ expected }}, not in '{{ actual }}/'.",
+  noLayer:
+    'This file is in no layer folder, so the import rules of the layers do not check it. Move it to a layer folder, or list its place in `filesWithoutLayer`.'
 };
 
 const layerItems: JSONSchema.JSONSchema4 = { type: 'string', enum: LAYERS };
@@ -45,7 +47,17 @@ const kindsSchema: JSONSchema.JSONSchema4 = {
     'The layer folders of each file kind. A kind is the part of the file name between its first dot and the extension. Entries are added to the default map or replace one of its entries. An empty list turns a kind off.'
 };
 
-const properties: Record<string, JSONSchema.JSONSchema4> = { kinds: kindsSchema };
+const globItems: JSONSchema.JSONSchema4 = { type: 'string' };
+
+const filesWithoutLayerSchema: JSONSchema.JSONSchema4 = {
+  type: 'array',
+  items: globItems,
+  uniqueItems: true,
+  description:
+    'Globs, from the workspace root, of the files below `src/` that need no layer folder. With this list, every other file outside the layer folders is reported, except `api/index.ts` of a slice. Without it, none is.'
+};
+
+const properties: Record<string, JSONSchema.JSONSchema4> = { kinds: kindsSchema, filesWithoutLayer: filesWithoutLayerSchema };
 
 const optionsSchema: JSONSchema.JSONSchema4 = { type: 'object', properties, additionalProperties: false };
 

@@ -9,7 +9,7 @@ import { LOCAL_ANALYSIS_OPTIONS_STUB } from '../../test/stubs/local-analysis-opt
 import { component } from '../../test/utils/component-source.spec.util.ts';
 import { rule, ruleName, ruleTester } from '../../test/utils/rule-under-test.spec.util.ts';
 import { unusedFieldError } from '../../test/utils/unused-member-error.spec.util.ts';
-import type { ReportUnusedMembersOptions } from '../common/no-unused-angular-fields.type.ts';
+import type { DynamicClasses, ReportUnusedMembersOptions } from '../common/no-unused-angular-fields.type.ts';
 import { reportUnusedMembers } from './angular-class-fields.ts';
 import { addAngularImport } from './angular-imports.ts';
 
@@ -34,7 +34,7 @@ test('resolves inline template reads before project member lookup', () => {
 
   const imports = new Map<string, string | null>();
   const entry = { node: componentClass, reads: new Set<string>() };
-  const dynamicClasses = new Set<typeof entry>();
+  const dynamicClasses: DynamicClasses = new Set();
   let reports = 0;
   let projectLookupCalls = 0;
 

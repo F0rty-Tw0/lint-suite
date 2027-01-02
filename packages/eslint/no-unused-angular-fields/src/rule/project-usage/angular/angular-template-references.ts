@@ -30,7 +30,12 @@ const referenceTargets = (
     directives.componentMatcher.match(createCssSelectorFromNode(owner), (_selector, declarations) => targets.push(...declarations));
   }
 
-  const hostDirectiveInScope = scope?.some((declaration) => directives.byDeclaration.get(declaration)?.hostDirectives) ?? false;
+  const hasHostDirectives = (declaration: ClassLikeDeclaration): boolean => {
+    const angularClass = directives.byDeclaration.get(declaration);
+
+    return angularClass?.hostDirectives ?? false;
+  };
+  const hostDirectiveInScope = scope?.some(hasHostDirectives) ?? false;
   const scoped = scope !== null && !hostDirectiveInScope;
 
   if (!scoped) return targets;

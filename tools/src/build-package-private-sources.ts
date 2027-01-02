@@ -37,15 +37,18 @@ const importedSources = (program: ts.Program, source: ts.SourceFile): ts.SourceF
   return imported;
 };
 
+const isPrivateSource = (source: ts.SourceFile, privateRoot: string): boolean => {
+  return isWithin(privateRoot, source.fileName) && !source.isDeclarationFile;
+};
+
 export const ownPrivateSources = (program: ts.Program, sourceRoot: string, privateRoot: string): string[] => {
   const isOwnSource = (source: ts.SourceFile): boolean => isWithin(sourceRoot, source.fileName) && !source.isDeclarationFile;
-  const isPrivateSource = (source: ts.SourceFile): boolean => isWithin(privateRoot, source.fileName) && !source.isDeclarationFile;
   const pending = program.getSourceFiles().filter(isOwnSource);
   const reached = new Set<ts.SourceFile>();
 
   for (let source = pending.pop(); source; source = pending.pop()) {
     const imported = importedSources(program, source);
-    const unseenPrivate = imported.filter((target): boolean => isPrivateSource(target) && !reached.has(target));
+    const unseenPrivate = imported.filter((target): boolean => isPrivateSource(target, privateRoot) && !reached.has(target));
 
     for (const target of unseenPrivate) {
       reached.add(target);

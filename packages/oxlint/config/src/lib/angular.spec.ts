@@ -1,3 +1,5 @@
+import { BROWSER_GLOBAL_RESTRICTIONS } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
+import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
 import type { OxlintConfig } from 'oxlint';
 import { describe, expect, it } from 'vitest';
 
@@ -23,6 +25,24 @@ const GUARD_SEVERITIES: [string, string | undefined][] = [
   ['src/app/orders.guard.spec.ts', 'off']
 ];
 
+const BROWSER_BAN = ['error', ...BROWSER_GLOBAL_RESTRICTIONS];
+const LAYER_BAN = ['error', { ...LAYER_FETCH, globals: [...BROWSER_GLOBAL_RESTRICTIONS, ...LAYER_FETCH.globals] }];
+
+const GLOBALS_ENTRIES: [string, unknown][] = [
+  ['src/app/orders/orders.component.ts', BROWSER_BAN],
+  ['libs/x/src/lib/a.ts', BROWSER_BAN],
+  ['src/app/orders/data-access/orders.ts', BROWSER_BAN],
+  ['src/app/orders/feature/orders.ts', LAYER_BAN],
+  ['src/app/orders/feature/orders.worker.ts', ['error', LAYER_FETCH]],
+  ['src/app/orders/orders.spec.ts', 'off'],
+  ['src/app/orders/orders.worker.ts', 'off'],
+  ['src/main.ts', 'off'],
+  ['extension/content.ts', undefined],
+  ['extension/content.story.ts', undefined],
+  ['extension/content.e2e-spec.ts', undefined],
+  ['apps/x/extension/feature/content/draggable.ts', undefined]
+];
+
 describe('FEATURE: angular', () => {
   describe('GIVEN the config', () => {
     it('WHEN it is read THEN the default correctness set is off', () => {
@@ -34,7 +54,7 @@ describe('FEATURE: angular', () => {
     it('WHEN its JS plugin specifiers are read THEN every plugin is a file URL', () => {
       const flags = fileUrlFlags(angular);
 
-      expect(flags).toStrictEqual([true, true, true]);
+      expect(flags).toStrictEqual([true, true, true, true]);
     });
 
     it.each(UNSET_FIELDS)('WHEN its top-level %s are read THEN none are set', (field) => {
@@ -74,6 +94,14 @@ describe('FEATURE: angular', () => {
       const [severity] = entries.flat();
 
       expect(severity).toBe(expected);
+    });
+  });
+
+  describe('GIVEN the entry for browser globals', () => {
+    it.each(GLOBALS_ENTRIES)('WHEN it is read for %s THEN it is %j', (file, expected) => {
+      const entry = ruleAt(angular, file, 'eslint/no-restricted-globals');
+
+      expect(entry).toStrictEqual(expected);
     });
   });
 

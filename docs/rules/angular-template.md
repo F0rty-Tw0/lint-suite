@@ -672,6 +672,8 @@ Use `ngSrc` instead of `src` on images. Angular then loads them lazily and reser
 
 **Error**
 
+Off in `index.html`
+
 **Wrong**
 
 ```html

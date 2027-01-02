@@ -1,6 +1,6 @@
 # @lint-suite/eslint-type-placement
 
-An ESLint rule for TypeScript and Angular-style feature code that enforces predictable locations for exported types, constants, and internal type-only imports. It keeps shared exported types in `common/*.type.ts`, limits `*.type.ts` and `*.const.ts` exports, and ensures internal `import type` declarations target type-oriented modules.
+An ESLint rule for TypeScript and Angular-style feature code that enforces predictable locations for exported types, constants, and internal type-only imports. It keeps shared exported types in `common/*.type.ts`, limits `*.type.ts` and `*.const.ts` exports, and ensures internal `import type` declarations target type-oriented modules or the public API of a slice.
 
 ## Install
 
@@ -46,6 +46,15 @@ This non-default option makes `@workspace/*` type-only imports subject to the in
 Filename is part of this rule's contract. Exported type aliases and interfaces belong in `common/*.type.ts` or `test/common/*.type.ts`. A `*.type.ts` file may hold only types: a `const`, `let`, `function`, `class` or `enum` at the top level is reported, exported or not, and so is a value after `export default`. Declarations with `declare` emit no code and pass. A `*.const.ts` file may export only `const` variable declarations.
 
 Relative `import type` sources are internal. Their companion module must have a final filename segment ending in `.type.ts` or `.schema.ts`, unless the source is a `common` barrel such as `../common` or `./common/index.ts`. The same requirement applies to non-relative imports that match `internalPatterns`.
+
+A relative `import type` from the public API of a slice, `<slice>/api/index.ts`, is accepted too, in any file. Write it as `../../users/api`, `../../users/api/index` or `../../users/api/index.ts`. A slice is a folder directly below `src/` or `src/app/` that holds a layer folder, with another slice beside it: see [What a slice is](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-cross-slice-import#what-a-slice-is). These imports stay reported:
+
+- an `api/` folder in any other place, such as `../../users/data-access/api`, in the only slice of an app, or in a slice below `src/lib/`
+- another path into the API folder, such as `../../users/api/find-user` or `../../users/api/index.js`
+- `../../users/api` when a script file such as `users/api.ts` stands beside the folder, because the import means that file
+- an alias that matches `internalPatterns`, such as `@workspace/users/api`
+
+The rule looks for slice folders on the disk only when it would report the import otherwise, and remembers them for 10 seconds.
 
 The rule does not inspect files ending in `.spec.ts`, `.stub.ts`, `.schema.ts`, or `.d.ts`, or files below a `/fixtures/` path. The exemption applies to the entire file. Folder names count from the workspace root, so a checkout below a folder named `common` or `fixtures` changes nothing. Without a workspace root, they count from the outermost folder with a `package.json` or `project.json` in ESLint's working directory. The nearest workspace root counts, so a fixture that holds a workspace of its own, such as one with an `nx.json`, is checked like any other workspace.
 
@@ -112,6 +121,16 @@ This remains valid because `internalPatterns` defaults to `[]`.
 export type UserState = { readonly name: string };
 ```
 
+#### 8. Relative type import from the API of a slice
+
+```ts
+// Filename: src/orders/feature/orders.ts
+// Companion files: src/users/api/index.ts, src/users/data-access/users.ts
+import type { User } from '../../users/api';
+```
+
+`orders` and `users` are slices: each holds a layer folder, `feature/` and `data-access/`.
+
 ### Invalid examples
 
 #### 1. Exported type outside a common type file
@@ -159,7 +178,7 @@ export function createOrder() {}
 import type { Order } from './order.ts';
 ```
 
-The companion must instead be a `.type.ts`, `.schema.ts`, or `common` barrel module.
+The companion must instead be a `.type.ts`, `.schema.ts`, or `common` barrel module, or the `api/index.ts` of a slice.
 
 #### 6. Internal alias type import from a regular module
 

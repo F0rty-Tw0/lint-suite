@@ -5,6 +5,7 @@ import type { TSESLint } from '@typescript-eslint/utils';
 type Options = [];
 type MessageIds = 'ternaryBranch';
 type Branch = 'alternate' | 'consequent';
+type RuleContext = Readonly<TSESLint.RuleContext<MessageIds, Options>>;
 
 const docs: TSESLint.RuleMetaDataDocs = {
   description: 'Require ternary branches to hold only names, literals, or plain member access'
@@ -50,32 +51,30 @@ const isAllowedBranch = (node: TSESTree.Expression): boolean => {
   return false;
 };
 
+const checkBranch = (node: TSESTree.Expression, branch: Branch, context: RuleContext): void => {
+  const isAllowed = isAllowedBranch(node);
+
+  if (isAllowed) return;
+
+  const code = shortCode(node, context.sourceCode);
+  const data = { branch, code };
+  const report: TSESLint.ReportDescriptor<MessageIds> = {
+    node,
+    messageId: 'ternaryBranch',
+    data
+  };
+
+  context.report(report);
+};
+
 export default createRule<Options, MessageIds>({
   name: 'ternary-branch-shape',
   meta,
   create(context) {
-    const { sourceCode } = context;
-
-    const check = (node: TSESTree.Expression, branch: Branch): void => {
-      const isAllowed = isAllowedBranch(node);
-
-      if (isAllowed) return;
-
-      const code = shortCode(node, sourceCode);
-      const data = { branch, code };
-      const report: TSESLint.ReportDescriptor<MessageIds> = {
-        node,
-        messageId: 'ternaryBranch',
-        data
-      };
-
-      context.report(report);
-    };
-
     const listeners: TSESLint.RuleListener = {
       ConditionalExpression(node): void {
-        check(node.consequent, 'consequent');
-        check(node.alternate, 'alternate');
+        checkBranch(node.consequent, 'consequent', context);
+        checkBranch(node.alternate, 'alternate', context);
       }
     };
 

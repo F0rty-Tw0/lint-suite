@@ -1,4 +1,5 @@
 import { workspacePath } from '@lint-suite/rule-internals/file-path.ts';
+import { isApiIndexSource } from '@lint-suite/rule-internals/slice-api.ts';
 import { toRegExp } from '@lint-suite/rule-internals/utils/to-regexp.util.ts';
 import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
 import type { TSESLint } from '@typescript-eslint/utils';
@@ -136,6 +137,10 @@ const handleTypeImport = (context: Readonly<RuleContext>, node: TSESTree.ImportD
   const isTypeSource = isTypeOnlySource(source);
 
   if (isTypeSource) return;
+
+  const isSliceApi = isApiIndexSource(context.filename, source);
+
+  if (isSliceApi) return;
 
   report(context, node, 'typeImportNotFromTypeFile', { source });
 };

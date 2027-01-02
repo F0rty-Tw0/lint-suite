@@ -80,15 +80,16 @@ const buildEntry = (model: WorkspaceModel, ignoredFiles: string[]): Entry => {
   return entry;
 };
 
+const isChangedRef = ([file, read]: [string, SpecifierLists]): boolean => {
+  const lists = readSpecifierLists(file);
+
+  return lists.some((list, index) => list !== read[index]);
+};
+
 const isEntryChanged = (entry: Entry, model: WorkspaceModel): boolean => {
   const sourceFiles = model.listing.sourceFiles.toSorted();
   const isSameList = isDeepStrictEqual(sourceFiles, entry.sourceFiles);
   const refs = [...entry.specifierRefs];
-  const isChangedRef = ([file, read]: [string, SpecifierLists]): boolean => {
-    const lists = readSpecifierLists(file);
-
-    return lists.some((list, index) => list !== read[index]);
-  };
 
   return !isSameList || refs.some(isChangedRef);
 };

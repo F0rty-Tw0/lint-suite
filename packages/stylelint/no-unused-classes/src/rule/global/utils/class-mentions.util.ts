@@ -116,6 +116,19 @@ const isMentionedIn = (text: string, name: string, ends: number[]): boolean => {
   return false;
 };
 
+const isFound = (name: string, texts: string[], searched: Map<string, boolean>): boolean => {
+  const known = searched.get(name);
+
+  if (known !== undefined) return known;
+
+  const ends = startEnds(name);
+  const isInText = texts.some((text) => isMentionedIn(text, name, ends));
+
+  searched.set(name, isInText);
+
+  return isInText;
+};
+
 /**
  * Tells whether a text holds a class as a whole word, or a start of it that code completes, such as `'button--' + size`. A name
  * with another character, such as `sm:flex`, is no single word, so the texts are searched for it, once.
@@ -124,23 +137,10 @@ export const mentionedClasses = (texts: string[]): ClassMatcher => {
   const { words, starts } = mentionedWords(texts);
   const searched = new Map<string, boolean>();
 
-  const isFound = (name: string): boolean => {
-    const known = searched.get(name);
-
-    if (known !== undefined) return known;
-
-    const ends = startEnds(name);
-    const isInText = texts.some((text) => isMentionedIn(text, name, ends));
-
-    searched.set(name, isInText);
-
-    return isInText;
-  };
-
   const isMentioned = (name: string): boolean => {
     const isPlain = PLAIN_NAME.test(name);
 
-    if (!isPlain) return isFound(name);
+    if (!isPlain) return isFound(name, texts, searched);
 
     const isWord = words.has(name);
 

@@ -23,7 +23,7 @@ const describedClass = (base: UndecidedClass, metadata: ObjectLiteralExpression,
     return directiveDiscovery;
   }
 
-  const fileName = base.declaration.getSourceFile().fileName;
+  const { fileName } = base.declaration.getSourceFile();
   const template = templateOf(metadata, fileName, discovery);
   const componentDiscovery: AngularClass = {
     ...described,

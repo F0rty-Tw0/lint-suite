@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 
+import { apiFileKindOf } from '@lint-suite/rule-internals/slice-api.ts';
 import { ESLintUtils } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
@@ -52,6 +53,10 @@ export default createRule<Options, MessageIds>({
         const isRoot = isRootBarrel(filename);
 
         if (isRoot) return;
+
+        const apiFileKind = apiFileKindOf(filename);
+
+        if (apiFileKind === 'index') return;
 
         for (const report of reports) context.report(report);
       }

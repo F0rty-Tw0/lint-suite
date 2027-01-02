@@ -40,6 +40,196 @@ export class Cart {
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-unused-angular-fields#readme)
 
+### `local/component-folder`
+
+Give each component with a template or style file of the same name a folder of its own, with the name of its file. A component that is alone in its layer folder may stay there.
+
+**Error**
+
+**Wrong**
+
+`src/app/orders/ui/order-card.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-card', templateUrl: './order-card.component.html' })
+export class OrderCardComponent {}
+```
+
+`src/app/orders/ui/order-card.component.html`
+
+```html
+<p>Card</p>
+```
+
+`src/app/orders/ui/order-list.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-list', templateUrl: './order-list.component.html' })
+export class OrderListComponent {}
+```
+
+`src/app/orders/ui/order-list.component.html`
+
+```html
+<p>List</p>
+```
+
+**Right**
+
+`src/app/orders/ui/order-card/order-card.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-card', templateUrl: './order-card.component.html' })
+export class OrderCardComponent {}
+```
+
+`src/app/orders/ui/order-card/order-card.component.html`
+
+```html
+<p>Card</p>
+```
+
+`src/app/orders/ui/order-list/order-list.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({ selector: 'app-order-list', templateUrl: './order-list.component.html' })
+export class OrderListComponent {}
+```
+
+`src/app/orders/ui/order-list/order-list.component.html`
+
+```html
+<p>List</p>
+```
+
+Services, directives and components with an inline template may stand beside the folders. So may components that only share a style file. With the option `requireFolder`, a component that is alone needs the folder too.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/component-folder#readme)
+
+### `local/no-component-tag-query`
+
+Do not look for another component in the DOM by its tag. Use `viewChild()`, an input or output, or a method on a shared service.
+
+**Error**
+
+**Wrong**
+
+```ts
+export const focusLanguages = (page: Document): void => {
+  page.querySelector<HTMLSelectElement>('app-language-menu select')?.focus();
+};
+```
+
+**Right**
+
+```ts
+export const focusFirstButton = (page: Document): void => {
+  page.querySelector<HTMLButtonElement>('.toolbar__button')?.focus();
+};
+```
+
+When somebody renames the selector of the component, the lookup finds nothing, and no test or type error tells. Tests and page objects are not checked.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-component-tag-query#readme)
+
+### `local/no-public-writable-signal`
+
+Keep a writable signal of a service private. Give out `asReadonly()`, and change the value in a method of the service.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Service, signal } from '@angular/core';
+
+@Service()
+export class CartService {
+  public readonly count = signal(0);
+}
+```
+
+**Right**
+
+```ts
+import { Service, signal } from '@angular/core';
+
+@Service()
+export class CartService {
+  private readonly items = signal(0);
+
+  public readonly count = this.items.asReadonly();
+
+  public add(): void {
+    this.items.update((items) => items + 1);
+  }
+}
+```
+
+A public `ResourceRef`, such as the result of `rxResource()`, is writable too. Components and directives are not checked.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-public-writable-signal#readme)
+
+### `@angular-eslint/component-max-inline-declarations`
+
+Move an inline template or inline styles with more than 3 lines to a file of their own.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stories.ts`
+
+**Wrong**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: `
+    <h2>Room</h2>
+    <p>Two beds</p>
+    <p>Sea view</p>
+    <p>Free</p>
+  `
+})
+export class Card {}
+```
+
+**Right**
+
+`src/app/card.component.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  templateUrl: './card.component.html'
+})
+export class Card {}
+```
+
+`src/app/card.component.html`
+
+```html
+<h2>Room</h2>
+<p>Two beds</p>
+<p>Sea view</p>
+<p>Free</p>
+```
+
+Animations may have 15 lines. Tests, stories, stubs and mocks are not checked.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/component-max-inline-declarations.md)
+
 ### `@angular-eslint/computed-must-return`
 
 Return a value from the function you pass to `computed()`. Without `return`, the signal is always `undefined`.
@@ -71,6 +261,88 @@ export const itemCount = computed(() => {
 ```
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/computed-must-return.md)
+
+### `@angular-eslint/consistent-component-styles`
+
+Write one style file as `styleUrl` and one inline style as a string, not as a list.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: ['p { color: red }']
+})
+export class Card {}
+```
+
+**Right**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: 'p { color: red }'
+})
+export class Card {}
+```
+
+ESLint can fix this for you. A list with two or more entries is allowed.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/consistent-component-styles.md)
+
+### `@angular-eslint/inject-at-top`
+
+Declare `inject()` fields first. Fields get their value from top to bottom, so a field above cannot use the service yet.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, inject, input } from '@angular/core';
+
+import { CartStorage } from './cart-storage';
+
+@Component({ selector: 'app-basket', template: '{{ id() }}' })
+export class Basket {
+  public readonly id = input(0);
+  private readonly storage = inject(CartStorage);
+
+  protected clear(): void {
+    this.storage.clear();
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Component, inject, input } from '@angular/core';
+
+import { CartStorage } from './cart-storage';
+
+@Component({ selector: 'app-basket', template: '{{ id() }}' })
+export class Basket {
+  private readonly storage = inject(CartStorage);
+  public readonly id = input(0);
+
+  protected clear(): void {
+    this.storage.clear();
+  }
+}
+```
+
+The order of this preset is: `inject()`, then inputs, outputs and models, then the other fields, then the constructor. A field that reads from an injected one, such as `isOnline = this.device.isOnline`, is one of the other fields.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/inject-at-top.md)
 
 ### `@angular-eslint/no-async-lifecycle-method`
 
@@ -243,6 +515,48 @@ Which functions are experimental depends on your Angular version. Hover over the
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-experimental.md)
 
+### `@angular-eslint/no-forward-ref`
+
+Do not use `forwardRef()`. It often hides two classes that need each other.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, forwardRef, inject, Service } from '@angular/core';
+
+@Component({ selector: 'app-door', template: '{{ key.code }}' })
+export class Door {
+  protected readonly key = inject(forwardRef(() => Key));
+}
+
+@Service()
+export class Key {
+  public readonly code = 7;
+}
+```
+
+**Right**
+
+```ts
+import { Component, inject, Service } from '@angular/core';
+
+@Service()
+export class Key {
+  public readonly code = 7;
+}
+
+@Component({ selector: 'app-door', template: '{{ key.code }}' })
+export class Door {
+  protected readonly key = inject(Key);
+}
+```
+
+A form control that provides itself needs no `forwardRef()` either: write `useExisting: TextInput`.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-forward-ref.md)
+
 ### `@angular-eslint/no-global-document`
 
 Use `inject(DOCUMENT)` instead of the global `document` in components, directives, pipes and services. The global does not exist when Angular renders on the server.
@@ -252,9 +566,9 @@ Use `inject(DOCUMENT)` instead of the global `document` in components, directive
 **Wrong**
 
 ```ts
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PageTitle {
   public set(title: string): void {
     document.title = title;
@@ -265,9 +579,9 @@ export class PageTitle {
 **Right**
 
 ```ts
-import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { DOCUMENT, Service, inject } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PageTitle {
   private readonly document = inject(DOCUMENT);
 
@@ -372,6 +686,74 @@ export class Clock implements OnInit {
 ```
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-lifecycle-call.md)
+
+### `@angular-eslint/no-pipe-impure`
+
+Do not set `pure: false`. Such a pipe runs at every change detection, also when its input is the same.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Pipe, type PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'openRooms', pure: false })
+export class OpenRoomsPipe implements PipeTransform {
+  public transform(rooms: readonly string[]): string[] {
+    return rooms.filter(Boolean);
+  }
+}
+```
+
+**Right**
+
+```ts
+import { Pipe, type PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'openRooms' })
+export class OpenRoomsPipe implements PipeTransform {
+  public transform(rooms: readonly string[]): string[] {
+    return rooms.filter(Boolean);
+  }
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-pipe-impure.md)
+
+### `@angular-eslint/no-queries-metadata-property`
+
+Declare a query as a field with `viewChild()` or `contentChild()`, not in `queries` of the decorator.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, ViewChild, type ElementRef } from '@angular/core';
+
+@Component({
+  selector: 'app-name',
+  template: '<input #field />',
+  queries: { field: new ViewChild('field') }
+})
+export class Name {
+  public field?: ElementRef<HTMLInputElement>;
+}
+```
+
+**Right**
+
+```ts
+import { Component, viewChild, type ElementRef } from '@angular/core';
+
+@Component({ selector: 'app-name', template: '<input #field />' })
+export class Name {
+  public readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+}
+```
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-queries-metadata-property.md)
 
 ### `@angular-eslint/no-uncalled-signals`
 
@@ -507,6 +889,34 @@ export class Search {
 ```
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-output-readonly.md)
+
+### `@angular-eslint/prefer-service-decorator`
+
+Write `@Service()` instead of `@Injectable({ providedIn: 'root' })`. It means the same and is shorter.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartStorage {}
+```
+
+**Right**
+
+```ts
+import { Service } from '@angular/core';
+
+@Service()
+export class CartStorage {}
+```
+
+ESLint can fix this for you. Change constructor parameters to `inject()` first, because Angular does not allow them with `@Service()` (NG2028). `@Service()` needs Angular 22. Another `providedIn`, such as `platform`, and metadata such as `useClass` are not reported.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-service-decorator.md)
 
 ### `@angular-eslint/prefer-signal-model`
 
@@ -765,9 +1175,46 @@ export class Checkout {}
 
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-component-selector.md)
 
+### `@angular-eslint/use-component-view-encapsulation`
+
+Do not use `ViewEncapsulation.None`. It makes the styles of the component global.
+
+**Error**
+
+**Wrong**
+
+```ts
+import { Component, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: 'p { color: red }',
+  encapsulation: ViewEncapsulation.None
+})
+export class Card {}
+```
+
+**Right**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: 'p { color: red }'
+})
+export class Card {}
+```
+
+Put styles for the whole app in the global stylesheet.
+
+[Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-component-view-encapsulation.md)
+
 ### `@angular-eslint/use-injectable-provided-in`
 
-Set `providedIn` in `@Injectable()`, usually to `'root'`, so a service that nothing uses is left out of the build.
+Do not write `@Injectable()` without `providedIn`, so a service that nothing uses is left out of the build. For a service of the whole app, use `@Service()`.
 
 **Error**
 
@@ -783,9 +1230,9 @@ export class CartStorage {}
 **Right**
 
 ```ts
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CartStorage {}
 ```
 
@@ -851,11 +1298,11 @@ The rule finds `CanActivateFn`, `CanActivateChildFn`, `CanDeactivateFn`, `CanMat
 
 ### `no-restricted-globals`
 
-Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.
+Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Keep `inject(DOCUMENT)` in a field or constant, then read them from its `defaultView`.
 
 **Error**
 
-Off in `*.spec.ts`, `*.stories.ts`, `main.ts`
+Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`
 
 Other options in `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
 
@@ -867,10 +1314,12 @@ See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://g
 
 **Wrong**
 
-```ts
-import { Injectable } from '@angular/core';
+`src/app/viewport.service.ts`
 
-@Injectable({ providedIn: 'root' })
+```ts
+import { Service } from '@angular/core';
+
+@Service()
 export class Viewport {
   public isWide(): boolean {
     return window.innerWidth > 1024;
@@ -880,22 +1329,24 @@ export class Viewport {
 
 **Right**
 
-```ts
-import { DOCUMENT, Injectable, inject } from '@angular/core';
+`src/app/viewport.service.ts`
 
-@Injectable({ providedIn: 'root' })
+```ts
+import { DOCUMENT, Service, inject } from '@angular/core';
+
+@Service()
 export class Viewport {
-  private readonly view = inject(DOCUMENT).defaultView;
+  private readonly document = inject(DOCUMENT);
 
   public isWide(): boolean {
-    const width = this.view?.innerWidth ?? 0;
+    const width = this.document.defaultView?.innerWidth ?? 0;
 
     return width > 1024;
   }
 }
 ```
 
-The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
+Only files below `src/` are checked, so the scripts of a browser extension in `extension/` may use these objects. The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-globals)
 
@@ -1034,12 +1485,16 @@ Other options in `src/*.routes.ts`
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
+  },
+  {
     "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
-    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
-    "message": "Declare inputs, outputs and models before the other fields."
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"]):not([value.type=/^(ArrowFunction|Function)Expression$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "message": "Declare inputs, outputs and models before the other fields. Only inject() stands above them."
   },
   {
     "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
@@ -1085,12 +1540,16 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
+  },
+  {
     "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
-    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
-    "message": "Declare inputs, outputs and models before the other fields."
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"]):not([value.type=/^(ArrowFunction|Function)Expression$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "message": "Declare inputs, outputs and models before the other fields. Only inject() stands above them."
   },
   {
     "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
@@ -1132,12 +1591,16 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
+  },
+  {
     "selector": ":matches(ClassDeclaration, ClassExpression):matches([superClass.name=\"ErrorHandler\"], :has(> TSClassImplements[expression.name=\"ErrorHandler\"])) > ClassBody > :matches(MethodDefinition, PropertyDefinition)[key.name=\"handleError\"] > :function > :matches(Identifier.params:first-child[name!=\"this\"], Identifier[name=\"this\"] + Identifier.params) > TSTypeAnnotation > :not(TSUnknownKeyword)",
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
-    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
-    "message": "Declare inputs, outputs and models before the other fields."
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"]):not([value.type=/^(ArrowFunction|Function)Expression$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "message": "Declare inputs, outputs and models before the other fields. Only inject() stands above them."
   },
   {
     "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive|Injectable|Pipe|Service|NgModule)$/]) > ClassBody > MethodDefinition[kind=\"constructor\"] ~ PropertyDefinition",
@@ -1167,9 +1630,9 @@ Use a lifecycle method only in a class where Angular calls it. A service has onl
 **Wrong**
 
 ```ts
-import { Injectable, type OnInit } from '@angular/core';
+import { Service, type OnInit } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Theme implements OnInit {
   public ngOnInit(): void {
     document.body.classList.add('dark');
@@ -1180,9 +1643,9 @@ export class Theme implements OnInit {
 **Right**
 
 ```ts
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Theme {
   public constructor() {
     document.body.classList.add('dark');
@@ -1458,11 +1921,11 @@ export class Checkout {
 **Right**
 
 ```ts
-import { inject, Injectable } from '@angular/core';
+import { Service, inject } from '@angular/core';
 
 import { CartStorage } from './cart-storage';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Checkout {
   private readonly storage = inject(CartStorage);
 

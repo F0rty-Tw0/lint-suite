@@ -5,14 +5,7 @@ const REGEXP_ESCAPE = /[.*+?^${}()|[\]\\]/gu;
 
 const escapeLiteral = (value: string): string => value.replaceAll(REGEXP_ESCAPE, '\\$&');
 
-const braceAlternatives = (token: string): string => {
-  const inner = token.slice(1, -1);
-  const alternatives = inner.split(',').map(escapeLiteral);
-
-  return `(?:${alternatives.join('|')})`;
-};
-
-const translateToken = (token: string): string => {
+const translateSimpleToken = (token: string): string => {
   if (token === '**/') return '(?:.*/)?';
 
   if (token === '**') return '.*';
@@ -21,12 +14,29 @@ const translateToken = (token: string): string => {
 
   if (token === '?') return '[^/]';
 
+  return escapeLiteral(token);
+};
+
+const translateAlternative = (alternative: string): string => {
+  const tokens = alternative.match(GLOB_TOKEN) ?? [];
+
+  return tokens.map(translateSimpleToken).join('');
+};
+
+const braceAlternatives = (token: string): string => {
+  const inner = token.slice(1, -1);
+  const alternatives = inner.split(',').map(translateAlternative);
+
+  return `(?:${alternatives.join('|')})`;
+};
+
+const translateToken = (token: string): string => {
   const startsWithBrace = token.startsWith('{');
   const endsWithBrace = token.endsWith('}');
 
   if (startsWithBrace && endsWithBrace) return braceAlternatives(token);
 
-  return escapeLiteral(token);
+  return translateSimpleToken(token);
 };
 
 const globSource = (pattern: string): string => {

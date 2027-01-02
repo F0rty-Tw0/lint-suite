@@ -65,9 +65,13 @@ const createIndex = (): ProjectIndex => {
  * template) without ever triggering a build.
  */
 export const projectUsageIsCurrent = (program: Program): boolean => {
-  const configFilePath = program.getCompilerOptions()['configFilePath'];
+  const { configFilePath } = program.getCompilerOptions();
 
-  return typeof configFilePath === 'string' && indexes.get(configFilePath)?.program === program;
+  if (typeof configFilePath !== 'string') return false;
+
+  const index = indexes.get(configFilePath);
+
+  return index?.program === program;
 };
 
 /**
@@ -79,7 +83,7 @@ export const projectUsageIsCurrent = (program: Program): boolean => {
  * being linted; its own templates are always checked for freshness.
  */
 export const projectUsage = (program: Program, fileName: string): ProjectUsageIndex | null => {
-  const configFilePath = program.getCompilerOptions()['configFilePath'];
+  const { configFilePath } = program.getCompilerOptions();
 
   if (typeof configFilePath !== 'string') return null;
 

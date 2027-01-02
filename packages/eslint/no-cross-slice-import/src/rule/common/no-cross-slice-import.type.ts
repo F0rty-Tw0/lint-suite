@@ -1,22 +1,42 @@
+import type { TSESTree } from '@typescript-eslint/utils';
+
 export type Options = [];
 
-export type MessageIds = 'crossSliceImport' | 'shellImport';
+/** What is wrong with a statement of an API index, by its form alone. */
+export type StatementMessageId = 'apiExportAll' | 'apiNotReExport';
 
-export type SlicePlace = {
-  /** The folder that holds the slices, with a slash at its end. */
-  readonly container: string;
-  readonly name: string;
-  /** The path of the file inside its folder. */
-  readonly rest: string;
+export type MessageIds =
+  | 'apiExtraFile'
+  | 'apiForeignName'
+  | 'circularSliceImport'
+  | 'crossSliceImport'
+  | 'mutualSliceImport'
+  | 'shellImport'
+  | StatementMessageId;
+
+export type Problem = {
+  readonly messageId: MessageIds;
+  readonly data: Readonly<Record<string, string>>;
 };
 
-export type FolderTarget = {
-  readonly name: string;
-  readonly isFolderItself: boolean;
+type ProblemNode = {
+  readonly node: TSESTree.Node;
 };
 
-export type SliceFolders = {
-  readonly slices: ReadonlySet<string>;
-  /** Names of the files next to the slices, without their extension. */
-  readonly modules: ReadonlySet<string>;
+export type ApiProblem = Problem & ProblemNode;
+
+/** A name that an API index takes from `source`, as the source exports it. */
+export type TakenName = {
+  readonly node: TSESTree.Node;
+  readonly name: string;
+  readonly source: string;
+};
+
+export type ApiIndexFile = {
+  readonly filename: string;
+  readonly cwd: string;
+  /** The name of the slice that holds the API. */
+  readonly slice: string;
+  /** The path of the folder of that slice, without a slash at its end. */
+  readonly folder: string;
 };

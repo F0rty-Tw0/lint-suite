@@ -76,6 +76,10 @@ const componentTemplateReads = (metadata: TSESTree.ObjectExpression, reads: Set<
   return inlineTemplateReads(template, reads, filename) && externalTemplatePropertyReads(templateUrl, reads, filename);
 };
 
+const isUnreadableKey = (property: TSESTree.ObjectLiteralElement): boolean => {
+  return key(property) === null;
+};
+
 /**
  * Names read by a class's host bindings and, for components, its template.
  * Returns null when the metadata cannot be read statically; with
@@ -84,9 +88,6 @@ const componentTemplateReads = (metadata: TSESTree.ObjectExpression, reads: Set<
  */
 export const metadataReads = (options: MetadataReadsOptions): Set<string> | null => {
   const { filename, metadata } = options;
-  const isUnreadableKey = (property: TSESTree.ObjectLiteralElement): boolean => {
-    return key(property) === null;
-  };
   const hasUnreadableKey = metadata.properties.some(isUnreadableKey);
 
   if (hasUnreadableKey) return null;

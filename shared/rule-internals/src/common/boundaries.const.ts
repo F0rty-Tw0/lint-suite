@@ -12,7 +12,7 @@ type BoundaryFile = {
   readonly pattern: string | string[];
 };
 
-const LAYERS = ['feature', 'data-access', 'domain-logic', 'ui', 'common', 'utils'];
+export const LAYERS: string[] = ['feature', 'data-access', 'domain-logic', 'ui', 'common', 'utils'];
 
 const layerElement = (type: string): BoundaryElement => {
   const element: BoundaryElement = { type, pattern: `**/${type}/**` };

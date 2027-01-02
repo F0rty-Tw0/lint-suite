@@ -57,6 +57,12 @@ const currentProjects = (): string[] => {
   return projects.sort();
 };
 
+const isProjectList = (value: unknown): value is string[] => {
+  if (!Array.isArray(value)) return false;
+
+  return value.every((name: unknown): boolean => typeof name === 'string');
+};
+
 const affectedProjects = (base: string | undefined): string[] => {
   const projects = publicProjects();
 
@@ -77,11 +83,6 @@ const affectedProjects = (base: string | undefined): string[] => {
   ];
   const output = execFileSync(process.execPath, args, { encoding: 'utf8' });
   const selected: unknown = JSON.parse(output);
-  const isProjectList = (value: unknown): value is string[] => {
-    if (!Array.isArray(value)) return false;
-
-    return value.every((name: unknown): boolean => typeof name === 'string');
-  };
 
   if (!isProjectList(selected)) throw new Error('Nx returned an invalid project list.');
 

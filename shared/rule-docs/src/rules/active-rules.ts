@@ -46,12 +46,14 @@ const activeRuleOf = (rule: string, reading: PresetReading, extended: ExtendedCo
     return sampleSetting;
   };
   const sampleSettings = compared.map(toSampleSetting);
-  const setting = sampleSettings.find((sample) => sample.setting)?.setting;
+  const firstActive = sampleSettings.find((sample) => sample.setting);
+  const setting = firstActive?.setting;
 
   if (!setting) return [];
 
   const others = sampleSettings.filter((sample) => !isDeepStrictEqual(sample.setting, setting));
-  const section = extended.find(({ rules }) => rules.has(rule))?.title ?? null;
+  const source = extended.find(({ rules }) => rules.has(rule));
+  const section = source?.title ?? null;
   const onlyIn = onlyLabelOf(samples, rule);
   const details = detailsOf(rule, setting);
   const active: ActiveRule = {

@@ -39,7 +39,14 @@ export const PARITY_SAMPLES: string[] = [
   'src/utils/test/a.util.ts',
   'testing/src/ui/a.ts',
   'testing/src/data-access/a.ts',
-  'src/test/a.ts'
+  'src/test/a.ts',
+  'extension/content.ts',
+  'extension/content.spec.ts',
+  'extension/content.story.ts',
+  'extension/content.e2e-spec.ts',
+  'apps/x/extension/feature/content/draggable.ts',
+  'apps/x/extension/data-access/orders.ts',
+  'libs/x/src/lib/a.ts'
 ];
 
 export const TYPE_AWARE_ONLY_CAUSE = 'Type-aware only';

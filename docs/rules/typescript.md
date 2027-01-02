@@ -40,6 +40,40 @@ An object in parentheses, `() => ({ … })`, may use several lines.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/arrow-fits-line)
 
+### `local/call-result-name`
+
+Give the result of a function call a name before you read a property from it. After `inject()`, name the service before any use.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stub.ts`, `*.stories.ts`, `*.e2e.ts`
+
+**Wrong**
+
+```ts
+type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+export const userName = findUser(1).name;
+```
+
+**Right**
+
+```ts
+type User = { readonly name: string };
+
+declare const findUser: (id: number) => User;
+
+const user = findUser(1);
+
+export const userName = user.name;
+```
+
+`const { name } = findUser(1)` is fine too, and so is a method call, `getItems().map(…)`. Instead of `inject(Device).isOnline`, write one field for `inject(Device)` and a second one that reads `this.device.isOnline`. An Angular signal may be read directly, `user().name`. ESLint knows signals by their type. Oxlint has no types, so it does not report `getData().name` or any other call without arguments, except `inject()`. The rule is off in test code.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/call-result-name#readme)
+
 ### `local/chain-fits-line`
 
 Keep two or more chained calls on one line. If they do not fit, give the result of the first calls a name.
@@ -365,6 +399,38 @@ const doubled = (size: Size): Size => {
 `eslint --fix` does this when the function declares its return type. It names the constant after the type, or `result` when that name is in use.
 
 [Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inline-return-object#readme)
+
+### `local/no-inner-function`
+
+Do not write a named function inside another function when it can stand outside. Pass the values it needs as arguments.
+
+**Error**
+
+Off in `*.spec.ts`, `*.stub.ts`, `*.stories.ts`, `*.e2e.ts`
+
+**Wrong**
+
+```ts
+const pricesWithTax = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate);
+
+  return prices.map((price) => withTax(price));
+};
+```
+
+**Right**
+
+```ts
+const withTax = (price: number, rate: number): number => price * (1 + rate);
+
+const pricesWithTax = (prices: number[], rate: number): number[] => {
+  return prices.map((price) => withTax(price, rate));
+};
+```
+
+A function that uses `this` or a variable that changes may stay inside. So may a callback that you pass on by its name, when it uses values from around it. When it uses nothing from around it, move it out. The rule is off in test code.
+
+[Rule documentation](https://github.com/F0rty-Tw0/lint-suite/tree/master/packages/eslint/no-inner-function#readme)
 
 ### `local/no-nested-object-value`
 
@@ -2076,7 +2142,9 @@ export const yearOf = (date: string): string | undefined => {
 
 ```ts
 export const yearOf = (date: string): string | undefined => {
-  return /\d{4}/.exec(date)?.[0];
+  const match = /\d{4}/.exec(date);
+
+  return match?.[0];
 };
 ```
 
@@ -2835,6 +2903,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
   }
 ]
 ```
@@ -2854,6 +2926,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
   }
 ]
 ```
@@ -2877,7 +2953,7 @@ type OrderStatus = 'open' | 'paid';
 const isPaid = (status: OrderStatus): boolean => status === 'paid';
 ```
 
-The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.
+The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `typeof` and `ReturnType` in a type, such as `private timer: ReturnType<typeof setTimeout>`, because they hide the type: use the exported type, or give it a name once, as in `type Timer = ReturnType<typeof setTimeout>`. Inside a type alias they are allowed, but not in a member of an object type there. `Meta<typeof Button>` of Storybook is allowed too. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-syntax)
 

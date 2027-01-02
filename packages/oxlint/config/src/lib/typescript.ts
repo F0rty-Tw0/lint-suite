@@ -31,7 +31,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Safety:
  * - `eslint-js/no-restricted-syntax`: no `enum` or `namespace` declarations (the `declare` forms are allowed): they are
  *   not erasable syntax. No `void firstValueFrom(...)` or `void lastValueFrom(...)`, unless `catchError` in the pipe or
- *   `.catch()` handles the rejection.
+ *   `.catch()` handles the rejection. No `typeof` or `ReturnType` in a type outside a type alias, which hides the type; use
+ *   the exported type, or give it a name. A member of an object type in an alias is reported too. `Meta<typeof Button>` of
+ *   Storybook is allowed.
  * - `eslint/no-shadow`: no declarations that shadow a variable from an outer scope.
  * - `eslint/no-unused-expressions`: no expressions without effect; short-circuit and ternary statements are allowed.
  * - `eslint/no-unused-vars`: no unused variables.
@@ -39,6 +41,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `eslint/no-useless-constructor`: no empty constructors or constructors that only call `super()` with the same
  *   arguments.
  * - `local/arrow-fits-line`: an expression-bodied arrow's body must fit on one line; otherwise use a block with `return`.
+ * - `local/call-result-name`: the result of a call with arguments gets a name before a property is read from it,
+ *   `find(id).name`, and so does `inject()` before any use. A call without arguments, `getData().name`, passes, because
+ *   without types it can be a signal read.
  * - `local/chain-fits-line`: each call in a member-call chain stays on one line; keep the chain together or name a step.
  * - `local/chain-receiver-name`: name an inline computed value before reading a property of it or chaining on it.
  * - `local/explicit-accessibility`: class members state `public`, `private` or `protected`.
@@ -48,6 +53,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/no-grouped-condition`: no mixed `&&` / `||` groups in an `if` or `const` condition; name the group.
  * - `local/no-inline-object-types`: object type literals only as the body of a named type alias.
  * - `local/no-inline-return-object`: name an object literal before returning it.
+ * - `local/no-inner-function`: a named function inside another function moves out when it can, and takes outer values as
+ *   arguments. A function that uses `this` or a variable that changes stays, and so does a callback with outer values.
  * - `local/no-nested-object-value`: name nested objects, arrays of objects, ternaries and call chains before using them
  *   as object property values.
  * - `local/no-spread-expression`: spread only a name or a member access, not an inline expression.
@@ -59,7 +66,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/test-file-shape`: stubs, mocks, fixtures and test utilities live in fixed paths; stub exports are typed
  *   `UPPER_SNAKE_CASE_STUB` constants and mock factories end in `Mock`.
  * - `local/type-placement`: exported types live in `.type.ts` files under `common/`; `.type.ts` files hold only types,
- *   `.const.ts` files only `const` declarations; internal `import type` statements target type modules.
+ *   `.const.ts` files only `const` declarations; internal `import type` statements target type modules
+ *   or the API of a slice, `<slice>/api/index.ts`.
  * - `local/util-purity`: files in `utils/` are named `*.util.ts` and stay pure: no I/O, ambient state, nondeterminism,
  *   side effects or module-level mutable state.
  * - `typescript/explicit-function-return-type`: functions and class methods declare their return type.
@@ -108,6 +116,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `typescript/no-inferrable-types` in `.stub.ts` files: `local/test-file-shape` requires typed stubs.
  * - `local/named-callback` in all test code, files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as
  *   `test/` and `*-e2e/`: test cases and their setup are long callbacks by nature.
+ * - `local/call-result-name` in the same test code: `expect(load()).resolves` and short reads are fine in a test.
+ * - `local/no-inner-function` in the same test code: a helper may stand inside the test that uses it.
  */
 export const typescript: OxlintConfig = {
   categories: { correctness: 'off' },

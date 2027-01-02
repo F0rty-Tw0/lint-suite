@@ -17,6 +17,10 @@ export const typescriptSafety = defineConfig([
       // Expression arrow whose body wraps gets a block body. Fixes.
       // Bad: (x) => a &&  b on two lines   Good: (x) => { return a && b; }
       'local/arrow-fits-line': 'error',
+      // The result of a call gets a name before a property is read from it, and
+      // inject() before any use. Signal reads are fine: user().name
+      // Bad: getData().name   Good: const { name } = getData();
+      'local/call-result-name': 'error',
       // Two or more calls in one chain stay on one line.
       // Bad: a .b() .c() over three lines   Good: const b = a.b(); b.c();
       'local/chain-fits-line': 'error',
@@ -47,6 +51,11 @@ export const typescriptSafety = defineConfig([
       // Never return an object literal inline; name it first.
       // Bad: return { a: 1 };   Good: const result = { a: 1 }; return result;
       'local/no-inline-return-object': 'error',
+      // A named function inside another function moves out when it can, and
+      // takes outer values as arguments. this and changing values stay.
+      // Bad: const f = (r) => { const g = (n) => n * r; return g(1); }
+      // Good: const g = (n, r) => n * r; const f = (r) => g(1, r);
+      'local/no-inner-function': 'error',
       // A nested object, array of objects, ternary, or chain as a value gets a
       // name.
       // Bad: { a: { b: 1 } }   Good: const a = { b: 1 }; { a }
@@ -87,7 +96,7 @@ export const typescriptSafety = defineConfig([
       'local/util-purity': 'error',
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/parameter-properties': 'error',
-      // No enum, no namespace, no voided firstValueFrom() or lastValueFrom().
+      // No enum, no namespace, no voided firstValueFrom() or lastValueFrom(), no typeof or ReturnType outside a type alias.
       // Bad: void firstValueFrom(orders$)   Good: await firstValueFrom(orders$)
       'no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS],
       '@typescript-eslint/no-empty-function': 'error',
@@ -182,7 +191,11 @@ export const typescriptSafety = defineConfig([
     files: TYPESCRIPT_TEST_FILES,
     rules: {
       // Test cases and their setup are long callbacks by nature.
-      'local/named-callback': 'off'
+      'local/named-callback': 'off',
+      // expect(load()).resolves and short reads are fine in a test.
+      'local/call-result-name': 'off',
+      // A helper may stand inside the test that uses it.
+      'local/no-inner-function': 'off'
     }
   }
 ]);

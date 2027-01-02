@@ -89,7 +89,8 @@ const missingFix = (check: DependencyCheck, name: string, files: string[]): Depe
 export const reportMissing = (check: DependencyCheck): void => {
   const { context, entries, model, root, used } = check;
   const declared = new Set(entries.map((entry) => entry.name));
-  const node = sectionMember(root, 'dependencies')?.name ?? root;
+  const dependencies = sectionMember(root, 'dependencies');
+  const node = dependencies?.name ?? root;
   const usedKeys = used.keys();
   const usedNames = [...usedKeys];
   const names = usedNames.toSorted();

@@ -21,6 +21,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  *
  * Safety:
  * - `local/arrow-fits-line`: an expression-bodied arrow whose body wraps gets a block body. Fixes.
+ * - `local/call-result-name`: the result of a call gets a name before a property is read from it, `getData().name`, and so
+ *   does `inject()` before any use. A signal read, `user().name`, is fine; the types tell it apart.
  * - `local/chain-fits-line`: two or more calls in one chain stay on one line.
  * - `local/chain-receiver-name`: a member chain starts on a name, never on an inline expression.
  * - `local/explicit-accessibility`: every class member states `public`, `private` or `protected`. Fixes.
@@ -33,6 +35,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/no-inline-object-types`: an object type literal appears only as the body of a type alias.
  * - `local/no-inline-return-object`: never return an object literal inline; name it first. Fixes when the function declares
  *   its return type.
+ * - `local/no-inner-function`: a named function inside another function moves out when it can, and takes outer values as
+ *   arguments. A function that uses `this` or a variable that changes stays, and so does a callback with outer values.
  * - `local/no-nested-object-value`: a nested object, array of objects, ternary or chain used as a property value gets a
  *   name first.
  * - `local/no-spread-expression`: spread only a name or a member access.
@@ -45,14 +49,17 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `local/test-file-shape`: no spec-support, helpers or `__mocks__` files; stubs, mocks and spec utils live under
  *   `test/`, and stubs are typed `UPPER_SNAKE_STUB: Type`.
  * - `local/type-placement`: exported types live in `common/*.type.ts`, `*.type.ts` files hold no runtime values,
- *   `*.const.ts` files export only consts, and type-only imports come from `*.type.ts`, `*.schema.ts` or a common barrel.
+ *   `*.const.ts` files export only consts, and type-only imports come from `*.type.ts`, `*.schema.ts`, a common barrel
+ *   or the API of a slice, `<slice>/api/index.ts`.
  * - `local/util-purity`: files in `utils/` are named `*.util.ts` and hold pure code: no fs, process, `Date.now()`,
  *   module-level `let`, or `Map` that changes.
  * - `@typescript-eslint/explicit-function-return-type`: functions and class methods declare their return type.
  * - `@typescript-eslint/parameter-properties`: no constructor parameter properties; declare class fields explicitly.
  * - `no-restricted-syntax`: no `enum` or `namespace`, which are not erasable syntax; use literal unions, `as const`
  *   objects and modules. No `void firstValueFrom(...)` or `void lastValueFrom(...)`, which hide a rejection, unless
- *   `catchError` in the pipe or `.catch()` handles it.
+ *   `catchError` in the pipe or `.catch()` handles it. No `typeof` or `ReturnType` in a type outside a type alias, which
+ *   hides the type; use the exported type, or give it a name. A member of an object type in an alias is reported too.
+ *   `Meta<typeof Button>` of Storybook is allowed.
  * - `@typescript-eslint/no-empty-function`: no empty functions.
  * - `@typescript-eslint/no-unused-vars`: no unused variables.
  * - `@typescript-eslint/no-use-before-define`: no use of a variable, function or class before its definition.
@@ -181,6 +188,8 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Turned off in all test code: files such as `*.spec.ts`, `*.stories.ts` and `*.stub.ts`, and folders such as `test/` and
  * `*-e2e/`:
  * - `local/named-callback`: test cases and their setup are long callbacks by nature.
+ * - `local/call-result-name`: `expect(load()).resolves` and short reads are fine in a test.
+ * - `local/no-inner-function`: a helper may stand inside the test that uses it.
  *
  * Turned off in `*.stories.ts`:
  * - `@typescript-eslint/naming-convention`: story exports are PascalCase, as in `export const Primary`.

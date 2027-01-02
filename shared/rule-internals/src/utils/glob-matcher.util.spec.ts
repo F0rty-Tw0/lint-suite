@@ -104,3 +104,21 @@ test('matches a Windows-style path after normalisation', () => {
   assert.equal(isMain('a\\b\\main.ts'), true);
   assert.equal(isMain('a\\b\\other.ts'), false);
 });
+
+test('reads the wildcards inside braces', () => {
+  const isSetup = compileGlobs(['**/{test-*,*.setup,env?}.*']);
+
+  assert.equal(isSetup('src/test-setup.ts'), true);
+  assert.equal(isSetup('src/vitest.setup.ts'), true);
+  assert.equal(isSetup('env1.ts'), true);
+  assert.equal(isSetup('src/latest-setup.ts'), false);
+  assert.equal(isSetup('test-a/main.ts'), false);
+});
+
+test('accepts an empty alternative in braces', () => {
+  const isToken = compileGlobs(['**/{,_*-}token.css']);
+
+  assert.equal(isToken('a/token.css'), true);
+  assert.equal(isToken('a/_dark-token.css'), true);
+  assert.equal(isToken('a/dark-token.css'), false);
+});

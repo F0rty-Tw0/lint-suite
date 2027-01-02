@@ -2,6 +2,276 @@
 
 ## Unreleased
 
+### Rules for structure that lint did not see
+
+Thirteen more rules and three extended ones. All but one report more in existing
+code, at `error`. This is breaking. No rule here needs type information, and the Oxlint
+presets run them too.
+
+In `angular`:
+
+- `local/component-folder`: two components with a template or style file in one
+  folder, and a component in a folder with another name. Migration: move each
+  one to a folder with the name of its file, such as
+  `ui/order-card/order-card.component.ts`. A component that is alone in its
+  layer folder may stay. Set `requireFolder: true` to ask for the folder there
+  too. Only a template or style file with the name of the component file counts,
+  so components that just share one style file may stay together.
+- `local/no-public-writable-signal`: a public writable signal, or a public
+  `ResourceRef`, in a class with `@Service()` or `@Injectable()`. Migration: make
+  it private, give out `asReadonly()`, and add a method that changes the value.
+- `local/no-component-tag-query`: `querySelector`, `querySelectorAll`, `closest`,
+  `matches` and `getElementsByTagName` with a custom element, such as
+  `'app-language-menu select'`. Migration: use `viewChild()`, an input or output,
+  or a method on a shared service.
+- `@angular-eslint/prefer-service-decorator`: `@Injectable({ providedIn: 'root' })`.
+  Migration: run `eslint --fix`, which writes `@Service()` and changes the import.
+  First change constructor parameters to `inject()`, as `prefer-inject` asks:
+  Angular does not compile them with `@Service()` (NG2028), and the fix does not
+  check that.
+  `@Service()` needs Angular 22; turn the rule off on an older version.
+- `@angular-eslint/inject-at-top`: an `inject()` field below another field.
+  Migration: move it to the top of the class. There is no auto-fix.
+- `no-restricted-syntax` now wants this order in components and directives:
+  `inject()`, then inputs, outputs and models, then the other fields. Until now
+  inputs stood before `inject()`. If you repeat this entry in your own config,
+  copy the new one.
+- `@angular-eslint/component-max-inline-declarations`: an inline template or
+  inline styles with more than 3 lines, animations with more than 15. Not in
+  tests, stories, stubs and mocks. Migration: move them to a file.
+- `@angular-eslint/no-forward-ref`: every `forwardRef()`. Migration: declare the
+  class before its use, or move it to a file of its own. A form control that
+  provides itself needs none: write `useExisting: TextInput`.
+- `@angular-eslint/no-pipe-impure`: `pure: false`.
+- `@angular-eslint/use-component-view-encapsulation`: `ViewEncapsulation.None`.
+- `@angular-eslint/no-queries-metadata-property`: `queries` in the decorator.
+  Migration: use `viewChild()` or `contentChild()`.
+- `@angular-eslint/consistent-component-styles`: a list with one style.
+  Migration: run `eslint --fix`.
+
+The preset `angular` now registers our plugin as `local`, as `typescript` and
+`boundaries` already do. Give a plugin of your own another name.
+
+In `boundaries`, and so in `recommended`:
+
+- `local/barrel-layers`: an import that reaches a forbidden layer through a
+  barrel, such as a service from `@shop/core` in a `ui/` file. Until now only the
+  barrel itself was checked. Migration: pass the value in as an input, or inject
+  the service in `feature/`. If you set your own `policies` for
+  `boundaries/dependencies`, give this rule the same list.
+- `local/layer-packages`: an app-wide service from npm in the wrong layer.
+  `Router`, `Location`, `Title`, `Meta`, `SwUpdate`, `SwPush` and
+  `TranslocoService` belong in `feature/` and `domain-logic/`; `ActivatedRoute`,
+  `FastifyRequest` and `FastifyReply` in `feature/`; `Actions` of NGXS not in
+  `ui/`, `utils/` and `common/`. `Store`, `select`, `dispatch` and their helpers
+  are imported only in `*.state.service.ts`. Migration: use the service in an
+  allowed layer and pass the value on, or change the list of a package with the
+  [`packages` option](https://github.com/F0rty-Tw0/lint-suite/blob/master/packages/eslint/layer-packages/README.md#options).
+- `no-cross-slice-import/no-cross-slice-import` now looks below `src/lib/` too.
+  There it reports only two slices that import each other. Migration: move what
+  both need to a folder outside both, such as `src/lib/common/`. A file in a
+  folder below `src/lib/` is no longer compared with slices directly in `src/`.
+- `local/file-kind-placement` has a new option `filesWithoutLayer`. It reports
+  files below `src/` that are in no layer folder, except in the places that you
+  list. Without the option nothing changes.
+
+A glob in an option of our own rules now reads `*` and `?` inside braces, as in
+`**/{main,setup-*}.ts`. Until now such a part matched only a literal star.
+
+### Browser globals outside `src/`
+
+`angular` now bans `window`, `navigator`, `ResizeObserver` and the other browser
+globals only in files below a `src/` folder, in ESLint and in Oxlint. Until now
+it reported them in every `.ts` file, also in the scripts of a browser extension
+beside `src/`, which cannot use `inject(DOCUMENT)`. This only removes reports. If
+you turned `no-restricted-globals` off for such a folder, delete that override.
+
+Angular code outside a `src/` folder loses the check. To keep it there, set
+`no-restricted-globals` for that folder in your own config, and leave out its
+tests, stories, stubs, mocks, test setup, workers, `*.util.ts` and `main.ts`.
+
+### Names for derived types
+
+In `typescript`, and so in `recommended`, `no-restricted-syntax` now reports
+`typeof` and `ReturnType` in a type outside a type alias, in ESLint and in Oxlint.
+`angular`, `vitest` and `fastify` repeat the entry, so they report it too:
+
+```ts
+private timer: ReturnType<typeof setTimeout> | undefined; // reported
+const load = vi.fn<typeof fetch>(); // reported
+type Timer = ReturnType<typeof setTimeout>; // allowed
+type Order = z.infer<typeof orderSchema>; // allowed
+```
+
+A member of an object type is reported inside an alias too. `Meta<typeof Button>`
+of Storybook is allowed, and so is the operator, as in `typeof value === 'string'`.
+
+This is breaking, and most reports are in tests. Migration:
+
+- Use the exported type when there is one, such as `Mock` of Vitest for
+  `ReturnType<typeof vi.fn>`, or the type that your function declares as its
+  result.
+- Otherwise write a type alias in the file that uses the value. Share it from
+  `common/*.type.ts` only when it derives from a global such as `setTimeout`, a
+  package, a `*.schema.ts` file or the `common` barrel of another folder:
+  `local/type-placement` reports other type imports there. For a constant in the
+  same `common/` folder, each file that needs the type writes its own alias. If
+  such a file needs only the type, it imports the constant from the `common` barrel.
+- A plain alias cannot name the `ReturnType<Fn>` of a type parameter. Let
+  TypeScript infer the result instead: `<Args extends unknown[], Result>(fn: (...args: Args) => Result)`.
+- A timer needs an alias. Its type is `number` in a browser and `NodeJS.Timeout`
+  with the types of Node, so neither name compiles in both.
+- If you set `no-restricted-syntax` yourself, add the new entry, which
+  `eslint --print-config <file>` shows. In Oxlint the rule is called
+  `eslint-js/no-restricted-syntax`, with the same entry.
+
+### Named functions inside functions
+
+`typescript`, and so `recommended`, turns on a new rule at `error`, in ESLint and
+in Oxlint: `local/no-inner-function` from `@lint-suite/eslint-no-inner-function`.
+This is breaking. It reports a named function inside another function that can
+stand outside, where its parameters say what it needs:
+
+```ts
+const total = (prices: number[], rate: number): number[] => {
+  const withTax = (price: number): number => price * (1 + rate); // reported
+
+  return prices.map((price) => withTax(price));
+};
+```
+
+A function that uses `this` or a variable that changes is not reported. A callback
+that you pass on by its name is reported only when it uses nothing from around it.
+Test code is not checked. There is no auto-fix.
+
+Migration:
+
+- Move the function above the outer function, and pass the values that the message
+  names as arguments.
+- When the function uses a local type, move the type out together with the function.
+  When it uses a type parameter from around it, give it a type parameter of its own.
+- A pure function can also go to a `*.util.ts` file in `utils/`, with a spec.
+- From a `*.routes.ts` file with a route table, move it to a file of its own.
+- Run the rule again: when one function has moved, it can report the next one.
+
+Some functions have to stay inside although the rule reports them. Use a disable
+comment there:
+
+- A handler that has to be a new function for each call, because
+  `addEventListener()` and `removeEventListener()` or a `Set` compare it.
+- A function that uses a TypeScript `private` or `protected` member of the class
+  around it through another object, a private static member, or a private constructor.
+- A function inside a callback that is sent somewhere else as text, such as the one
+  of `page.evaluate()` or `executeScript()`.
+
+### Names for call results
+
+`typescript`, and so `recommended`, turns on a new rule at `error`, in ESLint and
+in Oxlint: `local/call-result-name` from `@lint-suite/eslint-call-result-name`.
+This is breaking. It reports a property that is read directly from a function call,
+and everything that is used directly from `inject()`, method calls too:
+
+```ts
+const name = getData().name; // reported
+const title = find(id)?.title; // reported
+
+private readonly isOnline = inject(Device).isOnline; // reported
+private readonly stop = inject(DestroyRef).onDestroy(save); // reported
+```
+
+Method calls on other functions, such as `getItems().map(...)`, are not reported,
+and neither is a call in the test of a loop. Test code is not checked. There is no
+auto-fix.
+
+Reading an Angular signal, `user().name`, is allowed. ESLint knows a signal by its
+type. Oxlint has no types here, so it does not report any call without arguments,
+except `inject()`: `getData().name` passes there. Only ESLint finds those places.
+If you use `oxlintOverlap` or `eslint-missing`, the rule is off in ESLint. To get the
+full check, turn it off in an override of your Oxlint config and use `oxlintOverlap`.
+
+Migration:
+
+- Give the result a name, or take it apart: `const { name } = getData();`.
+- Keep `inject()` in a field or constant of its own, then read from it:
+
+  ```ts
+  private readonly device = inject(Device);
+  public readonly id = input(0);
+  private readonly isOnline = this.device.isOnline;
+  ```
+
+- In components and directives, mind the order of the fields: all `inject()`
+  fields, then inputs, outputs and models, then the fields that read from an
+  injected one. `isOnline = inject(Device).isOnline` could stand above an input.
+  `isOnline = this.device.isOnline` may not, and it may not stand between two
+  `inject()` fields. In services too, all `inject()` fields come first.
+- A callback such as `(row) => parse(row).id` gets a second statement, so
+  `local/named-callback` asks for a name for it too. When it uses nothing from
+  around it, `local/no-inner-function` wants it outside the function.
+- When the value can change between two reads, call again and give the second
+  result a name of its own.
+- ESLint does not know a signal that is passed on as a plain function, such as
+  `() => User`, or the signals of another library. Give the value a name there,
+  or turn the rule off.
+
+### A public API for slices
+
+A feature slice can now show the others a small public API: the file
+`api/index.ts` directly in the slice, such as `src/users/api/index.ts`. Until now
+every import from another slice was reported. This is part of `boundaries`, and so
+of `recommended`, in ESLint and in Oxlint. It applies to slices in `src/` and
+`src/app/`; below `src/lib/` nothing changes.
+
+```ts
+// src/users/api/index.ts
+export type { User } from '../common/user.type';
+
+export { isProUser } from '../domain-logic/is-pro-user';
+
+// src/orders/feature/orders.routes.ts
+import { isProUser } from '../../users/api';
+```
+
+Two kinds of import are still reported by
+`no-cross-slice-import/no-cross-slice-import`, with a new text:
+
+- An import that goes past the API, also one of `../../users`. Migration: export the
+  name from `users/api/index.ts` and import it from there.
+- An import of an API that closes a circle, such as `orders -> users -> orders`. Type
+  imports count. Migration: move what the slices share to a folder that is no slice,
+  such as `src/common/`.
+
+These rules report more. This is breaking:
+
+- `no-cross-slice-import/no-cross-slice-import` now checks the folder `api/` of a
+  slice. It reports every file there except `index.ts`, tests too. In `api/index.ts`
+  it reports everything that does not re-export by name, such as `export *` or a
+  `const`, and a name that the slice does not declare itself, such as one from
+  `src/shared/` or an npm package. Migration: see below.
+- `local/barrel-layers` also follows `import users = require('../../users/api')`.
+  Migration: use the name in a layer that may import it.
+
+If a slice already holds code in `api/`:
+
+- Move each file with its tests to the layer folder that fits, such as
+  `users/api/find-user.ts` to `users/data-access/find-user.ts`.
+- Write a new `api/index.ts` that exports by name what other slices use. When they use
+  nothing, leave the folder out.
+- In the other slices, import from `../../users/api`, `../../users/api/index` or `../../users/api/index.ts`.
+  `../../users/api/index.js` is reported.
+- `feature/` may not import a name that `data-access/` declares, also not through
+  an API. Export a function from `domain-logic/` for it.
+- Let other files import a name from `src/shared/` or an npm package directly, not
+  through the API.
+
+These rules report less, because they accept `api/index.ts` of a slice:
+
+- `meaningful-barrel/meaningful-barrel`: it may re-export a single file.
+- `local/file-kind-placement` with `filesWithoutLayer`: it needs no entry in the
+  list.
+- `local/type-placement`: an `import type` from the API of a slice, by a relative
+  path, is fine.
+
 ### Preset for Fastify servers
 
 The new preset `fastify` checks the production `.ts` files of a server on
@@ -186,6 +456,9 @@ These repairs remove wrong reports, and a crash.
   style belongs to a component with another file name, when the `templateUrl` of
   that component names the template, such as `landing.component.ts` with
   `./hero.component.html`.
+- `@angular-eslint/template/prefer-ngsrc` is off in `index.html`. Angular does not
+  compile such a page, so `ngSrc` has no effect there. Migration: remove the disable
+  comments for it, which are now unused.
 - `lint-suite/no-unused-classes`, a Stylelint rule, reads the classes set with
   `ngClass="card"`, `[className]`, `[attr.class]` and `[classList]`, and no longer
   reports them as unused. A value there that cannot be read, such as
@@ -301,10 +574,10 @@ These presets, and their Oxlint counterparts, report more. This is breaking.
 `angular`:
 
 - `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`,
-  `CSS` and the three observers, outside tests, workers and `main.ts`. In
-  `*.util.ts` files, `local/util-purity` of `typescript` reports them. They do
-  not exist during server-side rendering. Migration: use
-  `inject(DOCUMENT).defaultView`.
+  `CSS` and the three observers, below `src/` but not in tests, workers and
+  `main.ts`. In `*.util.ts` files, `local/util-purity` of `typescript` reports them. They do
+  not exist during server-side rendering. Migration: keep `inject(DOCUMENT)` in a
+  field or constant, then read them from its `defaultView`.
 - A `handleError` parameter of an `ErrorHandler` that is not typed as `unknown`.
 - A `catchError` in the pipe of a `toSignal` read, because the value then hides the
   loading and error state. This is breaking. Migration, for Angular 22 or later: use
@@ -393,8 +666,10 @@ shows how to turn it on.
   these tags can no longer import a project without it. Migration: tag every
   project, or set `depConstraints` yourself.
 - `no-cross-slice-import/no-cross-slice-import` is new: a feature slice, such as
-  `src/orders/` with a `feature/` folder, imports from another slice. Migration:
-  move the shared code to `src/common/`.
+  `src/orders/` with a `feature/` folder, imports from another slice past its
+  API. Migration: export the code from the API, see
+  [A public API for slices](#a-public-api-for-slices), or move it to
+  `src/common/`.
 
 ### Barrels that hide nothing
 

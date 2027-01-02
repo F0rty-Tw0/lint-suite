@@ -26,8 +26,8 @@ describe('FEATURE: active rules', () => {
     it.each<[PageId, number]>([
       ['base', 111],
       ['javascript', 71],
-      ['typescript', 164],
-      ['angular', 39],
+      ['typescript', 166],
+      ['angular', 50],
       ['angular-template', 46],
       ['rxjs', 26],
       ['vitest', 36],
@@ -35,7 +35,7 @@ describe('FEATURE: active rules', () => {
       ['fastify', 4],
       ['json', 4],
       ['storybook', 14],
-      ['boundaries', 9],
+      ['boundaries', 11],
       ['stylelint', 116]
     ])('WHEN the %s rules are read THEN %i rules are on', async (id, expected) => {
       const page = pageOf(id);

@@ -1,7 +1,7 @@
 {
   "name": "@lint-suite/eslint-no-cross-slice-import",
   "version": "1.2.1",
-  "description": "Disallow imports from one feature slice into another",
+  "description": "Let a feature slice import another one only through its public API",
   "type": "module",
   "license": "MIT",
   "repository": {
