@@ -553,6 +553,8 @@ export class Door {
 }
 ```
 
+A form control that provides itself needs no `forwardRef()` either: write `useExisting: TextInput`.
+
 [Rule documentation](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-forward-ref.md)
 
 ### `@angular-eslint/no-global-document`
@@ -1483,7 +1485,7 @@ Other options in `src/*.routes.ts`
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
-    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"]):not([value.type=/^(ArrowFunction|Function)Expression$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
     "message": "Declare inputs, outputs and models before the other fields. Only inject() stands above them."
   },
   {
@@ -1534,7 +1536,7 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
-    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"]):not([value.type=/^(ArrowFunction|Function)Expression$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
     "message": "Declare inputs, outputs and models before the other fields. Only inject() stands above them."
   },
   {
@@ -1581,7 +1583,7 @@ Other options in `src/app/*.ts`, `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/
     "message": "Angular passes any thrown value to handleError; type the parameter as unknown and narrow it."
   },
   {
-    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
+    "selector": "ClassDeclaration:has(> Decorator[expression.callee.name=/^(Component|Directive)$/]) > ClassBody > PropertyDefinition[static=false]:not(:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])):not([value.callee.name=\"outputFromObservable\"]):not(:has(> Decorator[expression.callee.name=/^(Input|Output)$/])):not(:has(CallExpression[callee.name=\"inject\"]):not([value.type=/^(ArrowFunction|Function)Expression$/])) ~ PropertyDefinition:matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/]):not(:has(ThisExpression))",
     "message": "Declare inputs, outputs and models before the other fields. Only inject() stands above them."
   },
   {

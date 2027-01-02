@@ -16,7 +16,7 @@ The suite includes custom rules for TypeScript code structure, unused exports, u
 ## Features
 
 - **TypeScript Linting**: Strict typing rules, v8 type-safety replacements, consistent imports, and code organization
-- **Angular Support**: Component best practices (including Signals), Angular 21+ template rules, and modern control flow
+- **Angular Support**: Component best practices (including Signals), Angular 21+ template rules, and modern control flow. `@angular-eslint/prefer-service-decorator` needs Angular 22; turn it off on an older version
 - **RxJS Guidelines**: Observable patterns, Finnish notation, subject encapsulation, and operator safety
 - **Code Style**: Formatting rules, line limits, and structural consistency
 - **Accessibility**: ARIA validation, keyboard events, and semantic HTML

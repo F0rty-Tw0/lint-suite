@@ -710,7 +710,8 @@ export class Key {
 export class Door {
   protected readonly key = inject(Key);
 }
-`
+`,
+    note: 'A form control that provides itself needs no `forwardRef()` either: write `useExisting: TextInput`.'
   },
   {
     rule: '@angular-eslint/component-max-inline-declarations',

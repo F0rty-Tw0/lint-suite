@@ -40,7 +40,8 @@ In `angular`:
   inline styles with more than 3 lines, animations with more than 15. Not in
   tests, stories, stubs and mocks. Migration: move them to a file.
 - `@angular-eslint/no-forward-ref`: every `forwardRef()`. Migration: declare the
-  class before its use, or move it to a file of its own.
+  class before its use, or move it to a file of its own. A form control that
+  provides itself needs none: write `useExisting: TextInput`.
 - `@angular-eslint/no-pipe-impure`: `pure: false`.
 - `@angular-eslint/use-component-view-encapsulation`: `ViewEncapsulation.None`.
 - `@angular-eslint/no-queries-metadata-property`: `queries` in the decorator.
