@@ -2835,6 +2835,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
   }
 ]
 ```
@@ -2854,6 +2858,10 @@ Other options in `*.action.ts`, `*.actions.ts`
   {
     "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
   }
 ]
 ```
@@ -2877,7 +2885,7 @@ type OrderStatus = 'open' | 'paid';
 const isPaid = (status: OrderStatus): boolean => status === 'paid';
 ```
 
-The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.
+The rule also reports `namespace`: export from a file of its own instead. `declare enum` and `declare namespace` are allowed. It also reports `typeof` and `ReturnType` in a type, such as `private timer: ReturnType<typeof setTimeout>`, because they hide the type: use the exported type, or give it a name once, as in `type Timer = ReturnType<typeof setTimeout>`. Inside a type alias they are allowed, but not in a member of an object type there. `Meta<typeof Button>` of Storybook is allowed too. It also reports `void firstValueFrom(...)` and `void lastValueFrom(...)`, because `void` hides the error: await the promise, or handle the error with `catchError` in the pipe or with `.catch()`. The `angular`, `vitest` and `fastify` presets add their own entries to this rule. Two of `angular` are about places: a function beside an Angular route table, and a literal or an environment value as the development mode of NGXS.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-syntax)
 

@@ -52,7 +52,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  * - `@typescript-eslint/parameter-properties`: no constructor parameter properties; declare class fields explicitly.
  * - `no-restricted-syntax`: no `enum` or `namespace`, which are not erasable syntax; use literal unions, `as const`
  *   objects and modules. No `void firstValueFrom(...)` or `void lastValueFrom(...)`, which hide a rejection, unless
- *   `catchError` in the pipe or `.catch()` handles it.
+ *   `catchError` in the pipe or `.catch()` handles it. No `typeof` or `ReturnType` in a type outside a type alias, which
+ *   hides the type; use the exported type, or give it a name. A member of an object type in an alias is reported too.
+ *   `Meta<typeof Button>` of Storybook is allowed.
  * - `@typescript-eslint/no-empty-function`: no empty functions.
  * - `@typescript-eslint/no-unused-vars`: no unused variables.
  * - `@typescript-eslint/no-use-before-define`: no use of a variable, function or class before its definition.

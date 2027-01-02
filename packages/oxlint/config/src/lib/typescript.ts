@@ -31,7 +31,9 @@ import { typescriptSafety } from './typescript-safety.ts';
  * Safety:
  * - `eslint-js/no-restricted-syntax`: no `enum` or `namespace` declarations (the `declare` forms are allowed): they are
  *   not erasable syntax. No `void firstValueFrom(...)` or `void lastValueFrom(...)`, unless `catchError` in the pipe or
- *   `.catch()` handles the rejection.
+ *   `.catch()` handles the rejection. No `typeof` or `ReturnType` in a type outside a type alias, which hides the type; use
+ *   the exported type, or give it a name. A member of an object type in an alias is reported too. `Meta<typeof Button>` of
+ *   Storybook is allowed.
  * - `eslint/no-shadow`: no declarations that shadow a variable from an outer scope.
  * - `eslint/no-unused-expressions`: no expressions without effect; short-circuit and ternary statements are allowed.
  * - `eslint/no-unused-vars`: no unused variables.

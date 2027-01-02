@@ -102,6 +102,10 @@ Other options in `*.action.ts`
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
+  },
+  {
     "selector": "NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"]).arguments, NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > :matches(ChainExpression, TSAsExpression).arguments > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"])",
     "message": "Choose your own status, such as 502, instead of passing on the status of another server."
   },
@@ -129,6 +133,10 @@ Other options in `feature/**/*.ts`, `src/feature/*.ts`
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
   },
   {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
+  },
+  {
     "selector": "NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"]).arguments, NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > :matches(ChainExpression, TSAsExpression).arguments > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"])",
     "message": "Choose your own status, such as 502, instead of passing on the status of another server."
   },
@@ -154,6 +162,10 @@ Other options in `feature/**/*.action.ts`
   {
     "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
   },
   {
     "selector": "NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"]).arguments, NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > :matches(ChainExpression, TSAsExpression).arguments > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"])",
@@ -185,6 +197,10 @@ Other options in `feature/**/*.action.ts`
   {
     "selector": "UnaryExpression[operator=\"void\"] > CallExpression[callee.name=/^(first|last)ValueFrom$/]:not(:has(CallExpression[callee.name=\"catchError\"]))",
     "message": "void hides a rejection of firstValueFrom() or lastValueFrom(); await it, or handle the error in the pipe or in .catch()."
+  },
+  {
+    "selector": ":matches(TSTypeReference[typeName.name=\"ReturnType\"], TSTypeQuery:not(TSTypeReference[typeName.name=\"ReturnType\"] TSTypeQuery)):not(TSTypeReference[typeName.name=\"Meta\"] *):matches(:not(TSTypeAliasDeclaration *), TSTypeAliasDeclaration TSTypeLiteral *)",
+    "message": "An inline typeof or ReturnType hides the type; use its exported type, or name it once: type Timer = ReturnType<typeof setTimeout>."
   },
   {
     "selector": "NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"]).arguments, NewExpression[callee.name=/^(Http|Rest|Api)(Exception|Error)$/] > :matches(ChainExpression, TSAsExpression).arguments > MemberExpression[computed=false][property.name=\"status\"]:matches([object.name=\"response\"], [object.expression.name=\"response\"])",

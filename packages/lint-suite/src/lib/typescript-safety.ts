@@ -87,7 +87,7 @@ export const typescriptSafety = defineConfig([
       'local/util-purity': 'error',
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/parameter-properties': 'error',
-      // No enum, no namespace, no voided firstValueFrom() or lastValueFrom().
+      // No enum, no namespace, no voided firstValueFrom() or lastValueFrom(), no typeof or ReturnType outside a type alias.
       // Bad: void firstValueFrom(orders$)   Good: await firstValueFrom(orders$)
       'no-restricted-syntax': ['error', ...TYPESCRIPT_RESTRICTIONS],
       '@typescript-eslint/no-empty-function': 'error',

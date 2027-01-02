@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { checkEdge } from './check-edge.ts';
-import type { Constraint, ConstraintSet, EdgeReport, Project, RuleOptions, Target } from './common/modular-boundaries.type.ts';
+import type {
+  Constraint,
+  ConstraintSet,
+  EdgeReport,
+  MistypedTag,
+  Project,
+  RuleOptions,
+  Target
+} from './common/modular-boundaries.type.ts';
 import { constraintSetStub, constraintStub, projectStub, sourceConstraintSetStub } from './test/utils/check-edge.spec.util.ts';
 
 type EdgeOverrides = {
@@ -268,7 +276,7 @@ test('a mistyped tag of the source or the target reports mistypedTag', (): void 
 test('a mistyped tag comes before the constraint that fails because of it', (): void => {
   const mistyped = { tag: 'type:uis', known: 'type:ui' };
   const constraint = constraintStub({ onlyTags: ['type:ui'] });
-  const mistypedTags: [Project, typeof mistyped][] = [[bare, mistyped]];
+  const mistypedTags: [Project, MistypedTag][] = [[bare, mistyped]];
   const sourceMatches: [Project, Constraint[]][] = [[app, [constraint]]];
   const failing = constraintSetStub({ constraints: [constraint], sourceMatches, eslintSourceMatched: [app], mistypedTags });
   const untagged = constraintSetStub({ constraints: [constraint], mistypedTags });

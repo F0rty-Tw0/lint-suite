@@ -13,13 +13,15 @@ const FULL_FOLDER = 'full';
 const FILE_COUNT = 200_000;
 const COMMITTER = ['-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'commit.gpgsign=false'];
 
+type NodeFs = typeof nodeFs;
+
 type ReadOptions = {
   readonly withFileTypes: true;
 };
 
 /** Lists each file of `FULL_FOLDER` `FILE_COUNT` times, because writing that many takes seconds. */
 vi.mock('node:fs', async (importOriginal): Promise<object> => {
-  const fileSystem = await importOriginal<typeof nodeFs>();
+  const fileSystem = await importOriginal<NodeFs>();
   const readdirSync = (path: string, options: ReadOptions): nodeFs.Dirent[] => {
     const entries = fileSystem.readdirSync(path, options);
     const isFull = path.endsWith(FULL_FOLDER);

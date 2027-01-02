@@ -90,6 +90,41 @@ Angular code outside a `src/` folder loses the check. To keep it there, set
 `no-restricted-globals` for that folder in your own config, and leave out its
 tests, stories, stubs, mocks, test setup, workers, `*.util.ts` and `main.ts`.
 
+### Names for derived types
+
+In `typescript`, and so in `recommended`, `no-restricted-syntax` now reports
+`typeof` and `ReturnType` in a type outside a type alias, in ESLint and in Oxlint.
+`angular`, `vitest` and `fastify` repeat the entry, so they report it too:
+
+```ts
+private timer: ReturnType<typeof setTimeout> | undefined; // reported
+const load = vi.fn<typeof fetch>(); // reported
+type Timer = ReturnType<typeof setTimeout>; // allowed
+type Order = z.infer<typeof orderSchema>; // allowed
+```
+
+A member of an object type is reported inside an alias too. `Meta<typeof Button>`
+of Storybook is allowed, and so is the operator, as in `typeof value === 'string'`.
+
+This is breaking, and most reports are in tests. Migration:
+
+- Use the exported type when there is one, such as `Mock` of Vitest for
+  `ReturnType<typeof vi.fn>`, or the type that your function declares as its
+  result.
+- Otherwise write a type alias in the file that uses the value. Share it from
+  `common/*.type.ts` only when it derives from a global such as `setTimeout`, a
+  package, a `*.schema.ts` file or the `common` barrel of another folder:
+  `local/type-placement` reports other type imports there. For a constant in the
+  same `common/` folder, each file that needs the type writes its own alias. If
+  such a file needs only the type, it imports the constant from the `common` barrel.
+- A plain alias cannot name the `ReturnType<Fn>` of a type parameter. Let
+  TypeScript infer the result instead: `<Args extends unknown[], Result>(fn: (...args: Args) => Result)`.
+- A timer needs an alias. Its type is `number` in a browser and `NodeJS.Timeout`
+  with the types of Node, so neither name compiles in both.
+- If you set `no-restricted-syntax` yourself, add the new entry, which
+  `eslint --print-config <file>` shows. In Oxlint the rule is called
+  `eslint-js/no-restricted-syntax`, with the same entry.
+
 ### Preset for Fastify servers
 
 The new preset `fastify` checks the production `.ts` files of a server on

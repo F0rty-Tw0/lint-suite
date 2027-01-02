@@ -34,6 +34,10 @@ export const SMOKE_TRIGGERS: SmokeTrigger[] = [
   },
   {
     rule: 'eslint-js/no-restricted-syntax',
+    file: 'apps/shell/src/inline-timer.ts'
+  },
+  {
+    rule: 'eslint-js/no-restricted-syntax',
     file: 'apps/shell/src/late-input.component.ts'
   },
   {

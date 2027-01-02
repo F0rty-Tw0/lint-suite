@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 
+import type { TypeChecker } from 'typescript';
 import { test } from 'vitest';
 
 import { reconcileClasses } from './project-index-classes.ts';
@@ -10,7 +11,7 @@ import { emptyProjectIndex } from './test/utils/project-index.spec.util.ts';
 const { program, checker, sourceFile } = fixtureProgram('project-discovery', 'chain.directive.ts');
 const indexable = indexableSourceFiles(program);
 const current = currentSourceFiles(program);
-const lazyChecker = (): typeof checker => checker;
+const lazyChecker = (): TypeChecker => checker;
 
 test('indexes every current file and reports its member names as new', () => {
   const index = emptyProjectIndex();
