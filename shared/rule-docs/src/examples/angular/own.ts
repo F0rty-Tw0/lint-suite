@@ -809,7 +809,8 @@ export class Search {
     rule: 'no-restricted-globals',
     summary:
       'Do not read `window` and other browser objects from the global scope, because they do not exist during server-side rendering. Read them from `inject(DOCUMENT).defaultView`.',
-    wrong: `import { Service } from '@angular/core';
+    wrong: {
+      'src/app/viewport.service.ts': `import { Service } from '@angular/core';
 
 @Service()
 export class Viewport {
@@ -817,8 +818,10 @@ export class Viewport {
     return window.innerWidth > 1024;
   }
 }
-`,
-    right: `import { DOCUMENT, Service, inject } from '@angular/core';
+`
+    },
+    right: {
+      'src/app/viewport.service.ts': `import { DOCUMENT, Service, inject } from '@angular/core';
 
 @Service()
 export class Viewport {
@@ -830,8 +833,9 @@ export class Viewport {
     return width > 1024;
   }
 }
-`,
-    note: 'The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.'
+`
+    },
+    note: 'Only files below `src/` are checked, so the scripts of a browser extension in `extension/` may use these objects. The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.'
   },
   {
     rule: '@typescript-eslint/no-restricted-types',

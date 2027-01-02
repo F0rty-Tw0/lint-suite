@@ -1302,7 +1302,7 @@ Do not read `window` and other browser objects from the global scope, because th
 
 **Error**
 
-Off in `*.spec.ts`, `*.stories.ts`, `main.ts`
+Off in `*.ts`, `*.spec.ts`, `*.stories.ts`, `*.action.ts`, `feature/*.ts`, `main.ts`
 
 Other options in `src/app/*/*.ts`, `src/app/*/*/*.ts`, `src/app/*/*/*/*.ts`, `src/app/feature/*.ts`, `src/app/feature/*/*.ts`, `src/app/feature/*/*/*.ts`
 
@@ -1313,6 +1313,8 @@ See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://g
 See [`shared/rule-internals/src/common/angular-restrictions.const.ts`](https://github.com/F0rty-Tw0/lint-suite/blob/master/shared/rule-internals/src/common/angular-restrictions.const.ts)
 
 **Wrong**
+
+`src/app/viewport.service.ts`
 
 ```ts
 import { Service } from '@angular/core';
@@ -1326,6 +1328,8 @@ export class Viewport {
 ```
 
 **Right**
+
+`src/app/viewport.service.ts`
 
 ```ts
 import { DOCUMENT, Service, inject } from '@angular/core';
@@ -1342,7 +1346,7 @@ export class Viewport {
 }
 ```
 
-The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
+Only files below `src/` are checked, so the scripts of a browser extension in `extension/` may use these objects. The rule knows `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` and the three DOM observers. `localStorage` and timers are allowed. `typeof window` is reported too: ask `isPlatformBrowser()` instead. The `boundaries` preset adds `fetch` in `feature/`, `domain-logic/`, `ui/`, `utils/` and `common/` below `src/`: call it in `data-access/`, and pass the result in.
 
 [Rule documentation](https://eslint.org/docs/latest/rules/no-restricted-globals)
 

@@ -94,9 +94,9 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   `disabled` of its devtools plugin are not a literal or an environment value, and a `*.routes.ts` file with an
  *   Angular route table holds no other function. A public method whose name ends in `$` sets `loading(true)` inside
  *   `defer()`, not before it. Repeats the entries of `typescript`, which this list replaces.
- * - `eslint/no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS`
- *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of
- *   `boundaries` for its layer folders.
+ * - `eslint/no-restricted-globals`: below `src/`, no `window`, `navigator`, `sessionStorage`, `matchMedia`,
+ *   `requestAnimationFrame`, `CSS` or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`.
+ *   Repeats the `fetch` entry of `boundaries` for its layer folders.
  * - `typescript/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like) only below
  *   `feature/` or `feature-…/`; checks `src/app/` and the other layer folders below `src/`.
  *
@@ -163,8 +163,7 @@ export const angular: OxlintConfig = {
         'local/component-folder': 'error',
         'local/no-component-tag-query': 'error',
         'local/no-public-writable-signal': 'error',
-        'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS],
-        'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS]
+        'eslint-js/no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS]
       }
     },
     {
@@ -175,6 +174,8 @@ export const angular: OxlintConfig = {
       files: ROUTES_FILES,
       rules: { 'eslint-js/no-restricted-syntax': ['error', ...SYNTAX_RESTRICTIONS, ROUTE_FUNCTION_RESTRICTION] }
     },
+    // Code outside `src/`, such as the scripts of a browser extension, has no injector to read `DOCUMENT` from.
+    { files: ANGULAR_SOURCE_FILES, rules: { 'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS] } },
     {
       files: PURE_LAYER_TS_FILES,
       rules: { 'eslint/no-restricted-globals': ['error', { ...LAYER_FETCH, globals: LAYER_GLOBALS }] }

@@ -78,6 +78,17 @@ In `boundaries`, and so in `recommended`:
 A glob in an option of our own rules now reads `*` and `?` inside braces, as in
 `**/{main,setup-*}.ts`. Until now such a part matched only a literal star.
 
+### Browser globals outside `src/`
+
+`angular` now bans `window`, `navigator`, `ResizeObserver` and the other browser
+globals only in files below a `src/` folder, in ESLint and in Oxlint. Until now
+it reported them in every `.ts` file, also in the scripts of a browser extension
+beside `src/`, which cannot use `inject(DOCUMENT)`. This only removes reports. If
+you turned `no-restricted-globals` off for such a folder, delete that override.
+
+Angular code outside a `src/` folder loses the check. To keep it there, set
+`no-restricted-globals` for those files in your own config.
+
 ### Preset for Fastify servers
 
 The new preset `fastify` checks the production `.ts` files of a server on

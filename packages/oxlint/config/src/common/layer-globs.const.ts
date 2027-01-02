@@ -1,7 +1,6 @@
-import { ANGULAR_TEST_FILES } from './file-globs.const.ts';
-
 const LAYER = '**/src/**/{common,domain-logic,feature,ui,utils}/**';
 const TEST_FOLDERS = 'test,tests,testing,e2e,__tests__,__mocks__';
+const TEST_NAME = '*.{spec,test,e2e,e2e-spec,stories,story,stub,mock}';
 const EXEMPT = `**/src/**/{config,configs,data-access,${TEST_FOLDERS}}/**`;
 
 // oxlint has no `files` that must match two patterns, so these repeat the names of BROWSER_GLOBAL_FILES below a layer.
@@ -12,8 +11,8 @@ const ANY_SOURCE = '*.{js,jsx,ts,tsx,cts,mts}';
 
 export const PURE_LAYER_TS_FILES: string[] = [`${LAYER}/*.ts`];
 
-/** Files of a layer that may call `fetch`, but not read browser globals. */
-export const OUTSIDE_TS_FILES: string[] = [...ANGULAR_TEST_FILES, '**/src/**/{config,configs,data-access}/**/*.ts'];
+/** Files of a layer that may call `fetch`, but not read browser globals. Outside `src/` both are allowed. */
+export const OUTSIDE_TS_FILES: string[] = [`**/src/**/${TEST_NAME}.ts`, `**/src/**/${TEST_NAME}.*.ts`, `${EXEMPT}/*.ts`];
 
 /** Files of a layer that may read browser globals, but not call `fetch`. */
 export const LAYER_BROWSER_FILES: string[] = [`${LAYER}/${HELPER}`, `${LAYER}/${WORKER}`, `${TEST_PROJECT}/${LAYER}/${ANY_SOURCE}`];

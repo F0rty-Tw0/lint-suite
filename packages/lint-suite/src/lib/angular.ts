@@ -82,9 +82,6 @@ const ANGULAR_TEST_FILES = TEST_CODE_FILES.map((testFile) => ['**/*.ts', testFil
  *   `inject()` and before the other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal`
  *   read, use `rxResource`. A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it.
  *   Repeats the entries of the `typescript` preset, which this list replaces.
- * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
- *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
- *   `boundaries` preset for its layer folders.
  * - `@typescript-eslint/no-restricted-types`: route guard and resolver types (`CanActivateFn`, `ResolveFn` and the like)
  *   only below `feature/` or `feature-…/`; checks `src/app/` and the other layer folders below `src/`.
  *
@@ -92,6 +89,9 @@ const ANGULAR_TEST_FILES = TEST_CODE_FILES.map((testFile) => ['**/*.ts', testFil
  * - `no-restricted-syntax`: `developmentMode` of NGXS and `disabled` of its devtools plugin are not a literal or an
  *   environment value; a `*.routes.ts` file with an Angular route table holds no other function. Repeats the
  *   entries for all files.
+ * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
+ *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
+ *   `boundaries` preset for its layer folders.
  *
  * Rules for files below `src/app/`, except tests and stories:
  * - `no-restricted-imports`: no import from the `feature/` barrel or the root barrel of the app, which pull lazy pages into
@@ -184,7 +184,8 @@ export const angular = defineConfig([
     }
   },
   {
-    files: ANGULAR_FILES,
+    // Code outside `src/`, such as the scripts of a browser extension, has no injector to read `DOCUMENT` from.
+    files: ['**/src/**/*.ts'],
     ignores: BROWSER_GLOBAL_FILES,
     rules: {
       // Bad: window.innerWidth   Good: inject(DOCUMENT).defaultView?.innerWidth
