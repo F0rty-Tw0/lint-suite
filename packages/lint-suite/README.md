@@ -129,7 +129,7 @@ The entries of `angular` and `vitest` read one file and no types. Know these lim
 - A last `toBeDefined()` passes when a test beside it checks a value, because it may guard that check. `toBeTruthy()` does not pass.
 - `expect(order.id).toBeDefined()` passes. A generated id or a time has no fixed value to compare.
 
-A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
+Fields of a component or directive have this order: `inject()`, then inputs, outputs and models, then the rest. A field after the constructor is reported in Angular classes only. That is why `angular` does not use `@typescript-eslint/member-ordering`, which checks every class.
 
 ### Fastify servers
 

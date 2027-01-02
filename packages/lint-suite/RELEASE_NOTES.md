@@ -4,8 +4,8 @@
 
 ### Rules for structure that lint did not see
 
-Five new rules and two extended ones. Six of them report more in existing code,
-at `error`. This is breaking. No rule here needs type information, and the Oxlint
+Thirteen more rules and three extended ones. All but one report more in existing
+code, at `error`. This is breaking. No rule here needs type information, and the Oxlint
 presets run them too.
 
 In `angular`:
@@ -30,6 +30,23 @@ In `angular`:
   Angular does not compile them with `@Service()` (NG2028), and the fix does not
   check that.
   `@Service()` needs Angular 22; turn the rule off on an older version.
+- `@angular-eslint/inject-at-top`: an `inject()` field below another field.
+  Migration: move it to the top of the class. There is no auto-fix.
+- `no-restricted-syntax` now wants this order in components and directives:
+  `inject()`, then inputs, outputs and models, then the other fields. Until now
+  inputs stood before `inject()`. If you repeat this entry in your own config,
+  copy the new one.
+- `@angular-eslint/component-max-inline-declarations`: an inline template or
+  inline styles with more than 3 lines, animations with more than 15. Not in
+  tests, stories, stubs and mocks. Migration: move them to a file.
+- `@angular-eslint/no-forward-ref`: every `forwardRef()`. Migration: declare the
+  class before its use, or move it to a file of its own.
+- `@angular-eslint/no-pipe-impure`: `pure: false`.
+- `@angular-eslint/use-component-view-encapsulation`: `ViewEncapsulation.None`.
+- `@angular-eslint/no-queries-metadata-property`: `queries` in the decorator.
+  Migration: use `viewChild()` or `contentChild()`.
+- `@angular-eslint/consistent-component-styles`: a list with one style.
+  Migration: run `eslint --fix`.
 
 The preset `angular` now registers our plugin as `local`, as `typescript` and
 `boundaries` already do. Give a plugin of your own another name.

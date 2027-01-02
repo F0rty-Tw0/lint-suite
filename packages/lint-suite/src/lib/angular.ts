@@ -11,6 +11,7 @@ import {
   GUARD_TYPE_RESTRICTIONS
 } from '@lint-suite/rule-internals/common/angular-restrictions.const.ts';
 import { ACTION_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
+import { TEST_CODE_FILES } from '@lint-suite/rule-internals/common/test-folder.const.ts';
 import { configs, createProcessor } from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
@@ -67,10 +68,17 @@ const ANGULAR_FILES = ['**/*.ts'];
  * - `@angular-eslint/use-component-selector`: every component must declare a `selector`.
  * - `@angular-eslint/no-developer-preview` (warn): flags APIs marked as developer preview (no breaking-change policy).
  * - `@angular-eslint/no-experimental` (warn): flags APIs marked as experimental.
- * - `no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand before the
- *   other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal` read, use `rxResource`.
- *   A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it. Repeats the entries of
- *   the `typescript` preset, which this list replaces.
+ * - `@angular-eslint/inject-at-top`: `inject()` fields stand before every other field.
+ * - `@angular-eslint/no-queries-metadata-property`: no `queries` in the metadata; use `viewChild()` and the like.
+ * - `@angular-eslint/no-pipe-impure`: no `pure: false`; such a pipe runs at every change detection.
+ * - `@angular-eslint/use-component-view-encapsulation`: no `ViewEncapsulation.None`, which makes the styles global.
+ * - `@angular-eslint/consistent-component-styles`: one style is `styleUrl` or a `styles` string, not a list.
+ * - `@angular-eslint/no-forward-ref`: no `forwardRef()`; put the two classes in an order that works.
+ * - `@angular-eslint/component-max-inline-declarations`: an inline template or inline styles have at most 3 lines, animations 15.
+ * - `no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand after
+ *   `inject()` and before the other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal`
+ *   read, use `rxResource`. A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it.
+ *   Repeats the entries of the `typescript` preset, which this list replaces.
  * - `no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS` or
  *   DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of the
  *   `boundaries` preset for its layer folders.
@@ -88,6 +96,7 @@ const ANGULAR_FILES = ['**/*.ts'];
  * - `no-restricted-properties`: `process.env` is read only in `*.schema.ts` and `config/`.
  *
  * Turned off:
+ * - `@angular-eslint/component-max-inline-declarations` in test code, stories, stubs and mocks.
  * - `no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup, `main.ts` and `*.util.ts`; there
  *   `local/util-purity` of the `typescript` preset reports these globals.
  * - `@typescript-eslint/no-restricted-types` in tests, stories, stubs and mocks.
@@ -144,9 +153,20 @@ export const angular = defineConfig([
       '@angular-eslint/require-lifecycle-on-prototype': 'error', // Lifecycle hooks must be methods, not arrow-fn fields
       '@angular-eslint/relative-url-prefix': 'error', // Require ./ in templateUrl/styleUrl for portability
       '@angular-eslint/use-component-selector': 'error', // All components must declare a selector
+      '@angular-eslint/inject-at-top': 'error', // Fields above an inject() cannot use it yet
+      '@angular-eslint/no-queries-metadata-property': 'error', // viewChild() instead of queries: { ... }
+      '@angular-eslint/no-pipe-impure': 'error', // An impure pipe runs at every change detection
+      '@angular-eslint/use-component-view-encapsulation': 'error', // ViewEncapsulation.None makes styles global
+      '@angular-eslint/consistent-component-styles': 'error', // styleUrl instead of a styleUrls list of one
+      '@angular-eslint/no-forward-ref': 'error', // It hides classes that need each other
+      '@angular-eslint/component-max-inline-declarations': 'error', // More than 3 lines go to a file
       '@angular-eslint/no-developer-preview': 'warn', // Flag APIs marked @developerPreview (no breaking-change policy)
       '@angular-eslint/no-experimental': 'warn' // Flag APIs marked @experimental
     }
+  },
+  {
+    files: TEST_CODE_FILES,
+    rules: { '@angular-eslint/component-max-inline-declarations': 'off' }
   },
   {
     // Test and action files have lists of their own, and a list replaces the one before it.
@@ -154,7 +174,7 @@ export const angular = defineConfig([
     ignores: [...TEST_FILES, ...ACTION_FILES],
     rules: {
       // Bad: handleError(error: Error)        Good: handleError(error: unknown)
-      // Bad: api = inject(Api); id = input()  Good: id = input(); api = inject(Api);
+      // Bad: total = signal(0); id = input()  Good: api = inject(Api); id = input(); total = signal(0);
       // Bad: toSignal(plans$.pipe(catchError(() => of(null))))  Good: rxResource({ stream: () => plans$ })
       // Bad: load$() { this.state.loading(true); return get$(); }  Good: load$() { return defer(() => this.start$()); }
       'no-restricted-syntax': ['error', ...ANGULAR_RESTRICTIONS]

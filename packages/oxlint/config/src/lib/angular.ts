@@ -16,6 +16,7 @@ import {
 import { ACTION_FILES } from '@lint-suite/rule-internals/common/file-globs.const.ts';
 import { LAYER_FETCH } from '@lint-suite/rule-internals/common/layer-fetch.const.ts';
 import { ACTION_RESTRICTIONS, TYPESCRIPT_RESTRICTIONS } from '@lint-suite/rule-internals/common/restricted-syntax.const.ts';
+import { TEST_CODE_FILES } from '@lint-suite/rule-internals/common/test-folder.const.ts';
 import globals from 'globals';
 import type { OxlintConfig } from 'oxlint';
 
@@ -76,16 +77,23 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   the instance.
  * - `@angular-eslint/relative-url-prefix`: relative URLs such as `templateUrl` must start with `./` or `../`.
  * - `@angular-eslint/use-component-selector`: components must declare a `selector`.
+ * - `@angular-eslint/inject-at-top`: `inject()` fields stand before every other field.
+ * - `@angular-eslint/no-queries-metadata-property`: no `queries` in the metadata; use `viewChild()` and the like.
+ * - `@angular-eslint/no-pipe-impure`: no `pure: false`; such a pipe runs at every change detection.
+ * - `@angular-eslint/use-component-view-encapsulation`: no `ViewEncapsulation.None`, which makes the styles global.
+ * - `@angular-eslint/consistent-component-styles`: one style is `styleUrl` or a `styles` string, not a list.
+ * - `@angular-eslint/no-forward-ref`: no `forwardRef()`; put the two classes in an order that works.
+ * - `@angular-eslint/component-max-inline-declarations`: an inline template or inline styles have at most 3 lines, animations 15.
  * - `local/component-folder`: a component with a template or style file of the same name has a folder of its own, with the
  *   name of its file.
  * - `local/no-public-writable-signal`: a service keeps its writable signals and resources private.
  * - `local/no-component-tag-query`: no `querySelector`, `closest` and the like with the tag of another component.
- * - `eslint-js/no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models stand
- *   before the other fields; no field after the constructor; no `catchError` in the pipe of a `toSignal` read, use
- *   `rxResource`. Below `src/`, except in tests and stories, `developmentMode` of NGXS and `disabled` of its devtools
- *   plugin are not a literal or an environment value, and a `*.routes.ts` file with an Angular route table holds no other
- *   function. A public method whose name ends in `$` sets `loading(true)` inside `defer()`, not before it. Repeats the
- *   entries of `typescript`, which this list replaces.
+ * - `eslint-js/no-restricted-syntax`: `handleError` of an `ErrorHandler` takes `unknown`; inputs, outputs and models
+ *   stand after `inject()` and before the other fields; no field after the constructor; no `catchError` in the pipe of a
+ *   `toSignal` read, use `rxResource`. Below `src/`, except in tests and stories, `developmentMode` of NGXS and
+ *   `disabled` of its devtools plugin are not a literal or an environment value, and a `*.routes.ts` file with an
+ *   Angular route table holds no other function. A public method whose name ends in `$` sets `loading(true)` inside
+ *   `defer()`, not before it. Repeats the entries of `typescript`, which this list replaces.
  * - `eslint/no-restricted-globals`: no `window`, `navigator`, `sessionStorage`, `matchMedia`, `requestAnimationFrame`, `CSS`
  *   or DOM observer from the global scope; read them from `inject(DOCUMENT).defaultView`. Repeats the `fetch` entry of
  *   `boundaries` for its layer folders.
@@ -93,6 +101,7 @@ const environment = { ...globals.browser, ...globals.es2025, ...globals.node };
  *   `feature/` or `feature-…/`; checks `src/app/` and the other layer folders below `src/`.
  *
  * Turned off:
+ * - `@angular-eslint/component-max-inline-declarations` in tests, stories, stubs and mocks.
  * - `eslint/no-restricted-globals` in tests, stories, stubs, mocks, workers, test setup, `main.ts` and `*.util.ts`; there
  *   `local/util-purity` of `typescript` reports these globals.
  * - `typescript/no-restricted-types` in tests, stories, stubs and mocks.
@@ -144,6 +153,13 @@ export const angular: OxlintConfig = {
         '@angular-eslint/require-lifecycle-on-prototype': 'error',
         '@angular-eslint/relative-url-prefix': 'error',
         '@angular-eslint/use-component-selector': 'error',
+        '@angular-eslint/inject-at-top': ['error', { additionalInjectFunctions: [] }],
+        '@angular-eslint/no-queries-metadata-property': 'error',
+        '@angular-eslint/no-pipe-impure': 'error',
+        '@angular-eslint/use-component-view-encapsulation': 'error',
+        '@angular-eslint/consistent-component-styles': ['error', 'string'],
+        '@angular-eslint/no-forward-ref': 'error',
+        '@angular-eslint/component-max-inline-declarations': ['error', { template: 3, styles: 3, animations: 15 }],
         'local/component-folder': 'error',
         'local/no-component-tag-query': 'error',
         'local/no-public-writable-signal': 'error',
@@ -164,6 +180,7 @@ export const angular: OxlintConfig = {
       rules: { 'eslint/no-restricted-globals': ['error', { ...LAYER_FETCH, globals: LAYER_GLOBALS }] }
     },
     { files: OUTSIDE_TS_FILES, rules: { 'eslint/no-restricted-globals': ['error', ...BROWSER_GLOBAL_RESTRICTIONS] } },
+    { files: TEST_CODE_FILES, rules: { '@angular-eslint/component-max-inline-declarations': 'off' } },
     { files: BROWSER_GLOBAL_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },
     { files: LAYER_BROWSER_FILES, rules: { 'eslint/no-restricted-globals': ['error', LAYER_FETCH] } },
     { files: UNRESTRICTED_FILES, rules: { 'eslint/no-restricted-globals': 'off' } },

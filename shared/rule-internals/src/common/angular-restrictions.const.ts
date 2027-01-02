@@ -30,6 +30,8 @@ const FIRST_PARAMETER = ':matches(Identifier.params:first-child[name!="this"], I
 const BINDING = ':matches([value.callee.name=/^(input|output|model)$/], [value.callee.object.name=/^(input|model)$/])';
 // It reads another field, so it may stand below that field. A binding after it is still in order.
 const DERIVED_BINDING = '[value.callee.name="outputFromObservable"]';
+// `@angular-eslint/inject-at-top` wants such a field before the inputs.
+const INJECTED_FIELD = ':has(CallExpression[callee.name="inject"])';
 const LEGACY_BINDING = ':has(> Decorator[expression.callee.name=/^(Input|Output)$/])';
 
 // By house style, a method that returns an Observable ends in `$`. A private one may be the start that `defer()` calls.
@@ -57,10 +59,13 @@ export const ERROR_HANDLER_RESTRICTION: SyntaxRestriction = {
   message: 'Angular passes any thrown value to handleError; type the parameter as unknown and narrow it.'
 };
 
-/** An input whose default reads another field (`input(this.x)`) has to follow that field, so it is not reported. */
+/**
+ * The order is: `inject()`, then inputs, outputs and models, then the rest.
+ * An input whose default reads another field (`input(this.x)`) has to follow that field, so it is not reported.
+ */
 export const BINDINGS_FIRST_RESTRICTION: SyntaxRestriction = {
-  selector: `${RENDERED_CLASS} > ClassBody > PropertyDefinition[static=false]:not(${BINDING}):not(${DERIVED_BINDING}):not(${LEGACY_BINDING}) ~ PropertyDefinition${BINDING}:not(:has(ThisExpression))`,
-  message: 'Declare inputs, outputs and models before the other fields.'
+  selector: `${RENDERED_CLASS} > ClassBody > PropertyDefinition[static=false]:not(${BINDING}):not(${DERIVED_BINDING}):not(${LEGACY_BINDING}):not(${INJECTED_FIELD}) ~ PropertyDefinition${BINDING}:not(:has(ThisExpression))`,
+  message: 'Declare inputs, outputs and models before the other fields. Only inject() stands above them.'
 };
 
 export const FIELD_AFTER_CONSTRUCTOR_RESTRICTION: SyntaxRestriction = {

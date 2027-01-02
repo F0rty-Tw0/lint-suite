@@ -20,6 +20,12 @@ export class X {
 }
 `;
 
+const ROOM_TEMPLATE = '`\n<h2>Room</h2>\n<p>Two beds</p>\n<p>Sea view</p>\n<p>Free</p>\n`';
+
+const roomWith = (metadata: string, body = ''): string => {
+  return `import { Component, inject, input } from '@angular/core';\n\n@Component({ selector: 'app-room', ${metadata} })\nexport class Room {\n${body}\n}\n`;
+};
+
 describe('angular', () => {
   it('reports a computed() that reads no signal', async () => {
     const filePath = join(import.meta.dirname, 'angular.spec.ts');
@@ -38,5 +44,30 @@ describe('angular', () => {
     const ruleIds = await reportedRuleIds(eslint, service, filePath);
 
     expect(ruleIds.includes('@angular-eslint/prefer-service-decorator')).toBe(expected);
+  });
+
+  it('accepts inject() first and the inputs after it', async () => {
+    const room = roomWith("template: '{{ id() }}'", '  private readonly rooms = inject(Rooms);\n  public readonly id = input(0);');
+    const ruleIds = await reportedRuleIds(eslint, room, join(import.meta.dirname, 'angular.spec.ts'));
+
+    expect(ruleIds).not.toContain('@angular-eslint/inject-at-top');
+    expect(ruleIds).not.toContain('no-restricted-syntax');
+  });
+
+  it('reports inject() after an input', async () => {
+    const room = roomWith("template: '{{ id() }}'", '  public readonly id = input(0);\n  private readonly rooms = inject(Rooms);');
+    const ruleIds = await reportedRuleIds(eslint, room, join(import.meta.dirname, 'angular.spec.ts'));
+
+    expect(ruleIds).toContain('@angular-eslint/inject-at-top');
+  });
+
+  it.each([
+    ['angular.ts', true],
+    ['angular.spec.ts', false]
+  ])('reports a long inline template in %s: %s', async (file, expected) => {
+    const room = roomWith(`template: ${ROOM_TEMPLATE}`);
+    const ruleIds = await reportedRuleIds(eslint, room, join(import.meta.dirname, file));
+
+    expect(ruleIds.includes('@angular-eslint/component-max-inline-declarations')).toBe(expected);
   });
 });

@@ -560,6 +560,192 @@ export class Checkout {}
 `
   },
   {
+    rule: '@angular-eslint/inject-at-top',
+    summary:
+      'Declare `inject()` fields first. Fields get their value from top to bottom, so a field above cannot use the service yet.',
+    wrong: `import { Component, inject, input } from '@angular/core';
+
+import { CartStorage } from './cart-storage';
+
+@Component({ selector: 'app-basket', template: '{{ id() }}' })
+export class Basket {
+  public readonly id = input(0);
+  private readonly storage = inject(CartStorage);
+
+  protected clear(): void {
+    this.storage.clear();
+  }
+}
+`,
+    right: `import { Component, inject, input } from '@angular/core';
+
+import { CartStorage } from './cart-storage';
+
+@Component({ selector: 'app-basket', template: '{{ id() }}' })
+export class Basket {
+  private readonly storage = inject(CartStorage);
+  public readonly id = input(0);
+
+  protected clear(): void {
+    this.storage.clear();
+  }
+}
+`,
+    note: 'The order of this preset is: `inject()`, then inputs, outputs and models, then the other fields, then the constructor.'
+  },
+  {
+    rule: '@angular-eslint/no-queries-metadata-property',
+    summary: 'Declare a query as a field with `viewChild()` or `contentChild()`, not in `queries` of the decorator.',
+    wrong: `import { Component, ViewChild, type ElementRef } from '@angular/core';
+
+@Component({
+  selector: 'app-name',
+  template: '<input #field />',
+  queries: { field: new ViewChild('field') }
+})
+export class Name {
+  public field?: ElementRef<HTMLInputElement>;
+}
+`,
+    right: `import { Component, viewChild, type ElementRef } from '@angular/core';
+
+@Component({ selector: 'app-name', template: '<input #field />' })
+export class Name {
+  public readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+}
+`
+  },
+  {
+    rule: '@angular-eslint/no-pipe-impure',
+    summary: 'Do not set `pure: false`. Such a pipe runs at every change detection, also when its input is the same.',
+    wrong: `import { Pipe, type PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'openRooms', pure: false })
+export class OpenRoomsPipe implements PipeTransform {
+  public transform(rooms: readonly string[]): string[] {
+    return rooms.filter(Boolean);
+  }
+}
+`,
+    right: `import { Pipe, type PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'openRooms' })
+export class OpenRoomsPipe implements PipeTransform {
+  public transform(rooms: readonly string[]): string[] {
+    return rooms.filter(Boolean);
+  }
+}
+`
+  },
+  {
+    rule: '@angular-eslint/use-component-view-encapsulation',
+    summary: 'Do not use `ViewEncapsulation.None`. It makes the styles of the component global.',
+    wrong: `import { Component, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: 'p { color: red }',
+  encapsulation: ViewEncapsulation.None
+})
+export class Card {}
+`,
+    right: `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: 'p { color: red }'
+})
+export class Card {}
+`,
+    note: 'Put styles for the whole app in the global stylesheet.'
+  },
+  {
+    rule: '@angular-eslint/consistent-component-styles',
+    summary: 'Write one style file as `styleUrl` and one inline style as a string, not as a list.',
+    wrong: `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: ['p { color: red }']
+})
+export class Card {}
+`,
+    right: `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: '<p>Card</p>',
+  styles: 'p { color: red }'
+})
+export class Card {}
+`,
+    note: 'ESLint can fix this for you. A list with two or more entries is allowed.'
+  },
+  {
+    rule: '@angular-eslint/no-forward-ref',
+    summary: 'Do not use `forwardRef()`. It often hides two classes that need each other.',
+    wrong: `import { Component, forwardRef, inject, Service } from '@angular/core';
+
+@Component({ selector: 'app-door', template: '{{ key.code }}' })
+export class Door {
+  protected readonly key = inject(forwardRef(() => Key));
+}
+
+@Service()
+export class Key {
+  public readonly code = 7;
+}
+`,
+    right: `import { Component, inject, Service } from '@angular/core';
+
+@Service()
+export class Key {
+  public readonly code = 7;
+}
+
+@Component({ selector: 'app-door', template: '{{ key.code }}' })
+export class Door {
+  protected readonly key = inject(Key);
+}
+`
+  },
+  {
+    rule: '@angular-eslint/component-max-inline-declarations',
+    summary: 'Move an inline template or inline styles with more than 3 lines to a file of their own.',
+    wrong: `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  template: \`
+    <h2>Room</h2>
+    <p>Two beds</p>
+    <p>Sea view</p>
+    <p>Free</p>
+  \`
+})
+export class Card {}
+`,
+    right: {
+      'src/app/card.component.ts': `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  templateUrl: './card.component.html'
+})
+export class Card {}
+`,
+      'src/app/card.component.html': `<h2>Room</h2>
+<p>Two beds</p>
+<p>Sea view</p>
+<p>Free</p>
+`
+    },
+    note: 'Animations may have 15 lines. Tests, stories, stubs and mocks are not checked.'
+  },
+  {
     rule: '@angular-eslint/no-developer-preview',
     summary: 'Do not use functions and types that Angular marks as developer preview, because any release may change them.',
     wrong: `import {
