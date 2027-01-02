@@ -1,11 +1,11 @@
 import type { Dirent } from 'node:fs';
 import { join, parse } from 'node:path';
 
-import { timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
-import { readableEntries } from '@lint-suite/rule-internals/workspace-files.ts';
-
-import { LAYER_FOLDERS, SHARED_FOLDERS } from './common/no-cross-slice-import.const.ts';
-import type { FolderTarget, SliceFolders } from './common/no-cross-slice-import.type.ts';
+import { LAYER_FOLDERS, SHARED_FOLDERS } from './common/slices.const.ts';
+import type { FolderTarget, SliceFolders, SlicePlace } from './common/slices.type.ts';
+import { timedCache } from './timed-cache.ts';
+import { slicePlaceOf } from './utils/slice-paths.util.ts';
+import { readableEntries } from './workspace-files.ts';
 
 const isLayerFolder = (entry: Dirent): boolean => {
   return entry.isDirectory() && LAYER_FOLDERS.includes(entry.name);
@@ -47,4 +47,16 @@ export const isFileTarget = (container: string, { name, isFolderItself }: Folder
   const { modules } = sliceFoldersIn(container);
 
   return modules.has(name);
+};
+
+/** The place of a file in a slice, with another slice beside it. `filename` can also be the path that an import names. */
+export const slicePlaceIn = (filename: string): SlicePlace | undefined => {
+  const place = slicePlaceOf(filename);
+
+  if (!place) return undefined;
+
+  const { slices } = sliceFoldersIn(place.container);
+  const isInSlice = slices.has(place.name) && slices.size > 1;
+
+  return isInSlice ? place : undefined;
 };

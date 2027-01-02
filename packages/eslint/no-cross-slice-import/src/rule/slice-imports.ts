@@ -1,14 +1,13 @@
 import { posix } from 'node:path';
 
+import { SCRIPT_FILE } from '@lint-suite/rule-internals/common/slices.const.ts';
 import { TEST_CODE_PATH } from '@lint-suite/rule-internals/common/test-folder.const.ts';
+import { isFileTarget } from '@lint-suite/rule-internals/slice-folders.ts';
 import { readText } from '@lint-suite/rule-internals/text-file.ts';
 import { timedCache } from '@lint-suite/rule-internals/timed-cache.ts';
+import { folderBelow, importedPath } from '@lint-suite/rule-internals/utils/slice-paths.util.ts';
 import { walkFiles } from '@lint-suite/rule-internals/workspace-files.ts';
 import { preProcessFile } from 'typescript';
-
-import { SCRIPT_FILE } from './common/no-cross-slice-import.const.ts';
-import { isFileTarget } from './slice-folders.ts';
-import { folderBelow, importedPath } from './utils/slice-paths.util.ts';
 
 const isProductionFile = (file: string): boolean => SCRIPT_FILE.test(file) && !TEST_CODE_PATH.test(file);
 

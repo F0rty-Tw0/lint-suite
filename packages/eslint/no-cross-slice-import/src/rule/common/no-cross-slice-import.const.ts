@@ -2,39 +2,20 @@ import type { ESLintUtils, TSESLint } from '@typescript-eslint/utils';
 
 import type { MessageIds, Options } from './no-cross-slice-import.type.ts';
 
-/** A folder that holds one of these is a slice. */
-export const LAYER_FOLDERS: string[] = ['feature', 'domain-logic', 'data-access', 'ui'];
-
-export const SHELL_FOLDER = 'shell';
-
-export const LIBRARY_CONTAINER = '/src/lib/';
-
-export const SCRIPT_FILE = /\.[cm]?[jt]sx?$/;
-
-/** Never slices: the layers of an app without slices, its `app` folder, and folders that exist to be used by every slice. */
-export const SHARED_FOLDERS: string[] = [
-  ...LAYER_FOLDERS,
-  SHELL_FOLDER,
-  'app',
-  'common',
-  'config',
-  'configs',
-  'core',
-  'e2e',
-  'shared',
-  'test',
-  'testing',
-  'tests',
-  'utils'
-];
-
 const docs: TSESLint.RuleMetaDataDocs = {
-  description: 'Disallow a feature slice from importing another slice or `shell/`'
+  description: 'Disallow a feature slice from importing another slice past its API, or `shell/`'
 };
 
 const messages: Record<MessageIds, string> = {
+  apiExportAll: 'Name what {{slice}}/api/index.ts exports: `export *` shows other slices everything.',
+  apiExtraFile:
+    "'{{slice}}/api/' may hold only index.ts. Put this code in its layer folder and export it from {{slice}}/api/index.ts.",
+  apiForeignName: "'{{name}}' comes from '{{origin}}', not from slice '{{slice}}'. An API exports only what its own slice declares.",
+  apiNotReExport:
+    '{{slice}}/api/index.ts may only re-export by name. Put this code in its layer folder, and export it here with `export { … } from`.',
+  circularSliceImport: 'These slices import each other: {{circle}}. Move what they share to a folder that is no slice.',
   crossSliceImport:
-    "Slice '{{source}}' must not import slice '{{target}}'; move the shared code out of both, or connect them in shell/.",
+    "Slice '{{source}}' must not import this from slice '{{target}}'. Export it from {{target}}/api/index.ts, or move it to a folder that is no slice.",
   mutualSliceImport:
     "Slices '{{source}}' and '{{target}}' import each other; move what they share to a folder outside both, so that only one imports the other.",
   shellImport: "Slice '{{source}}' must not import shell/; let shell/ pass in what the slice needs."

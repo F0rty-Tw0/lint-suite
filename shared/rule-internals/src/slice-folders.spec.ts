@@ -2,10 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { STALE_AFTER_MS } from '@lint-suite/rule-internals/timed-cache.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { sliceFoldersIn } from './slice-folders.ts';
+import { sliceFoldersIn, slicePlaceIn } from './slice-folders.ts';
+import { STALE_AFTER_MS } from './timed-cache.ts';
 
 describe('FEATURE: slice folders', () => {
   let container = '';
@@ -63,6 +63,37 @@ describe('FEATURE: slice folders', () => {
       const { slices } = sliceFoldersIn(join(container, 'missing'));
 
       expect(slices.size).toBe(0);
+    });
+  });
+
+  describe('GIVEN a file below a source folder', () => {
+    const fileIn = (path: string): string => join(container, 'src', path);
+
+    beforeEach(() => {
+      mkdirSync(join(container, 'src/orders/feature'), { recursive: true });
+      mkdirSync(join(container, 'src/formats'), { recursive: true });
+    });
+
+    it('WHEN its slice stands alone THEN it has no place', () => {
+      const place = slicePlaceIn(fileIn('orders/feature/list.ts'));
+
+      expect(place).toBeUndefined();
+    });
+
+    it('WHEN another slice stands beside its slice THEN it has a place', () => {
+      mkdirSync(join(container, 'src/users/ui'), { recursive: true });
+
+      const place = slicePlaceIn(fileIn('orders/feature/list.ts'));
+
+      expect(place).toMatchObject({ name: 'orders', rest: 'feature/list.ts' });
+    });
+
+    it.each(['formats/date.ts', 'main.ts'])('WHEN it is %s, in no slice, THEN it has no place', (path) => {
+      mkdirSync(join(container, 'src/users/ui'), { recursive: true });
+
+      const place = slicePlaceIn(fileIn(path));
+
+      expect(place).toBeUndefined();
     });
   });
 });

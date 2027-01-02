@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
 
-import { LIBRARY_CONTAINER } from '../common/no-cross-slice-import.const.ts';
-import type { FolderTarget, SlicePlace } from '../common/no-cross-slice-import.type.ts';
+import { LIBRARY_CONTAINER } from '../common/slices.const.ts';
+import type { FolderTarget, SlicePlace } from '../common/slices.type.ts';
 
 /** The last `src/` of the path, or its `src/app/` or `src/lib/` when the file is in a folder below that. */
 const SLICE_PLACE = /^(?<container>.*\/src\/(?:(?:app|lib)\/(?=[^/]+\/))?)(?<name>[^/]+)\/(?<rest>.+)$/;
